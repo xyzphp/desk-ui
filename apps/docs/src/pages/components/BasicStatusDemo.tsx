@@ -8,6 +8,8 @@ export function ProgressDemo() {
     <Progress label="任务完成进度" value={value} tone={value === 100 ? 'success' : 'accent'} />
     <Progress label="个人文件用量" value={256} max={1024} size="sm" format={(current, max) => `${current} / ${max} MB`} />
     <Progress label="等待上传结果" />
+    <Progress label="剩余时间" shape="circle" value={5} max={30} tone="warning"
+      valueText="剩余 5 秒" format={(seconds) => `${seconds}s`} />
   </div>;
 }
 

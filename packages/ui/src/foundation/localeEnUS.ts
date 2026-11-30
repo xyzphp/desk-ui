@@ -19,6 +19,13 @@ const plural = (count: number, one: string, other = `${one}s`) => `${count} ${co
 
 /** 英文默认文案；键与 zhCN 一一对应，缺键由 ComponentLabels 类型在编译期报错。 */
 export const enUS: ComponentLabels = {
+  expiringValue: {
+    nextUpdate: 'Next update',
+    updating: 'Updating',
+    copy: (label) => `Copy ${label}`,
+    show: 'Show code',
+    hide: 'Hide code',
+  },
   selectionArea: {
     instructions:
       'Drag on empty space to select; hold Ctrl, Command or Shift to add to the selection. Ctrl or Command + A selects all, Esc cancels.',

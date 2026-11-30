@@ -4,6 +4,7 @@ import { cx } from '../foundation/cx';
 import { Icon } from '../foundation/Icon';
 import { useModalDialog } from '../foundation/useModalDialog';
 import { useBusyFocus } from '../foundation/useBusyFocus';
+import { WindowTitlebar } from './Window';
 import type { ModalLabels, ModalProps } from './Modal';
 
 interface DialogSurfaceProps extends Omit<ModalProps, 'labels'> {
@@ -22,6 +23,7 @@ export function DialogSurface({
   closeOnBackdrop = false,
   closable = true,
   draggable = false,
+  titlebarPlatform,
   size = 'md',
   initialFocus,
   onOpenFocus,
@@ -63,10 +65,12 @@ export function DialogSurface({
     }
   }, [open]);
   const canDrag = draggable && variant === 'modal';
+  const windowTitlebar = titlebarPlatform && typeof title === 'string';
   const onDragPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (!canDrag || event.button !== 0) return;
     const target = event.target as HTMLElement;
-    if (!target.closest('.ds-window-titlebar') || target.closest('.ds-window-controls, .ds-window-titlebar-actions')) return;
+    if (!target.closest('.ds-window-titlebar') || target.closest('.ds-window-controls, .ds-window-titlebar-actions'))
+      return;
     dragGesture.current = { pointerId: event.pointerId, lastX: event.clientX, lastY: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -88,7 +92,8 @@ export function DialogSurface({
     const gesture = dragGesture.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     dragGesture.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
   };
   if (!open) return null;
   return (
@@ -129,27 +134,48 @@ export function DialogSurface({
         renderNative({ titleId: `${id}-title`, descriptionId: `${id}-description`, busy })
       ) : (
         <section
-          className={cx('ds-modal', variant === 'drawer' && 'ds-drawer', `ds-modal--${size}`, canDrag && 'is-draggable', className)}
+          className={cx(
+            'ds-modal',
+            variant === 'drawer' && 'ds-drawer',
+            `ds-modal--${size}`,
+            canDrag && 'is-draggable',
+            windowTitlebar && 'has-window-titlebar',
+            className,
+          )}
           onPointerDown={onDragPointerDown}
           onPointerMove={onDragPointerMove}
           onPointerUp={onDragPointerEnd}
           onPointerCancel={onDragPointerEnd}
           style={canDrag ? { transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` } : undefined}
         >
-          <header className="ds-modal-head">
-            <h3 id={`${id}-title`}>{title}</h3>
-            {closable && (
-              <button
-                type="button"
-                className="ds-modal-close"
-                aria-label={labels.close}
-                disabled={busy}
-                onClick={onCancel}
-              >
-                <Icon name="x" />
-              </button>
-            )}
-          </header>
+          {windowTitlebar && typeof title === 'string' ? (
+            <WindowTitlebar
+              as="header"
+              title={title}
+              titleId={`${id}-title`}
+              platform={titlebarPlatform}
+              controls={closable ? ['close'] : []}
+              inert={busy}
+              onClose={() => {
+                if (!busy) onCancel?.();
+              }}
+            />
+          ) : (
+            <header className="ds-modal-head">
+              <h3 id={`${id}-title`}>{title}</h3>
+              {closable && (
+                <button
+                  type="button"
+                  className="ds-modal-close"
+                  aria-label={labels.close}
+                  disabled={busy}
+                  onClick={onCancel}
+                >
+                  <Icon name="x" />
+                </button>
+              )}
+            </header>
+          )}
           {description && (
             <div id={`${id}-description`} className="ds-modal-description">
               {description}

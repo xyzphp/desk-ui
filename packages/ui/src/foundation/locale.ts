@@ -31,6 +31,7 @@ import type { ChartLabels } from '../domain/Chart';
 import type { FileCollectionLabels } from '../domain/FileCollection';
 import type { ImagePreviewLabels } from '../domain/ImagePreview';
 import type { ImageGalleryLabels } from '../domain/ImageGallery';
+import type { ExpiringValueLabels } from '../primitives/ExpiringValue';
 
 export interface CopyButtonLabels {
   copy: string;
@@ -104,6 +105,7 @@ export interface PermissionTreeNativeLabels {
 }
 
 export interface ComponentLabels {
+  expiringValue: ExpiringValueLabels;
   selectionArea: SelectionAreaLabels;
   gridLayout: GridLayoutLabels;
   dockWorkspace: DockWorkspaceLabels;
@@ -195,6 +197,13 @@ export type LabelOverrides<T> = T extends (...args: never[]) => unknown
 
 /** 所有库内默认文案集中于此（英文对照见 localeEnUS.ts，键由 ComponentLabels 约束一致）；业务标题、权限目录和结果内容仍由宿主提供。 */
 export const zhCN: ComponentLabels = {
+  expiringValue: {
+    nextUpdate: '下次更新',
+    updating: '更新中',
+    copy: (label) => `复制 ${label}`,
+    show: '显示验证码',
+    hide: '隐藏验证码',
+  },
   selectionArea: {
     instructions: '在空白处拖动框选，Ctrl、Command 或 Shift 追加选择；Ctrl 或 Command 加 A 全选，Esc 取消框选。',
     count: (count) => `已选择 ${count} 项`,

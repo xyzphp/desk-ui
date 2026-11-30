@@ -1,5 +1,5 @@
 import { useLabels } from '../foundation/ConfigProvider';
-import { createElement, useState, type ComponentProps, type ReactNode } from 'react';
+import { createElement, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
 import { safeImage } from '../foundation/safeImage';
@@ -125,25 +125,35 @@ export interface ProgressProps extends Omit<ComponentProps<'div'>, 'children'> {
   max?: number;
   tone?: DisplayTone;
   size?: 'sm' | 'md';
+  shape?: 'line' | 'circle';
   showValue?: boolean;
   format?: (value: number, max: number) => ReactNode;
   valueText?: string;
 }
 /** 任务 / 用量 / 上传进度；value 缺失时表示未知进度，不启动计时或请求。 */
-export function Progress({ label, value, max = 100, tone = 'accent', size = 'md', showValue = true, format, valueText, className, ...rest }: ProgressProps) {
+export function Progress({
+  label, value, max = 100, tone = 'accent', size = 'md', shape = 'line', showValue = true, format, valueText, className, ...rest
+}: ProgressProps) {
   const ceiling = Number.isFinite(max) && max > 0 ? max : 100;
   const current = value !== undefined && Number.isFinite(value) ? Math.min(ceiling, Math.max(0, value)) : undefined;
   const percent = current === undefined ? 0 : current / ceiling * 100;
+  const circle = shape === 'circle';
+  const caption = showValue && current !== undefined && <span
+    className={circle ? 'ds-progress-circle-value' : 'ds-progress-value'} aria-hidden="true"
+  >{format ? format(current, ceiling) : `${Math.round(percent)}%`}</span>;
   return <div {...rest} className={cx('ds-progress', `ds-display-tone--${tone}`, size === 'sm' && 'is-small', className)}>
     <div
-      className="ds-progress-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={ceiling}
+      className={circle ? 'ds-progress-circle' : 'ds-progress-track'} role="progressbar"
+      aria-label={label} aria-valuemin={0} aria-valuemax={ceiling}
       aria-valuenow={current} aria-valuetext={valueText}
     >
-      <span className={cx('ds-progress-fill', current === undefined && 'is-indeterminate')} style={{ width: current === undefined ? '35%' : `${percent}%` }} />
+      <span className={cx(circle ? 'ds-progress-arc' : 'ds-progress-fill', current === undefined && 'is-indeterminate')}
+        style={circle
+          ? { '--ds-progress-percent': `${current === undefined ? 25 : percent}%` } as CSSProperties
+          : { width: current === undefined ? '35%' : `${percent}%` }} />
+      {circle && caption}
     </div>
-    {showValue && current !== undefined && <span className="ds-progress-value" aria-hidden="true">
-      {format ? format(current, ceiling) : `${Math.round(percent)}%`}
-    </span>}
+    {!circle && caption}
   </div>;
 }
 

@@ -1,6 +1,7 @@
 import type { ReactNode, Ref, RefObject } from 'react';
 import { useLabels } from '../foundation/ConfigProvider';
 import { DialogSurface } from './DialogSurface';
+import type { WindowPlatform } from './Desktop';
 export interface ModalLabels {
   close: string;
 }
@@ -17,6 +18,8 @@ export interface ModalProps {
   closable?: boolean;
   /** 开启后可在系统标题栏上按住拖动移动弹层。 */
   draggable?: boolean;
+  /** Use the system window title bar for a string title. */
+  titlebarPlatform?: WindowPlatform;
   size?: 'sm' | 'md' | 'lg';
   initialFocus?: RefObject<HTMLElement | null>;
   /** 特例内容可接管首次聚焦；不负责打开、关闭或焦点返回。 */

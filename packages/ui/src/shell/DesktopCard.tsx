@@ -1,6 +1,14 @@
 import { useLabels } from '../foundation/ConfigProvider';
 import type { LabelOverrides } from '../foundation/locale';
-import { useId, useImperativeHandle, useRef, type ComponentProps, type ReactNode } from 'react';
+import {
+  useId,
+  useImperativeHandle,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+  type PointerEvent,
+  type KeyboardEvent,
+} from 'react';
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
 import { useControllable } from '../foundation/useControllable';
@@ -9,7 +17,8 @@ import { usePointerGesture, type PointerPoint } from '../foundation/usePointerGe
 import { clockZoneInfo } from './clockFormat';
 import type { DesktopCardStyle } from './Desktop';
 
-export type DesktopCardDrag = { phase: 'move' | 'drop'; start: PointerPoint; point: PointerPoint } | { phase: 'cancel' };
+export type DesktopCardDrag =
+  { phase: 'move' | 'drop'; start: PointerPoint; point: PointerPoint } | { phase: 'cancel' };
 
 export interface DesktopCardAction {
   id: string;
@@ -18,7 +27,10 @@ export interface DesktopCardAction {
   disabled?: boolean;
   onClick: () => void;
 }
-export interface DesktopCardLabels { collapse: string; expand: string }
+export interface DesktopCardLabels {
+  collapse: string;
+  expand: string;
+}
 export interface DesktopCardToolbarProps extends Omit<ComponentProps<'div'>, 'title'> {
   title: string;
   cardStyle?: DesktopCardStyle;
@@ -26,13 +38,20 @@ export interface DesktopCardToolbarProps extends Omit<ComponentProps<'div'>, 'ti
 
 /** 桌面卡片栏的标题与操作区。 */
 export function DesktopCardToolbar({ title, cardStyle, className, children, ...rest }: DesktopCardToolbarProps) {
-  return <div {...rest} className={cx('ds-desktop-card-toolbar', className)} data-card-style={cardStyle}>
-    <span className="ds-desktop-card-toolbar-title"><Icon name="layout-grid" />{title}</span>
-    <div className="ds-desktop-card-toolbar-actions">{children}</div>
-  </div>;
+  return (
+    <div {...rest} className={cx('ds-desktop-card-toolbar', className)} data-card-style={cardStyle}>
+      <span className="ds-desktop-card-toolbar-title">
+        <Icon name="layout-grid" />
+        {title}
+      </span>
+      <div className="ds-desktop-card-toolbar-actions">{children}</div>
+    </div>
+  );
 }
 export interface DesktopCardProps extends Omit<ComponentProps<'article'>, 'title'> {
   title: ReactNode;
+  /** Content-only card. The surface keeps the header's drag and keyboard handlers. */
+  headerless?: boolean;
   icon?: IconName;
   /** 扩展应用等卡片的真实图标资源，存在时优先于 icon。 */
   image?: string;
@@ -58,50 +77,150 @@ export interface DesktopCardProps extends Omit<ComponentProps<'article'>, 'title
 
 /** 便签、待办、备忘与扩展应用共用卡片外壳，不管理桌面布局或业务数据。 */
 export function DesktopCard({
-  title, icon, image, meta, dragHandle, actions = [], footer, summary, children, collapsed, defaultCollapsed = false, onCollapsedChange,
-  collapsible = true, labels: overrides, variant = 'glass', cardStyle, bodyProps = {}, headerProps = {}, onHeaderDrag, className, ...rest
+  title,
+  headerless = false,
+  icon,
+  image,
+  meta,
+  dragHandle,
+  actions = [],
+  footer,
+  summary,
+  children,
+  collapsed,
+  defaultCollapsed = false,
+  onCollapsedChange,
+  collapsible = true,
+  labels: overrides,
+  variant = 'glass',
+  cardStyle,
+  bodyProps = {},
+  headerProps = {},
+  onHeaderDrag,
+  className,
+  ...rest
 }: DesktopCardProps) {
   const labels = useLabels('desktopCard', overrides);
   const [folded, setFolded] = useControllable(collapsed, defaultCollapsed, onCollapsedChange);
   const id = useId();
-  const gesture = usePointerGesture<PointerPoint>({
-    move: (start, point) => onHeaderDrag?.({ phase: 'move', start, point }),
-    finish: (start, point) => onHeaderDrag?.({ phase: 'drop', start, point }),
-    cancel: () => onHeaderDrag?.({ phase: 'cancel' }),
-  }, 4);
-  return <article
-    {...rest} className={cx('ds-desktop-card', variant === 'solid' && 'is-solid', folded && 'is-collapsed', className)}
-    data-card-style={variant === 'solid' ? undefined : cardStyle}
-    aria-labelledby={`${id}-title`}
-  >
-    <header {...headerProps} className={cx('ds-desktop-card-head', headerProps.className)} data-movable={!!onHeaderDrag || undefined}
-      onPointerDown={(event) => {
-        headerProps.onPointerDown?.(event);
-        const interactive = (event.target as Element).closest('button, input, select, textarea, a, [contenteditable]');
-        if (onHeaderDrag && !interactive && !event.defaultPrevented) gesture.start(event, { x: event.clientX, y: event.clientY });
-      }} onKeyDown={(event) => {
-        if (event.key === 'Escape' && gesture.cancel()) { event.preventDefault(); return; }
-        headerProps.onKeyDown?.(event);
-      }}>
-      {dragHandle}
-      {image ? <span className="ds-desktop-card-symbol is-image"><img src={image} alt="" /></span>
-        : icon && <span className="ds-desktop-card-symbol"><Icon name={icon} /></span>}
-      <h3 id={`${id}-title`} className="ds-desktop-card-title">{title}</h3>
-      {meta && <span className="ds-desktop-card-meta">{meta}</span>}
-      <span className="ds-desktop-card-actions">
-        {actions.map((action) => <button key={action.id} className="ds-desktop-card-action" type="button" title={action.label}
-          aria-label={action.label} disabled={action.disabled} onClick={action.onClick}><Icon name={action.icon} /></button>)}
-        {collapsible && <button className="ds-desktop-card-action" type="button" aria-label={folded ? labels.expand : labels.collapse}
-          title={folded ? labels.expand : labels.collapse} aria-expanded={!folded} aria-controls={`${id}-body`}
-          onClick={() => setFolded(!folded)}><Icon name={folded ? 'chevron-down' : 'chevron-up'} /></button>}
-      </span>
-    </header>
-    <div id={`${id}-body`} className="ds-desktop-card-content" hidden={folded}>
-      <div {...bodyProps} className={cx('ds-desktop-card-body ds-scrollable', bodyProps.className)}>{children}</div>
-      {footer && <footer className="ds-desktop-card-footer">{footer}</footer>}
-    </div>
-    {folded && summary && <div className="ds-desktop-card-summary">{summary}</div>}
-  </article>;
+  const gesture = usePointerGesture<PointerPoint>(
+    {
+      move: (start, point) => onHeaderDrag?.({ phase: 'move', start, point }),
+      finish: (start, point) => onHeaderDrag?.({ phase: 'drop', start, point }),
+      cancel: () => onHeaderDrag?.({ phase: 'cancel' }),
+    },
+    4,
+  );
+  const onDragStart = (event: PointerEvent<HTMLElement>) => {
+    headerProps.onPointerDown?.(event);
+    const interactive = (event.target as Element).closest('button, input, select, textarea, a, [contenteditable]');
+    if (onHeaderDrag && !interactive && !event.defaultPrevented)
+      gesture.start(event, { x: event.clientX, y: event.clientY });
+  };
+  const onDragKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Escape' && gesture.cancel()) {
+      event.preventDefault();
+      return;
+    }
+    headerProps.onKeyDown?.(event);
+  };
+  const visiblyFolded = !headerless && folded;
+  return (
+    <article
+      {...rest}
+      {...(headerless ? headerProps : {})}
+      className={cx(
+        'ds-desktop-card',
+        variant === 'solid' && 'is-solid',
+        visiblyFolded && 'is-collapsed',
+        headerless && 'is-headerless',
+        headerless && headerProps.className,
+        className,
+      )}
+      data-card-style={variant === 'solid' ? undefined : cardStyle}
+      data-movable={headerless && onHeaderDrag ? true : undefined}
+      aria-labelledby={headerless ? rest['aria-labelledby'] : `${id}-title`}
+      aria-label={rest['aria-label'] ?? (headerless && typeof title === 'string' ? title : undefined)}
+      onPointerDown={
+        headerless
+          ? (event) => {
+              rest.onPointerDown?.(event);
+              onDragStart(event);
+            }
+          : rest.onPointerDown
+      }
+      onKeyDown={
+        headerless
+          ? (event) => {
+              rest.onKeyDown?.(event);
+              onDragKeyDown(event);
+            }
+          : rest.onKeyDown
+      }
+    >
+      {!headerless && (
+        <header
+          {...headerProps}
+          className={cx('ds-desktop-card-head', headerProps.className)}
+          data-movable={!!onHeaderDrag || undefined}
+          onPointerDown={onDragStart}
+          onKeyDown={onDragKeyDown}
+        >
+          {dragHandle}
+          {image ? (
+            <span className="ds-desktop-card-symbol is-image">
+              <img src={image} alt="" />
+            </span>
+          ) : (
+            icon && (
+              <span className="ds-desktop-card-symbol">
+                <Icon name={icon} />
+              </span>
+            )
+          )}
+          <h3 id={`${id}-title`} className="ds-desktop-card-title">
+            {title}
+          </h3>
+          {meta && <span className="ds-desktop-card-meta">{meta}</span>}
+          <span className="ds-desktop-card-actions">
+            {actions.map((action) => (
+              <button
+                key={action.id}
+                className="ds-desktop-card-action"
+                type="button"
+                title={action.label}
+                aria-label={action.label}
+                disabled={action.disabled}
+                onClick={action.onClick}
+              >
+                <Icon name={action.icon} />
+              </button>
+            ))}
+            {collapsible && (
+              <button
+                className="ds-desktop-card-action"
+                type="button"
+                aria-label={folded ? labels.expand : labels.collapse}
+                title={folded ? labels.expand : labels.collapse}
+                aria-expanded={!folded}
+                aria-controls={`${id}-body`}
+                onClick={() => setFolded(!folded)}
+              >
+                <Icon name={folded ? 'chevron-down' : 'chevron-up'} />
+              </button>
+            )}
+          </span>
+        </header>
+      )}
+      <div id={`${id}-body`} className="ds-desktop-card-content" hidden={visiblyFolded}>
+        <div {...bodyProps} className={cx('ds-desktop-card-body ds-scrollable', bodyProps.className)}>
+          {children}
+        </div>
+        {footer && <footer className="ds-desktop-card-footer">{footer}</footer>}
+      </div>
+      {visiblyFolded && summary && <div className="ds-desktop-card-summary">{summary}</div>}
+    </article>
+  );
 }
 
 export type DesktopNoteColor = 'yellow' | 'blue' | 'green' | 'pink' | 'white';

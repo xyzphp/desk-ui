@@ -33,6 +33,7 @@ export function App() {
 - 以源码方式在同工作区使用时，入口 `src/index.ts` 已自动引入样式；以构建产物（`dist/` / npm 包）使用时，需要显式 `import '@xyzos/desk-ui/styles.css'`。该样式表也可以直接用 `<link>` 引用（例如 iframe 中的页面），壁纸图片位于同级的 `assets/`，按需加载。
 - 列表、文档类页面放进 `Workspace`，它提供字体、底色、公共滚动条和容器查询上下文。
 - 默认文案为简体中文，通过 `ConfigProvider` 切换语言或覆盖文案；组件的 `labels` 与显式文字属性优先。
+- 周期刷新和临时值可复用 `CountdownProgress` 与 `ExpiringValue`，由宿主注入时钟、有效期和复制操作。`Modal.titlebarPlatform` 可使用宿主当前 Windows / macOS 标题栏。
 - 使用 Vitest 测试时，可在 `setupFiles` 中加入 `@xyzos/desk-ui/test-setup`，它补齐 jsdom 缺少的 Popover API 并启用 jest-dom 断言。
 
 ## 设计约定

@@ -4,6 +4,29 @@ import { describe, expect, it, vi } from 'vitest';
 import { Modal } from './Modal';
 
 describe('Modal 原生结构入口', () => {
+  it('uses the selected system title bar and preserves busy cancellation protection', () => {
+    const cancel = vi.fn();
+    const { rerender } = render(
+      <Modal open title="Sample" titlebarPlatform="windows" onCancel={cancel}>
+        <input aria-label="Name" />
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Sample' });
+    expect(dialog.querySelector('.ds-window-titlebar')).toHaveAttribute('data-platform', 'windows');
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: '关闭窗口' }));
+    expect(cancel).toHaveBeenCalledOnce();
+    rerender(
+      <Modal open title="Sample" titlebarPlatform="macos" onCancel={cancel} busy>
+        <input />
+      </Modal>,
+    );
+    expect(dialog.querySelector('.ds-window-titlebar')).toHaveAttribute('data-platform', 'macos');
+    expect(dialog.querySelector('.ds-window-titlebar')).toHaveAttribute('inert');
+    fireEvent.click(dialog.querySelector('[data-window-action="close"]')!);
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    expect(cancel).toHaveBeenCalledOnce();
+  });
   it('保留 dialog > form 以及调用方标题，关闭时返回触发器焦点', () => {
     function Example() {
       const [open, setOpen] = useState(false);

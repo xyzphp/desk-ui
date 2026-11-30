@@ -129,6 +129,7 @@ export const modalDoc: ComponentDoc = {
   },
   usage: [
     '多字段编辑和详情使用 Modal；简短确认、输入确认仍用 ConfirmDialog / PromptDialog。',
+    'titlebarPlatform 对字符串标题启用系统窗口标题栏，由宿主传入当前外观配置；切换时更新同一属性。',
     '宿主控制 open、请求和错误，组件不会保存或自动关闭。busy 禁用内部原生表单控件并阻止 Esc / 背景取消。',
     '关闭卸载内容，需恢复的草稿放在宿主状态；initialFocus 可指定安全的首个控件。',
     '迁移原生表单可用 renderNative：回调内容直接放在 dialog 下，className 也改为附加到 dialog；不插入默认面板、标题、fieldset 或底部包装。源页面负责 dialog 的尺寸、表面和遮罩，示例显式复用组件库表面样式。',
@@ -167,6 +168,7 @@ export const modalDoc: ComponentDoc = {
           description: '忙碌防重复动作，标题关闭按钮。',
         },
         { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '360 / 520 / 760px，受视口限制。' },
+        { name: 'titlebarPlatform', type: "'macos' | 'windows'", description: '字符串标题使用系统标题栏，关闭、忙碌与焦点规则沿用 Modal。' },
         {
           name: 'initialFocus / labels',
           type: 'RefObject / Partial<ModalLabels>',

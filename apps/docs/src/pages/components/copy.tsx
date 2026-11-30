@@ -1,5 +1,5 @@
 import type { ComponentDoc } from '../../blocks/types';
-import { CopyButtonDemo, CopyFieldDemo, CodeBlockDemo } from './CopyDemo';
+import { CopyButtonDemo, CopyFieldDemo, CodeBlockDemo, CopyFeedbackDemo } from './CopyDemo';
 import source from './CopyDemo.tsx?raw';
 
 const copyBoundary = 'onCopy 是注入的复制操作，返回 void / true 视为成功，false 或拒绝的 Promise 视为失败；组件不会读取剪贴板或发请求。';
@@ -10,13 +10,21 @@ export const copyButtonDoc: ComponentDoc = {
     'en-US': 'Button with copying, copied, and failure feedback; async operations are injected by the host.',
   },
   usage: [copyBoundary, '仅点击时执行；等待期间防重复点击，原文变化或卸载后忽略过期结果。成功 / 失败反馈 2 秒后恢复。',
-    '复制私有内容前由宿主校验权限，错误回调不要记录原文；复制失败保留可重试按钮。'],
-  demos: [{ title: '成功、失败与禁用', layout: 'stack', code: source, render: () => <CopyButtonDemo /> }],
+    '复制私有内容前由宿主校验权限，错误回调不要记录原文；复制失败保留可重试按钮。',
+    'useCopyFeedback 可让文本按钮与图标按钮共享一次复制操作及反馈；调用方提供可访问名称和状态区域。'],
+  demos: [
+    { title: '成功、失败与禁用', layout: 'stack', code: source, render: () => <CopyButtonDemo /> },
+    { title: '多个入口共享反馈', layout: 'stack', code: source, render: () => <CopyFeedbackDemo /> },
+  ],
   api: [{ component: 'CopyButton', props: [
     { name: 'text / onCopy', type: 'string / CopyHandler', description: '必填，实际复制的原文和注入操作；此 onCopy 不同于原生剪贴板事件。' },
     { name: 'onCopied / onCopyError', type: '() => void / (error: unknown) => void', description: '当前操作的成功 / 失败回调。' },
     { name: 'labels', type: 'Partial<CopyButtonLabels>', description: 'copy / copying / copied / failed。' },
     { name: '…Button 属性', type: 'ButtonProps', description: 'variant / size / disabled 等；className 作用于动作和反馈外框。' },
+  ] }, { component: 'useCopyFeedback', props: [
+    { name: 'text / onCopy', type: 'string / CopyHandler', description: '复制原文与注入操作。原文变化和卸载使旧结果失效。' },
+    { name: 'onCopied / onCopyError', type: '() => void / (error: unknown) => void', description: '可选成功与失败回调。' },
+    { name: '返回值', type: '{ state: CopyState; copy: () => Promise<void> }', description: 'state 为 idle / pending / copied / error，copy 在等待期间防止重复调用。' },
   ] }],
   a11y: ['真实按钮，复制中 disabled / aria-busy，状态与失败可被读屏读取。', '不会自动提交表单或移动焦点。'],
 };

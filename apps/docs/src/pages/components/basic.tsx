@@ -321,12 +321,14 @@ export const progressDoc: ComponentDoc = {
     'value / max 与原生 progress 一致，支持直接传字节或完成数；缺少 value 表示未知进度。',
     '组件只展示注入值，不启动上传、自动刷新或计时；状态色由调用方决定，不把 100% 自动解释为业务成功。',
     'size="sm" 使用原系统文件区的 5px 轨道，默认结合 Naive UI 的 8px 轨道，支持 format 显示原值。',
+    'shape="circle" 展示 36px 进度环，中央可通过 format 显示剩余时间，valueText 提供完整的读屏描述。',
   ],
   demos: [{ title: '完成度、用量与未知进度', code: statusSource, render: () => <ProgressDemo />, layout: 'stack' }],
   api: [
     {
       component: 'Progress',
       props: [
+        { name: 'shape', type: "'line' | 'circle'", default: "'line'", description: '线形进度或带中央数值的圆环。' },
         {
           name: 'label / value / max',
           type: 'string / number / number',

@@ -1,0 +1,43 @@
+@layer ds {
+  .ds-countdown-progress {
+    display: grid;
+    gap: var(--ds-space-sm);
+    min-width: 0;
+    padding-top: var(--ds-space-md);
+    border-top: 1px solid var(--border);
+    contain: layout style;
+  }
+  .ds-countdown-progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-space-sm);
+    color: var(--text-2);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-countdown-progress-head time { flex-shrink: 0; color: var(--text); font-weight: 600; }
+  .ds-countdown-progress > .ds-progress > .ds-progress-track { height: 4px; }
+  .ds-countdown-progress > .ds-progress > .ds-progress-track > .ds-progress-fill { transition: none; }
+  .ds-expiring-value { display: grid; gap: var(--ds-space-md); min-width: 0; }
+  .ds-expiring-value-digits { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-sm); }
+  .ds-expiring-value-actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--ds-space-xs); margin-inline-start: auto; }
+  .ds-expiring-value-digits > .ds-button:first-child {
+    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline-start: calc(-1 * (var(--ds-space-sm) + 1px));
+  }
+  .ds-expiring-value-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+    font-size: var(--ds-statistic-value-size);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .03em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+}

@@ -1,6 +1,6 @@
 import { ClockCard, DesktopCard, Text } from '@xyzos/desk-ui';
 import type { ComponentDoc, PropSpec } from '../../blocks/types';
-import { DesktopCardDemo } from './DesktopCardDemo';
+import { DesktopCardDemo, HeaderlessCardDemo } from './DesktopCardDemo';
 import cardSource from './DesktopCardDemo.tsx?raw';
 import { DesktopNoteDemo } from './DesktopNoteDemo';
 import noteSource from './DesktopNoteDemo.tsx?raw';
@@ -21,7 +21,8 @@ export const desktopCardRailDoc: ComponentDoc = {
   name: { 'zh-CN': '桌面卡片分栏', 'en-US': 'Desktop card rail' },
   summary: {
     'zh-CN': '沿原站按实际高度分列；导航窄屏切换底部横向卡片轨道，并保留编辑与 iframe 状态。',
-    'en-US': 'Columns cards by actual height like the original site; switches to a horizontal card rail at the bottom on narrow screens while preserving edit and iframe state.',
+    'en-US':
+      'Columns cards by actual height like the original site; switches to a horizontal card rail at the bottom on narrow screens while preserving edit and iframe state.',
   },
   usage: [
     '父容器需要明确高度和定位上下文。卡片按 items 顺序从右向左分列，默认宽 300px，父容器不超过 560px 时宽 240px。',
@@ -82,6 +83,12 @@ export const desktopCardRailDoc: ComponentDoc = {
 };
 
 const cardProps: PropSpec[] = [
+  {
+    name: 'headerless',
+    type: 'boolean',
+    default: 'false',
+    description: '纯正文卡片，省略标题栏并保持展开。宿主提供 aria-label，标题栏键盘 / 拖动处理改由卡片表面接收。',
+  },
   {
     name: 'dragHandle',
     type: 'ReactNode',
@@ -150,7 +157,8 @@ export const desktopCardDoc: ComponentDoc = {
   name: { 'zh-CN': '桌面卡片', 'en-US': 'Desktop card' },
   summary: {
     'zh-CN': '时钟、待办与扩展应用共用的桌面卡片壳，统一标题、动作、折叠和底栏。',
-    'en-US': 'Shared desktop card shell for clocks, todos, and extension apps, unifying title, actions, collapse, and footer.',
+    'en-US':
+      'Shared desktop card shell for clocks, todos, and extension apps, unifying title, actions, collapse, and footer.',
   },
   usage: [
     '沿用原系统 18px 圆角、14px 内边距、半透明底板与中性边框；默认为常规毛玻璃（frosted），设置 cardStyle="liquid" 或外层 Desktop cardStyle="liquid" 时切换为高透液态玻璃折射滤镜、纤细斜向菲涅耳高光环与柔和内发光。',
@@ -160,6 +168,7 @@ export const desktopCardDoc: ComponentDoc = {
   ],
   demos: [
     { title: '直接拖动标题栏', layout: 'stage', code: motionSource, render: () => <DesktopCardMotionDemo /> },
+    { title: '纯正文临时值', layout: 'stack', code: cardSource, render: () => <HeaderlessCardDemo /> },
     { title: '待办卡片与折叠', layout: 'stage', code: cardSource, render: () => <DesktopCardDemo /> },
     { title: '毛玻璃与液态玻璃切换', layout: 'stage', code: styleSource, render: () => <DesktopCardStyleDemo /> },
     {
@@ -203,7 +212,8 @@ export const desktopNoteDoc: ComponentDoc = {
   name: { 'zh-CN': '桌面便签', 'en-US': 'Desktop note' },
   summary: {
     'zh-CN': '复用桌面卡片的便签视图，支持纯文本草稿、五种纸张色、折叠及卡片形态切换。',
-    'en-US': 'Note view reusing the desktop card shell, with plain-text drafts, five paper colors, collapse, and card form switching.',
+    'en-US':
+      'Note view reusing the desktop card shell, with plain-text drafts, five paper colors, collapse, and card form switching.',
   },
   usage: [
     'value / defaultValue 与 onValueChange 管理纯文本草稿；颜色、折叠可分别受控。组件不执行自动保存、不请求 AI，也不读取其他便签。',

@@ -101,6 +101,9 @@
   .ds-desktop-card-head[data-movable] { touch-action: none; cursor: grab; }
   .ds-desktop-card-head[data-movable]:active { cursor: grabbing; }
   .ds-desktop-card-head:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: 3px; }
+  .ds-desktop-card.is-headerless:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: 3px; }
+  .ds-desktop-card.is-headerless[data-movable] { touch-action: none; cursor: grab; }
+  .ds-desktop-card.is-headerless[data-movable]:active { cursor: grabbing; }
   .ds-desktop-card-title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-card-title-size, 13px); font-weight: 600; line-height: 1.5; }
   .ds-desktop-card-symbol { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; border: 1px solid var(--ds-card-chip-border, transparent); border-radius: calc(8px * var(--ds-radius-scale)); background: var(--ds-card-chip-bg, var(--bg-glass-strong)); color: var(--accent); }
   .ds-desktop-card-symbol.is-image { padding: 5px; border: 1px solid var(--ds-widget-logo-border); background: var(--ds-widget-logo-base); }

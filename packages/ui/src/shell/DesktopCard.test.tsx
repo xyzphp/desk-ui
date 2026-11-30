@@ -4,14 +4,50 @@ import { describe, expect, it, vi } from 'vitest';
 import { ClockCard, DesktopCard, DesktopCardToolbar, DesktopNote } from './DesktopCard';
 
 describe('桌面卡片', () => {
+  it('shows headerless content even with a stored collapsed preference and retains keyboard placement', () => {
+    const key = vi.fn();
+    const { rerender } = render(
+      <DesktopCard
+        title=""
+        headerless
+        aria-label="Sample value"
+        collapsed
+        headerProps={{ tabIndex: 0, onKeyDown: key }}
+      >
+        <button>Copy</button>
+      </DesktopCard>,
+    );
+    const card = screen.getByRole('article', { name: 'Sample value' });
+    expect(card.querySelector('header')).toBeNull();
+    expect(card).not.toHaveAttribute('aria-labelledby');
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeVisible();
+    fireEvent.keyDown(card, { key: 'ArrowUp', altKey: true });
+    expect(key).toHaveBeenCalledOnce();
+    rerender(
+      <DesktopCard title="Sample" collapsed>
+        <button>Copy</button>
+      </DesktopCard>,
+    );
+    expect(screen.getByRole('article', { name: 'Sample' }).querySelector('header')).not.toBeNull();
+    expect(screen.getByRole('button', { name: '展开卡片' })).toHaveAttribute('aria-expanded', 'false');
+  });
   it('便签底栏按附件、色卡、AI 排列，折叠不卸载原正文', async () => {
-    render(<DesktopNote title="图文便签" defaultValue="保留正文"
-      leadingTools={<button type="button">添加图片</button>} tools={<button type="button">AI 优化</button>} />);
+    render(
+      <DesktopNote
+        title="图文便签"
+        defaultValue="保留正文"
+        leadingTools={<button type="button">添加图片</button>}
+        tools={<button type="button">AI 优化</button>}
+      />,
+    );
     const note = screen.getByRole('article', { name: '图文便签' });
     const input = within(note).getByRole('textbox');
     const footer = note.querySelector('footer')!;
-    expect(within(footer).getAllByRole('button').map((button) => button.textContent || button.getAttribute('aria-label')))
-      .toEqual(['添加图片', '浅黄', '浅蓝', '浅绿', '浅粉', '白色', 'AI 优化']);
+    expect(
+      within(footer)
+        .getAllByRole('button')
+        .map((button) => button.textContent || button.getAttribute('aria-label')),
+    ).toEqual(['添加图片', '浅黄', '浅蓝', '浅绿', '浅粉', '白色', 'AI 优化']);
     await userEvent.click(within(note).getByRole('button', { name: '折叠便签' }));
     await userEvent.click(within(note).getByRole('button', { name: '展开便签' }));
     expect(within(note).getByRole('textbox')).toBe(input);

@@ -44,6 +44,11 @@
   .ds-progress.is-small > .ds-progress-track { height: 5px; }
   .ds-progress-fill { display: block; height: 100%; border-radius: inherit; background: var(--ds-display-color); transition: width .2s; }
   .ds-progress-value { flex: 0 0 auto; min-width: 34px; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+  .ds-progress-circle { position: relative; display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; }
+  .ds-progress-arc { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--ds-display-color) var(--ds-progress-percent), var(--hover) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), var(--text) 0); }
+  .ds-progress-circle-value { color: var(--ds-display-color); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ds-progress-arc.is-indeterminate { animation: ds-progress-spin 1.4s linear infinite; }
+  @keyframes ds-progress-spin { to { transform: rotate(360deg); } }
   .ds-progress-fill.is-indeterminate { animation: ds-progress-move 1.4s ease-in-out infinite alternate; }
   @keyframes ds-progress-move { from { transform: translateX(-15%); } to { transform: translateX(200%); } }
   .ds-skeleton { min-width: 0; }
@@ -57,12 +62,13 @@
   @keyframes ds-skeleton-pulse { to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) {
     .ds-progress-fill { transition: none; }
-    .ds-progress-fill.is-indeterminate, .ds-skeleton.is-animated :is(.ds-skeleton-avatar, .ds-skeleton-lines > span) { animation: none; }
+    .ds-progress-fill.is-indeterminate, .ds-progress-arc.is-indeterminate, .ds-skeleton.is-animated :is(.ds-skeleton-avatar, .ds-skeleton-lines > span) { animation: none; }
   }
   @media (forced-colors: active) {
     .ds-avatar, .ds-badge-indicator { border-color: CanvasText; }
     .ds-badge-indicator.is-dot, .ds-progress-fill { background: Highlight; }
     .ds-progress-track { border: 1px solid CanvasText; }
+    .ds-progress-circle { border: 2px solid CanvasText; border-radius: 50%; }
     .ds-skeleton-lines > span, .ds-skeleton-avatar { border: 1px solid GrayText; }
   }
 }

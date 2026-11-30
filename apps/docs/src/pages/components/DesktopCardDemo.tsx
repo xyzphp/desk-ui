@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, DesktopCard, Divider, Progress, Text } from '@xyzos/desk-ui';
+import { Checkbox, DesktopCard, Divider, ExpiringValue, Progress, Text } from '@xyzos/desk-ui';
 
 export function DesktopCardDemo() {
   const [completed, setCompleted] = useState(false);
@@ -16,4 +16,20 @@ export function DesktopCardDemo() {
       </div>
     </DesktopCard>
   </div>;
+}
+
+export function HeaderlessCardDemo() {
+  return (
+    <DesktopCard title="" headerless aria-label="演示临时值">
+      <ExpiringValue
+        label="演示值"
+        value="246810"
+        displayValue="246 810"
+        revealable
+        remainingMs={23000}
+        durationMs={30000}
+        onCopy={() => Promise.resolve()}
+      />
+    </DesktopCard>
+  );
 }

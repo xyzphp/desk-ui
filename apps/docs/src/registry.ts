@@ -50,6 +50,7 @@ import docs44 from './pages/components/guide-tour?metadata';
 import docs45 from './pages/components/app-card?metadata';
 import docs46 from './pages/components/image-gallery?metadata';
 import docs47 from './pages/components/detail-layout?metadata';
+import expiryDocs from './pages/components/expiry?metadata';
 
 /** 组件分类。每个分类在文档桌面上是一个应用图标，点击打开一个窗口，窗口左侧列出该分类下的页面。 */
 export interface DocCategory {
@@ -358,6 +359,12 @@ export const pages: DocPage[] = [
   ),
   component('progress', 'foundation', 'sliders-horizontal', docs34.progressDoc!, () =>
     import('./pages/components/basic').then((module) => module.progressDoc),
+  ),
+  component('countdown-progress', 'foundation', 'sliders-horizontal', expiryDocs.countdownProgressDoc!, () =>
+    import('./pages/components/expiry').then((module) => module.countdownProgressDoc),
+  ),
+  component('expiring-value', 'foundation', 'copy', expiryDocs.expiringValueDoc!, () =>
+    import('./pages/components/expiry').then((module) => module.expiringValueDoc),
   ),
   component('skeleton', 'foundation', 'layers', docs34.skeletonDoc!, () =>
     import('./pages/components/basic').then((module) => module.skeletonDoc),

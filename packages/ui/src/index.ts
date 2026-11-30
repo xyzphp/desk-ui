@@ -1,4 +1,6 @@
 import './styles/index.css';
+export { CountdownProgress, type CountdownProgressProps } from './primitives/CountdownProgress';
+export { ExpiringValue, type ExpiringValueProps, type ExpiringValueLabels } from './primitives/ExpiringValue';
 export { MessageThread, type MessageThreadProps, type MessageThreadItem } from './domain/MessageThread';
 export {
   Chart,
@@ -127,7 +129,7 @@ export {
   type CodeBlockProps,
   type CodeBlockLabels,
 } from './primitives/Copy';
-export type { CopyHandler, CopyState } from './primitives/useCopyFeedback';
+export { useCopyFeedback, type CopyHandler, type CopyState } from './primitives/useCopyFeedback';
 export { AnchorPopover, type AnchorPopoverProps } from './foundation/AnchorPopover';
 export type { FloatingPlacement, FloatingPoint } from './foundation/floatingPosition';
 export type { DismissReason } from './foundation/useDismiss';

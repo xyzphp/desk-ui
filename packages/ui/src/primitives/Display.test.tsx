@@ -88,6 +88,20 @@ describe('基础展示组件', () => {
     expect(screen.queryByText('0%')).not.toBeInTheDocument();
   });
 
+  it('圆环保留范围、格式化与未知进度语义', () => {
+    const { container, rerender } = render(
+      <Progress label="剩余时间" shape="circle" value={5} max={30} valueText="剩余 5 秒" format={(value) => `${value}s`} />,
+    );
+    expect(screen.getByRole('progressbar', { name: '剩余时间' })).toHaveAttribute('aria-valuenow', '5');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '剩余 5 秒');
+    expect(screen.getByText('5s')).toBeInTheDocument();
+    expect(container.querySelector('.ds-progress-arc')).toHaveStyle({ '--ds-progress-percent': `${5 / 30 * 100}%` });
+    rerender(<Progress label="加载" shape="circle" />);
+    expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow');
+    expect(container.querySelector('.ds-progress-arc')).toHaveClass('is-indeterminate');
+    expect(screen.queryByText('5s')).not.toBeInTheDocument();
+  });
+
   it('骨架切换只隐藏内容，保留同一输入节点和草稿，不永久公告加载', () => {
     const { rerender } = render(<Skeleton loading={false}><input aria-label="草稿" defaultValue="初始" /></Skeleton>);
     const input = screen.getByRole('textbox');
