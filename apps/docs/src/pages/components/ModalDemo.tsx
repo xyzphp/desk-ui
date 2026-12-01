@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Field, Input, Modal, Notice, Select } from '@xyzos/desk-ui';
 
 export function ModalDemo() {
+  const formID = useId();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState('周末计划');
@@ -38,21 +39,28 @@ export function ModalDemo() {
             <Button onClick={() => setOpen(false)}>取消</Button>
             <Button
               variant="primary"
-              onClick={() => {
-                setSaved(name);
-                setOpen(false);
-              }}
+              type="submit"
+              form={formID}
             >
               保存
             </Button>
           </>
         }
       >
-        <Field label="名称">
-          <Input ref={field} value={name} onChange={(event) => setName(event.currentTarget.value)} />
-        </Field>
-        <Notice tone="info">示例只更新本页状态，关闭后再次打开保留草稿。</Notice>
-        <Button onClick={() => setBusy(true)}>演示忙碌状态（两秒）</Button>
+        <form
+          id={formID}
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSaved(name);
+            setOpen(false);
+          }}
+        >
+          <Field label="名称">
+            <Input ref={field} required value={name} onChange={(event) => setName(event.currentTarget.value)} />
+          </Field>
+          <Notice tone="info">示例只更新本页状态，关闭后再次打开保留草稿。</Notice>
+          <Button onClick={() => setBusy(true)}>演示忙碌状态（两秒）</Button>
+        </form>
       </Modal>
     </>
   );

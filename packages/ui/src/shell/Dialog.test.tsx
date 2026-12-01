@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, type FormEvent } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -38,6 +38,27 @@ describe('Modal', () => {
     fireEvent.click(screen.getByLabelText('关闭'));
     expect(cancel).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: '保存' })).toBeInTheDocument();
+  });
+  it('正文由普通容器滚动，底部按钮可提交正文表单并跟随忙碌状态禁用', async () => {
+    const submit = vi.fn((event: FormEvent) => event.preventDefault());
+    const content = (busy: boolean) => (
+      <Modal open title="长表单" busy={busy} footer={<button type="submit" form="modal-form">保存表单</button>}>
+        <form id="modal-form" onSubmit={submit}>
+          <label>内容<input required defaultValue="草稿" /></label>
+        </form>
+      </Modal>
+    );
+    const { rerender } = render(content(false));
+    const dialog = screen.getByRole('dialog', { name: '长表单' });
+    const body = dialog.querySelector('.ds-modal-content');
+    expect(body?.tagName).toBe('DIV');
+    expect(body).toHaveClass('ds-scrollable');
+    expect(body).not.toContainElement(screen.getByRole('button', { name: '保存表单' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: '保存表单' }));
+    expect(submit).toHaveBeenCalledOnce();
+    rerender(content(true));
+    expect(screen.getByLabelText('内容')).toBeDisabled();
+    expect(screen.getByRole('button', { name: '保存表单' })).toBeDisabled();
   });
   it('忙碌禁用原生内容和动作，阻止取消；解除后保留输入内容', () => {
     const cancel = vi.fn();

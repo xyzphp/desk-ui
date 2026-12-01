@@ -29,7 +29,8 @@
   .ds-modal-close:disabled { opacity: .5; cursor: default; }
   .ds-modal-description { flex-shrink: 0; margin: 0 20px 16px; color: var(--text-2); font-size: 13px; line-height: 1.6; }
   .ds-modal-content, .ds-modal-footer { min-width: 0; margin: 0; border: 0; padding: 0 20px 20px; font: inherit; }
-  .ds-modal-content { min-height: 0; overflow: auto; }
+  .ds-modal-content { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .ds-modal-fields { min-width: 0; margin: 0; border: 0; padding: 0; font: inherit; }
   .ds-modal-footer { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   .ds-dialog {
     width: 280px; max-width: 100%; max-height: 100%; overflow: auto; box-sizing: border-box;

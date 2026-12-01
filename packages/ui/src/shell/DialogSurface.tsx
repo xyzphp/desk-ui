@@ -181,9 +181,11 @@ export function DialogSurface({
               {description}
             </div>
           )}
-          <fieldset className="ds-modal-content" disabled={busy}>
-            {children}
-          </fieldset>
+          <div className="ds-modal-content ds-scrollable">
+            <fieldset className="ds-modal-fields" disabled={busy}>
+              {children}
+            </fieldset>
+          </div>
           {footer && (
             <fieldset className="ds-modal-footer" disabled={busy}>
               {footer}
