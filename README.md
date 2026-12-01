@@ -10,6 +10,8 @@ A React 19 + TypeScript component library for admin apps and browser desktops �
 
 **组件文档 / Docs：<https://xyzphp.github.io/desk-ui/>**
 
+文档站的桌面首次打开时使用动态水族馆。在控制中心可切换壁纸和主题。
+
 ## 特性
 
 - **152 个组件文档页，6 个分类**：基础、表单、反馈、布局、数据、桌面系统，每个组件都有可操作示例、属性表与无障碍说明；使用指南内置 LLMs 文档页，构建时自动生成 `llms.txt`、完整参考与逐组件 Markdown。

@@ -76,7 +76,7 @@ export const defaultPreferences: Preferences = {
   dockAutoHide: false,
   dockIconSize: 'medium',
   cardStyle: 'frosted',
-  wallpaper: 'sequoia',
+  wallpaper: 'aquarium',
   wallpaperMotion: true,
   customWallpaper: '',
   customWallpaperName: '',
