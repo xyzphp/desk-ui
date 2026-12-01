@@ -121,6 +121,10 @@
     font-weight: 650;
   }
 
+  .ds-markdown :is(th, td) code {
+    white-space: nowrap;
+  }
+
   .ds-markdown .markdown-task {
     list-style: none;
   }

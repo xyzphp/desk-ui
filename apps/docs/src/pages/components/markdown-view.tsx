@@ -6,10 +6,12 @@ export const markdownViewDoc: ComponentDoc = {
   name: { 'zh-CN': 'Markdown 渲染', 'en-US': 'Markdown view' },
   summary: {
     'zh-CN': '将原系统 Markdown 子集渲染为语义化 React 节点，不执行原始 HTML，也不会自动请求远程图片。',
-    'en-US': 'Renders the original Markdown subset as semantic React nodes without executing raw HTML or auto-requesting remote images.',
+    'en-US':
+      'Renders the original Markdown subset as semantic React nodes without executing raw HTML or auto-requesting remote images.',
   },
   usage: [
     '支持标题、段落、换行、强调、删除线、行内 / 围栏代码、引用、列表、任务项、表格和分隔线；原始 HTML 按普通文字显示。',
+    '表格中的行内代码保持单行，适合路径、字段名和命令；说明文字正常换行，表格过宽时在自身区域横向滚动。',
     '链接仅允许 HTTP、HTTPS、站内根路径和片段；危险或不受支持的链接只保留文字。链接使用新标签页并设置 noopener / noreferrer。',
     '外部 Markdown 图片不会自动加载，会成为普通链接。内嵌图片必须由宿主通过 media 显式映射到同源根路径；组件不解析账号、项目或文件 API，也不自行发请求。',
     'value 最多渲染前 80,000 个字符。editable 仅为顶层区块附加源码偏移，供宿主自己的选择工具定位；它不会让内容变为可编辑。',

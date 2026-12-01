@@ -14,6 +14,10 @@ const sample = `# 项目说明
 | 原始 HTML | 按文字显示 |
 | 外部图片 | 显示为链接 |
 
+| 路径 | 用途 |
+| --- | --- |
+| \`/api/workspaces/{workspaceId}/documents/{documentId}\` | 行内代码保持单行，较长的说明文字按单元格宽度换行。窄容器中可横向滚动表格查看完整路径。 |
+
 \`\`\`ts
 const title = '<script>按文字显示</script>';
 \`\`\`
