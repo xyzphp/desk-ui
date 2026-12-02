@@ -40,17 +40,19 @@ export type WallpaperMedia =
     };
 
 // Host media must use a same-origin path. Keep the fallback wallpaper for incomplete or external sources.
-const localPath = /^\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+(?:\?[\w=&.-]+)?$/;
+const localPath = /^\/[\w.-]+(?:\/[\w.-]+)*(?:\?(?:[\w=&.-]|%[0-9a-fA-F]{2})+)?$/;
+const isLocalMediaPath = (value: string) => localPath.test(value) &&
+  !value.split('?')[0]!.split('/').some((segment) => segment === '.' || segment === '..');
 export function validWallpaperMedia(media?: WallpaperMedia): media is WallpaperMedia {
   if (!media?.light || !media.dark) return false;
-  if (![media.light, media.dark].every((variant) => localPath.test(variant.poster))) return false;
+  if (![media.light, media.dark].every((variant) => isLocalMediaPath(variant.poster))) return false;
   if (media.effect === 'aquarium') {
     const aquarium = media.aquarium;
     if (!aquarium?.sprites || media.light.video !== undefined || media.dark.video !== undefined) return false;
     const species = aquariumSpecies.filter((species) => typeof aquarium.sprites[species] === 'string');
     const normalized = normalizeAquariumOptions(aquarium, species);
     return species.length > 0 && Object.entries(aquarium.sprites).every(([species, path]) =>
-      aquariumSpecies.includes(species as typeof aquariumSpecies[number]) && typeof path === 'string' && localPath.test(path)) &&
+      aquariumSpecies.includes(species as typeof aquariumSpecies[number]) && typeof path === 'string' && isLocalMediaPath(path)) &&
       Array.isArray(aquarium.fishSpecies) && aquarium.fishSpecies.length === normalized.fishSpecies.length &&
       aquarium.fishSpecies.every((species) => normalized.fishSpecies.includes(species)) &&
       aquarium.fishCount === normalized.fishCount && aquarium.bubbleSize === normalized.bubbleSize &&
@@ -58,12 +60,12 @@ export function validWallpaperMedia(media?: WallpaperMedia): media is WallpaperM
   }
   if (media.effect === 'rain') {
     return media.light.video === undefined && media.dark.video === undefined &&
-      (media.overlay === undefined || localPath.test(media.overlay)) &&
+      (media.overlay === undefined || isLocalMediaPath(media.overlay)) &&
       (media.rainEnabled === undefined || typeof media.rainEnabled === 'boolean') &&
       (media.rainDensity === undefined || ['sparse', 'normal', 'dense'].includes(media.rainDensity));
   }
   return media.effect === undefined && media.overlay === undefined && !!media.light.video && !!media.dark.video &&
-    [media.light.video, media.dark.video].every((video) => localPath.test(video));
+    [media.light.video, media.dark.video].every(isLocalMediaPath);
 }
 
 const themes = ['light', 'dark'] as const;

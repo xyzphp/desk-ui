@@ -10,6 +10,25 @@ const media = {
   dark: { video: '/media/night.mp4', poster: '/media/night.jpg' },
 };
 
+describe('wallpaper media routes', () => {
+  it('renders same-origin media handlers with encoded query parameters', () => {
+    const poster = '/media.files/serve?asset=scene%2Fday.jpg&v=1';
+    const { container } = render(<Wallpaper media={{
+      light: { poster, video: '/media/serve?asset=scene%2Fday.mp4&v=1' },
+      dark: { poster, video: '/media/serve?asset=scene%2Fnight.mp4&v=1' },
+    }} />);
+    expect(wallpaperOf(container)).toHaveClass('has-media');
+    expect(container.querySelector('img')).toHaveAttribute('src', poster);
+  });
+
+  it.each(['//example.com/media/day.jpg', '/media/../serve?asset=day.jpg', '/media/serve?asset=%2', '/media\\day.jpg'])(
+    'falls back for unsafe media route %s', (poster) => {
+      const { container } = render(<Wallpaper media={{ ...media, light: { ...media.light, poster } }} />);
+      expect(wallpaperOf(container)).not.toHaveClass('has-media');
+    },
+  );
+});
+
 describe('Desktop 动态壁纸', () => {
   it('keeps the aquarium canvas across background and option changes and removes it when media is cleared', async () => {
     const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
