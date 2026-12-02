@@ -480,6 +480,7 @@ export const wallpaperPickerDoc: ComponentDoc = {
     'Desktop 的 wallpaperUrl 可显示宿主提供的同源图片路径，wallpaper 指定预设回退。',
     'Desktop 的 wallpaperMotion 开启动态壁纸：渐变预设叠加变形光斑与摆动色带，图片壁纸缓慢推移；系统减弱动态效果时保持静止。',
     'aquarium（水族馆「深海秘境」：海底画作上的光柱与 Canvas 鱼群，18 条鱼逐帧摆尾、远小近大，两侧气泡上升）、forest（森林「晨雾秘境」：流动薄雾、瀑布水线、湖面波纹、摇曳与飘落的叶子）、grassland（草原「风的牧场」：随风摆动的草丛与草茎、吃草的牛羊、云带与山谷薄雾）、galaxy（星空「星海之境」：漂移的星云、行星光环、闪烁的星星、星尘与流星）是手绘画作上的 SVG / Canvas 动画，选中时才按需加载场景代码与画作；深色主题切到各自的夜景（森林另有月亮、星星与萤火虫）。未开启 wallpaperMotion 或系统减弱动态效果时画面完整但静止。开启动态后，水族馆的鱼躲开指针，点击空白处惊散鱼群并冒出气泡；森林随指针轻微视差、散出光点，划过湖面泛起涟漪，点击空白处迸出一簇光点（按钮、链接、输入框、窗口、菜单栏、Dock、图标与 data-desktop-interactive 区域除外）。',
+    '传入 Desktop.wallpaperMedia 或 Wallpaper.media 可播放宿主提供的同源视频。light、dark 分别包含 video、poster 路径，按最近的 data-theme 切换。关闭动态、系统要求减少动态效果或标签页隐藏时显示封面，视频读取失败也保留封面。',
     'Wallpaper 是 Desktop 内部的壁纸层，也可单独铺在登录页等全屏背景里；指针交互只在 .ds-desktop 或带 data-wallpaper-scope 的祖先内生效。isSceneWallpaper / isDynamicWallpaper 判断壁纸类型，宿主可在选中动态壁纸时一并开启 wallpaperMotion。',
   ],
   demos: [
@@ -500,6 +501,12 @@ export const wallpaperPickerDoc: ComponentDoc = {
   ],
   api: [
     {
+      component: 'Desktop / Wallpaper',
+      props: [
+        { name: 'wallpaperMedia / media', type: 'WallpaperMedia', description: 'light、dark 各含同源 video 和 poster 路径。视频不可播放时保留封面。' },
+      ],
+    },
+    {
       component: 'WallpaperPicker',
       props: [
         { name: 'value', type: 'WallpaperName', description: '当前预设名称。缺省时所有预设均为未选中。' },
@@ -507,13 +514,13 @@ export const wallpaperPickerDoc: ComponentDoc = {
         { name: 'onChange', type: '(value: WallpaperName) => void', description: '必填，选择变化回调。' },
         {
           name: 'custom',
-          type: '{ url?: string; onClick: () => void }',
-          description: '添加第五个等高图块。url 为同源根路径，onClick 由宿主处理。',
+          type: '{ url?: string; selected?: boolean; onClick: () => void }',
+          description: '保留已上传图片的缩略图。selected=false 可在预览其他来源时取消选中，点击由宿主处理。',
         },
       ],
     },
   ],
-  a11y: ['缩略图按钮提供壁纸的中文名称，以 aria-pressed 表达选中。'],
+  a11y: ['缩略图按钮使用本地化名称和 aria-pressed。视频壁纸静音装饰性播放，遵循系统减少动态效果偏好。'],
 };
 
 export const calendarDoc: ComponentDoc = {

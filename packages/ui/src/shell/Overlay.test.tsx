@@ -206,6 +206,9 @@ describe('WallpaperPicker', () => {
     expect(picker.getByRole('button', { name: '使用自定义壁纸', pressed: true })).toBeDisabled();
     expect(picker.getByRole('button', { name: '红杉', pressed: false })).toBeDisabled();
     expect(picker.getAllByRole('button', { pressed: true })).toHaveLength(1);
+    rerender(<WallpaperPicker onChange={onChange} custom={{ url: '/wallpaper.jpg', selected: false, onClick: open }} />);
+    expect(picker.getByRole('button', { name: '使用自定义壁纸', pressed: false })).toBeEnabled();
+    expect(picker.queryAllByRole('button', { pressed: true })).toHaveLength(0);
   });
 });
 

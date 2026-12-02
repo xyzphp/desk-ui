@@ -6,6 +6,20 @@ import { onWallpaperBlank } from './wallpapers/pointerScope';
 const wallpaperOf = (container: HTMLElement) => container.querySelector('.ds-wallpaper')!;
 
 describe('Desktop 动态壁纸', () => {
+  it('plays only local media, follows theme, and releases video when motion is disabled', () => {
+    const media = {
+      light: { video: '/media/day.mp4', poster: '/media/day.jpg' },
+      dark: { video: '/media/night.mp4', poster: '/media/night.jpg' },
+    };
+    const { container, rerender } = render(<div data-theme="dark"><Desktop wallpaperMedia={media} wallpaperMotion /></div>);
+    expect(container.querySelector('video')).toHaveAttribute('src', '/media/night.mp4');
+    rerender(<Desktop wallpaperMedia={media} />);
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('img')).toHaveAttribute('src', '/media/day.jpg');
+    rerender(<Desktop wallpaperMedia={{ ...media, light: { ...media.light, video: '//other.example.com/x.mp4' } }} wallpaperMotion />);
+    expect(container.querySelector('.ds-wallpaper-media')).toBeNull();
+  });
+
   it('渐变预设只在开启动态时渲染流动层（三团光斑与两条色带）', () => {
     const { container, rerender } = render(<Desktop wallpaper="aurora" />);
     expect(wallpaperOf(container)).not.toHaveClass('is-animated');

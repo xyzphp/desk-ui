@@ -125,13 +125,14 @@ export interface WallpaperPickerProps {
   value?: WallpaperName;
   disabled?: boolean;
   onChange: (value: WallpaperName) => void;
-  custom?: { url?: string; onClick: () => void };
+  custom?: { url?: string; selected?: boolean; onClick: () => void };
 }
 
 /** 壁纸缩略图选择。 */
 export function WallpaperPicker({ value, disabled, onChange, custom }: WallpaperPickerProps) {
   const labels = useLabels('wallpaperPicker');
   const image = wallpaperImage(custom?.url);
+  const customSelected = !!image && custom?.selected !== false;
   return (
     <div
       className={cx('ds-wallpaper-picker', custom && 'ds-wallpaper-picker--settings')}
@@ -145,7 +146,7 @@ export function WallpaperPicker({ value, disabled, onChange, custom }: Wallpaper
           className={`ds-wp-${name}`}
           aria-label={labels[name]}
           title={labels[name]}
-          aria-pressed={!image && name === value}
+          aria-pressed={!customSelected && name === value}
           disabled={disabled}
           onClick={() => onChange(name)}
         />
@@ -154,7 +155,7 @@ export function WallpaperPicker({ value, disabled, onChange, custom }: Wallpaper
         <button
           type="button"
           className="ds-wallpaper-custom"
-          aria-pressed={!!image}
+          aria-pressed={customSelected}
           aria-label={image ? labels.useCustom : labels.addCustom}
           disabled={disabled}
           onClick={custom.onClick}
@@ -164,7 +165,7 @@ export function WallpaperPicker({ value, disabled, onChange, custom }: Wallpaper
               : undefined
           }
         >
-          <Icon name={image ? 'check' : 'plus'} />
+          <Icon name={customSelected ? 'check' : image ? 'image' : 'plus'} />
           <span>{labels.custom}</span>
         </button>
       )}

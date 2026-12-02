@@ -1,5 +1,6 @@
 import { createContext, useContext, type ComponentProps } from 'react';
 import { cx } from '../foundation/cx';
+import { MediaWallpaper, validWallpaperMedia, type WallpaperMedia } from './MediaWallpaper';
 import { WallpaperFlow } from './WallpaperScene';
 import { sceneWallpaperNames, type SceneWallpaperName } from './wallpapers/names';
 import { SceneWallpaper } from './wallpapers/SceneWallpaper';
@@ -7,7 +8,7 @@ import { SceneWallpaper } from './wallpapers/SceneWallpaper';
 export type DockStyle = 'macos' | 'windows';
 export type WindowPlatform = 'macos' | 'windows';
 export type DesktopCardStyle = 'frosted' | 'liquid';
-export type { SceneWallpaperName };
+export type { SceneWallpaperName, WallpaperMedia };
 export type WallpaperName = 'sequoia' | 'sonoma' | 'aurora' | 'dusk' | SceneWallpaperName;
 
 /**
@@ -61,6 +62,8 @@ export interface DesktopProps extends ComponentProps<'div'> {
   wallpaper?: WallpaperName;
   /** 同源图片路径，或本地安全光栅图片 Data URL / Blob URL，预设壁纸作为回退。 */
   wallpaperUrl?: string;
+  /** A theme-aware video and poster pair provided by the host. */
+  wallpaperMedia?: WallpaperMedia;
   /**
    * 动态壁纸：渐变预设叠加变形光斑与摆动色带，图片壁纸缓慢推移；水族馆、森林、草原、星空是手绘画作上的动画层
    * （摆尾的鱼群与气泡、雾、水波、草浪、牛羊、星星与流星）。水族馆的鱼躲开指针，点击桌面空白处惊散鱼群、冒出气泡；
@@ -81,6 +84,7 @@ export function Desktop({
   cardStyle = 'frosted',
   wallpaper = 'sequoia',
   wallpaperUrl,
+  wallpaperMedia,
   wallpaperMotion,
   className,
   children,
@@ -97,7 +101,7 @@ export function Desktop({
         data-card-style={cardStyle}
         {...rest}
       >
-        <Wallpaper name={wallpaper} url={wallpaperUrl} motion={wallpaperMotion} />
+        <Wallpaper name={wallpaper} url={wallpaperUrl} media={wallpaperMedia} motion={wallpaperMotion} />
         {children}
       </div>
     </DesktopContext.Provider>
@@ -108,6 +112,7 @@ export interface WallpaperProps extends Omit<ComponentProps<'div'>, 'children'> 
   name?: WallpaperName;
   /** 同源图片路径，或本地安全光栅图片 Data URL / Blob URL；有图片时显示图片，预设壁纸作为回退。 */
   url?: string;
+  media?: WallpaperMedia;
   /** 同 Desktop 的 wallpaperMotion。 */
   motion?: boolean;
 }
@@ -116,16 +121,18 @@ export interface WallpaperProps extends Omit<ComponentProps<'div'>, 'children'> 
  * 壁纸层：预设渐变、画作场景或宿主图片。Desktop 内部使用，也可单独铺在登录页等全屏背景里；
  * 指针交互只在 .ds-desktop 或带 data-wallpaper-scope 的祖先范围内生效。
  */
-export function Wallpaper({ name = 'sequoia', url, motion, className, style, ...rest }: WallpaperProps) {
+export function Wallpaper({ name = 'sequoia', url, media, motion, className, style, ...rest }: WallpaperProps) {
   const image = wallpaperImage(url);
+  const video = !image && validWallpaperMedia(media) ? media : undefined;
   return (
     <div
-      className={cx('ds-wallpaper', `ds-wp-${name}`, motion && 'is-animated', image && 'has-image', className)}
+      className={cx('ds-wallpaper', `ds-wp-${name}`, motion && !video && 'is-animated', image && 'has-image', video && 'has-media', className)}
       style={image ? { ...style, backgroundImage: image } : style}
       {...rest}
     >
-      {!image && isSceneWallpaper(name) && <SceneWallpaper name={name} animated={!!motion} />}
-      {!image && !isDynamicWallpaper(name) && motion && <WallpaperFlow />}
+      {video && <MediaWallpaper media={video} motion={!!motion} />}
+      {!video && !image && isSceneWallpaper(name) && <SceneWallpaper name={name} animated={!!motion} />}
+      {!video && !image && !isDynamicWallpaper(name) && motion && <WallpaperFlow />}
     </div>
   );
 }

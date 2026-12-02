@@ -380,6 +380,7 @@ export {
   type DesktopCardStyle,
   type WallpaperName,
   type WallpaperProps,
+  type WallpaperMedia,
   type SceneWallpaperName,
 } from './shell/Desktop';
 export {
