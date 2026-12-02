@@ -1,6 +1,7 @@
 import { createContext, useContext, useId, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../foundation/cx';
 import { isRenderable } from '../foundation/renderable';
+import { Tabs, type TabsProps } from './Data';
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 const HeadingLevelContext = createContext<HeadingLevel>(2);
@@ -17,13 +18,15 @@ export interface DetailLayoutProps extends Omit<ComponentProps<'article'>, 'titl
   actions?: ReactNode;
   /** 右侧信息栏，通常是若干 Panel；窄容器下排到正文之后。 */
   aside?: ReactNode;
+  /** 详情页签；每页正文与信息栏在页签下方对齐，children 用于页签前的状态提示。 */
+  tabs?: TabsProps;
   /** 标题级别；DetailSection 自动使用下一级。 */
   headingLevel?: 1 | 2 | 3;
 }
 
 /** 详情页布局：图形、标题、说明、标签与主操作组成头部，下方正文与信息栏两栏排布。 */
 export function DetailLayout({
-  title, description, media, meta, actions, aside, headingLevel = 2, className, children, ...rest
+  title, description, media, meta, actions, aside, tabs, headingLevel = 2, className, children, ...rest
 }: DetailLayoutProps) {
   const titleId = useId();
   const Heading = `h${headingLevel}` as const;
@@ -39,12 +42,30 @@ export function DetailLayout({
         {isRenderable(actions) && <div className="ds-detail-actions">{actions}</div>}
       </header>
       <HeadingLevelContext.Provider value={(headingLevel + 1) as HeadingLevel}>
-        <div className={cx('ds-detail-body', isRenderable(aside) && 'has-aside')}>
-          <div className="ds-detail-main">{children}</div>
-          {isRenderable(aside) && <div className="ds-detail-aside">{aside}</div>}
-        </div>
+        {tabs ? (
+          <>
+            {children}
+            <Tabs
+              {...tabs}
+              items={tabs.items.map((item) => ({
+                ...item,
+                content: <DetailBody aside={aside}>{item.content}</DetailBody>,
+              }))}
+            />
+          </>
+        ) : <DetailBody aside={aside}>{children}</DetailBody>}
       </HeadingLevelContext.Provider>
     </article>
+  );
+}
+
+function DetailBody({ aside, children }: { aside?: ReactNode; children?: ReactNode }) {
+  const hasAside = isRenderable(aside);
+  return (
+    <div className={cx('ds-detail-body', hasAside && 'has-aside')}>
+      <div className="ds-detail-main">{children}</div>
+      {hasAside && <div className="ds-detail-aside">{aside}</div>}
+    </div>
   );
 }
 

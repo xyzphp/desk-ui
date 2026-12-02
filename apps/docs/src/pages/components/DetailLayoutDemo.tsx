@@ -21,6 +21,26 @@ export function DetailLayoutDemo() {
       actions={installed
         ? <Tag tone="success">已安装</Tag>
         : <Button variant="primary" icon="download" onClick={() => setInstalled(true)}>安装</Button>}
+      tabs={{
+        'aria-label': '详情分区',
+        items: [
+          { value: 'overview', label: '介绍', content: <Panel>
+            <DetailSection title="介绍">
+              <p>选择要关注的城市，卡片按顺序显示各地时间与日期差。</p>
+            </DetailSection>
+            <DetailSection title="截图">
+              <ImageGallery label="世界时钟截图" items={[
+                { src: lake, alt: '卡片的浅色外观' }, { src: coast, alt: '卡片的深色外观' },
+              ]} />
+            </DetailSection>
+          </Panel> },
+          { value: 'versions', label: '版本', content: <Panel>
+            <DetailSection title="版本">
+              <Timeline label="版本记录" items={versions} />
+            </DetailSection>
+          </Panel> },
+        ],
+      }}
       aside={<>
         <Panel title="权限">
           <span>只读取本地时间，不访问外部服务。</span>
@@ -35,15 +55,6 @@ export function DetailLayoutDemo() {
       </>}
     >
       {installed && <Notice tone="success">已安装，可以在桌面添加卡片。</Notice>}
-      <DetailSection title="介绍">
-        <p>选择要关注的城市，卡片按顺序显示各地时间与日期差。</p>
-      </DetailSection>
-      <DetailSection title="截图">
-        <ImageGallery label="世界时钟截图" items={[{ src: lake, alt: '卡片的浅色外观' }, { src: coast, alt: '卡片的深色外观' }]} />
-      </DetailSection>
-      <DetailSection title="版本">
-        <Timeline label="版本记录" items={versions} />
-      </DetailSection>
     </DetailLayout>
   );
 }
