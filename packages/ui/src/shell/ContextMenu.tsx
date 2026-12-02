@@ -14,7 +14,7 @@ import { AnchorPopover, type AnchorPopoverProps } from '../foundation/AnchorPopo
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
 import { menuItemsIn, useMenuKeyboard } from '../foundation/useMenuKeyboard';
-import type { WallpaperName } from './Desktop';
+import { wallpaperPosterStyle, type WallpaperName, type WallpaperPoster } from './Desktop';
 
 interface ContextMenuLevel {
   expandedId: string | null;
@@ -129,8 +129,8 @@ export interface ContextMenuItemProps extends Omit<ComponentProps<'button'>, 'ro
   checkRole?: 'checkbox' | 'radio';
   shortcut?: string;
   textValue?: string;
-  /** 桌面背景菜单中的预设缩略图，与文字同列。 */
-  wallpaper?: WallpaperName;
+  /** 桌面背景菜单中的预设或随主题切换的宿主缩略图。 */
+  wallpaper?: WallpaperName | WallpaperPoster;
 }
 
 export function ContextMenuItem({
@@ -145,6 +145,7 @@ export function ContextMenuItem({
   type = 'button',
   ...rest
 }: ContextMenuItemProps) {
+  const preset = typeof wallpaper === 'string';
   return (
     <button
       type={type}
@@ -157,7 +158,13 @@ export function ContextMenuItem({
     >
       {icon && <Icon name={icon} />}
       <span className="ds-context-label">
-        {wallpaper && <span className={cx('ds-context-wallpaper', `ds-wp-${wallpaper}`)} aria-hidden="true" />}
+        {wallpaper && (
+          <span
+            className={cx('ds-context-wallpaper', preset ? `ds-wp-${wallpaper}` : 'ds-wallpaper-poster')}
+            aria-hidden="true"
+            style={preset ? undefined : wallpaperPosterStyle(wallpaper)}
+          />
+        )}
         {children}
       </span>
       {checked !== undefined && (

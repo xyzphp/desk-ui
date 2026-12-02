@@ -1,16 +1,38 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { Desktop, isDynamicWallpaper, isSceneWallpaper, Wallpaper, wallpaperImage, wallpapers } from './Desktop';
 import { onWallpaperBlank } from './wallpapers/pointerScope';
+import type { RainDensity, WallpaperMedia } from './MediaWallpaper';
 
 const wallpaperOf = (container: HTMLElement) => container.querySelector('.ds-wallpaper')!;
+const media = {
+  light: { video: '/media/day.mp4', poster: '/media/day.jpg' },
+  dark: { video: '/media/night.mp4', poster: '/media/night.jpg' },
+};
 
 describe('Desktop 动态壁纸', () => {
+  it('keeps the aquarium canvas across background and option changes and removes it when media is cleared', async () => {
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    try {
+      const aquarium: WallpaperMedia = {
+        effect: 'aquarium', light: { poster: '/media/day.jpg' }, dark: { poster: '/media/night.jpg' },
+        aquarium: { fishSpecies: ['clownfish'], fishCount: 18, bubbleSize: 100, bubbleDensity: 55,
+          sprites: { clownfish: '/media/fish.webp' } },
+      };
+      const { container, rerender } = render(<Desktop wallpaperMedia={aquarium} wallpaperMotion />);
+      await waitFor(() => expect(container.querySelector('.ds-aq-canvas')).not.toBeNull());
+      const canvas = container.querySelector('.ds-aq-canvas');
+      rerender(<Desktop wallpaperMedia={{ ...aquarium, light: { poster: '/media/lagoon.jpg' },
+        aquarium: { ...aquarium.aquarium, bubbleDensity: 0 } }} wallpaperMotion />);
+      expect(container.querySelector('.ds-aq-canvas')).toBe(canvas);
+      expect(container.querySelector('.ds-aq-backdrop')).toBeNull();
+      rerender(<Desktop />);
+      expect(container.querySelector('.ds-aq-canvas')).toBeNull();
+    } finally {
+      context.mockRestore();
+    }
+  });
   it('plays only local media, follows theme, and releases video when motion is disabled', () => {
-    const media = {
-      light: { video: '/media/day.mp4', poster: '/media/day.jpg' },
-      dark: { video: '/media/night.mp4', poster: '/media/night.jpg' },
-    };
     const { container, rerender } = render(<div data-theme="dark"><Desktop wallpaperMedia={media} wallpaperMotion /></div>);
     expect(container.querySelector('video')).toHaveAttribute('src', '/media/night.mp4');
     rerender(<Desktop wallpaperMedia={media} />);
@@ -18,6 +40,161 @@ describe('Desktop 动态壁纸', () => {
     expect(container.querySelector('img')).toHaveAttribute('src', '/media/day.jpg');
     rerender(<Desktop wallpaperMedia={{ ...media, light: { ...media.light, video: '//other.example.com/x.mp4' } }} wallpaperMotion />);
     expect(container.querySelector('.ds-wallpaper-media')).toBeNull();
+  });
+
+  it('keeps the outgoing video until the new poster is ready and releases it after the fade', async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <div data-theme="light">
+          <Desktop wallpaperMedia={media} wallpaperMotion />
+        </div>,
+      );
+      const theme = container.firstElementChild as HTMLElement;
+      const layer = container.querySelector('.ds-wallpaper-media')!;
+      const day = layer.querySelector('[data-theme-variant="light"]')!;
+      const night = layer.querySelector('[data-theme-variant="dark"]')!;
+      fireEvent.load(day.querySelector('img')!);
+      const dayVideo = day.querySelector('video')!;
+      fireEvent.playing(dayVideo);
+
+      await act(async () => {
+        theme.dataset.theme = 'dark';
+      });
+      expect(layer).not.toHaveAttribute('data-night');
+      expect(day.querySelector('video')).toBe(dayVideo);
+      expect(night.querySelector('video')).toBeNull();
+
+      fireEvent.load(night.querySelector('img')!);
+      expect(layer).toHaveAttribute('data-night');
+      expect(layer).toHaveAttribute('data-fading');
+      const nightVideo = night.querySelector('video')!;
+      expect(nightVideo).toBeInTheDocument();
+      expect(nightVideo).not.toHaveAttribute('data-playing');
+      fireEvent.playing(nightVideo);
+      expect(nightVideo).toHaveAttribute('data-playing');
+
+      await act(async () => {
+        theme.dataset.theme = 'light';
+      });
+      expect(layer).not.toHaveAttribute('data-night');
+      expect(layer).toHaveAttribute('data-fading');
+      expect(day.querySelector('video')).toBe(dayVideo);
+      expect(night.querySelector('video')).toBe(nightVideo);
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(layer).not.toHaveAttribute('data-fading');
+      expect(day.querySelector('video')).toBe(dayVideo);
+      expect(night.querySelector('video')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('switches loaded posters immediately with reduced motion enabled', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    try {
+      const { container } = render(
+        <div data-theme="light">
+          <Desktop wallpaperMedia={media} wallpaperMotion />
+        </div>,
+      );
+      const theme = container.firstElementChild as HTMLElement;
+      const layer = container.querySelector('.ds-wallpaper-media')!;
+      for (const poster of layer.querySelectorAll('img')) fireEvent.load(poster);
+      await act(async () => {
+        theme.dataset.theme = 'dark';
+      });
+      expect(layer).toHaveAttribute('data-night');
+      expect(layer).not.toHaveAttribute('data-fading');
+      expect(layer.querySelector('video')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps one rain layer across the light and dark stills and removes it when paused', async () => {
+    const rain = { effect: 'rain' as const, light: { poster: '/media/day.jpg' }, dark: { poster: '/media/day.jpg' }, nightTint: true };
+    const stage = (motion: boolean) => (
+      <div data-theme="light"><Desktop wallpaperMedia={rain} wallpaperMotion={motion} /></div>
+    );
+    const { container, rerender } = render(stage(true));
+    const overlay = container.querySelector('.ds-wallpaper-rain');
+    expect(overlay).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('video')).toBeNull();
+    const layer = container.querySelector('.ds-wallpaper-media')!;
+    const night = layer.querySelector('[data-theme-variant="dark"]')!;
+    expect(night).toHaveAttribute('data-night-tint', 'true');
+    for (const poster of layer.querySelectorAll('img')) fireEvent.load(poster);
+    await act(async () => {
+      (container.firstElementChild as HTMLElement).dataset.theme = 'dark';
+    });
+    expect(layer).toHaveAttribute('data-fading');
+    expect(layer.querySelector('.ds-wallpaper-rain')).toBe(overlay);
+    rerender(stage(false));
+    expect(layer.querySelector('.ds-wallpaper-rain')).toBeNull();
+    expect(night.querySelector('img')).toHaveAttribute('src', '/media/day.jpg');
+  });
+
+  it('keeps the same glass loop playing when posters change and stops it when motion is disabled', () => {
+    const stage = (poster: string, wallpaperMotion = true) => (
+      <Desktop
+        wallpaperMedia={{ effect: 'rain', light: { poster }, dark: { poster }, overlay: '/media/glass.mp4' }}
+        wallpaperMotion={wallpaperMotion}
+      />
+    );
+    const { container, rerender } = render(stage('/media/river.jpg'));
+    const loop = container.querySelector<HTMLVideoElement>('.ds-wallpaper-glass-loop')!;
+    expect(loop).toHaveAttribute('src', '/media/glass.mp4');
+    fireEvent.playing(loop);
+    rerender(stage('/media/upload.jpg'));
+    expect(container.querySelector('img')).toHaveAttribute('src', '/media/upload.jpg');
+    expect(container.querySelector('.ds-wallpaper-glass-loop')).toBe(loop);
+    expect(loop).toHaveAttribute('data-playing');
+    expect(container.querySelector('.ds-wallpaper-rain')).toBeNull();
+    rerender(stage('/media/upload.jpg', false));
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('img')).toHaveAttribute('src', '/media/upload.jpg');
+  });
+
+  it('changes the number of droplets and independently disables rain while retaining theme posters', () => {
+    const stage = (rainDensity: RainDensity, rainEnabled = true) => (
+      <Desktop
+        wallpaperMedia={{
+          effect: 'rain', light: { poster: '/media/day.jpg' }, dark: { poster: '/media/night.jpg' },
+          rainDensity, rainEnabled,
+        }}
+        wallpaperMotion
+      />
+    );
+    const { container, rerender } = render(stage('sparse'));
+    expect(container.querySelectorAll('.ds-wallpaper-rain > i')).toHaveLength(20);
+    rerender(stage('normal'));
+    expect(container.querySelectorAll('.ds-wallpaper-rain > i')).toHaveLength(44);
+    rerender(stage('dense'));
+    expect(container.querySelectorAll('.ds-wallpaper-rain > i')).toHaveLength(72);
+    rerender(stage('dense', false));
+    expect(container.querySelector('.ds-wallpaper-rain')).toBeNull();
+    expect(container.querySelectorAll('.ds-wallpaper-media img')).toHaveLength(2);
+    rerender(stage('dense'));
+    expect(container.querySelectorAll('.ds-wallpaper-rain > i')).toHaveLength(72);
+  });
+
+  it('releases the shared foreground video when the app rain switch is off', () => {
+    const rain = {
+      effect: 'rain' as const, light: { poster: '/media/day.jpg' }, dark: { poster: '/media/night.jpg' },
+      overlay: '/media/glass.mp4',
+    };
+    const { container, rerender } = render(<Desktop wallpaperMedia={rain} wallpaperMotion />);
+    expect(container.querySelector('video')).not.toBeNull();
+    rerender(<Desktop wallpaperMedia={{ ...rain, rainEnabled: false }} wallpaperMotion />);
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('.ds-wallpaper-rain')).toBeNull();
+    expect(container.querySelectorAll('.ds-wallpaper-media img')).toHaveLength(2);
+    rerender(<Desktop wallpaperMedia={rain} wallpaperMotion />);
+    expect(container.querySelector('video')).toHaveAttribute('src', '/media/glass.mp4');
   });
 
   it('渐变预设只在开启动态时渲染流动层（三团光斑与两条色带）', () => {

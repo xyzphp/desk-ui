@@ -1,19 +1,111 @@
-import { useState, type CSSProperties } from 'react';
-import { AppLayout, AppMain, Button, Inline, NavItem, NavSidebar, SegmentedControl, Select, SettingsRow, Stack, ThemePicker, WallpaperPicker } from '@xyzos/desk-ui';
-import type { ThemeChoice, WallpaperName } from '@xyzos/desk-ui';
+import { useId, useState, type CSSProperties } from 'react';
+import {
+  AppLayout, AppMain, Button, Desktop, Inline, NavItem, NavSidebar, SegmentedControl, Select, SettingsRow, Stack, Switch, ThemePicker, WallpaperPicker,
+} from '@xyzos/desk-ui';
+import type { RainDensity, ThemeChoice, WallpaperName, WallpaperPickerOption } from '@xyzos/desk-ui';
 
 const sample = new URL('../../assets/preview-lake.svg?no-inline', import.meta.url).pathname;
+const coast = new URL('../../assets/preview-coast.svg?no-inline', import.meta.url).pathname;
+const additionalWallpapers: WallpaperPickerOption[] = [{ id: 'coast', label: '海岸', poster: { light: coast } }];
 
 export function WallpaperSettingsDemo() {
   const [wallpaper, setWallpaper] = useState<WallpaperName>('sequoia');
   const [custom, setCustom] = useState(false);
-  return <SettingsRow label="桌面壁纸" layout="stacked" actions={<>
-    <Button icon="image-plus" onClick={() => setCustom(true)}>使用示例图片</Button>
-    {custom && <Button icon="rotate-ccw" onClick={() => { setCustom(false); setWallpaper('sequoia'); }}>恢复预设</Button>}
-  </>}>
-    <WallpaperPicker value={wallpaper} onChange={(value) => { setCustom(false); setWallpaper(value); }}
-      custom={{ url: custom ? sample : undefined, onClick: () => setCustom(true) }} />
-  </SettingsRow>;
+  const [additional, setAdditional] = useState<string>();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [scene, setScene] = useState('coast');
+  const settingsId = useId();
+
+  function selectPreset(value: WallpaperName) {
+    setCustom(false);
+    setAdditional(undefined);
+    setWallpaper(value);
+  }
+
+  function selectImage() {
+    setCustom(true);
+    setAdditional(undefined);
+  }
+
+  return (
+    <SettingsRow
+      label="桌面壁纸"
+      layout="stacked"
+      actions={
+        <>
+          <Button icon="image-plus" onClick={selectImage}>
+            使用示例图片
+          </Button>
+          {custom && (
+            <Button icon="rotate-ccw" onClick={() => selectPreset('sequoia')}>
+              恢复预设
+            </Button>
+          )}
+        </>
+      }
+    >
+      <WallpaperPicker
+        value={wallpaper}
+        onChange={selectPreset}
+        additional={{
+          options: additionalWallpapers.map((option) => ({ ...option,
+            poster: scene === 'lake' ? { light: sample } : option.poster,
+            settings: { onClick: () => setSettingsOpen((open) => !open), expanded: settingsOpen,
+              controls: settingsOpen ? settingsId : undefined },
+          })),
+          value: additional,
+          onChange: setAdditional,
+        }}
+        custom={{ url: custom ? sample : undefined, onClick: selectImage }}
+      />
+      {settingsOpen && (
+        <SettingsRow id={settingsId} label="海岸设置">
+          <SegmentedControl aria-label="背景场景" value={scene} onChange={setScene}
+            options={[{ value: 'coast', label: '海岸' }, { value: 'lake', label: '湖景' }]} />
+        </SettingsRow>
+      )}
+    </SettingsRow>
+  );
+}
+
+export function RainWallpaperDemo() {
+  const options = [
+    { id: 'lake', label: '湖景', poster: { light: sample, nightTint: true } },
+    { id: 'coast', label: '海岸', poster: { light: coast, nightTint: true } },
+  ];
+  const [selected, setSelected] = useState('lake');
+  const [theme, setTheme] = useState<ThemeChoice>('light');
+  const [rainEnabled, setRainEnabled] = useState(true);
+  const [rainDensity, setRainDensity] = useState<RainDensity>('normal');
+  const poster = options.find(({ id }) => id === selected)!.poster.light;
+  return (
+    <Stack gap="sm" data-theme={theme === 'dark' ? 'dark' : 'light'}>
+      <Desktop
+        wallpaperMedia={{ effect: 'rain', light: { poster }, dark: { poster }, nightTint: true, rainEnabled, rainDensity }}
+        wallpaperMotion
+        style={{ height: 180 }}
+      />
+      <ThemePicker variant="settings" value={theme} onChange={setTheme} />
+      <SettingsRow label="动态水滴">
+        <Switch aria-label="动态水滴" checked={rainEnabled} onCheckedChange={setRainEnabled} />
+      </SettingsRow>
+      <SettingsRow label="水滴密度">
+        <SegmentedControl
+          variant="settings"
+          aria-label="水滴密度"
+          value={rainDensity}
+          onChange={setRainDensity}
+          disabled={!rainEnabled}
+          options={[
+            { value: 'sparse', label: '稀疏' },
+            { value: 'normal', label: '标准' },
+            { value: 'dense', label: '密集' },
+          ]}
+        />
+      </SettingsRow>
+      <WallpaperPicker showPresets={false} additional={{ options, value: selected, onChange: setSelected }} />
+    </Stack>
+  );
 }
 
 export function SettingsRowDemo() {

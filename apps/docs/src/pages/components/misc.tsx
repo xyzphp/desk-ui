@@ -22,10 +22,12 @@ import {
   type WallpaperName,
 } from '@xyzos/desk-ui';
 import type { ComponentDoc } from '../../blocks/types';
-import { SettingsRowDemo, WallpaperSettingsDemo } from './SettingsRowDemo';
+import { RainWallpaperDemo, SettingsRowDemo, WallpaperSettingsDemo } from './SettingsRowDemo';
 import settingsSource from './SettingsRowDemo.tsx?raw';
 import { LockSettingsDemo } from './LockSettingsDemo';
 import lockSettingsSource from './LockSettingsDemo.tsx?raw';
+import { AquariumWallpaperDemo } from './AquariumWallpaperDemo';
+import aquariumSource from './AquariumWallpaperDemo.tsx?raw';
 
 const accents = [
   { value: '#0a84ff', label: '蓝色' },
@@ -471,16 +473,27 @@ const accents = [
 export const wallpaperPickerDoc: ComponentDoc = {
   name: { 'zh-CN': '壁纸选择器', 'en-US': 'Wallpaper picker' },
   summary: {
-    'zh-CN': '使用已有壁纸预设的缩略图选择，标记当前值并回调选择结果。',
-    'en-US': 'Thumbnail picker over existing wallpaper presets, marking the current value and reporting selection.',
+    'zh-CN': '在同一缩略图网格选择内置预设、上传图片或宿主提供的壁纸。',
+    'en-US': 'Choose built-in presets, uploaded images, and host-provided wallpapers in one thumbnail grid.',
   },
   usage: [
-    'value 使用 WallpaperName，onChange 交给宿主更新壁纸。custom.url 生效时只选中自定义图块。',
+    'value 使用 WallpaperName，onChange 交给宿主更新预设。有效的 additional.value 优先选中附加壁纸，然后依次使用上传图片与预设。',
+    'additional.options 提供 id、名称和封面。封面支持同源路径与本地图片地址，有独立 dark 封面时随主题淡化切换。',
+    '内置预设和附加壁纸共用名称、尺寸、圆角与选中边框。每项可提供 settings，齿轮作为独立按钮调用宿主设置入口。',
+    'showPresets={false} 可单独展示宿主场景，封面可设置 nightTint，以同一构图渲染深色预览。',
+    'presets 可限制内置预设列表。缺省时保留完整列表，宿主可以将部分场景交由扩展包提供。',
     '独立桌面的控制中心与系统设置共用此选择器，上传、保存和恢复预设由宿主调用既有接口。',
     'Desktop 的 wallpaperUrl 可显示宿主提供的同源图片路径，wallpaper 指定预设回退。',
+    '宿主提供已经按主题调色的静态图片时，可用 --ds-wallpaper-dark-filter: none 保留原图亮度。',
     'Desktop 的 wallpaperMotion 开启动态壁纸：渐变预设叠加变形光斑与摆动色带，图片壁纸缓慢推移；系统减弱动态效果时保持静止。',
     'aquarium（水族馆「深海秘境」：海底画作上的光柱与 Canvas 鱼群，18 条鱼逐帧摆尾、远小近大，两侧气泡上升）、forest（森林「晨雾秘境」：流动薄雾、瀑布水线、湖面波纹、摇曳与飘落的叶子）、grassland（草原「风的牧场」：随风摆动的草丛与草茎、吃草的牛羊、云带与山谷薄雾）、galaxy（星空「星海之境」：漂移的星云、行星光环、闪烁的星星、星尘与流星）是手绘画作上的 SVG / Canvas 动画，选中时才按需加载场景代码与画作；深色主题切到各自的夜景（森林另有月亮、星星与萤火虫）。未开启 wallpaperMotion 或系统减弱动态效果时画面完整但静止。开启动态后，水族馆的鱼躲开指针，点击空白处惊散鱼群并冒出气泡；森林随指针轻微视差、散出光点，划过湖面泛起涟漪，点击空白处迸出一簇光点（按钮、链接、输入框、窗口、菜单栏、Dock、图标与 data-desktop-interactive 区域除外）。',
-    '传入 Desktop.wallpaperMedia 或 Wallpaper.media 可播放宿主提供的同源视频。light、dark 分别包含 video、poster 路径，按最近的 data-theme 切换。关闭动态、系统要求减少动态效果或标签页隐藏时显示封面，视频读取失败也保留封面。',
+    '传入 Desktop.wallpaperMedia 或 Wallpaper.media 可播放宿主提供的同源视频。light、dark 分别包含 video、poster 路径，按最近的 data-theme 切换。',
+    '也可传入 effect: "rain" 和两种主题的同源 poster。雨滴与底图独立，亮暗切换时持续播放。nightTint 可调暗深色海报。',
+    'overlay 可提供中灰前景 MP4。保持 overlay 地址一致时，换底图沿用同一播放进度。前景以 #808080 为中性，高光与阴影叠加在底图上。',
+    'rainEnabled 控制独立雨滴层，默认开启。rainDensity 取 sparse、normal 或 dense，默认 normal，调整内置雨滴的数量。使用 overlay 时由宿主提供对应密度的视频。',
+    'effect: "aquarium" 使用两张底图与 aquarium 配置。sprites 提供同源十帧鱼类图集，fishSpecies 选择已提供的鱼，fishCount 为 1–48，bubbleSize 为 50–200%，bubbleDensity 为 0–100，0 关闭气泡。normalizeAquariumOptions 可按可用鱼类规整宿主偏好。',
+    '水族馆在切换底图、主题或气泡参数时保留当前鱼群。切换鱼类与数量时重新布置鱼群，减少动态效果与页面可见性共同控制动画和指针交互。',
+    '切换主题时，等待目标封面加载再淡化画面。视频就绪前显示目标封面，淡化结束后释放旧视频。关闭动态、减少动态效果或隐藏标签页时显示封面。',
     'Wallpaper 是 Desktop 内部的壁纸层，也可单独铺在登录页等全屏背景里；指针交互只在 .ds-desktop 或带 data-wallpaper-scope 的祖先内生效。isSceneWallpaper / isDynamicWallpaper 判断壁纸类型，宿主可在选中动态壁纸时一并开启 wallpaperMotion。',
   ],
   demos: [
@@ -493,34 +506,71 @@ export const wallpaperPickerDoc: ComponentDoc = {
       render: () => <WallpaperDemo />,
     },
     {
-      title: '设置页的预设与自定义壁纸',
+      title: '自定义水族馆鱼群与气泡',
+      layout: 'stack',
+      code: aquariumSource,
+      render: () => <AquariumWallpaperDemo />,
+    },
+    {
+      title: '设置页的预设、上传图和附加壁纸',
       layout: 'stack',
       code: settingsSource,
       render: () => <WallpaperSettingsDemo />,
+    },
+    {
+      title: '自定义底图与独立雨滴',
+      layout: 'stack',
+      code: settingsSource,
+      render: () => <RainWallpaperDemo />,
     },
   ],
   api: [
     {
       component: 'Desktop / Wallpaper',
       props: [
-        { name: 'wallpaperMedia / media', type: 'WallpaperMedia', description: 'light、dark 各含同源 video 和 poster 路径。视频不可播放时保留封面。' },
+        {
+          name: 'wallpaperMedia / media',
+          type: 'WallpaperMedia',
+          description: 'light / dark 可用视频与封面。effect: "rain" 使用两张底图，可选 nightTint、同源前景 overlay、rainEnabled 与 rainDensity。',
+        },
+        {
+          name: 'media.aquarium',
+          type: 'AquariumOptions & { sprites: AquariumSprites }',
+          description: 'effect="aquarium" 时必填。提供 fishSpecies、fishCount、bubbleSize、bubbleDensity 与包内图集地址。',
+        },
       ],
     },
     {
       component: 'WallpaperPicker',
       props: [
         { name: 'value', type: 'WallpaperName', description: '当前预设名称。缺省时所有预设均为未选中。' },
-        { name: 'disabled', type: 'boolean', description: '保存期间禁用预设按钮，保留当前选中状态。' },
-        { name: 'onChange', type: '(value: WallpaperName) => void', description: '必填，选择变化回调。' },
+        { name: 'disabled', type: 'boolean', description: '保存期间禁用全部按钮，保留当前选中状态。' },
+        { name: 'onChange', type: '(value: WallpaperName) => void', description: '显示内置预设时必填，接收选中的预设。' },
+        { name: 'showPresets', type: 'boolean', default: 'true', description: '为 false 时只显示宿主提供的选项。' },
+        { name: 'presets', type: 'readonly WallpaperName[]', description: '限定显示的内置壁纸。缺省时显示全部。' },
         {
           name: 'custom',
           type: '{ url?: string; selected?: boolean; onClick: () => void }',
-          description: '保留已上传图片的缩略图。selected=false 可在预览其他来源时取消选中，点击由宿主处理。',
+          description: '保留已上传图片的缩略图。selected=false 可取消选中，点击由宿主处理。',
+        },
+        {
+          name: 'additional',
+          type: '{ options: readonly WallpaperPickerOption[]; value?: string; onChange: (id: string) => void }',
+          description: '附加壁纸与当前 ID。每项通过 id、label 和 poster: { light, dark?, nightTint? } 提供缩略图。',
+        },
+        {
+          name: 'additional.options[].settings',
+          type: '{ onClick: MouseEventHandler<HTMLButtonElement>; expanded?: boolean; controls?: string }',
+          description: '可选的设置按钮及展开状态、受控面板 ID。点击设置仅调用 onClick，界面由宿主提供。',
         },
       ],
     },
   ],
-  a11y: ['缩略图按钮使用本地化名称和 aria-pressed。视频壁纸静音装饰性播放，遵循系统减少动态效果偏好。'],
+  a11y: [
+    '缩略图和齿轮使用相邻的原生按钮，支持 Tab、Enter 和空格。当前壁纸由 aria-pressed 标记，设置按钮支持 aria-expanded / aria-controls。',
+    '设置按钮名称来自 wallpaperPicker.settings(name)，支持 ConfigProvider 中英文文案与覆盖。disabled 同时禁用选择和设置。',
+    '壁纸视频静音播放，雨滴层不接受指针和键盘操作。系统减少动态效果时，壁纸和缩略图直接切换封面。',
+  ],
 };
 
 export const calendarDoc: ComponentDoc = {

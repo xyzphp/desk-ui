@@ -1,0 +1,142 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Desktop } from './Desktop';
+import { DesktopCard, DesktopNote } from './DesktopCard';
+
+function pointer(target: HTMLElement, type: string, x = 210, y = 120, pointerType = 'mouse', buttons = 0) {
+  const event = new Event(type, { bubbles: true });
+  Object.assign(event, { pointerType, buttons, clientX: x, clientY: y });
+  fireEvent(target, event);
+}
+
+function measure(card: HTMLElement) {
+  return vi.spyOn(card, 'getBoundingClientRect').mockReturnValue({
+    left: 10,
+    top: 20,
+    width: 200,
+    height: 100,
+    right: 210,
+    bottom: 120,
+    x: 10,
+    y: 20,
+    toJSON: () => ({}),
+  });
+}
+
+describe('DesktopCard liquid tilt', () => {
+  let frame: FrameRequestCallback | undefined;
+  let media: {
+    matches: boolean;
+    addEventListener: ReturnType<typeof vi.fn>;
+    removeEventListener: ReturnType<typeof vi.fn>;
+  };
+  const flush = () =>
+    act(() => {
+      const callback = frame;
+      frame = undefined;
+      callback?.(0);
+    });
+  beforeEach(() => {
+    frame = undefined;
+    media = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    vi.stubGlobal('matchMedia', () => media);
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frame = callback;
+      return 1;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+      frame = undefined;
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('inherits liquid style, bounds tilt, coalesces moves and keeps the hover geometry stable', () => {
+    render(
+      <Desktop cardStyle="liquid">
+        <DesktopCard title="Sample" />
+      </Desktop>,
+    );
+    const card = screen.getByRole('article', { name: 'Sample' });
+    const rect = measure(card);
+    pointer(card, 'pointermove', 110, 70);
+    pointer(card, 'pointermove');
+    expect(window.requestAnimationFrame).toHaveBeenCalledOnce();
+    flush();
+    expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('-2.50deg');
+    expect(card.style.getPropertyValue('--ds-card-tilt-y')).toBe('2.50deg');
+    pointer(card, 'pointermove', 900, 900);
+    flush();
+    expect(rect).toHaveBeenCalledOnce();
+    expect(card.style.getPropertyValue('--ds-card-tilt-y')).toBe('2.50deg');
+    pointer(card, 'pointerleave');
+    expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('');
+    expect(card.style.getPropertyValue('--ds-card-tilt-y')).toBe('');
+  });
+
+  it('resets on press and ignores touch, pressed movement and paper notes', () => {
+    render(
+      <>
+        <DesktopCard title="Sample" cardStyle="liquid" />
+        <DesktopNote title="Paper" cardStyle="liquid" placement="note" />
+      </>,
+    );
+    const card = screen.getByRole('article', { name: 'Sample' });
+    const paper = screen.getByRole('article', { name: 'Paper' });
+    measure(card);
+    measure(paper);
+    pointer(card, 'pointermove');
+    flush();
+    pointer(card, 'pointerdown');
+    expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('');
+    pointer(card, 'pointermove', 210, 120, 'mouse', 1);
+    pointer(card, 'pointermove', 210, 120, 'touch');
+    pointer(paper, 'pointermove');
+    expect(frame).toBeUndefined();
+  });
+
+  it('removes pending work and listeners on reduced motion, style changes and unmount', () => {
+    const { rerender, unmount } = render(<DesktopCard title="Sample" cardStyle="liquid" />);
+    const card = screen.getByRole('article', { name: 'Sample' });
+    measure(card);
+    pointer(card, 'pointermove');
+    flush();
+    media.matches = false;
+    const onMotionChange = media.addEventListener.mock.calls[0]![1] as () => void;
+    act(onMotionChange);
+    expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('');
+    pointer(card, 'pointermove');
+    expect(frame).toBeUndefined();
+    media.matches = true;
+    pointer(card, 'pointermove');
+    rerender(<DesktopCard title="Sample" cardStyle="frosted" />);
+    expect(frame).toBeUndefined();
+    expect(card).not.toHaveAttribute('data-card-tilt');
+    pointer(card, 'pointermove');
+    expect(frame).toBeUndefined();
+    expect(media.removeEventListener).toHaveBeenCalledWith('change', onMotionChange);
+    rerender(<DesktopCard title="Sample" cardStyle="liquid" />);
+    pointer(card, 'pointermove');
+    unmount();
+    expect(frame).toBeUndefined();
+  });
+
+  it('preserves forwarded article and headerless refs and an explicit frosted or solid surface', () => {
+    const root = createRef<HTMLElement>();
+    const header = createRef<HTMLElement>();
+    render(
+      <Desktop cardStyle="liquid">
+        <DesktopCard title="Sample" headerless ref={root} headerProps={{ ref: header }} />
+        <DesktopCard title="Frosted" cardStyle="frosted" />
+        <DesktopCard title="Solid" variant="solid" />
+      </Desktop>,
+    );
+    expect(root.current).toBe(screen.getByRole('article', { name: 'Sample' }));
+    expect(header.current).toBe(root.current);
+    expect(screen.getByRole('article', { name: 'Frosted' })).not.toHaveAttribute('data-card-tilt');
+    expect(screen.getByRole('article', { name: 'Solid' })).not.toHaveAttribute('data-card-tilt');
+  });
+});

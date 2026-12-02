@@ -182,8 +182,47 @@
   .ds-desktop :is(button, input, select, textarea) { font-family: inherit; }
 
   .ds-wallpaper { position: absolute; inset: 0; background-size: cover; background-position: center; transition: background .8s; }
-  [data-theme="dark"] .ds-wallpaper:where(:not(.has-media)) { filter: brightness(.62) saturate(1.1); }
-  .ds-wallpaper-media, .ds-wallpaper-media > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .ds-wallpaper.has-media { isolation: isolate; }
+  .ds-desktop, .ds-wallpaper, .ds-wallpaper-poster { --ds-wallpaper-night-tint: brightness(.54) saturate(.88); }
+  [data-theme="dark"] .ds-wallpaper:where(:not(.has-media)) { filter: var(--ds-wallpaper-dark-filter, brightness(.62) saturate(1.1)); }
+  .ds-wallpaper-media, .ds-wallpaper-media-layer, .ds-wallpaper-media-layer > img, .ds-wallpaper-media video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  }
+  .ds-wallpaper-media-layer[data-theme-variant="dark"] { opacity: 0; }
+  .ds-wallpaper-media-layer[data-night-tint] > img { filter: var(--ds-wallpaper-night-tint); }
+  .ds-wallpaper-media[data-night] > .ds-wallpaper-media-layer[data-theme-variant="dark"] { opacity: 1; }
+  .ds-wallpaper-media[data-fading] > .ds-wallpaper-media-layer[data-theme-variant="dark"] {
+    transition: opacity var(--ds-wallpaper-media-theme-duration) ease-in-out;
+  }
+  .ds-wallpaper-media video { opacity: 0; transition: opacity .2s ease; }
+  .ds-wallpaper-media video[data-playing] { opacity: 1; }
+  /* Middle gray is neutral. Highlights and shadows in the clip shade the active poster. */
+  .ds-wallpaper-media .ds-wallpaper-glass-loop { mix-blend-mode: hard-light; }
+  .ds-wallpaper-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .ds-wallpaper-rain > i {
+    position: absolute; top: 0; height: 100%; width: var(--ds-rain-width);
+    animation: ds-wallpaper-rain-fall linear infinite;
+  }
+  .ds-wallpaper-rain > i::before {
+    content: ""; position: absolute; bottom: 100%; left: 25%; width: 50%; height: var(--ds-rain-trail);
+    border-radius: 100%; background: linear-gradient(transparent, rgb(185 218 239 / .42));
+  }
+  .ds-wallpaper-rain > i::after {
+    content: ""; position: absolute; top: -2px; width: 100%; aspect-ratio: .68;
+    border-radius: 55% 45% 48% 52%;
+    background: radial-gradient(ellipse at 68% 71%, rgb(242 250 255 / .92), transparent 53%), rgb(20 46 63 / .35);
+    box-shadow: 0 0 1px rgb(5 26 41 / .8);
+  }
+  @keyframes ds-wallpaper-rain-fall {
+    0% { transform: translate(0, -4%); opacity: 0; }
+    12%, 90% { opacity: var(--ds-rain-opacity); }
+    100% { transform: translate(var(--ds-rain-drift), 106%); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-wallpaper-media[data-fading] > .ds-wallpaper-media-layer[data-theme-variant="dark"],
+    .ds-wallpaper-media video { transition: none; }
+    .ds-wallpaper-rain { display: none; }
+  }
   .ds-wp-sequoia { background: var(--ds-wallpaper-sequoia); }
   .ds-wp-sonoma { background: var(--ds-wallpaper-sonoma); }
   .ds-wp-aurora { background: var(--ds-wallpaper-aurora); }

@@ -70,6 +70,28 @@ describe('ContextMenu', () => {
     expect(redwood.querySelector('.ds-context-wallpaper')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByRole('menuitemradio', { name: '索诺玛', checked: false }).querySelector('.ds-context-check')).toBeEmptyDOMElement();
   });
+  it('复用随主题切换的缩略图，并把键盘选项滚动到视口内', async () => {
+    const user = userEvent.setup();
+    render(
+      <ContextMenu x={12} y={34} aria-label="桌面背景">
+        <ContextMenuItem wallpaper="sequoia" checked checkRole="radio">红杉</ContextMenuItem>
+        <ContextMenuItem wallpaper={{ light: '/wallpapers/day.jpg', dark: '/wallpapers/night.jpg' }} checked={false} checkRole="radio">
+          湖景
+        </ContextMenuItem>
+      </ContextMenu>,
+    );
+    const menu = screen.getByRole('menu', { name: '桌面背景' });
+    const lake = screen.getByRole('menuitemradio', { name: '湖景', checked: false });
+    const thumbnail = lake.querySelector<HTMLElement>('.ds-context-wallpaper')!;
+    expect(thumbnail).toHaveAttribute('aria-hidden', 'true');
+    expect(thumbnail.style.getPropertyValue('--ds-wallpaper-option-light')).toBe('url("/wallpapers/day.jpg")');
+    expect(thumbnail.style.getPropertyValue('--ds-wallpaper-option-dark')).toBe('url("/wallpapers/night.jpg")');
+    Object.defineProperties(menu, { clientHeight: { value: 36 }, scrollHeight: { value: 72 } });
+    vi.spyOn(lake, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect({ y: 36, height: 36 }));
+    await user.keyboard('{End}');
+    expect(lake).toHaveFocus();
+    expect(menu.scrollTop).toBe(36);
+  });
   it('按位置摆放，显示勾选与快捷键', () => {
     render(
       <ContextMenu x={12} y={34} aria-label="桌面菜单">

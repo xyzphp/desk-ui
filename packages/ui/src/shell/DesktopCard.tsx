@@ -15,7 +15,8 @@ import { useControllable } from '../foundation/useControllable';
 import { useFormReset } from '../foundation/useFormReset';
 import { usePointerGesture, type PointerPoint } from '../foundation/usePointerGesture';
 import { clockZoneInfo } from './clockFormat';
-import type { DesktopCardStyle } from './Desktop';
+import { useDesktop, type DesktopCardStyle } from './Desktop';
+import { useDesktopCardTilt } from './useDesktopCardTilt';
 
 export type DesktopCardDrag =
   { phase: 'move' | 'drop'; start: PointerPoint; point: PointerPoint } | { phase: 'cancel' };
@@ -101,6 +102,12 @@ export function DesktopCard({
   ...rest
 }: DesktopCardProps) {
   const labels = useLabels('desktopCard', overrides);
+  const desktop = useDesktop();
+  const root = useRef<HTMLElement>(null);
+  useImperativeHandle(rest.ref, () => root.current!, []);
+  useImperativeHandle(headerless ? headerProps.ref : undefined, () => root.current!, []);
+  const tiltEnabled = variant === 'glass' && (cardStyle ?? desktop.cardStyle) === 'liquid';
+  useDesktopCardTilt(root, tiltEnabled);
   const [folded, setFolded] = useControllable(collapsed, defaultCollapsed, onCollapsedChange);
   const id = useId();
   const gesture = usePointerGesture<PointerPoint>(
@@ -129,6 +136,7 @@ export function DesktopCard({
     <article
       {...rest}
       {...(headerless ? headerProps : {})}
+      ref={root}
       className={cx(
         'ds-desktop-card',
         variant === 'solid' && 'is-solid',
@@ -138,6 +146,7 @@ export function DesktopCard({
         className,
       )}
       data-card-style={variant === 'solid' ? undefined : cardStyle}
+      data-card-tilt={tiltEnabled || undefined}
       data-movable={headerless && onHeaderDrag ? true : undefined}
       aria-labelledby={headerless ? rest['aria-labelledby'] : `${id}-title`}
       aria-label={rest['aria-label'] ?? (headerless && typeof title === 'string' ? title : undefined)}

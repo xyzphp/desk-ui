@@ -717,7 +717,7 @@ export const contextMenuDoc: ComponentDoc = {
   demos: [
     {
       title: '多级桌面菜单',
-      description: '右键打开菜单，试试「查看 → 图标大小」或「桌面背景」的壁纸缩略图。',
+      description: '右键打开菜单，在「桌面背景」选择内置预设或带自定义封面的「海岸」。',
       code: menuDemoSource,
       layout: 'stage',
       render: () => <ContextDemo />,
@@ -749,8 +749,8 @@ export const contextMenuDoc: ComponentDoc = {
         },
         {
           name: 'wallpaper',
-          type: 'WallpaperName',
-          description: '在名称旁显示 36×24 的预设壁纸缩略图，辅助区分桌面背景。',
+          type: 'WallpaperName | WallpaperPoster',
+          description: '在名称旁显示 36×24 缩略图。可传预设名或 { light, dark? } 图片地址，深色主题使用可选的 dark 封面。',
         },
         {
           name: 'checked / checkRole',
@@ -763,6 +763,7 @@ export const contextMenuDoc: ComponentDoc = {
   ],
   a11y: [
     '示例按钮支持 Enter、菜单键或 Shift + F10 打开。上下方向键、Home / End 与前缀搜索在当前层导航，跳过禁用项。',
+    '长菜单会滚动到键盘焦点所在项。壁纸选项的可访问名称来自菜单文字，缩略图用于装饰。',
     '右方向键或 Enter 进入子菜单，左方向键返回上一级。Tab 退出整组菜单，Esc 关闭并返回原焦点。',
   ],
 };

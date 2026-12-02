@@ -108,7 +108,7 @@ export function OverviewEn({ componentCount, pageCount, categoryCount }: Overvie
             Workspace, Scrollable, CopyButton, CodeBlock, ConfigProvider, Chip, Kbd — each with its own doc entry.</li>
           <li><strong>Desktop system</strong>: Desktop, MenuBar, Dock, AppIcon (one graphic and desktop entry with inner sizing and strokes), Window, WindowTitlebar,
             DesktopCard / DesktopNote / ClockCard, Popover / MenuItem, DropdownMenu, ContextMenu, Notification,
-            SystemDialog / ConfirmDialog / PromptDialog / AlertDialog, the Control Center appearance pickers,
+            SystemDialog / ConfirmDialog / PromptDialog / AlertDialog, appearance pickers with host-provided wallpaper thumbnails,
             and the admin frame AdminLayout / AdminHeader / AdminSidebar / PageTabs.</li>
           <li><strong>Desktop content</strong>: LockScreen, CommandPalette, Launchpad, NotificationCenter, WindowSwitcher —
             sign-in entry, command search, app launching, notification history, and window switching; real sessions and windows stay host-managed.</li>

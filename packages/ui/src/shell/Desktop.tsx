@@ -1,6 +1,6 @@
-import { createContext, useContext, type ComponentProps } from 'react';
+import { createContext, useContext, type ComponentProps, type CSSProperties } from 'react';
 import { cx } from '../foundation/cx';
-import { MediaWallpaper, validWallpaperMedia, type WallpaperMedia } from './MediaWallpaper';
+import { MediaWallpaper, validWallpaperMedia, type RainDensity, type WallpaperMedia } from './MediaWallpaper';
 import { WallpaperFlow } from './WallpaperScene';
 import { sceneWallpaperNames, type SceneWallpaperName } from './wallpapers/names';
 import { SceneWallpaper } from './wallpapers/SceneWallpaper';
@@ -8,8 +8,13 @@ import { SceneWallpaper } from './wallpapers/SceneWallpaper';
 export type DockStyle = 'macos' | 'windows';
 export type WindowPlatform = 'macos' | 'windows';
 export type DesktopCardStyle = 'frosted' | 'liquid';
-export type { SceneWallpaperName, WallpaperMedia };
+export type { SceneWallpaperName, WallpaperMedia, RainDensity };
 export type WallpaperName = 'sequoia' | 'sonoma' | 'aurora' | 'dusk' | SceneWallpaperName;
+export interface WallpaperPoster {
+  light: string;
+  dark?: string;
+  nightTint?: boolean;
+}
 
 /**
  * 内置壁纸名称；显示名称来自 ConfigProvider 的 wallpaperPicker 文案。
@@ -31,6 +36,14 @@ export function wallpaperImage(url?: string) {
   if (/^data:image\/(?:png|jpeg|gif|webp|avif|bmp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(url)) return `url("${url}")`;
   if (/^blob:(?:null|https?:\/\/[^\u0000-\u0020"'\\()<>]+)\/[0-9a-z-]+$/i.test(url)) return `url("${url}")`;
   return undefined;
+}
+
+export function wallpaperPosterStyle({ light, dark, nightTint }: WallpaperPoster): CSSProperties {
+  return {
+    '--ds-wallpaper-option-light': wallpaperImage(light),
+    '--ds-wallpaper-option-dark': wallpaperImage(dark ?? (nightTint ? light : undefined)),
+    '--ds-wallpaper-option-dark-filter': nightTint ? 'var(--ds-wallpaper-night-tint)' : undefined,
+  } as CSSProperties;
 }
 
 interface DesktopContextValue {
@@ -62,7 +75,7 @@ export interface DesktopProps extends ComponentProps<'div'> {
   wallpaper?: WallpaperName;
   /** 同源图片路径，或本地安全光栅图片 Data URL / Blob URL，预设壁纸作为回退。 */
   wallpaperUrl?: string;
-  /** A theme-aware video and poster pair provided by the host. */
+  /** Theme-aware clips or stills with a desktop-rendered effect. */
   wallpaperMedia?: WallpaperMedia;
   /**
    * 动态壁纸：渐变预设叠加变形光斑与摆动色带，图片壁纸缓慢推移；水族馆、森林、草原、星空是手绘画作上的动画层
@@ -123,16 +136,18 @@ export interface WallpaperProps extends Omit<ComponentProps<'div'>, 'children'> 
  */
 export function Wallpaper({ name = 'sequoia', url, media, motion, className, style, ...rest }: WallpaperProps) {
   const image = wallpaperImage(url);
-  const video = !image && validWallpaperMedia(media) ? media : undefined;
+  const source = !image && validWallpaperMedia(media) ? media : undefined;
+  const mediaKey = source && (source.effect === 'aquarium' ? `aquarium|${Object.values(source.aquarium.sprites).join('|')}` : source.overlay ??
+    [source.effect, source.light.video, source.light.poster, source.dark.video, source.dark.poster, source.nightTint].join('|'));
   return (
     <div
-      className={cx('ds-wallpaper', `ds-wp-${name}`, motion && !video && 'is-animated', image && 'has-image', video && 'has-media', className)}
+      className={cx('ds-wallpaper', `ds-wp-${name}`, motion && !source && 'is-animated', image && 'has-image', source && 'has-media', className)}
       style={image ? { ...style, backgroundImage: image } : style}
       {...rest}
     >
-      {video && <MediaWallpaper media={video} motion={!!motion} />}
-      {!video && !image && isSceneWallpaper(name) && <SceneWallpaper name={name} animated={!!motion} />}
-      {!video && !image && !isDynamicWallpaper(name) && motion && <WallpaperFlow />}
+      {source && <MediaWallpaper key={mediaKey} media={source} motion={!!motion} />}
+      {!source && !image && isSceneWallpaper(name) && <SceneWallpaper name={name} animated={!!motion} />}
+      {!source && !image && !isDynamicWallpaper(name) && motion && <WallpaperFlow />}
     </div>
   );
 }

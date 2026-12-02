@@ -27,7 +27,7 @@
   /* ---------- 水族馆 ---------- */
   .ds-aq-stage {
     position: absolute; left: 50%; top: 50%; width: 1672px; height: 941px;
-    overflow: hidden; isolation: isolate; transform-origin: center; will-change: transform; background: #055069;
+    overflow: hidden; isolation: isolate; transform-origin: center; will-change: transform;
   }
   .ds-aq-stage > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
   .ds-aq-backdrop { object-fit: fill; user-select: none; transition: opacity 1.6s ease; }

@@ -2,7 +2,7 @@ import { useState, type ComponentProps } from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon } from '../foundation/Icon';
-import { wallpaperImage, wallpapers, type WallpaperName } from './Desktop';
+import { wallpaperImage, wallpaperPosterStyle, wallpapers, type WallpaperName, type WallpaperPoster } from './Desktop';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -121,35 +121,91 @@ export function AccentPicker({ colors, value, onChange, variant }: AccentPickerP
   );
 }
 
-export interface WallpaperPickerProps {
-  value?: WallpaperName;
-  disabled?: boolean;
-  onChange: (value: WallpaperName) => void;
-  custom?: { url?: string; selected?: boolean; onClick: () => void };
+export interface WallpaperPickerOption {
+  id: string;
+  label: string;
+  poster: WallpaperPoster;
+  settings?: {
+    onClick: NonNullable<ComponentProps<'button'>['onClick']>;
+    expanded?: boolean;
+    controls?: string;
+  };
 }
 
+export type WallpaperPickerProps = {
+  value?: WallpaperName;
+  disabled?: boolean;
+  presets?: readonly WallpaperName[];
+  custom?: { url?: string; selected?: boolean; onClick: () => void };
+  additional?: {
+    options: readonly WallpaperPickerOption[];
+    value?: string;
+    onChange: (id: string) => void;
+  };
+} & (
+  | { showPresets?: true; onChange: (value: WallpaperName) => void }
+  | { showPresets: false; onChange?: never }
+);
+
 /** 壁纸缩略图选择。 */
-export function WallpaperPicker({ value, disabled, onChange, custom }: WallpaperPickerProps) {
+export function WallpaperPicker({ value, disabled, presets = wallpapers, onChange, custom, additional, showPresets = true }: WallpaperPickerProps) {
   const labels = useLabels('wallpaperPicker');
   const image = wallpaperImage(custom?.url);
-  const customSelected = !!image && custom?.selected !== false;
+  const additionalSelected = additional?.options.some((option) => option.id === additional.value);
+  const customSelected = !additionalSelected && !!image && custom?.selected !== false;
   return (
     <div
-      className={cx('ds-wallpaper-picker', custom && 'ds-wallpaper-picker--settings')}
+      className={cx(
+        'ds-wallpaper-picker',
+        (custom || additional?.options.some((option) => option.settings)) && 'ds-wallpaper-picker--settings',
+        !showPresets && 'ds-wallpaper-picker--collection',
+      )}
       role="group"
       aria-label={labels.label}
     >
-      {wallpapers.map((name) => (
+      {showPresets && presets.map((name) => (
         <button
           key={name}
           type="button"
-          className={`ds-wp-${name}`}
+          className={`ds-wallpaper-option ds-wp-${name}`}
           aria-label={labels[name]}
           title={labels[name]}
-          aria-pressed={!customSelected && name === value}
+          aria-pressed={!additionalSelected && !customSelected && name === value}
           disabled={disabled}
-          onClick={() => onChange(name)}
-        />
+          onClick={() => onChange?.(name)}
+        >
+          <span>{labels[name]}</span>
+        </button>
+      ))}
+      {additional?.options.map(({ id, label, poster, settings }) => (
+        <div key={`additional:${id}`} className="ds-wallpaper-tile">
+          <button
+            type="button"
+            className="ds-wallpaper-option ds-wallpaper-poster"
+            aria-label={label}
+            title={label}
+            aria-pressed={id === additional.value}
+            disabled={disabled}
+            onClick={() => additional.onChange(id)}
+            style={wallpaperPosterStyle(poster)}
+          >
+            <span>{label}</span>
+          </button>
+          {settings && (
+            <button
+              type="button"
+              className="ds-wallpaper-settings"
+              aria-label={labels.settings(label)}
+              title={labels.settings(label)}
+              aria-expanded={settings.expanded}
+              aria-controls={settings.controls}
+              disabled={disabled}
+              onClick={settings.onClick}
+            >
+              <Icon name="settings-2" />
+            </button>
+          )}
+        </div>
       ))}
       {custom && (
         <button

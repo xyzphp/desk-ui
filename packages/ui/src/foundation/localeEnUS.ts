@@ -314,6 +314,7 @@ export const enUS: ComponentLabels = {
     custom: 'Custom',
     addCustom: 'Add custom wallpaper',
     useCustom: 'Use custom wallpaper',
+    settings: (name) => `${name} settings`,
   },
   spinner: { loading: 'Loading' },
   dock: { label: 'Dock' },

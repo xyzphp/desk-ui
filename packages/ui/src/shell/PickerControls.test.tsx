@@ -4,6 +4,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '../foundation/ConfigProvider';
 import { AccentPicker, SegmentedControl, ThemePicker, WallpaperPicker } from './Pickers';
 
+describe('WallpaperPicker presets', () => {
+  it('limits built-in entries without changing the selected callback', async () => {
+    const onChange = vi.fn();
+    render(<WallpaperPicker presets={['sequoia', 'forest']} value="sequoia" onChange={onChange} />);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: '水族馆' })).toBeNull();
+    const forest = screen.getByRole('button', { name: '森林' });
+    await userEvent.click(forest);
+    expect(onChange).toHaveBeenCalledWith('forest');
+  });
+});
+
 describe('SegmentedControl', () => {
   const options = [
     { value: 'auto', label: '跟随系统' },
@@ -85,6 +97,22 @@ describe('AccentPicker', () => {
 });
 
 describe('WallpaperPicker', () => {
+  it('can show only the host collection with a night tint and preserve keyboard selection', async () => {
+    const onChange = vi.fn();
+    render(
+      <WallpaperPicker
+        showPresets={false}
+        additional={{ options: [{ id: 'lake', label: 'Lake', poster: { light: '/images/lake.jpg', nightTint: true } }], onChange }}
+      />,
+    );
+    const lake = screen.getByRole('button', { name: 'Lake' });
+    expect(screen.getAllByRole('button')).toEqual([lake]);
+    expect(lake.style.getPropertyValue('--ds-wallpaper-option-dark')).toBe('url("/images/lake.jpg")');
+    lake.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith('lake');
+  });
+
   it('八张内置壁纸使用本地化名称，当前项 aria-pressed，点击回调壁纸名', async () => {
     const onChange = vi.fn();
     render(<WallpaperPicker value="aurora" onChange={onChange} />);
@@ -112,5 +140,70 @@ describe('WallpaperPicker', () => {
     );
     expect(screen.getByRole('button', { name: 'Sequoia' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: '索诺玛' })).toBeInTheDocument();
+  });
+
+  it('settings are an independent keyboard action with the same labelled tile and disabled state', async () => {
+    const user = userEvent.setup();
+    const select = vi.fn();
+    const settings = vi.fn();
+    const options = [{ id: 'lake', label: 'Lake', poster: { light: '/wallpapers/day.jpg' },
+      settings: { onClick: settings, expanded: true, controls: 'lake-settings' } }];
+    const picker = (disabled = false) => (
+      <WallpaperPicker value="sequoia" onChange={select} disabled={disabled}
+        additional={{ options, onChange: select }} />
+    );
+    const { rerender } = render(picker());
+    const preset = screen.getByRole('button', { name: '红杉' });
+    const lake = screen.getByRole('button', { name: 'Lake' });
+    expect(preset).toHaveClass('ds-wallpaper-option');
+    expect(lake).toHaveClass('ds-wallpaper-option');
+    expect(preset).toHaveTextContent('红杉');
+    expect(lake).toHaveTextContent('Lake');
+    const gear = screen.getByRole('button', { name: 'Lake设置' });
+    expect(gear.closest('.ds-wallpaper-option')).toBeNull();
+    expect(gear).toHaveAttribute('aria-expanded', 'true');
+    expect(gear).toHaveAttribute('aria-controls', 'lake-settings');
+    gear.focus();
+    await user.keyboard('{Enter}');
+    expect(settings).toHaveBeenCalledOnce();
+    expect(select).not.toHaveBeenCalled();
+    expect(preset).toHaveAttribute('aria-pressed', 'true');
+    rerender(picker(true));
+    expect(gear).toBeDisabled();
+    expect(lake).toBeDisabled();
+    await user.click(gear);
+    expect(settings).toHaveBeenCalledOnce();
+  });
+
+  it('附加壁纸提供昼夜封面，与预设和上传图互斥，并遵循键盘和禁用状态', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const options = [
+      { id: 'lake', label: '湖景', poster: { light: '/wallpapers/day.jpg', dark: '/wallpapers/night.jpg' } },
+    ];
+    const picker = (disabled = false) => (
+      <WallpaperPicker
+        value="sequoia"
+        onChange={vi.fn()}
+        custom={{ url: '/images/upload.jpg', onClick: vi.fn() }}
+        additional={{ options, value: 'lake', onChange: onSelect }}
+        disabled={disabled}
+      />
+    );
+    const { rerender } = render(picker());
+    const lake = screen.getByRole('button', { name: '湖景' });
+    expect(lake).toHaveAttribute('aria-pressed', 'true');
+    expect(lake.style.getPropertyValue('--ds-wallpaper-option-light')).toBe('url("/wallpapers/day.jpg")');
+    expect(lake.style.getPropertyValue('--ds-wallpaper-option-dark')).toBe('url("/wallpapers/night.jpg")');
+    expect(screen.getByRole('button', { name: '红杉' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: '使用自定义壁纸' })).toHaveAttribute('aria-pressed', 'false');
+
+    lake.focus();
+    await user.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledWith('lake');
+    rerender(picker(true));
+    expect(lake).toBeDisabled();
+    await user.click(lake);
+    expect(onSelect).toHaveBeenCalledTimes(1);
   });
 });

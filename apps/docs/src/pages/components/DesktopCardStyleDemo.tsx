@@ -29,9 +29,8 @@ export function DesktopCardStyleDemo() {
         icon="sparkles"
         cardStyle={cardStyle}
         meta={cardStyle === 'liquid' ? '液态玻璃' : '毛玻璃'}
-        footer={<Text size="sm" tone="muted">切换上方选项对比高光边框与景深效果</Text>}
       >
-        <Text size="sm">支持在系统设置与文档站控制中心统一切换毛玻璃与液态玻璃。</Text>
+        <Text size="sm">移动鼠标查看轻微的 3D 倾斜，移开后平滑回正。</Text>
       </DesktopCard>
       <DesktopNote
         title="随手记"

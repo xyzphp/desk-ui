@@ -118,10 +118,42 @@
   .ds-accent-picker button[aria-pressed="true"] { outline: 2px solid var(--text-2); outline-offset: 2px; }
   .ds-wallpaper-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .ds-wallpaper-picker--settings { --ds-wallpaper-height: 60px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .ds-wallpaper-picker > :where(button) { display: block; width: 100%; min-width: 0; height: var(--ds-wallpaper-height, 40px); padding: 0; border-radius: calc(8px * var(--ds-radius-scale)); cursor: pointer; border: 2px solid transparent; }
+  .ds-wallpaper-picker--collection { --ds-wallpaper-height: 60px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr)); }
+  .ds-wallpaper-picker > :where(button, .ds-wallpaper-tile) { width: 100%; min-width: 0; height: var(--ds-wallpaper-height, 40px); }
+  .ds-wallpaper-picker :where(.ds-wallpaper-option, .ds-wallpaper-custom) { box-sizing: border-box; width: 100%; height: var(--ds-wallpaper-height, 40px); min-width: 0; padding: 0; border: 2px solid transparent; border-radius: calc(8px * var(--ds-radius-scale)); cursor: pointer; }
   .ds-wallpaper-picker button[aria-pressed="true"] { border-color: var(--accent); }
-  /* 水族馆缩略图带一条小鱼，和纯渐变预设区分开。 */
   .ds-wallpaper-picker button:disabled { opacity: .55; cursor: wait; }
+  .ds-wallpaper-poster {
+    position: relative; isolation: isolate; overflow: hidden;
+    background: var(--bg-win) var(--ds-wallpaper-option-light, none) center / cover no-repeat;
+  }
+  .ds-wallpaper-poster::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--ds-wallpaper-option-dark, none) center / cover no-repeat;
+    filter: var(--ds-wallpaper-option-dark-filter, none);
+    opacity: 0; transition: opacity .45s ease-in-out;
+  }
+  [data-theme="dark"] .ds-wallpaper-poster::before { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .ds-wallpaper-poster::before { transition: none; } }
+  .ds-wallpaper-option {
+    display: grid; align-content: end; overflow: hidden;
+    color: var(--ds-desktop-foreground); font: 650 12px var(--font);
+  }
+  .ds-wallpaper-option > span {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 4px;
+    background: color-mix(in srgb, var(--ds-shade) 68%, transparent);
+  }
+  .ds-wallpaper-tile { position: relative; }
+  .ds-wallpaper-settings {
+    position: absolute; inset: 4px 4px auto auto; display: grid; place-items: center;
+    box-sizing: border-box; width: 26px; height: 26px; padding: 0;
+    border: 1px solid var(--ds-shell-glass-border, var(--border)); border-radius: calc(6px * var(--ds-radius-scale));
+    background: var(--ds-shell-glass-chip-bg, var(--bg-win)); color: var(--ds-shell-glass-text, var(--text));
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(.2 * var(--ds-shadow-strength))); cursor: pointer;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  .ds-wallpaper-settings:where(:hover):not(:disabled) { background: var(--hover); color: var(--accent); }
+  .ds-wallpaper-settings > .ds-icon { width: 15px; height: 15px; }
   .ds-wallpaper-custom {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden;
     background: color-mix(in srgb, var(--accent) 9%, var(--bg-win)) center / cover; color: var(--text-2); font: 650 12px var(--font);

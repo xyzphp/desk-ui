@@ -162,6 +162,7 @@ export const desktopCardDoc: ComponentDoc = {
   },
   usage: [
     '沿用原系统 18px 圆角、14px 内边距、半透明底板与中性边框；默认为常规毛玻璃（frosted），设置 cardStyle="liquid" 或外层 Desktop cardStyle="liquid" 时切换为高透液态玻璃折射滤镜、纤细斜向菲涅耳高光环与柔和内发光。',
+    '液态玻璃卡片在精细鼠标悬停时按指针位置轻微 3D 倾斜，两个轴各限制为 2.5°，移出后平滑回正。每帧合并指针更新，使用稳定的进入区域计算角度。',
     '标题与操作布局一致，主体通过 children 组合已有 List、Checkbox、Progress 等；独立迁移站已取消备忘录，原站来源仍用于说明组件设计。',
     '折叠使用 hidden 保留正文节点；variant="solid" 可嵌入普通应用。宽度与桌面位置交给外层布局，不自动抢占整张桌面。',
     hostBoundary,
@@ -203,6 +204,7 @@ export const desktopCardDoc: ComponentDoc = {
   ],
   a11y: [
     '卡片使用 article 并关联 h3 标题；折叠按钮带 aria-expanded / aria-controls，所有图标操作有名称。',
+    '拖动或按压时回正，键盘操作沿用原有焦点。触摸和系统减少动态效果时采用静止表面，毛玻璃、实心卡与纸张便签使用各自的材质。',
     '标题栏聚焦后，Escape 可取消当前拖动。宿主可用 headerProps 提供键盘移动和位置播报。',
     '深浅主题及强制颜色保留边框回退。',
   ],

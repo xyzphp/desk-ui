@@ -379,10 +379,20 @@ export {
   type WindowPlatform,
   type DesktopCardStyle,
   type WallpaperName,
+  type WallpaperPoster,
   type WallpaperProps,
   type WallpaperMedia,
+  type RainDensity,
   type SceneWallpaperName,
 } from './shell/Desktop';
+export {
+  aquariumSpecies,
+  defaultAquariumOptions,
+  normalizeAquariumOptions,
+  type AquariumOptions,
+  type AquariumSpecies,
+  type AquariumSprites,
+} from './shell/wallpapers/aquarium';
 export {
   DesktopCard,
   DesktopCardToolbar,
@@ -496,6 +506,7 @@ export {
   type ThemePickerProps,
   type AccentPickerProps,
   type WallpaperPickerProps,
+  type WallpaperPickerOption,
   type CalendarProps,
 } from './shell/Pickers';
 export { SelectionArea, type SelectionAreaProps, type SelectionAreaLabels } from './shell/SelectionArea';

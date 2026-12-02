@@ -170,6 +170,7 @@ export interface ComponentLabels {
     custom: string;
     addCustom: string;
     useCustom: string;
+    settings: (name: string) => string;
   };
   spinner: { loading: string };
   dock: { label: string };
@@ -462,6 +463,7 @@ export const zhCN: ComponentLabels = {
     custom: '自定义',
     addCustom: '添加自定义壁纸',
     useCustom: '使用自定义壁纸',
+    settings: (name) => `${name}设置`,
   },
   spinner: { loading: '加载中' },
   dock: { label: 'Dock 栏' },

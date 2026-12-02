@@ -13,6 +13,8 @@ import {
   useLabels, wallpapers, type WallpaperName,
 } from '@xyzos/desk-ui';
 
+const coastPoster = new URL('../../assets/preview-coast.svg?no-inline', import.meta.url).pathname;
+
 export function OverlayMenuDemo() {
   const anchor = useRef<HTMLButtonElement>(null);
   const menuId = useId();
@@ -67,7 +69,7 @@ export function ContextMenuDemo() {
   const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
   const [grid, setGrid] = useState(true);
   const [size, setSize] = useState('中等图标');
-  const [background, setBackground] = useState<WallpaperName>('sequoia');
+  const [background, setBackground] = useState<WallpaperName | 'coast'>('sequoia');
   const wallpaperLabels = useLabels('wallpaperPicker');
   return (
     <Stack
@@ -98,7 +100,7 @@ export function ContextMenuDemo() {
         点击或右键打开菜单
       </Button>
       <Panel role="status" style={{ padding: '8px 12px' }}>
-        {size} · {grid ? '网格对齐' : '自由摆放'} · {wallpaperLabels[background]}
+        {size} · {grid ? '网格对齐' : '自由摆放'} · {background === 'coast' ? '海岸' : wallpaperLabels[background]}
       </Panel>
       {point && (
         <ContextMenu {...point} aria-label="画布菜单" onClose={() => setPoint(null)}>
@@ -133,6 +135,15 @@ export function ContextMenuDemo() {
                 {wallpaperLabels[option]}
               </ContextMenuItem>
             ))}
+            <ContextMenuItem
+              icon="image"
+              wallpaper={{ light: coastPoster }}
+              checkRole="radio"
+              checked={background === 'coast'}
+              onClick={() => setBackground('coast')}
+            >
+              海岸
+            </ContextMenuItem>
           </ContextMenuSubmenu>
           <ContextMenuDivider />
           <ContextMenuItem

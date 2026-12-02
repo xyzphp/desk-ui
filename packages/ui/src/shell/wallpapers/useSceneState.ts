@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
  * - play：开启动态壁纸、未要求减弱动态效果且页面可见时才播放动画与交互。
  */
 export function useSceneState(root: RefObject<HTMLElement | null>, animated: boolean) {
-  const [night, setNight] = useState(false);
+  const [night, setNight] = useState<boolean>();
   const [reduced, setReduced] = useState(
     () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   );
@@ -45,7 +45,8 @@ export function useSceneState(root: RefObject<HTMLElement | null>, animated: boo
     };
   }, [root]);
 
-  return { night, play: animated && !reduced && visible };
+  const canFade = !reduced && visible;
+  return { night: night === true, themeReady: night !== undefined, canFade, play: animated && canFade };
 }
 
 /** 画面按 1672 × 941 铺满容器（等同 object-fit: cover）时的缩放与偏移。 */

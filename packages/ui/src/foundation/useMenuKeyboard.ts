@@ -57,7 +57,16 @@ export function useMenuKeyboard(
     } else return;
     event.preventDefault();
     event.stopPropagation();
-    next?.focus({ preventScroll: true });
+    const menu = panel.current;
+    if (!next || !menu) return;
+    next.focus({ preventScroll: true });
+    if (menu.scrollHeight > menu.clientHeight) {
+      const top = menu.getBoundingClientRect().top + menu.clientTop;
+      const item = next.getBoundingClientRect();
+      const bottom = top + menu.clientHeight;
+      if (item.top < top) menu.scrollTop += item.top - top;
+      else if (item.bottom > bottom) menu.scrollTop += item.bottom - bottom;
+    }
   };
   const onMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const item = menuItemIn(panel.current, event.target);

@@ -108,7 +108,7 @@ export function OverviewZh({ componentCount, pageCount, categoryCount }: Overvie
             Workspace、Scrollable、CopyButton、CodeBlock、ConfigProvider、Chip、Kbd，均有独立文档入口。</li>
           <li><strong>桌面系统</strong>：Desktop、MenuBar、Dock、AppIcon（统一纯图形与桌面入口，支持内部尺寸和笔画）、Window、WindowTitlebar、
             DesktopCard / DesktopNote / ClockCard、Popover / MenuItem、DropdownMenu、ContextMenu、Notification、
-            SystemDialog / ConfirmDialog / PromptDialog / AlertDialog、控制中心的外观选择器，
+            SystemDialog / ConfirmDialog / PromptDialog / AlertDialog、外观选择器（壁纸可接入宿主缩略图），
             以及管理后台外框 AdminLayout / AdminHeader / AdminSidebar / PageTabs。</li>
           <li><strong>桌面内容</strong>：LockScreen、CommandPalette、Launchpad、NotificationCenter、WindowSwitcher，
             提供验证入口、命令搜索、应用启动、通知历史和窗口切换视图，实际会话与窗口由宿主管理。</li>
