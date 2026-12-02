@@ -7,8 +7,10 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
  */
 export function useSceneState(root: RefObject<HTMLElement | null>, animated: boolean) {
   const [night, setNight] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  );
+  const [visible, setVisible] = useState(() => typeof document !== 'undefined' && document.visibilityState !== 'hidden');
 
   // 首帧前读到主题，避免深色主题下先闪一下白天再过渡到夜景。
   useLayoutEffect(() => {
