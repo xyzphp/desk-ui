@@ -39,8 +39,14 @@ export interface DesktopCardToolbarProps extends Omit<ComponentProps<'div'>, 'ti
 
 /** 桌面卡片栏的标题与操作区。 */
 export function DesktopCardToolbar({ title, cardStyle, className, children, ...rest }: DesktopCardToolbarProps) {
+  const desktop = useDesktop();
   return (
-    <div {...rest} className={cx('ds-desktop-card-toolbar', className)} data-card-style={cardStyle}>
+    <div
+      {...rest}
+      className={cx('ds-desktop-card-toolbar', className)}
+      data-card-style={cardStyle}
+      data-card-material={cardStyle ?? desktop.cardStyle}
+    >
       <span className="ds-desktop-card-toolbar-title">
         <Icon name="layout-grid" />
         {title}
@@ -106,7 +112,8 @@ export function DesktopCard({
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(rest.ref, () => root.current!, []);
   useImperativeHandle(headerless ? headerProps.ref : undefined, () => root.current!, []);
-  const tiltEnabled = variant === 'glass' && (cardStyle ?? desktop.cardStyle) === 'liquid';
+  const material = cardStyle ?? desktop.cardStyle;
+  const tiltEnabled = variant === 'glass' && (material === 'liquid' || material === 'clear');
   useDesktopCardTilt(root, tiltEnabled);
   const [folded, setFolded] = useControllable(collapsed, defaultCollapsed, onCollapsedChange);
   const id = useId();
@@ -146,6 +153,7 @@ export function DesktopCard({
         className,
       )}
       data-card-style={variant === 'solid' ? undefined : cardStyle}
+      data-card-material={variant === 'solid' ? undefined : material}
       data-card-tilt={tiltEnabled || undefined}
       data-movable={headerless && onHeaderDrag ? true : undefined}
       aria-labelledby={headerless ? rest['aria-labelledby'] : `${id}-title`}

@@ -70,6 +70,7 @@ export const otpInputDoc: ComponentDoc = {
   summary: { 'zh-CN': '使用单个原生文本输入承接验证码，显示为可定位的分段格。', 'en-US': 'Uses a single native text input for verification codes displayed as focusable segments.' },
   usage: ['配合 Field 提供标签，未提供名称时使用默认验证码文案；ref 指向唯一的原生 input。',
     '只接受数字，支持全角数字归一化与粘贴分隔文本；length 限 1～12，默认六位。',
+    '每位数字对应一个视觉输入格，block 让各格随表单宽度均分。输入后定位下一格，清空受控值后焦点提示回到首格。',
     '整串粘贴覆盖全部值，部分粘贴替换当前选区；方向键、选择与退格保留单输入的原生行为。',
     '输入法组合期间保留临时内容，完成后再规范数字；完整长度通过 pattern 校验，required 决定是否允许空值。',
     '不会自动提交、验证、发短信或持久化验证码；宿主在锁屏、登出和验证结束时清空，禁止加入恢复快照。'],
@@ -78,10 +79,12 @@ export const otpInputDoc: ComponentDoc = {
     { name: 'value / defaultValue / onValueChange', type: 'string / string / (value) => void', default: '— / 空串 / —',
       description: '仅提交规范后的数字字符串，输入完成不会自动触发业务操作。' },
     { name: 'length', type: 'number', default: '6', description: '段数与合法长度，取 1～12 的整数。' },
+    { name: 'block', type: 'boolean', default: 'false', description: '将分段格均分铺满容器，适合登录表单，窄容器内各格自动收缩。' },
     { name: 'labels', type: 'Partial<ComponentLabels["otpInput"]>', description: '没有 Field 或显式名称时的默认可访问名称。' },
     { name: '…input 属性', type: 'ComponentProps<input>', description: 'name、form、required、disabled、readOnly、ref 和事件；外框接收 className / style。' },
   ] }],
   a11y: ['仅一个 textbox 和表单字段，辅助技术不会重复读取分段格；保留原生自动填充。',
+    '玻璃表面内的实色分段格使用主题文字，减少透明度与强制颜色下保留清晰字符和边界。',
     '文本输入焦点只提示当前分段，中性细边框；原生验证失败显示错误并聚焦输入。'],
 };
 

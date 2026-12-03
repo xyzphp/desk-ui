@@ -17,7 +17,7 @@ export interface SegmentedControlProps<T extends string> {
   'aria-label': string;
   className?: string;
   disabled?: boolean;
-  variant?: 'default' | 'settings';
+  variant?: 'default' | 'settings' | 'overlay';
 }
 
 /** 分段控件（跟随系统 / Windows / macOS）。选项是切换按钮，当前项 aria-pressed。 */
@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <div
-      className={cx('ds-segmented', variant === 'settings' && 'ds-segmented--settings', className)}
+      className={cx('ds-segmented', variant && variant !== 'default' && `ds-segmented--${variant}`, className)}
       role="group"
       aria-label={rest['aria-label']}
     >

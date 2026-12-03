@@ -2,8 +2,28 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ClockCard, DesktopCard, DesktopCardToolbar, DesktopNote } from './DesktopCard';
+import { Desktop } from './Desktop';
 
 describe('桌面卡片', () => {
+  it('resolves clear material within each desktop and preserves explicit card overrides', () => {
+    const { container } = render(
+      <Desktop cardStyle="clear">
+        <DesktopCardToolbar title="Outer tools" />
+        <DesktopCard title="Clear" />
+        <DesktopCard title="Liquid override" cardStyle="liquid" />
+        <Desktop>
+          <DesktopCardToolbar title="Inner tools" />
+          <DesktopCard title="Nested frosted" />
+        </Desktop>
+      </Desktop>,
+    );
+    expect(screen.getByRole('article', { name: 'Clear' })).toHaveAttribute('data-card-material', 'clear');
+    expect(screen.getByRole('article', { name: 'Liquid override' })).toHaveAttribute('data-card-material', 'liquid');
+    expect(screen.getByRole('article', { name: 'Nested frosted' })).toHaveAttribute('data-card-material', 'frosted');
+    const toolbars = container.querySelectorAll('.ds-desktop-card-toolbar');
+    expect(toolbars[0]).toHaveAttribute('data-card-material', 'clear');
+    expect(toolbars[1]).toHaveAttribute('data-card-material', 'frosted');
+  });
   it('shows headerless content even with a stored collapsed preference and retains keyboard placement', () => {
     const key = vi.fn();
     const { rerender } = render(

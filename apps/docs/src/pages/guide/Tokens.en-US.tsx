@@ -7,6 +7,61 @@ interface Swatch {
 }
 
 const colors: Swatch[] = [
+  {
+    token: '--ds-theme-text / --ds-theme-text-2',
+    label: 'Theme surface text',
+    note: 'Foregrounds for filled controls, panels, and paper. Skin text palettes also update these tokens',
+  },
+  {
+    token: '--ds-clear-glass-bg',
+    label: 'Clear glass base',
+    note: 'Wallpaper-facing cards, sign-in surfaces, and bars use a 12% white tint in light mode and a 12% dark tint in dark mode',
+  },
+  {
+    token: '--ds-clear-glass-text-shadow',
+    label: 'Clear glass text shadow',
+    note: 'White glyphs use a soft dark shadow in both themes; contrast preferences disable the shadow',
+  },
+  {
+    token: '--ds-clear-glass-bg-strong',
+    label: 'Clear glass panel',
+    note: 'Text panels use an 80% theme tint with theme foregrounds',
+  },
+  {
+    token: '--ds-clear-glass-card',
+    label: 'Clear glass inner card',
+    note: 'Glass content in bookmarks and tasks uses an 18% theme tint',
+  },
+  {
+    token: '--ds-clear-glass-field-bg',
+    label: 'Clear glass field backing',
+    note: 'Sign-in input fields use a local 64% / 72% light / dark tint opacity',
+  },
+  {
+    token: '--ds-clear-glass-bg-soft',
+    label: 'Clear glass soft base',
+    note: 'Tint for nested groups and lightweight controls',
+  },
+  {
+    token: '--ds-clear-glass-text',
+    label: 'Clear glass text',
+    note: 'White text on wallpaper-facing surfaces, with pale text-2 for secondary content',
+  },
+  {
+    token: '--ds-clear-glass-border',
+    label: 'Clear glass border',
+    note: 'A subtle 12% white border, increased to 22% on hover',
+  },
+  {
+    token: '--ds-clear-glass-rim',
+    label: 'Clear glass rim',
+    note: 'Directional reflection, with light and sheen for local and static highlights',
+  },
+  {
+    token: '--ds-clear-glass-veil-bg',
+    label: 'Clear glass lock veil',
+    note: 'A single light gradient, opaque with reduced transparency',
+  },
   { token: '--ds-on-accent', label: 'On-accent text', note: 'Unified foreground for primary buttons, steps, and today' },
   { token: '--ds-desktop-foreground', label: 'Desktop icon text', note: 'Fixed foreground on the wallpaper, independent of artwork brightness' },
   { token: '--ds-icon-image-bg', label: 'Image icon backdrop', note: 'Transparent image icon backdrop; supports a custom color, unused in transparent mode' },
@@ -78,19 +133,64 @@ const colors: Swatch[] = [
   { token: '--ds-note-pink', label: 'Pink note', note: 'Shared by paper and color options' },
   { token: '--ds-note-white', label: 'White note', note: 'Neutral paper color under the theme' },
   { token: '--ds-liquid-glass-bg', label: 'Liquid glass base', note: 'Clear translucent tint for cards, trees, groups, columns, and shell bars (MenuBar, Dock, Taskbar, Mode bar)' },
-  { token: '--ds-liquid-glass-bg-strong', label: 'Liquid glass strong base', note: 'Balanced clear tint for Start menu, popovers, context menus, toasts, lock countdown, sign-in card, Dock sort panel, favorites, and filter bars' },
+  {
+    token: '--ds-liquid-glass-bg-strong',
+    label: 'Liquid glass regular base',
+    note: 'Text-bearing tint for Start menu, popovers, context menus, toasts, lock countdown, Dock sorting, favorites, and filter bars',
+  },
   { token: '--ds-liquid-glass-card', label: 'Liquid glass inner card', note: 'Crisp elevated glass fill for bookmark cards, task cards, sign-in inputs, and active method tabs' },
   { token: '--ds-liquid-glass-bg-soft', label: 'Liquid glass soft base', note: 'Airy translucent tint for nested groups, Start menu footer, and add-triggers' },
   { token: '--ds-liquid-glass-track-bg', label: 'Liquid glass track base', note: 'Recessed contrast well for segmented controls inside glass popovers' },
   { token: '--ds-liquid-glass-chip-bg', label: 'Liquid glass chip base', note: 'Chip and pill surface for header controls, Start search pill, popover controls, inline notifications, and hover states' },
   { token: '--ds-liquid-glass-chip-border', label: 'Liquid glass chip border', note: 'Subtle translucent stroke for secondary header controls, chips, and dial rings inside glass cards' },
   { token: '--ds-liquid-glass-active-bg', label: 'Liquid glass active pill base', note: 'High-contrast luminous glass pill for selected segmented options and active theme cards' },
-  { token: '--ds-liquid-glass-text', label: 'Liquid glass primary text', note: 'Crisp high-contrast primary foreground on glass cards, popovers, menu bar, and Start menu' },
-  { token: '--ds-liquid-glass-text-2', label: 'Liquid glass secondary text', note: 'Vibrant alpha-blended secondary text that stays legible over colorful wallpapers' },
-  { token: '--ds-liquid-glass-active-text', label: 'Liquid glass active text', note: 'Legible accent or crisp foreground for active glass pills' },
+  {
+    token: '--ds-liquid-glass-text',
+    label: 'Liquid glass primary text',
+    note: 'White on cards, sign-in surfaces, and shell bars in both themes; dense panels use the theme foreground',
+  },
+  {
+    token: '--ds-liquid-glass-text-2',
+    label: 'Liquid glass secondary text',
+    note: 'Pale gray on wallpaper-facing surfaces; filled controls and paper use their theme foreground',
+  },
+  {
+    token: '--ds-liquid-glass-text-shadow',
+    label: 'Liquid glass text shadow',
+    note: 'Soft dark glyph shadow for white text, disabled by accessibility contrast preferences',
+  },
+  {
+    token: '--ds-liquid-glass-active-text',
+    label: 'Liquid glass active text',
+    note: 'Theme foreground on selected pills, using system highlight text in forced colors',
+  },
   { token: '--ds-liquid-glass-border', label: 'Liquid glass specular border', note: 'Delicate translucent rim stroke for glass surfaces' },
   { token: '--ds-liquid-glass-border-hover', label: 'Liquid glass hover border', note: 'Softly brightened specular rim stroke on hover' },
-  { token: '--ds-liquid-glass-rim', label: 'Liquid glass Fresnel rim', note: '1px 135deg diagonal specular border ring rendered via masked ::before with smooth refraction glide on hover/open' },
+  {
+    token: '--ds-liquid-glass-rim',
+    label: 'Liquid glass rim',
+    note: '145deg directional reflections on a 1px masked edge suggest glass thickness',
+  },
+  {
+    token: '--ds-liquid-glass-light',
+    label: 'Liquid glass local highlight',
+    note: 'Theme-aware color for pointer-local card edge lighting',
+  },
+  {
+    token: '--ds-liquid-glass-sheen',
+    label: 'Liquid glass surface reflection',
+    note: 'Static top reflection on shell bars, Dock, and text panels, inherited through --ds-shell-glass-sheen',
+  },
+  {
+    token: '--ds-liquid-glass-veil-bg',
+    label: 'Liquid glass lock veil',
+    note: 'Single dimming gradient behind a light foreground, opaque when reduced transparency is requested',
+  },
+  {
+    token: '--ds-liquid-glass-lock-bg',
+    label: 'Liquid glass lock card',
+    note: 'Account area fill for the default card layout. The fullscreen layout uses one screen-wide veil',
+  },
 ];
 
 interface Metric {
@@ -133,22 +233,37 @@ const metrics: Metric[] = [
   },
   {
     token: '--ds-liquid-glass-filter',
-    value: 'blur(18px) saturate(165% / 160%)',
-    use: 'Balanced low-noise backdrop filter for liquid glass cards, Start menu, floating panels, shell bars, navigation groups, and board columns (165% light / 160% dark)',
+    value: 'blur(10px) saturate(135% / 130%) brightness(1.06 / .96)',
+    use: 'Thin material for wallpaper-facing cards, shell bars, navigation, and boards, with light / dark values respectively',
+  },
+  {
+    token: '--ds-clear-glass-filter / -strong / -soft / -veil-filter',
+    value: 'blur(6px) / blur(14px) / blur(3px) / blur(1px)',
+    use: 'Main surfaces, text panels, light controls, and fullscreen locks. Shell and lock variables inherit these filters. Reduced transparency or increased contrast disables them',
+  },
+  {
+    token: '--ds-liquid-glass-filter-strong',
+    value: 'blur(22px) saturate(135% / 130%)',
+    use: 'Text-rich menus, Control Center, calendar, notifications, and Dock sorting, inherited through --ds-shell-glass-backdrop-strong',
   },
   {
     token: '--ds-liquid-glass-filter-soft',
-    value: 'blur(12px) saturate(155% / 150%)',
-    use: 'Lighter backdrop filter for liquid glass search bars, favorites, toolbars, Dock tooltips, and secondary triggers (155% light / 150% dark)',
+    value: 'blur(4px) saturate(125% / 120%)',
+    use: 'Lightweight search, favorites, tooltips, and secondary controls. Nested content uses light fills to avoid stacking backdrop filters',
+  },
+  {
+    token: '--ds-liquid-glass-veil-filter',
+    value: 'blur(3px) saturate(125%)',
+    use: 'One lock-screen veil. Desktop maps --ds-lock-fullscreen-bg / --ds-lock-fullscreen-backdrop to its fullscreen surface',
   },
   {
     token: '--ds-liquid-glass-shadow',
-    value: 'Tight elevation + hairline top specular & soft inner glow',
-    use: 'Subtle elevation and gentle inner luminescence for primary liquid glass containers and shell panels (upward shadow extent <= 11px to stay within container gaps)',
+    value: 'Tight elevation + directional inner reflections',
+    use: 'Primary surfaces and shell panels use different reflection strengths along their top, bottom, and side edges',
   },
   {
     token: '--ds-liquid-glass-shadow-sm',
-    value: 'Soft elevation + hairline top highlight & subtle glow',
+    value: 'Soft elevation + top and bottom reflections',
     use: 'Subtle glass elevation and top sheen for search bars, favorites, Start menu search pill, Dock tooltips, bookmark cards, and task cards',
   },
   {
@@ -180,9 +295,9 @@ export function TokensEn() {
       <header className="docs-stack">
         <Title>Design tokens</Title>
         <Lead>
-          Tokens define colors, radii, spacing, type sizes, and shadows in one place, and every component shares the same
-          theme. Click the theme button in the menu bar or switch light / dark in the Control Center and the swatches
-          follow.
+          Tokens define colors, radii, spacing, type sizes, and shadows in one place, and every component shares the
+          same theme. Click the theme button in the menu bar or switch light / dark in the Control Center and the
+          swatches follow.
         </Lead>
       </header>
 
@@ -208,17 +323,29 @@ export function TokensEn() {
       <h2 className="docs-section-title">Focus and theming</h2>
       <Panel>
         <ul className="docs-list">
-          <li>Buttons and navigation keep their own keyboard focus cues; checkboxes and switches outline only the control, not the whole row.</li>
+          <li>
+            Buttons and navigation keep their own keyboard focus cues; checkboxes and switches outline only the control,
+            not the whole row.
+          </li>
           <li>
             Text inputs, search, message input, and selects keep a single neutral thin border without native black
             outlines, inset strokes, or focus shadows; composite controls express focus with their outer frame.
           </li>
-          <li>Selection background, selection border, and menu shadows are recomputed at theme boundaries; nested light and dark never inherit the outer background.</li>
           <li>
-            Themes switch through the root element <code className="docs-code-inline">data-theme="light | dark"</code>; the default is light.
+            Selection background, selection border, and menu shadows are recomputed at theme boundaries; nested light
+            and dark never inherit the outer background.
           </li>
           <li>
-            All rules live in <code className="docs-code-inline">@layer ds</code>; for cascade behavior with native pages see
+            Liquid and clear glass use opaque fills and disables backdrop filters for reduced transparency or increased
+            contrast. Reduced motion keeps highlights static.
+          </li>
+          <li>
+            Themes switch through the root element <code className="docs-code-inline">data-theme="light | dark"</code>;
+            the default is light.
+          </li>
+          <li>
+            All rules live in <code className="docs-code-inline">@layer ds</code>; for cascade behavior with native
+            pages see
             <Tag tone="muted">Conventions</Tag>.
           </li>
         </ul>

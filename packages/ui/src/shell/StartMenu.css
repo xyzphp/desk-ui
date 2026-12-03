@@ -45,8 +45,9 @@
     background: var(--ds-shell-glass-bg-strong, color-mix(in srgb, var(--bg-win) 62%, transparent));
     color: var(--ds-shell-glass-text, var(--text));
     font-size: 13px;
-    backdrop-filter: var(--ds-shell-glass-backdrop, blur(56px) saturate(190%));
-    -webkit-backdrop-filter: var(--ds-shell-glass-backdrop, blur(56px) saturate(190%));
+    backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(56px) saturate(190%)));
+    -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(56px) saturate(190%)));
+    background-image: var(--ds-shell-glass-sheen, none);
     box-shadow: var(
       --ds-shell-glass-shadow,
       0 24px 64px rgb(0 0 0 / calc(0.32 * var(--ds-shadow-strength))),

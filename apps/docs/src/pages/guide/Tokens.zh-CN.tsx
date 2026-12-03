@@ -7,6 +7,61 @@ interface Swatch {
 }
 
 const colors: Swatch[] = [
+  {
+    token: '--ds-theme-text / --ds-theme-text-2',
+    label: '主题表面文字',
+    note: '实色按钮、输入、面板和纸张的前景，皮肤文字色同步到这两个令牌',
+  },
+  {
+    token: '--ds-clear-glass-bg',
+    label: '通透玻璃底板',
+    note: '卡片、登录与系统栏的薄透表面，浅色采用 12% 白色底色，深色采用 12% 深色底色',
+  },
+  {
+    token: '--ds-clear-glass-text-shadow',
+    label: '通透玻璃文字阴影',
+    note: '两种主题的白色文字均使用轻微暗色阴影，辅助对比度设置下关闭',
+  },
+  {
+    token: '--ds-clear-glass-bg-strong',
+    label: '通透玻璃浮层',
+    note: '文字浮层使用 80% 主题底色，前景采用主题文字色',
+  },
+  {
+    token: '--ds-clear-glass-card',
+    label: '通透玻璃内层卡片',
+    note: '书签与任务的玻璃内容使用 18% 主题底色',
+  },
+  {
+    token: '--ds-clear-glass-field-bg',
+    label: '通透玻璃输入衬底',
+    note: '登录输入框局部使用 64% / 72% 的亮暗底色遮盖率',
+  },
+  {
+    token: '--ds-clear-glass-bg-soft',
+    label: '通透玻璃轻量底板',
+    note: '嵌套分组与轻量控制区的底色',
+  },
+  {
+    token: '--ds-clear-glass-text',
+    label: '通透玻璃文字',
+    note: '壁纸表面的固定白色文字，次级文字 text-2 使用浅灰色',
+  },
+  {
+    token: '--ds-clear-glass-border',
+    label: '通透玻璃边框',
+    note: '12% 白色细轮廓，悬停 border-hover 使用 22% 白色',
+  },
+  {
+    token: '--ds-clear-glass-rim',
+    label: '通透玻璃边缘反光',
+    note: '轻微方向性反光，light 和 sheen 分别控制局部光点与静止反光',
+  },
+  {
+    token: '--ds-clear-glass-veil-bg',
+    label: '通透玻璃锁屏遮罩',
+    note: '单层轻渐变，减少透明度时使用实色',
+  },
   { token: '--ds-on-accent', label: '强调背景文字', note: '主按钮、步骤和当日日期的统一前景' },
   { token: '--ds-desktop-foreground', label: '桌面图标文字', note: '壁纸上的固定前景，独立于图形亮度' },
   { token: '--ds-icon-image-bg', label: '图片图标底板', note: '图片图标默认透明衬底，可按需指定颜色；透明模式不使用' },
@@ -78,19 +133,44 @@ const colors: Swatch[] = [
   { token: '--ds-note-pink', label: '粉色便签', note: '纸张与颜色选项共用' },
   { token: '--ds-note-white', label: '白色便签', note: '主题下的中性纸张色' },
   { token: '--ds-liquid-glass-bg', label: '液态玻璃底色', note: '卡片、导航树、分组、看板列与菜单栏 / Dock / 任务栏 / 模式栏的高透纯色玻璃底' },
-  { token: '--ds-liquid-glass-bg-strong', label: '液态玻璃强调底色', note: '开始菜单、弹出面板、右键菜单、浮动通知、锁屏倒计时、登录卡片、Dock 排序面板及收藏/筛选栏的通透玻璃底' },
+  {
+    token: '--ds-liquid-glass-bg-strong',
+    label: '液态玻璃常规底色',
+    note: '开始菜单、弹出面板、右键菜单、浮动通知、锁屏倒计时、Dock 排序面板及收藏/筛选栏的文字承载底色',
+  },
   { token: '--ds-liquid-glass-card', label: '液态玻璃内卡底色', note: '导航书签卡、任务卡片与登录页输入框 / 激活页签等内层玻璃卡面' },
   { token: '--ds-liquid-glass-bg-soft', label: '液态玻璃柔和底色', note: '嵌套分组、开始菜单底栏与添加触发区的轻透玻璃底' },
   { token: '--ds-liquid-glass-track-bg', label: '液态玻璃分段底槽', note: '控制中心等弹层内分段选择器的内凹对比底槽' },
   { token: '--ds-liquid-glass-chip-bg', label: '液态玻璃胶囊底色', note: '顶栏按钮、开始菜单搜索栏、导航/控制中心胶囊、内联通知卡与悬停态底色' },
   { token: '--ds-liquid-glass-chip-border', label: '液态玻璃胶囊细边', note: '卡片头部按钮、胶囊与表盘等次级控件的柔和玻璃描边' },
   { token: '--ds-liquid-glass-active-bg', label: '液态玻璃选中胶囊底色', note: '控制中心分段选中项与当前主题卡的高对比高亮玻璃胶囊' },
-  { token: '--ds-liquid-glass-text', label: '液态玻璃主文字', note: '玻璃卡片、弹层、菜单栏与开始菜单的高对比正文色' },
-  { token: '--ds-liquid-glass-text-2', label: '液态玻璃次级文字', note: '按主题半透明混合的自适应次级文字，避免在彩底壁纸上发灰糊成一片' },
-  { token: '--ds-liquid-glass-active-text', label: '液态玻璃选中文字', note: '液态玻璃选中胶囊内的强调或高对比前景色' },
+  { token: '--ds-liquid-glass-text', label: '液态玻璃主文字', note: '卡片、登录区与系统栏在亮暗主题中均使用白色，文字密集浮层使用主题前景' },
+  { token: '--ds-liquid-glass-text-2', label: '液态玻璃次级文字', note: '壁纸表面使用固定浅灰色，实色控件与纸张使用主题前景' },
+  { token: '--ds-liquid-glass-text-shadow', label: '液态玻璃文字阴影', note: '白色文字配轻微暗色阴影，辅助对比度设置下关闭' },
+  { token: '--ds-liquid-glass-active-text', label: '液态玻璃选中文字', note: '选中胶囊使用当前主题前景色，强制颜色下跟随系统高亮文字' },
   { token: '--ds-liquid-glass-border', label: '液态玻璃高光边框', note: '玻璃轮廓的轻透边缘描边' },
   { token: '--ds-liquid-glass-border-hover', label: '液态玻璃悬停边框', note: '卡片悬停时柔和增强的高光描边' },
-  { token: '--ds-liquid-glass-rim', label: '液态玻璃菲涅耳高光环', note: '主容器、开始菜单与悬浮 Dock 外缘 1px 135° 斜向流光折射环（::before 镂空描边，悬停或展开平滑流光）' },
+  { token: '--ds-liquid-glass-rim', label: '液态玻璃高光环', note: '145° 方向性反光，使用 1px 镂空边缘呈现玻璃厚度' },
+  {
+    token: '--ds-liquid-glass-light',
+    label: '液态玻璃局部光点',
+    note: '卡片边缘跟随鼠标的高光颜色，亮暗主题独立取值',
+  },
+  {
+    token: '--ds-liquid-glass-sheen',
+    label: '液态玻璃表面反光',
+    note: '系统栏、Dock 与文字浮层的静止顶缘反光，壳层通过 --ds-shell-glass-sheen 继承',
+  },
+  {
+    token: '--ds-liquid-glass-veil-bg',
+    label: '液态玻璃锁屏遮罩',
+    note: '固定浅色前景下的单层压暗渐变，减少透明度时切换实色',
+  },
+  {
+    token: '--ds-liquid-glass-lock-bg',
+    label: '液态玻璃锁屏卡片',
+    note: '默认 card 布局的账号区底色，fullscreen 布局使用整屏遮罩',
+  },
 ];
 
 interface Metric {
@@ -133,22 +213,37 @@ const metrics: Metric[] = [
   },
   {
     token: '--ds-liquid-glass-filter',
-    value: 'blur(18px) saturate(165% / 160%)',
-    use: '液态玻璃卡片、开始菜单、浮动浮层、系统栏、导航与看板的柔和折射滤镜（浅色 165%，深色 160%，避免高饱和杂色干扰文字）',
+    value: 'blur(10px) saturate(135% / 130%) brightness(1.06 / .96)',
+    use: '壁纸上的卡片、系统栏、导航与看板的薄透材质，数值依次对应浅色 / 深色主题',
+  },
+  {
+    token: '--ds-clear-glass-filter / -strong / -soft / -veil-filter',
+    value: 'blur(6px) / blur(14px) / blur(3px) / blur(1px)',
+    use: '依次用于主表面、文字浮层、轻量控制区与全屏锁屏。通过 --ds-shell-glass-* 和 --ds-lock-* 映射，减少透明度或增加对比度时关闭滤镜',
+  },
+  {
+    token: '--ds-liquid-glass-filter-strong',
+    value: 'blur(22px) saturate(135% / 130%)',
+    use: '文字密集的菜单、控制中心、日历、通知与 Dock 排序面板，通过 --ds-shell-glass-backdrop-strong 继承',
   },
   {
     token: '--ds-liquid-glass-filter-soft',
-    value: 'blur(12px) saturate(155% / 150%)',
-    use: '液态玻璃搜索框、常用收藏、工具栏、Dock 提示泡与轻触发区的轻量折射滤镜（浅色 155%，深色 150%）',
+    value: 'blur(4px) saturate(125% / 120%)',
+    use: '搜索框、收藏栏、工具提示与轻量控制表面。嵌套内容使用轻量底色，避免多次背景模糊',
+  },
+  {
+    token: '--ds-liquid-glass-veil-filter',
+    value: 'blur(3px) saturate(125%)',
+    use: '锁屏单层柔化。Desktop 通过 --ds-lock-fullscreen-bg / --ds-lock-fullscreen-backdrop 映射全屏遮罩',
   },
   {
     token: '--ds-liquid-glass-shadow',
-    value: '不越界外阴影 + 纤细顶缘高光与柔和内发光',
-    use: '液态玻璃主容器与系统壳层面板的轻透立体投影与微弱内发光（上方外阴影扩散 <= 11px，避免跨间距波及相邻卡片）',
+    value: '紧凑外阴影 + 方向性内侧反光',
+    use: '液态玻璃主表面与浮层的立体投影，顶部、底部与两侧使用不同强度的内侧反光',
   },
   {
     token: '--ds-liquid-glass-shadow-sm',
-    value: '轻外阴影 + 纤细顶缘高光与微弱内发光',
+    value: '轻外阴影 + 上下边缘反光',
     use: '液态玻璃搜索框、常用收藏、开始菜单输入栏、Dock 提示泡与内部卡片的轻量高光投影',
   },
   {
@@ -180,8 +275,8 @@ export function TokensZh() {
       <header className="docs-stack">
         <Title>设计令牌</Title>
         <Lead>
-          令牌集中定义颜色、圆角、间距、字号与阴影，所有组件共用同一份主题。点击菜单栏的主题按钮，或在控制中心切换浅色
-          / 深色，色块会随之变化。
+          令牌集中定义颜色、圆角、间距、字号与阴影，所有组件共用同一份主题。点击菜单栏的主题按钮，或在控制中心切换浅色 /
+          深色，色块会随之变化。
         </Lead>
       </header>
 
@@ -212,6 +307,9 @@ export function TokensZh() {
             文本输入、搜索、消息输入和下拉只保留一层中性细边框，不叠加原生黑框、内缩描边或聚焦投影；复合控件的焦点由外框表达。
           </li>
           <li>选中底色、选中边框和菜单投影在主题边界重新计算，嵌套深浅色不会沿用外层底色。</li>
+          <li>
+            液态玻璃和通透玻璃响应减少透明度和增加对比度偏好，使用实色底板并关闭背景滤镜。减少动态效果时使用静止高光。
+          </li>
           <li>
             主题通过根元素的 <code className="docs-code-inline">data-theme="light | dark"</code> 切换；缺省为浅色。
           </li>

@@ -1,8 +1,12 @@
 @layer ds {
-  .ds-otp { min-width: 0; }
+  .ds-otp {
+    --text: var(--ds-theme-text); --text-2: var(--ds-theme-text-2);
+    min-width: 0; color: var(--text); text-shadow: none;
+  }
+  .ds-otp--block { --ds-otp-width: 100%; }
   .ds-otp-control {
     position: relative; display: grid; grid-template-columns: repeat(var(--ds-otp-length), minmax(0, 1fr)); gap: var(--ds-space-sm);
-    width: min(100%, calc(var(--ds-otp-length) * 34px + (var(--ds-otp-length) - 1) * var(--ds-space-sm)));
+    width: var(--ds-otp-width, min(100%, calc(var(--ds-otp-length) * 34px + (var(--ds-otp-length) - 1) * var(--ds-space-sm))));
   }
   .ds-otp-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; }
   .ds-otp-cell {
@@ -17,6 +21,7 @@
   .ds-otp-input:disabled { cursor: not-allowed; }
   .ds-otp > .ds-field-error { margin-top: var(--ds-space-sm); }
   @media (forced-colors: active) {
+    .ds-otp-cell { border-color: ButtonText; background: Canvas; color: CanvasText; }
     .ds-otp-control:has(input:focus-visible) .ds-otp-cell[data-active="true"] { outline: 1px solid Highlight; }
   }
 }

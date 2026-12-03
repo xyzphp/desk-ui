@@ -46,4 +46,25 @@ describe('OTPInput', () => {
     paste(screen.getByRole('textbox'), '654321');
     expect(screen.getByRole('textbox')).toHaveValue('123456');
   });
+
+  it('keeps one form field in block layout and resets the active segment after clearing', async () => {
+    const onValueChange = vi.fn();
+    const { container, rerender } = render(
+      <OTPInput aria-label="Code" name="code" block value="123456" onValueChange={onValueChange} />,
+    );
+    const input = screen.getByRole('textbox', { name: 'Code' }) as HTMLInputElement;
+    expect(container.querySelector('.ds-otp')).toHaveClass('ds-otp--block');
+    expect(input).not.toHaveAttribute('block');
+    expect(container.querySelectorAll('.ds-otp-cell')).toHaveLength(6);
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
+    input.focus();
+    input.setSelectionRange(6, 6);
+    fireEvent.select(input);
+    expect(container.querySelector('.ds-otp-cell[data-active]')).toHaveTextContent('6');
+    rerender(<OTPInput aria-label="Code" name="code" block value="" onValueChange={onValueChange} />);
+    expect(container.querySelector('.ds-otp-cell[data-active]')).toBe(container.querySelector('.ds-otp-cell'));
+    await userEvent.keyboard('９８７６５４');
+    expect(onValueChange).toHaveBeenCalled();
+    expect(input).toHaveValue('');
+  });
 });

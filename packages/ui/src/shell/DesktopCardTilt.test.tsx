@@ -24,7 +24,7 @@ function measure(card: HTMLElement) {
   });
 }
 
-describe('DesktopCard liquid tilt', () => {
+describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) => {
   let frame: FrameRequestCallback | undefined;
   let media: {
     matches: boolean;
@@ -54,9 +54,9 @@ describe('DesktopCard liquid tilt', () => {
     vi.unstubAllGlobals();
   });
 
-  it('inherits liquid style, bounds tilt, coalesces moves and keeps the hover geometry stable', () => {
+  it('inherits the material, bounds tilt, coalesces moves and keeps the hover geometry stable', () => {
     render(
-      <Desktop cardStyle="liquid">
+      <Desktop cardStyle={material}>
         <DesktopCard title="Sample" />
       </Desktop>,
     );
@@ -68,20 +68,37 @@ describe('DesktopCard liquid tilt', () => {
     flush();
     expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('-2.50deg');
     expect(card.style.getPropertyValue('--ds-card-tilt-y')).toBe('2.50deg');
+    expect(card.style.getPropertyValue('--ds-card-light-x')).toBe('100.00%');
+    expect(card.style.getPropertyValue('--ds-card-light-y')).toBe('100.00%');
     pointer(card, 'pointermove', 900, 900);
     flush();
     expect(rect).toHaveBeenCalledOnce();
     expect(card.style.getPropertyValue('--ds-card-tilt-y')).toBe('2.50deg');
+    expect(card.style.getPropertyValue('--ds-card-light-x')).toBe('100.00%');
+    expect(card.style.getPropertyValue('--ds-card-light-y')).toBe('100.00%');
     pointer(card, 'pointerleave');
     expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('');
     expect(card.style.getPropertyValue('--ds-card-tilt-y')).toBe('');
+    expect(card.style.getPropertyValue('--ds-card-light-x')).toBe('');
+    expect(card.style.getPropertyValue('--ds-card-light-y')).toBe('');
+    pointer(card, 'pointermove', -100, -100);
+    flush();
+    expect(card.style.getPropertyValue('--ds-card-light-x')).toBe('0.00%');
+    expect(card.style.getPropertyValue('--ds-card-light-y')).toBe('0.00%');
+    fireEvent(window, new Event('resize'));
+    expect(card.style.getPropertyValue('--ds-card-light-x')).toBe('');
+    expect(card.style.getPropertyValue('--ds-card-light-y')).toBe('');
+    pointer(card, 'pointermove', 110, 70);
+    flush();
+    expect(card.style.getPropertyValue('--ds-card-light-x')).toBe('50.00%');
+    expect(card.style.getPropertyValue('--ds-card-light-y')).toBe('50.00%');
   });
 
   it('resets on press and ignores touch, pressed movement and paper notes', () => {
     render(
       <>
-        <DesktopCard title="Sample" cardStyle="liquid" />
-        <DesktopNote title="Paper" cardStyle="liquid" placement="note" />
+        <DesktopCard title="Sample" cardStyle={material} />
+        <DesktopNote title="Paper" cardStyle={material} placement="note" />
       </>,
     );
     const card = screen.getByRole('article', { name: 'Sample' });
@@ -92,6 +109,7 @@ describe('DesktopCard liquid tilt', () => {
     flush();
     pointer(card, 'pointerdown');
     expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('');
+    expect(card.style.getPropertyValue('--ds-card-light-x')).toBe('');
     pointer(card, 'pointermove', 210, 120, 'mouse', 1);
     pointer(card, 'pointermove', 210, 120, 'touch');
     pointer(paper, 'pointermove');
@@ -99,7 +117,7 @@ describe('DesktopCard liquid tilt', () => {
   });
 
   it('removes pending work and listeners on reduced motion, style changes and unmount', () => {
-    const { rerender, unmount } = render(<DesktopCard title="Sample" cardStyle="liquid" />);
+    const { rerender, unmount } = render(<DesktopCard title="Sample" cardStyle={material} />);
     const card = screen.getByRole('article', { name: 'Sample' });
     measure(card);
     pointer(card, 'pointermove');
@@ -108,6 +126,7 @@ describe('DesktopCard liquid tilt', () => {
     const onMotionChange = media.addEventListener.mock.calls[0]![1] as () => void;
     act(onMotionChange);
     expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('');
+    expect(card.style.getPropertyValue('--ds-card-light-x')).toBe('');
     pointer(card, 'pointermove');
     expect(frame).toBeUndefined();
     media.matches = true;
@@ -118,7 +137,7 @@ describe('DesktopCard liquid tilt', () => {
     pointer(card, 'pointermove');
     expect(frame).toBeUndefined();
     expect(media.removeEventListener).toHaveBeenCalledWith('change', onMotionChange);
-    rerender(<DesktopCard title="Sample" cardStyle="liquid" />);
+    rerender(<DesktopCard title="Sample" cardStyle={material} />);
     pointer(card, 'pointermove');
     unmount();
     expect(frame).toBeUndefined();
@@ -128,7 +147,7 @@ describe('DesktopCard liquid tilt', () => {
     const root = createRef<HTMLElement>();
     const header = createRef<HTMLElement>();
     render(
-      <Desktop cardStyle="liquid">
+      <Desktop cardStyle={material}>
         <DesktopCard title="Sample" headerless ref={root} headerProps={{ ref: header }} />
         <DesktopCard title="Frosted" cardStyle="frosted" />
         <DesktopCard title="Solid" variant="solid" />

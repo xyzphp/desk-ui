@@ -76,6 +76,7 @@ export const zhCN = {
     cardStyles: {
       frosted: '毛玻璃',
       liquid: '液态玻璃',
+      clear: '通透玻璃',
     },
     appearance: {
       title: '外观设置',
@@ -129,7 +130,7 @@ export const zhCN = {
       wallpaperMotionHint:
         '渐变壁纸的光斑与色带缓慢流动，场景壁纸（水族馆 / 森林 / 草原 / 星空）呈现动态元素与指针交互；系统开启“减弱动态效果”时保持静止。',
       cardStyle: '桌面卡片与玻璃样式',
-      cardStyleHint: '切换桌面、浮层菜单、窗口与壳层的毛玻璃 / 液态玻璃材质表现。',
+      cardStyleHint: '选择毛玻璃、液态玻璃或通透玻璃，应用于桌面和系统浮层。',
       adminTitle: '后台模式',
       adminSidebar: '左侧菜单样式',
       adminSidebarCollapsed: '收起为窄栏',

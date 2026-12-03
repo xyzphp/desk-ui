@@ -1,6 +1,7 @@
-/* 来源 desktop-widgets.css / desktop-notes.css；默认毛玻璃静态底板，开启液态玻璃时切换高透折射滤镜、斜向菲涅耳高光环与厚玻璃内发光。 */
+/* 桌面卡片共用薄透底板、方向性边缘反光与按指针位置更新的局部高光。 */
 @layer ds {
   .ds-desktop-card-toolbar {
+    --ds-card-light-x: 50%; --ds-card-light-y: 0%;
     display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; min-width: 0; min-height: 38px;
     gap: 8px; padding: 4px 10px; border: 1px solid var(--ds-card-surface-border, color-mix(in srgb, var(--text) 13%, transparent));
     border-radius: calc(12px * var(--ds-radius-scale));
@@ -10,11 +11,15 @@
     -webkit-backdrop-filter: var(--ds-card-surface-backdrop, blur(26px) saturate(155%));
     transition: border-color .22s ease, box-shadow .24s cubic-bezier(.22, 1, .36, 1), background-color .22s ease;
     contain: layout style;
+    text-shadow: none;
   }
   .ds-desktop-card-toolbar-title { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; }
   .ds-desktop-card-toolbar-title > .ds-icon { width: 14px; height: 14px; color: var(--text-2); }
   .ds-desktop-card-toolbar-actions { display: flex; align-items: center; gap: 6px; }
   .ds-desktop-card {
+    --ds-card-placeholder-opacity: .65;
+    /* 光点只由本表面驱动，嵌套卡片不继承父卡片的指针坐标。 */
+    --ds-card-light-x: 50%; --ds-card-light-y: 0%;
     box-sizing: border-box; width: 100%; min-width: 0; padding: var(--ds-card-padding, 14px);
     border: 1px solid var(--ds-card-surface-border, color-mix(in srgb, var(--text) 13%, transparent));
     border-radius: calc(18px * var(--ds-radius-scale));
@@ -25,6 +30,7 @@
     transition: border-color .22s ease, box-shadow .24s cubic-bezier(.22, 1, .36, 1), background-color .22s ease;
     contain: layout style;
     font: 13px var(--font);
+    text-shadow: none;
   }
   :where(.ds-desktop-card-toolbar, .ds-desktop-card):not(.ds-drag-ghost) {
     position: relative;
@@ -32,50 +38,101 @@
   .ds-desktop-card-toolbar[data-card-style="frosted"],
   .ds-desktop-card[data-card-style="frosted"],
   .ds-desktop-card.is-solid {
+    --text: var(--ds-theme-text);
+    --text-2: var(--ds-theme-text-2);
     --ds-card-surface-bg: initial;
     --ds-card-surface-backdrop: initial;
     --ds-card-surface-border: initial;
     --ds-card-surface-border-hover: initial;
     --ds-card-surface-shadow: initial;
     --ds-card-surface-rim: none;
+    --ds-card-surface-light: transparent;
     --ds-card-chip-bg: initial;
     --ds-card-chip-border: initial;
+    --ds-card-action-hover-bg: initial;
+    --ds-card-action-hover-text: initial;
+    --ds-card-surface-text-shadow: none;
   }
   .ds-desktop-card-toolbar[data-card-style="liquid"],
   .ds-desktop-card[data-card-style="liquid"]:not(.is-solid):not([data-placement="note"]) {
+    --ds-card-surface-text: var(--ds-liquid-glass-text);
+    --ds-card-surface-text-2: var(--ds-liquid-glass-text-2);
+    --ds-card-surface-text-shadow: var(--ds-liquid-glass-text-shadow);
     --ds-card-surface-bg: var(--ds-liquid-glass-bg);
     --ds-card-surface-backdrop: var(--ds-liquid-glass-filter);
     --ds-card-surface-border: var(--ds-liquid-glass-border);
     --ds-card-surface-border-hover: var(--ds-liquid-glass-border-hover);
     --ds-card-surface-shadow: var(--ds-liquid-glass-shadow);
     --ds-card-surface-rim: var(--ds-liquid-glass-rim);
+    --ds-card-surface-light: var(--ds-liquid-glass-light);
     --ds-card-chip-bg: var(--ds-liquid-glass-chip-bg);
     --ds-card-chip-border: var(--ds-liquid-glass-chip-border);
   }
-  :where(
-    .ds-desktop[data-card-style="liquid"] .ds-desktop-card-toolbar,
-    .ds-desktop[data-card-style="liquid"] .ds-desktop-card,
-    .ds-desktop-card-toolbar[data-card-style="liquid"],
-    .ds-desktop-card[data-card-style="liquid"]
-  ):not(.is-solid):not([data-placement="note"]):not([data-card-style="frosted"]) {
-    --text: var(--ds-liquid-glass-text);
-    --text-2: var(--ds-liquid-glass-text-2);
+  .ds-desktop-card-toolbar[data-card-style="clear"],
+  .ds-desktop-card[data-card-style="clear"]:not(.is-solid):not([data-placement="note"]) {
+    --ds-card-surface-text: var(--ds-clear-glass-text);
+    --ds-card-surface-text-2: var(--ds-clear-glass-text-2);
+    --ds-card-surface-text-shadow: var(--ds-clear-glass-text-shadow);
+    --ds-card-surface-bg: var(--ds-clear-glass-bg);
+    --ds-card-surface-backdrop: var(--ds-clear-glass-filter);
+    --ds-card-surface-border: var(--ds-clear-glass-border);
+    --ds-card-surface-border-hover: var(--ds-clear-glass-border-hover);
+    --ds-card-surface-shadow: var(--ds-clear-glass-shadow);
+    --ds-card-surface-rim: var(--ds-clear-glass-rim);
+    --ds-card-surface-light: var(--ds-clear-glass-light);
+    --ds-card-chip-bg: var(--ds-clear-glass-chip-bg);
+    --ds-card-chip-border: var(--ds-clear-glass-chip-border);
   }
   :where(
-    .ds-desktop[data-card-style="liquid"] .ds-desktop-card-toolbar,
-    .ds-desktop[data-card-style="liquid"] .ds-desktop-card,
-    .ds-desktop-card-toolbar[data-card-style="liquid"],
-    .ds-desktop-card[data-card-style="liquid"]
+    .ds-desktop-card-toolbar:is([data-card-material="liquid"], [data-card-material="clear"]),
+    .ds-desktop-card:is([data-card-material="liquid"], [data-card-material="clear"])
+  ):not(.is-solid):not([data-placement="note"]):not([data-card-style="frosted"]) {
+    --text: var(--ds-card-surface-text);
+    --text-2: var(--ds-card-surface-text-2);
+    --ds-card-placeholder-opacity: 1;
+    text-shadow: var(--ds-card-surface-text-shadow, none);
+    font-weight: 500;
+  }
+  :where(.ds-desktop-card-toolbar, .ds-desktop-card)[data-card-material="liquid"]:not(.is-solid):not([data-placement="note"]) {
+    --ds-card-action-hover-bg: var(--ds-liquid-glass-active-bg);
+    --ds-card-action-hover-text: var(--ds-liquid-glass-active-text);
+  }
+  :where(.ds-desktop-card-toolbar, .ds-desktop-card)[data-card-material="clear"]:not(.is-solid):not([data-placement="note"]) {
+    --ds-card-action-hover-bg: var(--ds-clear-glass-active-bg);
+    --ds-card-action-hover-text: var(--ds-clear-glass-active-text);
+  }
+  /* Filled controls keep the foreground of their own theme-colored background. */
+  :where(
+    .ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"]),
+    .ds-desktop-card:is([data-card-material="liquid"], [data-card-material="clear"]),
+    .ds-desktop-card-toolbar:is([data-card-material="liquid"], [data-card-material="clear"])
+  )
+    :where(.ds-button:not(.ds-button--quiet), .ds-field, .ds-field-addon, .ds-picker-surface, .ds-number-input, .ds-password-input, .ds-note-color) {
+    --text: var(--ds-theme-text);
+    --text-2: var(--ds-theme-text-2);
+    text-shadow: none;
+  }
+  :where(
+    .ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"]),
+    .ds-desktop-card:is([data-card-material="liquid"], [data-card-material="clear"]),
+    .ds-desktop-card-toolbar:is([data-card-material="liquid"], [data-card-material="clear"])
+  )
+    .ds-button:where(:hover:not(:disabled)):not(.ds-button--quiet):not(.ds-button--primary):not(.ds-button--danger) {
+    background: color-mix(in srgb, var(--ds-theme-text) 6%, var(--bg-panel));
+  }
+  :where(
+    .ds-desktop-card-toolbar:is([data-card-material="liquid"], [data-card-material="clear"]),
+    .ds-desktop-card:is([data-card-material="liquid"], [data-card-material="clear"])
   ):not(.is-solid):not([data-placement="note"]):not([data-card-style="frosted"])::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: var(--ds-card-surface-rim, none);
-    background-size: 220% 220%;
-    background-position: 0% 0%;
-    transition: background-position .6s cubic-bezier(.22, 1, .36, 1);
+    background: radial-gradient(ellipse at var(--ds-card-light-x, 50%) var(--ds-card-light-y, 0%),
+      var(--ds-card-surface-light, transparent), transparent 60%), var(--ds-card-surface-rim, none);
+    opacity: .72;
+    transition: opacity .22s ease;
     -webkit-mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
     -webkit-mask-composite: xor;
     mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
@@ -83,12 +140,10 @@
     pointer-events: none;
   }
   :where(
-    .ds-desktop[data-card-style="liquid"] .ds-desktop-card-toolbar,
-    .ds-desktop[data-card-style="liquid"] .ds-desktop-card,
-    .ds-desktop-card-toolbar[data-card-style="liquid"],
-    .ds-desktop-card[data-card-style="liquid"]
+    .ds-desktop-card-toolbar:is([data-card-material="liquid"], [data-card-material="clear"]),
+    .ds-desktop-card:is([data-card-material="liquid"], [data-card-material="clear"])
   ):not(.is-solid):not([data-placement="note"]):not([data-card-style="frosted"]):where(:hover, :focus-within)::before {
-    background-position: 100% 100%;
+    opacity: 1;
   }
   .ds-desktop-card.is-solid {
     background: var(--bg-panel);
@@ -122,7 +177,7 @@
   .ds-desktop-card-meta { max-width: 100%; padding: 3px 7px; border: 1px solid var(--ds-card-chip-border, var(--border)); border-radius: calc(7px * var(--ds-radius-scale)); background: var(--ds-card-chip-bg, var(--bg-glass-strong)); color: var(--text-2); font-size: 12px; overflow-wrap: anywhere; }
   .ds-desktop-card-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
   .ds-desktop-card-action { display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; padding: 0; border: var(--ds-card-action-border, 1px solid var(--ds-card-chip-border, color-mix(in srgb, var(--text) 14%, transparent))); border-radius: var(--ds-card-action-radius, calc(8px * var(--ds-radius-scale))); background: var(--ds-card-action-bg, var(--ds-card-chip-bg, var(--bg-glass-strong))); color: var(--text-2); cursor: pointer; transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .16s cubic-bezier(.22, 1, .36, 1); }
-  .ds-desktop-card-action:where(:hover):not(:disabled) { color: var(--accent); background: var(--ds-shell-glass-active-bg, var(--ds-card-action-bg, var(--ds-card-chip-bg, var(--bg-glass-strong)))); }
+  .ds-desktop-card-action:where(:hover):not(:disabled) { color: var(--ds-card-action-hover-text, var(--accent)); background: var(--ds-card-action-hover-bg, var(--ds-shell-glass-active-bg, var(--ds-card-action-bg, var(--ds-card-chip-bg, var(--bg-glass-strong))))); }
   .ds-desktop-card-action:where(:active):not(:disabled) { transform: scale(.94); }
   .ds-desktop-card-action > .ds-icon { width: 14px; height: 14px; }
   .ds-desktop-card-action:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: 2px; }
@@ -139,6 +194,7 @@
   }
   .ds-desktop-note > .ds-desktop-card-content:where(:not([hidden])) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
   .ds-desktop-note[data-placement="note"] {
+    --text: var(--ds-theme-text); --text-2: var(--ds-theme-text-2);
     --ds-card-background: var(--ds-note-paper, var(--ds-note-yellow)); --ds-card-padding: 0;
     --ds-card-surface-rim: none;
     --ds-card-chip-bg: initial; --ds-card-chip-border: initial;
@@ -161,7 +217,7 @@
   }
   .ds-note-input:focus { outline: none; box-shadow: none; }
   .ds-note-input:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: 3px; }
-  .ds-note-input::placeholder { color: var(--text-2); opacity: .65; }
+  .ds-note-input::placeholder { color: var(--text-2); opacity: var(--ds-card-placeholder-opacity, .65); }
   .ds-note-input:disabled { opacity: .5; cursor: not-allowed; }
   .ds-note-colors { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .ds-note-color { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--ds-note-paper); color: var(--text); cursor: pointer; }
@@ -204,6 +260,9 @@
     .ds-desktop-card-action:where(:active):not(:disabled) { transform: none; }
   }
   @media (forced-colors: active) {
+    .ds-desktop-card, .ds-desktop-card-toolbar {
+      --ds-clear-glass-text-shadow: none;
+    }
     .ds-desktop-card, .ds-desktop-card-toolbar {
       border-color: CanvasText; background: Canvas; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
     }

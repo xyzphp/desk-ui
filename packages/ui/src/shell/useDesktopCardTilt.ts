@@ -19,6 +19,8 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
       point = undefined;
       element.style.removeProperty('--ds-card-tilt-x');
       element.style.removeProperty('--ds-card-tilt-y');
+      element.style.removeProperty('--ds-card-light-x');
+      element.style.removeProperty('--ds-card-light-y');
     };
     const paint = () => {
       frame = 0;
@@ -27,6 +29,8 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
       const y = Math.max(-1, Math.min(1, ((point.y - bounds.top) / bounds.height) * 2 - 1));
       element.style.setProperty('--ds-card-tilt-x', `${(-y * 2.5).toFixed(2)}deg`);
       element.style.setProperty('--ds-card-tilt-y', `${(x * 2.5).toFixed(2)}deg`);
+      element.style.setProperty('--ds-card-light-x', `${((x + 1) * 50).toFixed(2)}%`);
+      element.style.setProperty('--ds-card-light-y', `${((y + 1) * 50).toFixed(2)}%`);
     };
     const move = (event: PointerEvent) => {
       if (

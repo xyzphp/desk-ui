@@ -112,8 +112,7 @@ export function DocsDesktop() {
   const platform = resolveChrome(prefs.titlebar);
   const canHideDock = dockStyle === 'macos';
   const dockHidden = canHideDock && prefs.dockHidden;
-  const hasMaximizedWindow =
-    canHideDock && !admin && manager.windows.some((win) => win.maximized && !win.minimized);
+  const hasMaximizedWindow = canHideDock && !admin && manager.windows.some((win) => win.maximized && !win.minimized);
   const dockAutoHide = canHideDock && !dockHidden && (prefs.dockAutoHide || hasMaximizedWindow);
   const reserveHiddenDock = dockHidden || dockAutoHide || (canHideDock && admin);
 
@@ -236,6 +235,7 @@ export function DocsDesktop() {
   const cardStyleOptions: { value: DesktopCardStyle; label: string }[] = [
     { value: 'frosted', label: docs.cardStyles.frosted },
     { value: 'liquid', label: docs.cardStyles.liquid },
+    { value: 'clear', label: docs.cardStyles.clear },
   ];
 
   const startItems: StartMenuItem[] = [
@@ -356,7 +356,11 @@ export function DocsDesktop() {
                   onClick={() => setPrefs({ dockHidden: !prefs.dockHidden })}
                 />
               )}
-              <LanguageSwitcher choice={language.choice} current={language.current} onChoiceChange={language.setChoice} />
+              <LanguageSwitcher
+                choice={language.choice}
+                current={language.current}
+                onChoiceChange={language.setChoice}
+              />
               <MenuBarIconButton
                 icon={darkNow ? 'sun' : 'moon'}
                 label={menu.switchTheme}
@@ -512,15 +516,21 @@ export function DocsDesktop() {
         <>
           <DesktopArea
             className="docs-workarea"
-            style={{
-              '--ds-maximize-inset': dockStyle === 'macos' && !reserveHiddenDock ? 'var(--dock-space)' : '0px',
-            } as CSSProperties}
+            style={
+              {
+                '--ds-maximize-inset': dockStyle === 'macos' && !reserveHiddenDock ? 'var(--dock-space)' : '0px',
+              } as CSSProperties
+            }
             onContextMenu={onDesktopContext}
             onPointerDown={(e) => {
               if (e.target === e.currentTarget && e.button === 0) setSelectedIcons([]);
             }}
             onKeyDown={(event) => {
-              if (event.defaultPrevented || event.nativeEvent.isComposing || (event.target as HTMLElement).closest('.ds-window'))
+              if (
+                event.defaultPrevented ||
+                event.nativeEvent.isComposing ||
+                (event.target as HTMLElement).closest('.ds-window')
+              )
                 return;
               if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
               event.preventDefault();

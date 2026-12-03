@@ -8,7 +8,7 @@ import { SceneWallpaper } from './wallpapers/SceneWallpaper';
 
 export type DockStyle = 'macos' | 'windows';
 export type WindowPlatform = 'macos' | 'windows';
-export type DesktopCardStyle = 'frosted' | 'liquid';
+export type DesktopCardStyle = 'frosted' | 'liquid' | 'clear';
 export type { SceneWallpaperName, WallpaperMedia, RainDensity };
 export type WallpaperName = 'sequoia' | 'sonoma' | 'aurora' | 'dusk' | SceneWallpaperName;
 export interface WallpaperPoster {
@@ -71,7 +71,7 @@ export interface DesktopProps extends ComponentProps<'div'> {
   windowPlatform?: WindowPlatform;
   /** Windows 任务栏里应用按钮（含开始按钮）的位置：居中（默认）或靠左；仅 dockStyle="windows" 生效。 */
   dockAlign?: 'center' | 'left';
-  /** 桌面卡片及工作区玻璃样式：默认 frosted（毛玻璃），liquid 为液态玻璃。 */
+  /** 桌面及工作区材质：frosted（毛玻璃，默认）、liquid（液态玻璃）、clear（通透玻璃）。 */
   cardStyle?: DesktopCardStyle;
   wallpaper?: WallpaperName;
   /** 同源图片路径，或本地安全光栅图片 Data URL / Blob URL，预设壁纸作为回退。 */

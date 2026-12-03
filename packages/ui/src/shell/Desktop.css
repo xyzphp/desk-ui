@@ -2,6 +2,8 @@
  * 使用 ds- 类名，样式变量与 Windows / macOS 两套 Dock 的取值全部限定在 .ds-desktop 内，嵌套的桌面互不影响。 */
 @layer ds {
   .ds-desktop {
+    --text: var(--ds-theme-text);
+    --text-2: var(--ds-theme-text-2);
     --menubar-h: 28px;
     --dock-space: 86px;
     --desktop-icon-size: 56px;
@@ -61,11 +63,15 @@
     --dock-sep-height: initial;
     /* 嵌套的 Desktop（示例舞台）默认回到毛玻璃卡片变量，不继承外层液态玻璃覆盖。 */
     --ds-card-surface-bg: initial;
+    --ds-card-surface-text: initial;
+    --ds-card-surface-text-2: initial;
+    --ds-card-surface-text-shadow: initial;
     --ds-card-surface-backdrop: initial;
     --ds-card-surface-border: initial;
     --ds-card-surface-border-hover: initial;
     --ds-card-surface-shadow: initial;
     --ds-card-surface-rim: initial;
+    --ds-card-surface-light: initial;
     --ds-card-chip-bg: initial;
     --ds-card-chip-border: initial;
     /* 嵌套的 Desktop（示例舞台）同时重置桌面壳与浮层玻璃变量，避免外层样式泄漏。 */
@@ -84,6 +90,9 @@
     --ds-shell-glass-bg: initial;
     --ds-shell-glass-bg-strong: initial;
     --ds-shell-glass-card: initial;
+    --ds-shell-glass-field-bg: initial;
+    --ds-shell-glass-field-text: initial;
+    --ds-shell-glass-field-text-2: initial;
     --ds-shell-glass-bg-soft: initial;
     --ds-shell-glass-track-bg: initial;
     --ds-shell-glass-chip-bg: initial;
@@ -91,11 +100,14 @@
     --ds-shell-glass-active-shadow: initial;
     --ds-shell-glass-text: initial;
     --ds-shell-glass-text-2: initial;
+    --ds-shell-glass-text-shadow: initial;
     --ds-shell-glass-active-text: initial;
     --ds-shell-glass-border: initial;
     --ds-shell-glass-border-hover: initial;
     --ds-shell-glass-backdrop: initial;
+    --ds-shell-glass-backdrop-strong: initial;
     --ds-shell-glass-backdrop-soft: initial;
+    --ds-shell-glass-sheen: initial;
     --ds-shell-glass-shadow: initial;
     --ds-shell-glass-shadow-sm: initial;
     --ds-shell-glass-rim: initial;
@@ -106,6 +118,8 @@
     --ds-shell-panel-radius: initial;
     --ds-lock-veil-bg: initial;
     --ds-lock-veil-backdrop: initial;
+    --ds-lock-fullscreen-bg: initial;
+    --ds-lock-fullscreen-backdrop: initial;
     --ds-lock-account-bg: initial;
     --ds-lock-account-border: initial;
     --ds-lock-account-backdrop: initial;
@@ -127,23 +141,28 @@
     contain: layout paint;
     background: var(--bg-win);
     color: var(--text);
+    text-shadow: none;
     font-family: var(--font);
     font-size: 13px;
     user-select: none;
   }
   .ds-desktop[data-card-style="liquid"] {
+    --ds-card-surface-text: var(--ds-liquid-glass-text);
+    --ds-card-surface-text-2: var(--ds-liquid-glass-text-2);
+    --ds-card-surface-text-shadow: var(--ds-liquid-glass-text-shadow);
     --ds-card-surface-bg: var(--ds-liquid-glass-bg);
     --ds-card-surface-backdrop: var(--ds-liquid-glass-filter);
     --ds-card-surface-border: var(--ds-liquid-glass-border);
     --ds-card-surface-border-hover: var(--ds-liquid-glass-border-hover);
     --ds-card-surface-shadow: var(--ds-liquid-glass-shadow);
     --ds-card-surface-rim: var(--ds-liquid-glass-rim);
+    --ds-card-surface-light: var(--ds-liquid-glass-light);
     --ds-card-chip-bg: var(--ds-liquid-glass-chip-bg);
     --ds-card-chip-border: var(--ds-liquid-glass-chip-border);
-    --menubar-background: var(--ds-liquid-glass-bg);
+    --menubar-background: var(--ds-liquid-glass-sheen), var(--ds-liquid-glass-bg);
     --menubar-backdrop: var(--ds-liquid-glass-filter);
     --menubar-shadow: inset 0 -1px 0 var(--ds-liquid-glass-border), inset 0 1px 0 var(--ds-liquid-glass-border-hover), 0 4px 14px rgb(0 0 0 / calc(0.08 * var(--ds-shadow-strength)));
-    --dock-background: var(--ds-liquid-glass-bg);
+    --dock-background: var(--ds-liquid-glass-sheen), var(--ds-liquid-glass-bg);
     --dock-backdrop: var(--ds-liquid-glass-filter);
     --dock-shadow: var(--ds-liquid-glass-shadow);
     --dock-hover-bg: var(--ds-liquid-glass-chip-bg);
@@ -152,6 +171,8 @@
     --ds-shell-glass-bg: var(--ds-liquid-glass-bg);
     --ds-shell-glass-bg-strong: var(--ds-liquid-glass-bg-strong);
     --ds-shell-glass-card: var(--ds-liquid-glass-card);
+    --ds-shell-glass-field-text: var(--ds-theme-text);
+    --ds-shell-glass-field-text-2: var(--ds-theme-text-2);
     --ds-shell-glass-bg-soft: var(--ds-liquid-glass-bg-soft);
     --ds-shell-glass-track-bg: var(--ds-liquid-glass-track-bg);
     --ds-shell-glass-chip-bg: var(--ds-liquid-glass-chip-bg);
@@ -159,11 +180,14 @@
     --ds-shell-glass-active-shadow: var(--ds-liquid-glass-active-shadow);
     --ds-shell-glass-text: var(--ds-liquid-glass-text);
     --ds-shell-glass-text-2: var(--ds-liquid-glass-text-2);
+    --ds-shell-glass-text-shadow: var(--ds-liquid-glass-text-shadow);
     --ds-shell-glass-active-text: var(--ds-liquid-glass-active-text);
     --ds-shell-glass-border: var(--ds-liquid-glass-border);
     --ds-shell-glass-border-hover: var(--ds-liquid-glass-border-hover);
     --ds-shell-glass-backdrop: var(--ds-liquid-glass-filter);
+    --ds-shell-glass-backdrop-strong: var(--ds-liquid-glass-filter-strong);
     --ds-shell-glass-backdrop-soft: var(--ds-liquid-glass-filter-soft);
+    --ds-shell-glass-sheen: var(--ds-liquid-glass-sheen);
     --ds-shell-glass-shadow: var(--ds-liquid-glass-shadow);
     --ds-shell-glass-shadow-sm: var(--ds-liquid-glass-shadow-sm);
     --ds-shell-glass-rim: var(--ds-liquid-glass-rim);
@@ -172,9 +196,11 @@
     --ds-start-menu-motion: ds-liquid-start-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     --ds-shell-item-hover: var(--ds-liquid-glass-chip-bg);
     --ds-shell-panel-radius: calc(16px * var(--ds-radius-scale));
-    --ds-lock-veil-bg: linear-gradient(180deg, rgba(12, 18, 30, .04), rgba(12, 18, 30, .10) 55%, rgba(12, 18, 30, .20));
-    --ds-lock-veil-backdrop: saturate(112%);
-    --ds-lock-account-bg: rgba(16, 24, 38, .48);
+    --ds-lock-veil-bg: var(--ds-liquid-glass-veil-bg);
+    --ds-lock-veil-backdrop: var(--ds-liquid-glass-veil-filter);
+    --ds-lock-fullscreen-bg: var(--ds-liquid-glass-veil-bg);
+    --ds-lock-fullscreen-backdrop: var(--ds-liquid-glass-veil-filter);
+    --ds-lock-account-bg: var(--ds-liquid-glass-lock-bg);
     --ds-lock-account-border: var(--ds-liquid-glass-border);
     --ds-lock-account-backdrop: var(--ds-liquid-glass-filter-soft);
     --ds-lock-account-shadow: var(--ds-liquid-glass-shadow);
@@ -184,6 +210,75 @@
     --ds-lock-glass-field-border: rgba(255, 255, 255, .3);
     --ds-lock-glass-backdrop: var(--ds-liquid-glass-filter-soft);
     --ds-lock-glass-shadow: var(--ds-liquid-glass-shadow-sm);
+    --ds-lock-unlock-bg: rgba(255, 255, 255, .74);
+    --ds-lock-unlock-hover: rgba(255, 255, 255, .88);
+    --ds-lock-unlock-border: rgba(255, 255, 255, .42);
+  }
+  .ds-desktop[data-card-style="clear"] {
+    --ds-card-surface-text: var(--ds-clear-glass-text);
+    --ds-card-surface-text-2: var(--ds-clear-glass-text-2);
+    --ds-card-surface-text-shadow: var(--ds-clear-glass-text-shadow);
+    --ds-card-surface-bg: var(--ds-clear-glass-bg);
+    --ds-card-surface-backdrop: var(--ds-clear-glass-filter);
+    --ds-card-surface-border: var(--ds-clear-glass-border);
+    --ds-card-surface-border-hover: var(--ds-clear-glass-border-hover);
+    --ds-card-surface-shadow: var(--ds-clear-glass-shadow);
+    --ds-card-surface-rim: var(--ds-clear-glass-rim);
+    --ds-card-surface-light: var(--ds-clear-glass-light);
+    --ds-card-chip-bg: var(--ds-clear-glass-chip-bg);
+    --ds-card-chip-border: var(--ds-clear-glass-chip-border);
+    --menubar-background: var(--ds-clear-glass-sheen), var(--ds-clear-glass-bg);
+    --menubar-backdrop: var(--ds-clear-glass-filter);
+    --menubar-shadow: inset 0 -1px 0 var(--ds-clear-glass-border), inset 0 1px 0 var(--ds-clear-glass-border-hover), 0 4px 14px rgb(0 0 0 / calc(0.08 * var(--ds-shadow-strength)));
+    --dock-background: var(--ds-clear-glass-sheen), var(--ds-clear-glass-bg);
+    --dock-backdrop: var(--ds-clear-glass-filter);
+    --dock-shadow: var(--ds-clear-glass-shadow);
+    --dock-hover-bg: var(--ds-clear-glass-chip-bg);
+    --dock-position: relative;
+    --dock-rim-content: "";
+    --ds-shell-glass-bg: var(--ds-clear-glass-bg);
+    --ds-shell-glass-bg-strong: var(--ds-clear-glass-bg-strong);
+    --ds-shell-glass-card: var(--ds-clear-glass-card);
+    --ds-shell-glass-field-bg: var(--ds-clear-glass-field-bg);
+    --ds-shell-glass-field-text: var(--ds-theme-text);
+    --ds-shell-glass-field-text-2: var(--ds-theme-text-2);
+    --ds-shell-glass-bg-soft: var(--ds-clear-glass-bg-soft);
+    --ds-shell-glass-track-bg: var(--ds-clear-glass-track-bg);
+    --ds-shell-glass-chip-bg: var(--ds-clear-glass-chip-bg);
+    --ds-shell-glass-active-bg: var(--ds-clear-glass-active-bg);
+    --ds-shell-glass-active-shadow: var(--ds-clear-glass-active-shadow);
+    --ds-shell-glass-text: var(--ds-clear-glass-text);
+    --ds-shell-glass-text-2: var(--ds-clear-glass-text-2);
+    --ds-shell-glass-text-shadow: var(--ds-clear-glass-text-shadow);
+    --ds-shell-glass-active-text: var(--ds-clear-glass-active-text);
+    --ds-shell-glass-border: var(--ds-clear-glass-border);
+    --ds-shell-glass-border-hover: var(--ds-clear-glass-border-hover);
+    --ds-shell-glass-backdrop: var(--ds-clear-glass-filter);
+    --ds-shell-glass-backdrop-strong: var(--ds-clear-glass-filter-strong);
+    --ds-shell-glass-backdrop-soft: var(--ds-clear-glass-filter-soft);
+    --ds-shell-glass-sheen: var(--ds-clear-glass-sheen);
+    --ds-shell-glass-shadow: var(--ds-clear-glass-shadow);
+    --ds-shell-glass-shadow-sm: var(--ds-clear-glass-shadow-sm);
+    --ds-shell-glass-rim: var(--ds-clear-glass-rim);
+    --ds-shell-glass-rim-content: "";
+    --ds-shell-glass-motion: ds-liquid-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    --ds-start-menu-motion: ds-liquid-start-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    --ds-shell-item-hover: var(--ds-clear-glass-chip-bg);
+    --ds-shell-panel-radius: calc(16px * var(--ds-radius-scale));
+    --ds-lock-veil-bg: var(--ds-clear-glass-veil-bg);
+    --ds-lock-veil-backdrop: var(--ds-clear-glass-veil-filter);
+    --ds-lock-fullscreen-bg: var(--ds-clear-glass-veil-bg);
+    --ds-lock-fullscreen-backdrop: var(--ds-clear-glass-veil-filter);
+    --ds-lock-account-bg: var(--ds-clear-glass-lock-bg);
+    --ds-lock-account-border: var(--ds-clear-glass-border);
+    --ds-lock-account-backdrop: var(--ds-clear-glass-filter-soft);
+    --ds-lock-account-shadow: var(--ds-clear-glass-shadow);
+    --ds-lock-account-rim-content: "";
+    --ds-lock-glass-field-bg: rgba(255, 255, 255, .18);
+    --ds-lock-glass-field-focus: rgba(255, 255, 255, .28);
+    --ds-lock-glass-field-border: rgba(255, 255, 255, .3);
+    --ds-lock-glass-backdrop: var(--ds-clear-glass-filter-soft);
+    --ds-lock-glass-shadow: var(--ds-clear-glass-shadow-sm);
     --ds-lock-unlock-bg: rgba(255, 255, 255, .74);
     --ds-lock-unlock-hover: rgba(255, 255, 255, .88);
     --ds-lock-unlock-border: rgba(255, 255, 255, .42);
@@ -325,10 +420,16 @@
     --dock-rim-content: none;
   }
   .ds-desktop[data-card-style="liquid"][data-dock-style="windows"] {
-    --dock-wrap-background: var(--ds-liquid-glass-bg);
+    --dock-wrap-background: var(--ds-liquid-glass-sheen), var(--ds-liquid-glass-bg);
     --dock-wrap-backdrop: var(--ds-liquid-glass-filter);
     --dock-wrap-shadow: inset 0 1px 0 var(--ds-liquid-glass-border), 0 -4px 16px rgb(0 0 0 / calc(0.1 * var(--ds-shadow-strength)));
     --dock-hover-bg: var(--ds-liquid-glass-chip-bg);
+  }
+  .ds-desktop[data-card-style="clear"][data-dock-style="windows"] {
+    --dock-wrap-background: var(--ds-clear-glass-sheen), var(--ds-clear-glass-bg);
+    --dock-wrap-backdrop: var(--ds-clear-glass-filter);
+    --dock-wrap-shadow: inset 0 1px 0 var(--ds-clear-glass-border), 0 -4px 16px rgb(0 0 0 / calc(0.1 * var(--ds-shadow-strength)));
+    --dock-hover-bg: var(--ds-clear-glass-chip-bg);
   }
   /* 应用按钮组靠左：开始按钮是 Dock 的第一项，整组靠左，右侧仍给托盘留出空间。 */
   .ds-desktop[data-dock-style="windows"][data-dock-align="left"] { --dock-wrap-justify: flex-start; --dock-wrap-padding: 0 300px 0 8px; }
@@ -338,6 +439,18 @@
   }
 
   /* 菜单栏 */
+  :where(.ds-menubar, .ds-dock-wrap, .ds-dock-tip, .ds-start-menu, .ds-popover, .ds-context-menu, .ds-notification,
+    .ds-dock-sort-panel, .ds-lock-countdown) {
+    --text: var(--ds-shell-glass-text, var(--ds-theme-text));
+    --text-2: var(--ds-shell-glass-text-2, var(--ds-theme-text-2));
+    text-shadow: var(--ds-shell-glass-text-shadow, none);
+  }
+  :where(.ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"]))
+    :where(.ds-dock-tip, .ds-start-menu, .ds-popover, .ds-context-menu, .ds-notification, .ds-dock-sort-panel, .ds-lock-countdown) {
+    --ds-shell-glass-text: var(--ds-theme-text);
+    --ds-shell-glass-text-2: var(--ds-theme-text);
+    --ds-shell-glass-text-shadow: none;
+  }
   .ds-menubar { position: fixed; top: var(--menubar-top, 0); bottom: var(--menubar-bottom, auto); left: 0; right: 0; height: var(--system-bar-height, var(--menubar-h)); display: var(--menubar-display, grid); grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-content: space-between; align-items: center; padding: 0 10px; background: var(--menubar-background, var(--bg-glass)); color: var(--ds-shell-glass-text, var(--text)); backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); -webkit-backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); box-shadow: var(--menubar-shadow, none); z-index: 9000; font-size: 13px; pointer-events: var(--menubar-pointer-events, auto); }
   .ds-menubar-left, .ds-menubar-center, .ds-menubar-right { display: flex; align-items: center; min-width: 0; height: 100%; pointer-events: auto; }
   .ds-menubar-center { justify-content: center; }
@@ -443,8 +556,11 @@
   }
   @media (prefers-reduced-motion: reduce) { .ds-dock::before, .ds-dock-item, .ds-dock-item .ds-app-icon, .ds-dock-wrap, .ds-dock-wrap.is-hidden, .ds-desktop-icon, .ds-wallpaper { transition: none; } .ds-dock-item.is-bouncing, .ds-wallpaper.is-animated { animation: none; } }
   @media (forced-colors: active) {
+    .ds-desktop { --ds-clear-glass-text-shadow: none; }
     .ds-desktop-icon-art, .ds-app-icon, .ds-app-icon .ds-icon { filter: none; }
     .ds-menubar, .ds-dock-wrap, .ds-dock, .ds-dock-tip {
+      background: Canvas;
+      color: CanvasText;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       box-shadow: none;

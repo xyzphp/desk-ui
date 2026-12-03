@@ -44,6 +44,37 @@ describe('SegmentedControl', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('preserves keyboard selection and disabled state in the overlay variant', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <SegmentedControl variant="overlay" aria-label="Display" options={options} value="macos" onChange={onChange} />,
+    );
+    expect(screen.getByRole('group', { name: 'Display' })).toHaveClass('ds-segmented--overlay');
+    expect(screen.getByRole('button', { name: 'macOS' })).toHaveAttribute('aria-pressed', 'true');
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(onChange).toHaveBeenLastCalledWith('auto');
+    await user.tab();
+    await user.tab();
+    await user.keyboard(' ');
+    expect(onChange).toHaveBeenLastCalledWith('windows');
+    rerender(
+      <SegmentedControl
+        variant="overlay"
+        aria-label="Display"
+        options={options}
+        value="windows"
+        onChange={onChange}
+        disabled
+      />,
+    );
+    onChange.mockClear();
+    await user.click(screen.getByRole('button', { name: 'macOS' }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('button').every((button) => button.hasAttribute('disabled'))).toBe(true);
+  });
+
   it('紧凑选项可用说明提供悬停提示和无障碍名称', () => {
     render(
       <SegmentedControl

@@ -98,6 +98,7 @@ export function AppearanceWindow({
   const cardStyleOptions: { value: DesktopCardStyle; label: string }[] = [
     { value: 'frosted', label: docs.cardStyles.frosted },
     { value: 'liquid', label: docs.cardStyles.liquid },
+    { value: 'clear', label: docs.cardStyles.clear },
   ];
   const adminSidebarOptions: { value: AdminSidebarStyle; label: string }[] = [
     { value: 'rail', label: t.adminSidebars.rail },

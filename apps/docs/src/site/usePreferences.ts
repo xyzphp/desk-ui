@@ -143,7 +143,7 @@ function read(): Preferences {
       dockHidden: bool(raw.dockHidden, defaultPreferences.dockHidden),
       dockAutoHide: bool(raw.dockAutoHide, defaultPreferences.dockAutoHide),
       dockIconSize: oneOf(raw.dockIconSize, iconSizes, defaultPreferences.dockIconSize),
-      cardStyle: oneOf(raw.cardStyle, ['frosted', 'liquid'], defaultPreferences.cardStyle),
+      cardStyle: oneOf(raw.cardStyle, ['frosted', 'liquid', 'clear'], defaultPreferences.cardStyle),
       wallpaper: oneOf(raw.wallpaper, wallpapers, defaultPreferences.wallpaper),
       wallpaperMotion: bool(raw.wallpaperMotion, defaultPreferences.wallpaperMotion),
       customWallpaper,
@@ -161,7 +161,11 @@ function read(): Preferences {
       workspaceMode: oneOf(raw.workspaceMode, ['desktop', 'admin'], defaultPreferences.workspaceMode),
       dockAlign: oneOf(raw.dockAlign, ['center', 'left'], defaultPreferences.dockAlign),
       adminSidebar: oneOf(raw.adminSidebar, ['rail', 'list'], defaultPreferences.adminSidebar),
-      adminSidebarDensity: oneOf(raw.adminSidebarDensity, ['comfortable', 'compact'], defaultPreferences.adminSidebarDensity),
+      adminSidebarDensity: oneOf(
+        raw.adminSidebarDensity,
+        ['comfortable', 'compact'],
+        defaultPreferences.adminSidebarDensity,
+      ),
       adminSidebarCollapsed: bool(raw.adminSidebarCollapsed, defaultPreferences.adminSidebarCollapsed),
       adminTabs: bool(raw.adminTabs, defaultPreferences.adminTabs),
     };
@@ -218,10 +222,7 @@ export function usePreferences(): [Preferences, (patch: Partial<Preferences>) =>
       // If custom wallpaper pushes past browser quota, keep it in session memory while persisting other settings.
       if (next.customWallpaper) {
         try {
-          window.localStorage.setItem(
-            KEY,
-            JSON.stringify({ ...next, customWallpaper: '', customWallpaperName: '' }),
-          );
+          window.localStorage.setItem(KEY, JSON.stringify({ ...next, customWallpaper: '', customWallpaperName: '' }));
         } catch {
           /* Storage unavailable: keep session state only */
         }

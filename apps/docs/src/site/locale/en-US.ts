@@ -7,7 +7,7 @@ export const enUS: typeof zhCN = {
     menu: {
       about: 'About the component library',
       aboutMessage:
-        'This site documents the @xyzos/desk-ui component library; the whole desktop is built from the library\'s own components.',
+        "This site documents the @xyzos/desk-ui component library; the whole desktop is built from the library's own components.",
       controlCenter: 'Control Center',
       controlCenterDots: 'Control Center…',
       closeAll: 'Close all windows',
@@ -79,6 +79,7 @@ export const enUS: typeof zhCN = {
     cardStyles: {
       frosted: 'Frosted glass',
       liquid: 'Liquid glass',
+      clear: 'Clear glass',
     },
     appearance: {
       title: 'Appearance Settings',
@@ -132,7 +133,7 @@ export const enUS: typeof zhCN = {
       wallpaperMotionHint:
         'Gradient wallpapers flow smoothly, and scene wallpapers (aquarium, forest, grassland, galaxy) animate with pointer interaction; stays still when reduced motion is enabled.',
       cardStyle: 'Card & glass style',
-      cardStyleHint: 'Switch the frosted or liquid glass finish used across the desktop, windows, and popovers.',
+      cardStyleHint: 'Choose frosted, liquid, or clear glass for the desktop and shell panels.',
       adminTitle: 'Admin mode',
       adminSidebar: 'Sidebar style',
       adminSidebarCollapsed: 'Collapse sidebar',

@@ -37,6 +37,7 @@ export const selectionAreaDoc: ComponentDoc = {
     'en-US': 'Selects registered nodes by dragging from empty areas, with additive selection and keyboard select-all.',
   },
   usage: [
+    'cardStyle="clear" 提供通透玻璃，面板的底色、背景柔化与边缘反光继承所在 Desktop。',
     '在可选择元素上标记 data-selection-id，value / onValueChange 维护稳定 id 集合。',
     '框选框沿用原站的半透明强调色底和细边框，框内的图标与壁纸保持可见。',
     'children 可以是接收预览选择的函数，预览不等于提交；指针结束只回调一次，取消不改变宿主选择。',

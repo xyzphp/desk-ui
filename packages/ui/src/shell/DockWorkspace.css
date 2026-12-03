@@ -3,11 +3,14 @@
   .ds-dock-item[aria-disabled="true"] { opacity: .45; cursor: default; }
   .ds-dock-sort-panel { position: absolute; inset-inline: var(--ds-space-lg); bottom: 90px; max-height: 60%; overflow: auto;
     padding: var(--ds-space-lg); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong));
-    backdrop-filter: var(--ds-shell-glass-backdrop, none); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop, none);
+    backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, none)); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, none));
+    background-image: var(--ds-shell-glass-sheen, none);
     color: var(--text); border: 1px solid var(--ds-shell-glass-border, var(--border));
     border-radius: var(--ds-shell-panel-radius, var(--radius)); box-shadow: var(--ds-shell-glass-shadow, var(--ds-picker-shadow)); z-index: 10002; }
   @media (forced-colors: active) {
     .ds-dock-sort-panel {
+      background: Canvas;
+      border-color: CanvasText;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       box-shadow: none;

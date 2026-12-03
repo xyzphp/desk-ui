@@ -9,11 +9,13 @@ export interface OTPInputProps extends Omit<ComponentProps<'input'>, 'type' | 'v
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   length?: number;
+  /** Stretch all segments evenly across the available width. */
+  block?: boolean;
   labels?: Partial<{ input: string }>;
 }
 /** 一个原生输入承接粘贴与自动填充，分段格只负责视觉，避免多输入的表单与辅助技术负担。 */
 export function OTPInput(props: OTPInputProps) {
-  const { value, defaultValue, onValueChange, length, labels: overrides, ref, className, style,
+  const { value, defaultValue, onValueChange, length, block, labels: overrides, ref, className, style,
     onChange, onCompositionStart, onCompositionEnd, onPaste, onSelect, onPointerDown, onInvalid, ...rest } = props;
   const { input, composing, ...state } = useOTPInput(props);
   const labels = useLabels('otpInput', overrides);
@@ -21,7 +23,7 @@ export function OTPInput(props: OTPInputProps) {
   const id = useId();
   useImperativeHandle(ref, () => input.current!, [input]);
   const description = [field['aria-describedby'], state.error ? `${id}-error` : undefined].filter(Boolean).join(' ') || undefined;
-  return <div className={cx('ds-otp', className)} style={style}>
+  return <div className={cx('ds-otp', block && 'ds-otp--block', className)} style={style}>
     <div className="ds-otp-control" style={{ '--ds-otp-length': state.length } as CSSProperties}>
       <input {...rest} {...field} ref={input} className="ds-control-input ds-otp-input" type="text"
         inputMode="numeric" autoComplete={rest.autoComplete ?? 'one-time-code'} spellCheck={false}
@@ -63,7 +65,7 @@ export function OTPInput(props: OTPInputProps) {
           event.preventDefault(); state.setError(event.currentTarget.validationMessage); event.currentTarget.focus();
         }} />
       {Array.from({ length: state.length }, (_, index) => <span key={index} aria-hidden="true" className="ds-otp-cell"
-        data-active={index === Math.min(state.position, state.length - 1) || undefined}>{state.value[index] ?? ''}</span>)}
+        data-active={index === Math.min(state.position, state.value.length, state.length - 1) || undefined}>{state.value[index] ?? ''}</span>)}
     </div>
     {state.error && <p id={`${id}-error`} className="ds-field-error" role="alert">{state.error}</p>}
   </div>;

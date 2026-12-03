@@ -200,7 +200,7 @@ export const dockDoc: ComponentDoc = {
   },
   usage: [
     '放在 dockStyle="macos" 的 Desktop 中，窗口与系统菜单仍由各自组件负责。',
-    '所在 Desktop 设 cardStyle="liquid" 时，macOS 悬浮 Dock 切换为液态玻璃底板、135° 菲涅耳高光环与悬停提示泡；嵌套示例舞台独立回退默认样式。',
+    '所在 Desktop 设 cardStyle="liquid" 时，macOS 悬浮 Dock 切换为液态玻璃底板、方向性高光环与悬停提示泡；嵌套示例舞台独立回退默认样式。',
     '图标放在 DockItem 内，running 表示窗口已打开，显示指示点。',
     '用 DockSeparator 分隔常驻应用与其他应用；hidden 可让程序坞滑出屏幕，autoHide 可在 macOS 风格下默认收起并在鼠标移至容器底部边缘时自动上滑显示、离开后延后收起（holdOpen 可在打开图标右键菜单等期间保持展开）。',
     '指针放大沿用原系统参数：静止 54px，指针正下方 84px，150px 内按余弦衰减，离开后恢复；传入 itemSize 时峰值与范围按 54px 基准等比缩放；进入 Dock 时立即响应，移动时按未放大前的位置计算，避免图标变宽后相互挤动；Windows 任务栏不放大。DockItem 的 running 由 false 变为 true 时图标跳动两次（1.2 秒），首次渲染已在运行不跳。开启“减少动态效果”时 Dock 仍响应指针尺寸变化但取消过渡，启动跳动停用。',
@@ -617,9 +617,9 @@ export const windowTitlebarDoc: ComponentDoc = {
 export const popoverDoc: ComponentDoc = {
   name: { 'zh-CN': '弹出层', 'en-US': 'Popover' },
   summary: {
-    'zh-CN': '系统菜单、控制中心和日历共用的玻璃面板，基于公共锚点层管理位置与焦点，并随所在 Desktop 的 cardStyle 切换毛玻璃或液态玻璃材质。',
+    'zh-CN': '系统菜单、控制中心和日历共用的玻璃面板，基于公共锚点层管理位置与焦点，并随所在 Desktop 的 cardStyle 切换毛玻璃、液态玻璃或通透玻璃材质。',
     'en-US':
-      'Glass panel shared by the system menu, control center, and calendar, positioned and focused through the shared anchor layer and switching between frosted and liquid finishes via the enclosing Desktop cardStyle.',
+      'Glass panel shared by the system menu, control center, and calendar, positioned and focused through the shared anchor layer and switching between frosted, liquid, and clear finishes via the enclosing Desktop cardStyle.',
   },
   usage: [
     'anchor 传入触发按钮引用，align 控制首尾对齐；variant 选择普通菜单、原站系统菜单、控制中心或日历。',

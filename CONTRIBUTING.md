@@ -40,3 +40,5 @@ pnpm format:check
 ```
 
 `format:check` 只检查工具配置与构建脚本；组件源码由 ESLint、类型检查和行长检查约束，新文件按 `.prettierrc.json` 整理。jsdom 中的 axe 检查关闭了颜色对比度规则，视觉与对比度需要在真实浏览器中确认。
+
+文本文件通过 `.gitattributes` 统一使用 LF 换行，与 Prettier 配置保持一致。已有 Windows 工作区出现换行告警时，可对告警文件执行 `pnpm format <文件路径>` 后重新检查。

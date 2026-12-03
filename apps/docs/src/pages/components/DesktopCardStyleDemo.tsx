@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import {
+  Button,
+  ClockCard,
   DesktopCard,
   DesktopCardToolbar,
   DesktopNote,
+  Input,
   SegmentedControl,
   Text,
   type DesktopCardStyle,
@@ -19,6 +22,7 @@ export function DesktopCardStyleDemo() {
           options={[
             { value: 'frosted', label: '毛玻璃' },
             { value: 'liquid', label: '液态玻璃' },
+            { value: 'clear', label: '通透玻璃' },
           ]}
           value={cardStyle}
           onChange={setCardStyle}
@@ -28,17 +32,29 @@ export function DesktopCardStyleDemo() {
         title="卡片外观预览"
         icon="sparkles"
         cardStyle={cardStyle}
-        meta={cardStyle === 'liquid' ? '液态玻璃' : '毛玻璃'}
+        meta={{ frosted: '毛玻璃', liquid: '液态玻璃', clear: '通透玻璃' }[cardStyle]}
       >
-        <Text size="sm">移动鼠标查看轻微的 3D 倾斜，移开后平滑回正。</Text>
+        <Text as="p" size="sm">
+          移动鼠标查看边缘光点与轻微倾斜，移开后平滑回正。
+        </Text>
+        <Text size="sm" tone="muted">
+          液态玻璃与通透玻璃在亮暗主题中均使用白色文字。
+        </Text>
+        <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+          <Input aria-label="卡片输入" placeholder="输入文字" />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Button>普通按钮</Button>
+            <Button variant="quiet">透明按钮</Button>
+          </div>
+          <DesktopCard title="实色内容" variant="solid" collapsible={false}>
+            <Text size="sm" tone="muted">
+              面板内容使用当前主题的文字颜色。
+            </Text>
+          </DesktopCard>
+        </div>
       </DesktopCard>
-      <DesktopNote
-        title="随手记"
-        cardStyle={cardStyle}
-        placement="card"
-        defaultValue="卡片形态便签同步切换玻璃材质；纸张形态保留原色。"
-        inputProps={{ rows: 2 }}
-      />
+      <ClockCard title="世界时钟" cardStyle={cardStyle} now={Date.UTC(2026, 0, 15, 8, 30)} timeZone="Asia/Tokyo" />
+      <DesktopNote title="随手记" cardStyle={cardStyle} placement="card" inputProps={{ rows: 2 }} />
     </div>
   );
 }

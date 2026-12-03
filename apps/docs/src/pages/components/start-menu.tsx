@@ -90,6 +90,7 @@ export const startMenuDoc: ComponentDoc = {
     'en-US': 'Windows taskbar start button and menu: search box, name-sorted app list, and bottom account / power entries (use pinnedIds to add a pinned section when needed).',
   },
   usage: [
+    'cardStyle="clear" 提供通透玻璃，面板的底色、背景柔化与边缘反光继承所在 Desktop。',
     '放在 dockStyle="windows" 的 Desktop 中，作为 Dock 的第一个子元素；开始按钮与应用按钮同组，由 Desktop 的 dockAlign（center / left）决定整组居中或靠左，StartMenu 的 align 与它保持一致。',
     'items 是全部应用，icon 通常是 AppIcon，列表图标 28px（启用固定区时固定区 48px），由菜单设置 --ds-app-icon-size，不必再传 size。默认只显示应用列表；传 pinnedIds 才增加“已固定”网格分区。',
     'align 与任务栏应用按钮的对齐保持一致：center 时菜单位于屏幕水平中部，left 时距屏幕左侧 12px；菜单底边固定在任务栏上方 12px，高度取自 Desktop 的 --dock-space，不测量面板尺寸，因此不会压到任务栏。',

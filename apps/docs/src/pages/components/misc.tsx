@@ -79,12 +79,12 @@ function NavDemo() {
   );
 }
 
-function SegmentedDemo({ settings = true }: { settings?: boolean }) {
+function SegmentedDemo({ variant = 'settings' }: { variant?: 'default' | 'settings' | 'overlay' }) {
   const [titlebar, setTitlebar] = useState<'system' | 'windows' | 'macos'>('system');
   return (
     <div style={{ width: 'min(100%, 320px)', display: 'flex', flexDirection: 'column', gap: 4 }}>
       <SegmentedControl
-        variant={settings ? 'settings' : 'default'}
+        variant={variant}
         aria-label="标题栏样式"
         value={titlebar}
         onChange={setTitlebar}
@@ -360,6 +360,7 @@ export const pickersDoc: ComponentDoc = {
   usage: [
     '通过 options 提供值与文字，value + onChange 由调用方控制。',
     '控制中心使用等宽短选项，系统设置使用紧凑的 settings 外观；长说明可作为 description 显示悬停提示和无障碍名称。',
+    '壁纸和图片上使用 overlay 外观，局部主题衬底配合 13px 文字与独立选中底板，亮暗主题分别使用对应的主题前景。',
   ],
   demos: [
     {
@@ -373,7 +374,19 @@ export const pickersDoc: ComponentDoc = {
       title: '控制中心分段选项',
       code: `<SegmentedControl aria-label="标题栏样式" value={titlebar} onChange={setTitlebar}
   options={[{ value: 'system', label: '跟随系统' }, { value: 'windows', label: 'Windows' }, { value: 'macos', label: 'macOS' }]} />`,
-      render: () => <SegmentedDemo settings={false} />,
+      render: () => <SegmentedDemo variant="default" />,
+    },
+    {
+      title: '图片上的紧凑选项',
+      code: `<Desktop wallpaper="sequoia" style={{ height: 100, display: 'grid', placeItems: 'center' }}>
+  <SegmentedControl variant="overlay" aria-label="标题栏样式" value={titlebar} onChange={setTitlebar}
+    options={[{ value: 'system', label: '跟随系统' }, { value: 'windows', label: 'Windows' }, { value: 'macos', label: 'macOS' }]} />
+</Desktop>`,
+      render: () => (
+        <Desktop wallpaper="sequoia" style={{ height: 100, display: 'grid', placeItems: 'center' }}>
+          <SegmentedDemo variant="overlay" />
+        </Desktop>
+      ),
     },
   ],
   api: [
@@ -387,12 +400,17 @@ export const pickersDoc: ComponentDoc = {
         },
         { name: 'value / onChange', type: 'T / (v: T) => void', description: '必填。' },
         { name: 'aria-label', type: 'string', description: '必填，分组名称。' },
-        { name: 'variant', type: "'default' | 'settings'", description: '常规等宽选项或原站紧凑设置样式。' },
+        {
+          name: 'variant',
+          type: "'default' | 'settings' | 'overlay'",
+          description: '常规等宽选项、紧凑设置样式或带局部衬底的图片叠放样式。',
+        },
       ],
     },
   ],
   a11y: [
     '分组使用 role="group" 与提供的名称；选项为原生 button，aria-pressed 表达当前值。description 提供悬停提示和选项的无障碍名称。',
+    'Tab 聚焦各选项，Enter 或空格选择。overlay 在减少透明度 / 增加对比度时使用实色底板，强制颜色时保留选中和焦点。',
   ],
 };
 

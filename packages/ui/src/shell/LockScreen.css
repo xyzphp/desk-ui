@@ -10,8 +10,8 @@
     background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong));
     color: var(--text);
     box-shadow: var(--ds-shell-glass-shadow, var(--shadow));
-    backdrop-filter: var(--ds-shell-glass-backdrop, blur(40px));
-    -webkit-backdrop-filter: var(--ds-shell-glass-backdrop, blur(40px));
+    backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px)));
+    -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px)));
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
@@ -30,10 +30,10 @@
     color: var(--ds-desktop-foreground); font: 13px var(--font); text-align: center;
   }
   .ds-lock-screen:where([data-surface="fullscreen"]) {
-    background: linear-gradient(180deg, rgba(12, 18, 30, .08), rgba(12, 18, 30, .20)),
-      var(--ds-shell-glass-bg-soft, rgba(20, 28, 42, .22));
-    backdrop-filter: var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%));
-    -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%));
+    background: var(--ds-lock-fullscreen-bg, linear-gradient(180deg, rgba(12, 18, 30, .08), rgba(12, 18, 30, .20)),
+      var(--ds-shell-glass-bg-soft, rgba(20, 28, 42, .22)));
+    backdrop-filter: var(--ds-lock-fullscreen-backdrop, var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%)));
+    -webkit-backdrop-filter: var(--ds-lock-fullscreen-backdrop, var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%)));
     box-shadow: inset 0 1px 0 var(--ds-shell-glass-border-hover, rgba(255, 255, 255, .24)),
       inset 0 -1px 0 var(--ds-shell-glass-border, rgba(255, 255, 255, .14));
   }
@@ -57,7 +57,7 @@
   }
   :where(.ds-lock-screen[data-surface="card"]) .ds-lock-account::before {
     content: var(--ds-lock-account-rim-content, none); position: absolute; inset: 0; border-radius: inherit; padding: 1px;
-    background: var(--ds-liquid-glass-rim);
+    background: var(--ds-shell-glass-rim, none);
     -webkit-mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
     -webkit-mask-composite: xor;
     mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);

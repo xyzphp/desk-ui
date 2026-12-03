@@ -134,9 +134,9 @@ const cardProps: PropSpec[] = [
   { name: 'footer / children', type: 'ReactNode', description: '附加操作 / 状态与主体内容。' },
   {
     name: 'cardStyle',
-    type: "'frosted' | 'liquid'",
+    type: "'frosted' | 'liquid' | 'clear'",
     default: '继承 Desktop（frosted）',
-    description: '单独指定卡片玻璃风格：毛玻璃或液态玻璃；variant="solid" 与纸张便签保持不透明底板。',
+    description: '单独指定毛玻璃、液态玻璃或通透玻璃。variant="solid" 与纸张便签使用不透明底板。',
   },
   {
     name: 'variant',
@@ -161,8 +161,9 @@ export const desktopCardDoc: ComponentDoc = {
       'Shared desktop card shell for clocks, todos, and extension apps, unifying title, actions, collapse, and footer.',
   },
   usage: [
-    '沿用原系统 18px 圆角、14px 内边距、半透明底板与中性边框；默认为常规毛玻璃（frosted），设置 cardStyle="liquid" 或外层 Desktop cardStyle="liquid" 时切换为高透液态玻璃折射滤镜、纤细斜向菲涅耳高光环与柔和内发光。',
-    '液态玻璃卡片在精细鼠标悬停时按指针位置轻微 3D 倾斜，两个轴各限制为 2.5°，移出后平滑回正。每帧合并指针更新，使用稳定的进入区域计算角度。',
+    '默认使用毛玻璃（frosted）。液态玻璃使用 cardStyle="liquid"，采用薄透底色、10px 柔化与方向性边缘反光。通透玻璃使用 cardStyle="clear"，浅色采用 12% 白色底色，深色采用 12% 深色底色，使用 6px 柔化。两种玻璃均使用白色主文字、浅灰次要文字与暗色字形阴影，实色控件与纸张使用主题前景。',
+    '液态玻璃和通透玻璃卡片在精细鼠标悬停时按指针位置轻微 3D 倾斜，两个轴各限制为 2.5°。局部边缘光点跟随指针，移出后平滑回正。坐标更新共用一个动画帧和稳定的悬停区域。',
+    '表面用 CSS 模拟玻璃透色、反光与厚度。减少透明度或增加对比度时使用实色底与清晰边框；减少动态效果时停止倾斜和跟随光点，保留静止材质。',
     '标题与操作布局一致，主体通过 children 组合已有 List、Checkbox、Progress 等；独立迁移站已取消备忘录，原站来源仍用于说明组件设计。',
     '折叠使用 hidden 保留正文节点；variant="solid" 可嵌入普通应用。宽度与桌面位置交给外层布局，不自动抢占整张桌面。',
     hostBoundary,
@@ -171,7 +172,7 @@ export const desktopCardDoc: ComponentDoc = {
     { title: '直接拖动标题栏', layout: 'stage', code: motionSource, render: () => <DesktopCardMotionDemo /> },
     { title: '纯正文临时值', layout: 'stack', code: cardSource, render: () => <HeaderlessCardDemo /> },
     { title: '待办卡片与折叠', layout: 'stage', code: cardSource, render: () => <DesktopCardDemo /> },
-    { title: '毛玻璃与液态玻璃切换', layout: 'stage', code: styleSource, render: () => <DesktopCardStyleDemo /> },
+    { title: '三种玻璃材质切换', layout: 'stage', code: styleSource, render: () => <DesktopCardStyleDemo /> },
     {
       title: '应用中的不透明卡片',
       layout: 'stack',
@@ -195,7 +196,7 @@ export const desktopCardDoc: ComponentDoc = {
         },
         {
           name: 'cardStyle',
-          type: "'frosted' | 'liquid'",
+          type: "'frosted' | 'liquid' | 'clear'",
           default: '继承 Desktop（frosted）',
           description: '工具条玻璃风格，未传时继承外层 Desktop 的 cardStyle。',
         },
@@ -220,6 +221,7 @@ export const desktopNoteDoc: ComponentDoc = {
   usage: [
     'value / defaultValue 与 onValueChange 管理纯文本草稿；颜色、折叠可分别受控。组件不执行自动保存、不请求 AI，也不读取其他便签。',
     'placement="note" 展示原系统五色纸张；placement="card" 使用卡片栏玻璃底板，切换保留同一输入节点与纸张选择。',
+    '通透玻璃的卡片形态使用明亮正文与完整不透明度的占位文字，透明文本区沿用暗色字形阴影。纸张和实色内容通过 --ds-theme-text / --ds-theme-text-2 继承主题前景。',
     '标题编辑由宿主组合 Input；leadingTools 将添加图片放在色卡左侧，tools 放在右侧。图库使用独立 AnchorPopover，不放入 children 撑开正文；已选图片网格仍由 children 承载。',
     '自由便签沿原站 42px 标题栏、72px 起始正文与 460px 总高度；正文溢出滚动、底栏保留。输入框不再触发整张便签描边。支持 field-sizing 时随文字增高，默认上限 4000 字。',
     hostBoundary,
