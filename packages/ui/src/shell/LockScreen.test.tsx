@@ -34,9 +34,9 @@ describe('LockScreen', () => {
     expect(input).toHaveValue('');
     expect(input).toHaveAttribute('type', 'password');
   });
-  it('忙碌禁用与 inert 阻断插槽，结束保留错误并恢复可操作入口', async () => {
+  it.each(['card', 'fullscreen'] as const)('忙碌禁用与 inert 阻断插槽，结束保留错误并恢复可操作入口（%s）', async (surface) => {
     const unlock = vi.fn();
-    const view = (busy: boolean) => <LockScreen label="锁屏" name="示例用户" time="15:42" busy={busy} error="请重试" onUnlock={unlock}
+    const view = (busy: boolean) => <LockScreen label="锁屏" name="示例用户" time="15:42" surface={surface} busy={busy} error="请重试" onUnlock={unlock}
       unlockFields={<Field label="验证"><Input defaultValue="草稿" /></Field>} />;
     const { rerender } = render(view(false));
     await userEvent.click(screen.getByRole('textbox')); rerender(view(true));
@@ -58,5 +58,24 @@ describe('LockScreen', () => {
     expect(screen.getByRole('region', { name: '锁屏' })).toBeInTheDocument();
     expect(screen.getByLabelText('锁屏密码')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '取消锁屏' })).toBeInTheDocument();
+  });
+  it('默认使用玻璃账号卡片，切换为全屏玻璃遮罩时保留字段、焦点与验证反馈', async () => {
+    const unlock = vi.fn();
+    const view = (surface?: 'card' | 'fullscreen') => <LockScreen
+      label="锁屏" name="示例用户" time="15:42" surface={surface}
+      requiresPassword error="请重试" onUnlock={unlock} />;
+    const { rerender } = render(view());
+    const lockScreen = screen.getByRole('region', { name: '锁屏' });
+    expect(lockScreen).toHaveAttribute('data-surface', 'card');
+    const input = screen.getByLabelText('锁屏密码');
+    const user = userEvent.setup();
+    await user.type(input, '示例');
+    rerender(view('fullscreen'));
+    expect(lockScreen).toHaveAttribute('data-surface', 'fullscreen');
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('示例');
+    expect(screen.getByRole('alert')).toHaveTextContent('请重试');
+    await user.click(screen.getByRole('button', { name: '解锁' }));
+    expect(unlock).toHaveBeenCalledTimes(1);
   });
 });

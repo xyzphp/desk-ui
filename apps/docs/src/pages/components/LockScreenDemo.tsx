@@ -4,15 +4,19 @@ import { Desktop, LockScreen, SegmentedControl, Stack, Text, type DesktopCardSty
 export function LockScreenDemo({ requiresPassword }: { requiresPassword: boolean }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [result, setResult] = useState('');
   const [cardStyle, setCardStyle] = useState<DesktopCardStyle>('frosted');
+  const [surface, setSurface] = useState<'card' | 'fullscreen'>('card');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined), attempts = useRef(0), screen = useRef<HTMLElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
   return <Stack gap="lg">
     <SegmentedControl aria-label="锁屏材质" value={cardStyle} onChange={setCardStyle} options={[
       { value: 'frosted', label: '毛玻璃' }, { value: 'liquid', label: '液态玻璃' },
     ]} />
+    <SegmentedControl aria-label="玻璃覆盖范围" value={surface} onChange={setSurface} options={[
+      { value: 'card', label: '账号卡片' }, { value: 'fullscreen', label: '全屏遮罩' },
+    ]} />
     <Desktop wallpaper="forest" wallpaperMotion cardStyle={cardStyle} style={{ height: 640 }}>
       <LockScreen ref={screen} label="锁屏示例" name="示例用户" time="15:42" date="11月5日 星期四" dateTime="15:42"
-        busy={busy} error={error} requiresPassword={requiresPassword}
+        busy={busy} error={error} requiresPassword={requiresPassword} surface={surface}
         onUnlock={(event) => {
           event.currentTarget.reset(); setBusy(true); setError(''); setResult(''); attempts.current++;
           timer.current = setTimeout(() => {

@@ -21,6 +21,8 @@ export interface LockScreenProps extends Omit<ComponentProps<'section'>, 'childr
   date?: string;
   dateTime?: string;
   avatar?: Pick<AvatarProps, 'src' | 'fallback' | 'icon' | 'tone' | 'onImageError'>;
+  /** 玻璃表面覆盖账号卡片或整个锁屏区域。 */
+  surface?: 'card' | 'fullscreen';
   requiresPassword?: boolean;
   unlockFields?: ReactNode;
   onUnlock: (event: FormEvent<HTMLFormElement>) => void;
@@ -31,7 +33,7 @@ export interface LockScreenProps extends Omit<ComponentProps<'section'>, 'childr
 }
 /** 壁纸上的锁屏界面；真实锁定、凭据验证及内容清理由宿主处理。 */
 export function LockScreen({ label, name, time, date, dateTime, avatar, requiresPassword, unlockFields, onUnlock, onSignOut,
-  busy, error, labels: overrides, className, ref, ...rest }: LockScreenProps) {
+  surface = 'card', busy, error, labels: overrides, className, ref, ...rest }: LockScreenProps) {
   const root = useRef<HTMLElement>(null), id = useId();
   const labels = useLabels('lockScreen', overrides);
   const description = [rest['aria-describedby'], `${id}-state`].filter(Boolean).join(' ');
@@ -42,7 +44,7 @@ export function LockScreen({ label, name, time, date, dateTime, avatar, requires
   useImperativeHandle(ref, () => root.current!, []);
   useBusyFocus(root, true, !!busy, () => root.current?.querySelector<HTMLElement>('input:not(:disabled), button:not(:disabled)')?.focus());
   return <section {...rest} ref={root} tabIndex={rest.tabIndex ?? -1} className={cx('ds-lock-screen', className)}
-    aria-label={label} aria-describedby={description}>
+    aria-label={label} aria-describedby={description} data-surface={surface}>
     <span id={`${id}-state`} className="ds-visually-hidden">{labels.locked}</span>
     <div className="ds-lock-panel">
       <header className="ds-lock-clock">{date && <p>{date}</p>}<time dateTime={dateTime}>{time}</time></header>

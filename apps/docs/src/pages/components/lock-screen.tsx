@@ -6,11 +6,14 @@ import countdownSource from './LockCountdownDemo.tsx?raw';
 
 export const lockScreenDoc: ComponentDoc = {
   name: { 'zh-CN': '锁屏', 'en-US': 'Lock screen' },
-  summary: { 'zh-CN': '动态背景上的大时钟、玻璃解锁卡片和账号验证布局。', 'en-US': 'A large clock and glass account verification card over a visible animated wallpaper.' },
+  summary: { 'zh-CN': '动态背景上的大时钟、玻璃账号卡片或全屏玻璃遮罩。',
+    'en-US': 'A large clock over animated wallpaper with a glass account card or a fullscreen glass overlay.' },
   usage: ['放入由宿主设定高度和壁纸的 Desktop，组件铺满容器。时间、日期、姓名和头像由宿主传入。',
     'requiresPassword 显示带可见性切换的必填密码框。自定义验证可通过 unlockFields 替换，onUnlock 接收原生表单提交事件。',
     'busy 禁用表单和退出操作，结束后恢复可操作入口。error 在解锁按钮下方展示验证反馈。',
-    '放在 Desktop 内时，解锁区域、密码框与解锁按钮跟随 cardStyle。整屏使用轻遮罩，毛玻璃保留轻微柔化，液态玻璃保留壁纸细节。解锁卡片集中使用雾面模糊或液态玻璃高光。',
+    '放在 Desktop 内时，解锁区域、密码框与解锁按钮跟随 cardStyle。整屏使用轻遮罩，毛玻璃保留轻微柔化，液态玻璃保留壁纸细节。',
+    'surface 默认为 card，账号区使用玻璃卡片。设为 fullscreen 时，玻璃遮罩铺满整个容器，头像、账号和操作直接排列其上。',
+    '全屏毛玻璃采用柔和模糊和压暗底色，液态玻璃继承 Desktop 的通透底色、饱和度与边缘高光。背景动态持续播放，密码框和解锁按钮继承 cardStyle。',
     '真实锁定、凭据校验、底层内容隔离及会话和工作区清理由宿主负责。提交后应重置表单，密码禁止写入恢复快照。'],
   demos: [
     { title: '需要锁屏密码', description: '输入任意示例文字试用。首次提交模拟验证失败。',
@@ -21,6 +24,7 @@ export const lockScreenDoc: ComponentDoc = {
   api: [{ component: 'LockScreen', props: [
     { name: 'label / name / time', type: 'string', description: '必填：区域名称、账号显示名和时间文字。' },
     { name: 'date / dateTime / avatar', type: 'string / string / Avatar 属性', description: '日期文字、time 的机器时间与安全头像配置。' },
+    { name: 'surface', type: "'card' | 'fullscreen'", default: "'card'", description: '玻璃覆盖范围。fullscreen 使用铺满容器的玻璃遮罩。' },
     { name: 'requiresPassword', type: 'boolean', description: '是否显示内置密码框，默认关闭。字段名为 password，表单重置时恢复隐藏。' },
     { name: 'unlockFields', type: 'ReactNode', description: '自定义验证字段。提供时替换内置密码框。' },
     { name: 'onUnlock', type: '(event: FormEvent<HTMLFormElement>) => void', description: '必填提交回调，保留原生必填校验。' },
