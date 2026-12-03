@@ -145,7 +145,7 @@
   --ds-on-accent: #fff;
   --ds-shade: #000;
   --ds-desktop-foreground: #fff;
-  --ds-icon-image-bg: #fff;
+  --ds-icon-image-bg: transparent;
   --ds-window-close: #ff5f57;
   --ds-window-minimize: #febc2e;
   --ds-window-maximize: #28c840;

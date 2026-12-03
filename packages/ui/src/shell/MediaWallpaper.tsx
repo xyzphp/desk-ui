@@ -1,8 +1,18 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLatest } from '../foundation/useLatest';
 import { lcg, useSceneState } from './wallpapers/useSceneState';
-import { aquariumSpecies, normalizeAquariumOptions, type AquariumOptions, type AquariumSprites } from './wallpapers/aquarium';
+import {
+  aquariumSpecies,
+  normalizeAquariumOptions,
+  type AquariumOptions,
+  type AquariumSprites,
+} from './wallpapers/aquarium';
+import { ImageWallpaper } from './ImageWallpaper';
+import { LandscapeWallpaper, validLandscapeMedia, type LandscapeMedia } from './LandscapeWallpaper';
 
-const AquariumScene = lazy(() => import('./wallpapers/AquariumScene').then((module) => ({ default: module.AquariumScene })));
+const AquariumScene = lazy(() =>
+  import('./wallpapers/AquariumScene').then((module) => ({ default: module.AquariumScene })),
+);
 
 interface MediaStill {
   poster: string;
@@ -15,8 +25,35 @@ export type RainDensity = 'sparse' | 'normal' | 'dense';
 
 export type WallpaperMedia =
   | {
-      light: MediaClip; dark: MediaClip; effect?: never; nightTint?: never; overlay?: never;
-      rainEnabled?: never; rainDensity?: never; aquarium?: never;
+      light: MediaStill;
+      dark: MediaStill;
+      effect: 'landscape';
+      landscape: LandscapeMedia;
+      nightTint?: boolean;
+      aquarium?: never;
+      overlay?: never;
+      rainEnabled?: never;
+      rainDensity?: never;
+    }
+  | {
+      light: MediaStill;
+      dark: MediaStill;
+      effect: 'image';
+      nightTint?: boolean;
+      overlay?: never;
+      rainEnabled?: never;
+      rainDensity?: never;
+      aquarium?: never;
+    }
+  | {
+      light: MediaClip;
+      dark: MediaClip;
+      effect?: never;
+      nightTint?: never;
+      overlay?: never;
+      rainEnabled?: never;
+      rainDensity?: never;
+      aquarium?: never;
     }
   | {
       light: MediaStill;
@@ -39,33 +76,74 @@ export type WallpaperMedia =
       rainDensity?: never;
     };
 
-// Host media must use a same-origin path. Keep the fallback wallpaper for incomplete or external sources.
+// Host media uses same-origin paths or browser-created Blob URLs. Incomplete or external sources fall back.
 const localPath = /^\/[\w.-]+(?:\/[\w.-]+)*(?:\?(?:[\w=&.-]|%[0-9a-fA-F]{2})+)?$/;
-const isLocalMediaPath = (value: string) => localPath.test(value) &&
-  !value.split('?')[0]!.split('/').some((segment) => segment === '.' || segment === '..');
+const blobPath = /^blob:(?:null|https?:\/\/[^\u0000-\u0020"'\\()<>]+)\/[0-9a-z-]+$/i;
+const isLocalMediaPath = (value: string) =>
+  blobPath.test(value) ||
+  (localPath.test(value) &&
+    !value
+      .split('?')[0]!
+      .split('/')
+      .some((segment) => segment === '.' || segment === '..'));
 export function validWallpaperMedia(media?: WallpaperMedia): media is WallpaperMedia {
   if (!media?.light || !media.dark) return false;
   if (![media.light, media.dark].every((variant) => isLocalMediaPath(variant.poster))) return false;
+  if (media.effect === 'landscape')
+    return (
+      validLandscapeMedia(media.landscape, isLocalMediaPath) &&
+      media.light.video === undefined &&
+      media.dark.video === undefined &&
+      media.aquarium === undefined &&
+      media.overlay === undefined
+    );
+  if (media.effect === 'image') {
+    return (
+      media.light.video === undefined &&
+      media.dark.video === undefined &&
+      media.overlay === undefined &&
+      media.aquarium === undefined &&
+      media.rainEnabled === undefined &&
+      media.rainDensity === undefined
+    );
+  }
   if (media.effect === 'aquarium') {
     const aquarium = media.aquarium;
     if (!aquarium?.sprites || media.light.video !== undefined || media.dark.video !== undefined) return false;
     const species = aquariumSpecies.filter((species) => typeof aquarium.sprites[species] === 'string');
     const normalized = normalizeAquariumOptions(aquarium, species);
-    return species.length > 0 && Object.entries(aquarium.sprites).every(([species, path]) =>
-      aquariumSpecies.includes(species as typeof aquariumSpecies[number]) && typeof path === 'string' && isLocalMediaPath(path)) &&
-      Array.isArray(aquarium.fishSpecies) && aquarium.fishSpecies.length === normalized.fishSpecies.length &&
+    return (
+      species.length > 0 &&
+      Object.entries(aquarium.sprites).every(
+        ([species, path]) =>
+          aquariumSpecies.includes(species as (typeof aquariumSpecies)[number]) &&
+          typeof path === 'string' &&
+          isLocalMediaPath(path),
+      ) &&
+      Array.isArray(aquarium.fishSpecies) &&
+      aquarium.fishSpecies.length === normalized.fishSpecies.length &&
       aquarium.fishSpecies.every((species) => normalized.fishSpecies.includes(species)) &&
-      aquarium.fishCount === normalized.fishCount && aquarium.bubbleSize === normalized.bubbleSize &&
-      aquarium.bubbleDensity === normalized.bubbleDensity;
+      aquarium.fishCount === normalized.fishCount &&
+      aquarium.bubbleSize === normalized.bubbleSize &&
+      aquarium.bubbleDensity === normalized.bubbleDensity
+    );
   }
   if (media.effect === 'rain') {
-    return media.light.video === undefined && media.dark.video === undefined &&
+    return (
+      media.light.video === undefined &&
+      media.dark.video === undefined &&
       (media.overlay === undefined || isLocalMediaPath(media.overlay)) &&
       (media.rainEnabled === undefined || typeof media.rainEnabled === 'boolean') &&
-      (media.rainDensity === undefined || ['sparse', 'normal', 'dense'].includes(media.rainDensity));
+      (media.rainDensity === undefined || ['sparse', 'normal', 'dense'].includes(media.rainDensity))
+    );
   }
-  return media.effect === undefined && media.overlay === undefined && !!media.light.video && !!media.dark.video &&
-    [media.light.video, media.dark.video].every(isLocalMediaPath);
+  return (
+    media.effect === undefined &&
+    media.overlay === undefined &&
+    !!media.light.video &&
+    !!media.dark.video &&
+    [media.light.video, media.dark.video].every(isLocalMediaPath)
+  );
 }
 
 const themes = ['light', 'dark'] as const;
@@ -95,7 +173,9 @@ const rainDropCounts = { sparse: 20, normal: 44, dense: 72 };
 function RainOverlay({ density = 'normal' }: { density?: RainDensity }) {
   return (
     <div className="ds-wallpaper-rain" aria-hidden="true">
-      {dropStyles.slice(0, rainDropCounts[density]).map((style, index) => <i key={index} style={style} />)}
+      {dropStyles.slice(0, rainDropCounts[density]).map((style, index) => (
+        <i key={index} style={style} />
+      ))}
     </div>
   );
 }
@@ -118,13 +198,46 @@ function WallpaperVideo({ src, glass, onError }: { src: string; glass: boolean; 
   );
 }
 
-export function MediaWallpaper({ media, motion }: { media: WallpaperMedia; motion: boolean }) {
+export function MediaWallpaper({
+  media,
+  motion,
+  onReady,
+}: {
+  media: WallpaperMedia;
+  motion: boolean;
+  onReady?: (source?: string) => void;
+}) {
+  if (media.effect === 'landscape') return <LandscapeWallpaper media={media} motion={motion} onReady={onReady} />;
+  return media.effect === 'image' ? (
+    <ImageWallpaper media={media} motion={motion} onReady={onReady} />
+  ) : (
+    <AnimatedMediaWallpaper media={media} motion={motion} onReady={onReady} />
+  );
+}
+
+function AnimatedMediaWallpaper({
+  media,
+  motion,
+  onReady,
+}: {
+  media: WallpaperMedia;
+  motion: boolean;
+  onReady?: (source?: string) => void;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const { night, play, themeReady, canFade } = useSceneState(root, motion);
   const target = night ? 'dark' : 'light';
   const [postersSettled, setPostersSettled] = useState<Partial<Record<MediaTheme, string>>>({});
   const [presentation, setPresentation] = useState<{ theme: MediaTheme; fading: boolean }>();
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
+  const activePoster = media[target].poster;
+  const activePosterSettled = themeReady && postersSettled[target] === activePoster;
+  const ready = useLatest(onReady);
+  const notifyReady = Boolean(onReady);
+
+  useEffect(() => {
+    if (activePosterSettled && notifyReady) ready.current?.(activePoster);
+  }, [activePoster, activePosterSettled, notifyReady, ready]);
 
   // 保留当前画面，等目标封面完成加载后才改变叠层透明度。
   if (themeReady && postersSettled[target] === media[target].poster && presentation?.theme !== target) {
@@ -151,7 +264,14 @@ export function MediaWallpaper({ media, motion }: { media: WallpaperMedia; motio
 
   function renderVideo(src?: string, glass = false) {
     if (!src || !play || !themeReady || failed.has(src)) return null;
-    return <WallpaperVideo key={src} src={src} glass={glass} onError={() => setFailed((current) => new Set([...current, src]))} />;
+    return (
+      <WallpaperVideo
+        key={src}
+        src={src}
+        glass={glass}
+        onError={() => setFailed((current) => new Set([...current, src]))}
+      />
+    );
   }
 
   return (
@@ -182,11 +302,17 @@ export function MediaWallpaper({ media, motion }: { media: WallpaperMedia; motio
       ))}
       {sharedVideo && renderVideo(sharedVideo)}
       {media.rainEnabled !== false && media.overlay && renderVideo(media.overlay, true)}
-      {media.effect === 'rain' && media.rainEnabled !== false && !media.overlay && play && themeReady &&
-        <RainOverlay density={media.rainDensity} />}
+      {media.effect === 'rain' && media.rainEnabled !== false && !media.overlay && play && themeReady && (
+        <RainOverlay density={media.rainDensity} />
+      )}
       {media.effect === 'aquarium' && (
         <Suspense fallback={null}>
-          <AquariumScene animated={play && themeReady} options={media.aquarium} spriteSources={media.aquarium.sprites} overlayOnly />
+          <AquariumScene
+            animated={play && themeReady}
+            options={media.aquarium}
+            spriteSources={media.aquarium.sprites}
+            overlayOnly
+          />
         </Suspense>
       )}
     </div>

@@ -10,6 +10,7 @@ function Toggle() {
 function Playground() {
   const [variant, setVariant] = useState<ButtonVariant>('default');
   const [disabled, setDisabled] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [withIcon, setWithIcon] = useState(true);
   return (
     <div style={{ width: '100%' }}>
@@ -23,9 +24,10 @@ function Playground() {
           </Select>
         </Field>
         <Checkbox checked={disabled} onChange={(e) => setDisabled(e.target.checked)}>disabled</Checkbox>
+        <Checkbox checked={loading} onChange={(e) => setLoading(e.target.checked)}>loading</Checkbox>
         <Checkbox checked={withIcon} onChange={(e) => setWithIcon(e.target.checked)}>icon</Checkbox>
       </div>
-      <Button variant={variant} disabled={disabled} icon={withIcon ? 'plus' : undefined}>新建项目</Button>
+      <Button variant={variant} disabled={disabled} loading={loading} icon={withIcon ? 'plus' : undefined}>新建项目</Button>
     </div>
   );
 }
@@ -41,6 +43,7 @@ export const doc: ComponentDoc = {
     '文字前可通过 icon 添加装饰图标；只有图标的操作改用独立的图标按钮组件。',
     '切换类按钮（筛选、显示开关）使用 pressed，渲染为 aria-pressed，按下态为浅色强调背景。',
     '默认 type="button"，放进表单时需要提交请显式传 type="submit"。',
+    '异步操作使用 loading 显示旋转图标并禁用重复点击。加载期间保留按钮文字，宿主可同步更新操作状态。',
   ],
   demos: [
     {
@@ -49,6 +52,7 @@ export const doc: ComponentDoc = {
 <Button variant="primary">保存</Button>
 <Button variant="quiet">取消</Button>
 <Button variant="danger">删除</Button>
+<Button variant="primary" loading>保存中</Button>
 <Button disabled>不可用</Button>`,
       render: () => (
         <>
@@ -56,6 +60,7 @@ export const doc: ComponentDoc = {
           <Button variant="primary">保存</Button>
           <Button variant="quiet">取消</Button>
           <Button variant="danger">删除</Button>
+          <Button variant="primary" loading>保存中</Button>
           <Button disabled>不可用</Button>
         </>
       ),
@@ -83,7 +88,7 @@ export const doc: ComponentDoc = {
     {
       title: '交互调试',
       description: '调试面板本身由 Field、Select、Checkbox 搭成。',
-      code: `<Button variant={variant} disabled={disabled} icon="plus">新建项目</Button>`,
+      code: `<Button variant={variant} disabled={disabled} loading={loading} icon="plus">新建项目</Button>`,
       render: () => <Playground />,
       layout: 'stack',
     },
@@ -97,6 +102,7 @@ export const doc: ComponentDoc = {
         { name: 'icon', type: 'IconName', description: '文字前的图标。' },
         { name: 'pressed', type: 'boolean', description: '切换按钮的按下状态，渲染为 aria-pressed。' },
         { name: 'block', type: 'boolean', description: '撑满容器宽度。' },
+        { name: 'loading', type: 'boolean', default: 'false', description: '加载图标替换操作图标，自动禁用并设置 aria-busy。' },
         { name: '…button 属性', type: "ComponentProps<'button'>", description: '其余原生属性透传，type 默认为 "button"。' },
       ],
     },
@@ -105,6 +111,7 @@ export const doc: ComponentDoc = {
     '使用原生 button 元素，Enter / Space 触发；聚焦显示内缩的 2px 焦点环。',
     '禁用态透明度降为 45% 并移除悬停反馈，文字不低于 12px。',
     '图标默认 aria-hidden，按钮文字提供可访问名称。',
+    'loading 设置 aria-busy 并禁用按钮，图标仅作装饰。减少动态效果时降低旋转速度。',
   ],
 };
 

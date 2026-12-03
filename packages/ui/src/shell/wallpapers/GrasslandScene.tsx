@@ -43,8 +43,8 @@ const patches: readonly (readonly [number, number, number, number, number, numbe
   [886, 615, 384, 326, -5.2, 11.6],
 ];
 const patchImages = {
-  day: [grass0Day, grass1Day, grass2Day, grass3Day],
-  night: [grass0Night, grass1Night, grass2Night, grass3Night],
+  day: ['grassland-grass-0-day', 'grassland-grass-1-day', 'grassland-grass-2-day', 'grassland-grass-3-day'],
+  night: ['grassland-grass-0-night', 'grassland-grass-1-night', 'grassland-grass-2-night', 'grassland-grass-3-night'],
 };
 
 /** 牛羊：动作、x、y、宽、高，白天 / 夜晚各自的动画时长与延迟。 */
@@ -54,12 +54,42 @@ const animals: readonly {
   day: readonly [string, number, number];
   night: readonly [string, number, number];
 }[] = [
-  { motion: 'graze', box: [1198, 398, 123, 89], day: [cowMainDay, 6.5, -1.9], night: [cowMainNight, 5.5, -1.5] },
-  { motion: 'far', box: [1407, 371, 81, 45], day: [cowFarDay, 7, -3.1], night: [cowFarNight, 6.2, -2.3] },
-  { motion: 'far', box: [758, 400, 66, 47], day: [cowSmallDay, 5.5, -1.1], night: [cowSmallNight, 7, -3.4] },
-  { motion: 'breath', box: [817, 425, 57, 50], day: [sheepLeftDay, 6.5, -0.1], night: [sheepLeftNight, 6.2, -2.6] },
-  { motion: 'graze', box: [872, 418, 90, 64], day: [sheepCenterDay, 5.3, -2.8], night: [sheepCenterNight, 8.3, -0.8] },
-  { motion: 'breath', box: [951, 421, 86, 51], day: [sheepRightDay, 5.6, -1.8], night: [sheepRightNight, 5.5, -1.8] },
+  {
+    motion: 'graze',
+    box: [1198, 398, 123, 89],
+    day: ['grassland-cow-main-day', 6.5, -1.9],
+    night: ['grassland-cow-main-night', 5.5, -1.5],
+  },
+  {
+    motion: 'far',
+    box: [1407, 371, 81, 45],
+    day: ['grassland-cow-far-day', 7, -3.1],
+    night: ['grassland-cow-far-night', 6.2, -2.3],
+  },
+  {
+    motion: 'far',
+    box: [758, 400, 66, 47],
+    day: ['grassland-cow-small-day', 5.5, -1.1],
+    night: ['grassland-cow-small-night', 7, -3.4],
+  },
+  {
+    motion: 'breath',
+    box: [817, 425, 57, 50],
+    day: ['grassland-sheep-left-day', 6.5, -0.1],
+    night: ['grassland-sheep-left-night', 6.2, -2.6],
+  },
+  {
+    motion: 'graze',
+    box: [872, 418, 90, 64],
+    day: ['grassland-sheep-center-day', 5.3, -2.8],
+    night: ['grassland-sheep-center-night', 8.3, -0.8],
+  },
+  {
+    motion: 'breath',
+    box: [951, 421, 86, 51],
+    day: ['grassland-sheep-right-day', 5.6, -1.8],
+    night: ['grassland-sheep-right-night', 5.5, -1.8],
+  },
 ];
 
 interface Blade {
@@ -236,7 +266,31 @@ function useGrassField(canvasRef: RefObject<HTMLCanvasElement | null>, play: boo
   }, [canvasRef, play, night]);
 }
 
-export function GrasslandScene({ animated }: { animated: boolean }) {
+export function GrasslandScene({ animated, assets }: { animated: boolean; assets?: Readonly<Record<string, string>> }) {
+  const sources: Record<string, string> = {
+    'grassland-cow-far-day': assets?.['grassland-cow-far-day'] ?? cowFarDay,
+    'grassland-cow-far-night': assets?.['grassland-cow-far-night'] ?? cowFarNight,
+    'grassland-cow-main-day': assets?.['grassland-cow-main-day'] ?? cowMainDay,
+    'grassland-cow-main-night': assets?.['grassland-cow-main-night'] ?? cowMainNight,
+    'grassland-cow-small-day': assets?.['grassland-cow-small-day'] ?? cowSmallDay,
+    'grassland-cow-small-night': assets?.['grassland-cow-small-night'] ?? cowSmallNight,
+    'grassland-day': assets?.['grassland-day'] ?? dayImage,
+    'grassland-grass-0-day': assets?.['grassland-grass-0-day'] ?? grass0Day,
+    'grassland-grass-0-night': assets?.['grassland-grass-0-night'] ?? grass0Night,
+    'grassland-grass-1-day': assets?.['grassland-grass-1-day'] ?? grass1Day,
+    'grassland-grass-1-night': assets?.['grassland-grass-1-night'] ?? grass1Night,
+    'grassland-grass-2-day': assets?.['grassland-grass-2-day'] ?? grass2Day,
+    'grassland-grass-2-night': assets?.['grassland-grass-2-night'] ?? grass2Night,
+    'grassland-grass-3-day': assets?.['grassland-grass-3-day'] ?? grass3Day,
+    'grassland-grass-3-night': assets?.['grassland-grass-3-night'] ?? grass3Night,
+    'grassland-night': assets?.['grassland-night'] ?? nightImage,
+    'grassland-sheep-center-day': assets?.['grassland-sheep-center-day'] ?? sheepCenterDay,
+    'grassland-sheep-center-night': assets?.['grassland-sheep-center-night'] ?? sheepCenterNight,
+    'grassland-sheep-left-day': assets?.['grassland-sheep-left-day'] ?? sheepLeftDay,
+    'grassland-sheep-left-night': assets?.['grassland-sheep-left-night'] ?? sheepLeftNight,
+    'grassland-sheep-right-day': assets?.['grassland-sheep-right-day'] ?? sheepRightDay,
+    'grassland-sheep-right-night': assets?.['grassland-sheep-right-night'] ?? sheepRightNight,
+  };
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const { night, play } = useSceneState(root, animated);
@@ -247,7 +301,7 @@ export function GrasslandScene({ animated }: { animated: boolean }) {
   const layer = (kind: 'day' | 'night') => (
     <g className="ds-gl-layer" data-kind={kind}>
       <image
-        href={kind === 'day' ? dayImage : nightImage}
+        href={sources[`grassland-${kind}`]}
         x="0"
         y="0"
         width={sceneWidth}
@@ -260,7 +314,7 @@ export function GrasslandScene({ animated }: { animated: boolean }) {
             key={index}
             className="ds-gl-patch"
             data-index={index}
-            href={patchImages[kind][index]}
+            href={sources[patchImages[kind][index]!]}
             x={x}
             y={y}
             width={width}
@@ -278,7 +332,7 @@ export function GrasslandScene({ animated }: { animated: boolean }) {
               key={index}
               className="ds-gl-animal"
               data-motion={motion}
-              href={href}
+              href={sources[href]}
               x={x}
               y={y}
               width={width}

@@ -9,7 +9,7 @@ interface Swatch {
 const colors: Swatch[] = [
   { token: '--ds-on-accent', label: '强调背景文字', note: '主按钮、步骤和当日日期的统一前景' },
   { token: '--ds-desktop-foreground', label: '桌面图标文字', note: '壁纸上的固定前景，独立于图形亮度' },
-  { token: '--ds-icon-image-bg', label: '图片图标底板', note: '图片图标的固定白色底板；透明模式不使用' },
+  { token: '--ds-icon-image-bg', label: '图片图标底板', note: '图片图标默认透明衬底，可按需指定颜色；透明模式不使用' },
   { token: '--ds-shade', label: '加深混合色', note: '主按钮悬停时的固定混合色' },
   { token: '--ds-window-close', label: 'macOS 关闭', note: '平台固定红色' },
   { token: '--ds-window-minimize', label: 'macOS 最小化', note: '平台固定黄色' },

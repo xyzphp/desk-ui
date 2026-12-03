@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Desktop, isDynamicWallpaper, isSceneWallpaper, Wallpaper, wallpaperImage, wallpapers } from './Desktop';
 import { onWallpaperBlank } from './wallpapers/pointerScope';
 import type { RainDensity, WallpaperMedia } from './MediaWallpaper';
+import { validWallpaperMedia } from './MediaWallpaper';
 
 const wallpaperOf = (container: HTMLElement) => container.querySelector('.ds-wallpaper')!;
 const media = {
@@ -11,6 +12,127 @@ const media = {
 };
 
 describe('wallpaper media routes', () => {
+  it('accepts complete package-supplied landscape artwork and rejects remote or incomplete layers', () => {
+    const media = { effect: 'landscape' as const, light: { poster: '/media/forest.webp' }, dark: { poster: '/media/forest.webp' },
+      landscape: { kind: 'forest' as const, assets: { forest: '/media/forest.webp' } } };
+    expect(validWallpaperMedia(media)).toBe(true);
+    expect(validWallpaperMedia({ ...media, landscape: { ...media.landscape, assets: {} } })).toBe(false);
+    expect(validWallpaperMedia({ ...media, landscape: { ...media.landscape, assets: { forest: 'https://example.com/forest.webp' } } })).toBe(false);
+  });
+
+  it('retains the displayed photo while replacements load and fail, and fades decoded replacements', () => {
+    vi.useFakeTimers();
+    const still = (poster: string) => ({ effect: 'image' as const, light: { poster }, dark: { poster } });
+    try {
+      const { container, rerender, unmount } = render(<Desktop wallpaperMedia={still('/media/first.jpg')} />);
+      fireEvent.load(container.querySelector('img')!);
+      rerender(<Desktop wallpaperMedia={still('/media/second.jpg')} />);
+      expect(container.querySelector('img[src="/media/first.jpg"]')).not.toHaveAttribute('data-pending');
+      const second = container.querySelector('img[src="/media/second.jpg"]')!;
+      expect(second).toHaveAttribute('data-pending');
+      fireEvent.load(second);
+      expect(second).toHaveAttribute('data-entering');
+      expect(container.querySelector('img[src="/media/first.jpg"]')).not.toBeNull();
+      act(() => vi.advanceTimersByTime(850));
+      expect(container.querySelector('img[src="/media/first.jpg"]')).toBeNull();
+      rerender(<Desktop wallpaperMedia={still('/media/failed.jpg')} />);
+      fireEvent.error(container.querySelector('img[src="/media/failed.jpg"]')!);
+      expect(second).not.toHaveAttribute('data-pending');
+      expect(container.querySelector('img[src="/media/second.jpg"]')).toBe(second);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('renders image-only media with readiness and rejects external posters', () => {
+    const onReady = vi.fn();
+    const still = { effect: 'image', light: { poster: '/media/day.jpg' }, dark: { poster: '/media/night.jpg' } } as const;
+    expect(validWallpaperMedia(still)).toBe(true);
+    expect(validWallpaperMedia({ ...still, light: { poster: 'https://example.com/day.jpg' } })).toBe(false);
+    const { container } = render(<Desktop wallpaperMedia={still} wallpaperMotion onWallpaperReady={onReady} />);
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('.ds-wallpaper-rain')).toBeNull();
+    fireEvent.load(container.querySelector('img')!);
+    expect(onReady).toHaveBeenLastCalledWith('/media/day.jpg');
+  });
+  it('reports readiness for the active theme poster after load or failure', async () => {
+    const onReady = vi.fn();
+    const { container } = render(<div data-theme="dark"><Desktop wallpaperMedia={media} onWallpaperReady={onReady} /></div>);
+    const posters = container.querySelectorAll('img');
+    expect(onReady).not.toHaveBeenCalled();
+    fireEvent.load(posters[0]!);
+    expect(onReady).not.toHaveBeenCalled();
+    fireEvent.load(posters[1]!);
+    expect(onReady).toHaveBeenLastCalledWith(media.dark.poster);
+    await act(async () => { (container.firstElementChild as HTMLElement).dataset.theme = 'light'; });
+    expect(onReady).toHaveBeenLastCalledWith(media.light.poster);
+  });
+
+  it('settles a failed current poster and makes the preset fallback ready', () => {
+    const onReady = vi.fn();
+    const { container, rerender } = render(<Desktop wallpaperMedia={media} onWallpaperReady={onReady} />);
+    fireEvent.error(container.querySelector('img')!);
+    expect(onReady).toHaveBeenLastCalledWith(media.light.poster);
+    rerender(<Desktop onWallpaperReady={onReady} />);
+    expect(onReady).toHaveBeenLastCalledWith();
+  });
+
+  it('ignores stale image readiness callbacks and settles the current image on error', () => {
+    type Preview = { src: string; complete: boolean; onload: null | (() => void); onerror: null | (() => void) };
+    const previews: Preview[] = [];
+    vi.stubGlobal('Image', class {
+      src = ''; complete = false; onload = null; onerror = null;
+      constructor() { previews.push(this); }
+    });
+    const onReady = vi.fn();
+    try {
+      const { rerender, unmount } = render(<Desktop wallpaperUrl="/media/day.jpg" onWallpaperReady={onReady} />);
+      const stale = previews[0]!.onload!;
+      rerender(<Desktop wallpaperUrl="/media/night.jpg" onWallpaperReady={onReady} />);
+      stale();
+      expect(onReady).not.toHaveBeenCalled();
+      previews[1]!.onerror!();
+      expect(onReady).toHaveBeenCalledExactlyOnceWith('/media/night.jpg');
+      unmount();
+      expect(previews[1]!.onerror).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('renders browser-created Blob posters and rain foreground media', () => {
+    const poster = 'blob:http://localhost/123e4567-e89b-12d3-a456-426614174000';
+    const overlay = 'blob:http://localhost/123e4567-e89b-12d3-a456-426614174001';
+    const { container, rerender } = render(<Desktop wallpaperMedia={{
+      effect: 'rain', light: { poster }, dark: { poster }, overlay, rainDensity: 'dense',
+    }} wallpaperMotion />);
+    expect(wallpaperOf(container)).toHaveClass('has-media');
+    expect(container.querySelector('img')).toHaveAttribute('src', poster);
+    expect(container.querySelector('.ds-wallpaper-glass-loop')).toHaveAttribute('src', overlay);
+    rerender(<Desktop wallpaperMedia={{ effect: 'rain', light: { poster }, dark: { poster }, overlay }} />);
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('img')).toHaveAttribute('src', poster);
+  });
+
+  it('renders aquarium sprites from Blob media while preserving aquarium options', async () => {
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const poster = 'blob:http://localhost/123e4567-e89b-12d3-a456-426614174000';
+    try {
+      const { container } = render(<Desktop wallpaperMedia={{
+        effect: 'aquarium', light: { poster }, dark: { poster },
+        aquarium: { fishSpecies: ['clownfish'], fishCount: 12, bubbleSize: 80, bubbleDensity: 30,
+          sprites: { clownfish: 'blob:http://localhost/123e4567-e89b-12d3-a456-426614174001' } },
+      }} wallpaperMotion />);
+      expect(wallpaperOf(container)).toHaveClass('has-media');
+      await waitFor(() => expect(container.querySelector('.ds-aq-canvas')).not.toBeNull());
+      expect(container.querySelector('img')).toHaveAttribute('src', poster);
+    } finally {
+      context.mockRestore();
+    }
+  });
+
   it('renders same-origin media handlers with encoded query parameters', () => {
     const poster = '/media.files/serve?asset=scene%2Fday.jpg&v=1';
     const { container } = render(<Wallpaper media={{

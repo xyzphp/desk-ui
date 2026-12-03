@@ -306,7 +306,7 @@ export const appIconDoc: ComponentDoc = {
     '图形模式与桌面模式默认都是原色 1（与原站一致）；brightness=1 为原色，0 为黑色，大于 1 提亮。只调整图形区域，桌面名称和选中态不受亮度影响。',
     '桌面图标选中时使用半透明底色和加粗名称，无白色描边或内侧高光。',
     'appGradients 前 8 组是原站各应用的配色，其后的 cyan、teal、amber、violet、brown、graphite 是补充色，供应用较多的新页面区分；shadow="tinted" 把中性阴影换成与背景同色的柔和阴影，属于可选项，已迁移页面不默认启用。',
-    '图形优先级为非空 children > image > icon > glyph。icon 使用图库注册的名称；color 支持可信纯色或渐变；图片默认白色底板，transparent 去除底板与圆角。',
+    '图形优先级为非空 children > image > icon > glyph。icon 使用图库注册的名称；color 支持可信纯色或渐变；图片默认透明衬底，transparent 进一步去除圆角裁切。',
     '内部图形限制在外框内，字符字号至少 12px。负的亮度、内部尺寸和笔画按 0 处理，非有限数值回退默认；外框正值最小 24px，无效值跟随容器。',
     '桌面模式放在 DesktopArea / DesktopIcons 中，selected、onSelect、onOpen 由宿主控制，仍不含网格位置记忆、拖拽或框选。',
     '图片地址和背景由宿主提供可信资源，上传、配置存储与应用打开均由宿主处理。',

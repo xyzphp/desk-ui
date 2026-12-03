@@ -32,12 +32,38 @@ describe('Button', () => {
     await userEvent.click(screen.getByRole('button', { name: '删除' }));
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it('loading replaces the icon, exposes busy state and prevents repeated actions', async () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<Button icon="download" loading onClick={onClick}>Install</Button>);
+    const button = screen.getByRole('button', { name: 'Install' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button.querySelectorAll('.ds-icon')).toHaveLength(1);
+    expect(button.querySelector('.ds-button-loader')).toBeInTheDocument();
+    await userEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    rerender(<Button icon="download" onClick={onClick}>Install</Button>);
+    expect(button).toBeEnabled();
+    expect(button).not.toHaveAttribute('aria-busy');
+    expect(button.querySelector('.ds-button-loader')).toBeNull();
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('IconButton', () => {
   it('以 label 作为无障碍名称', () => {
     render(<IconButton icon="plus" label="新增令牌" />);
     expect(screen.getByRole('button', { name: '新增令牌' })).toHaveClass('ds-button--icon');
+  });
+
+  it('loading keeps the accessible name and renders one loading icon', () => {
+    render(<IconButton icon="refresh-cw" label="Refresh" loading />);
+    const button = screen.getByRole('button', { name: 'Refresh' });
+    expect(button).toBeDisabled();
+    expect(button.querySelectorAll('.ds-icon')).toHaveLength(1);
+    expect(button.querySelector('.ds-button-loader')).toBeInTheDocument();
   });
 });
 

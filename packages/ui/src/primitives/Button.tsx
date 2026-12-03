@@ -13,12 +13,14 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'children'> 
   pressed?: boolean;
   /** 撑满容器宽度。 */
   block?: boolean;
+  /** 显示加载图标并暂时禁用操作。 */
+  loading?: boolean;
   children?: ReactNode;
 }
 
 /** 通用按钮。对应原生 .workspace-button 与 .btn，默认 type="button"。 */
 export function Button({
-  variant = 'default', size = 'md', icon, pressed, block, className, type = 'button', children, ...rest
+  variant = 'default', size = 'md', icon, pressed, block, loading, disabled, className, type = 'button', children, ...rest
 }: ButtonProps) {
   return (
     <button
@@ -32,8 +34,10 @@ export function Button({
         className,
       )}
       {...rest}
+      disabled={disabled || loading}
+      aria-busy={loading || rest['aria-busy']}
     >
-      {icon && <Icon name={icon} />}
+      {loading ? <Icon name="loader-circle" className="ds-button-loader" /> : icon && <Icon name={icon} />}
       {children}
     </button>
   );
@@ -53,9 +57,8 @@ export function IconButton({ icon, label, variant = 'default', className, ...res
       aria-label={label}
       title={label}
       className={cx('ds-button--icon', className)}
+      icon={icon}
       {...rest}
-    >
-      <Icon name={icon} />
-    </Button>
+    />
   );
 }

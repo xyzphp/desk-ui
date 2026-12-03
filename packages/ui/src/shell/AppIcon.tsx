@@ -26,7 +26,7 @@ export interface AppIconAppearance {
   icon?: IconName;
   /** 文字 / 符号图标（原系统的 app.icon），优先级低于 image。 */
   glyph?: string;
-  /** 图片图标地址，白色圆角底板。 */
+  /** 图片图标地址，默认透明衬底并按容器圆角裁切。 */
   image?: string;
   /** 渐变或纯色背景，仅用于 icon / glyph。 */
   color?: string;

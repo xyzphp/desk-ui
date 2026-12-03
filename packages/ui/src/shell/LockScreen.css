@@ -24,26 +24,41 @@
     --ds-lock-focus: var(--ds-desktop-foreground);
     position: relative; z-index: 1; display: flex; justify-content: center; box-sizing: border-box; width: 100%; height: 100%;
     overflow: auto; padding: clamp(20px, 5vh, 48px) 24px; container-type: inline-size;
-    background: var(--ds-lock-veil-bg, linear-gradient(180deg, rgba(12, 18, 30, .22), rgba(12, 18, 30, .54)));
-    backdrop-filter: var(--ds-lock-veil-backdrop, blur(18px));
-    -webkit-backdrop-filter: var(--ds-lock-veil-backdrop, blur(18px));
+    background: var(--ds-lock-veil-bg, linear-gradient(180deg, rgba(12, 18, 30, .08), rgba(12, 18, 30, .16) 55%, rgba(12, 18, 30, .26)));
+    backdrop-filter: var(--ds-lock-veil-backdrop, blur(1.5px));
+    -webkit-backdrop-filter: var(--ds-lock-veil-backdrop, blur(1.5px));
     color: var(--ds-desktop-foreground); font: 13px var(--font); text-align: center;
   }
   .ds-lock-screen:focus-visible { outline: 2px solid var(--ds-lock-focus); outline-offset: -2px; }
   .ds-lock-panel { display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 400px); min-height: min(560px, 100%); }
-  .ds-lock-clock { margin-top: clamp(8px, 6vh, 72px); text-shadow: 0 2px 20px rgba(0, 0, 0, .18); }
+  .ds-lock-clock { margin-top: clamp(8px, 6vh, 72px); text-shadow: 0 1px 4px rgba(0, 0, 0, .42), 0 2px 20px rgba(0, 0, 0, .18); }
   .ds-lock-clock > p { margin: 0; font-size: clamp(15px, 2.4cqw, 19px); font-weight: 550; }
   .ds-lock-clock > time {
     display: block; margin-top: 4px; font-size: clamp(68px, 14cqw, 108px); font-weight: 600; line-height: 1.08;
     letter-spacing: -4px; font-variant-numeric: tabular-nums;
   }
-  .ds-lock-account { width: min(100%, 304px); margin: auto 0; }
+  .ds-lock-account {
+    position: relative; isolation: isolate; box-sizing: border-box; width: min(100%, 344px); margin: auto 0; padding: 24px 20px 16px;
+    border: 1px solid var(--ds-lock-account-border, rgba(255, 255, 255, .24));
+    border-radius: calc(24px * var(--ds-radius-scale)); background: var(--ds-lock-account-bg, rgba(20, 28, 42, .54));
+    backdrop-filter: var(--ds-lock-account-backdrop, blur(20px) saturate(125%));
+    -webkit-backdrop-filter: var(--ds-lock-account-backdrop, blur(20px) saturate(125%));
+    box-shadow: var(--ds-lock-account-shadow, 0 12px 32px rgb(0 0 0 / calc(.16 * var(--ds-shadow-strength))), inset 0 1px 0 rgba(255, 255, 255, .16));
+  }
+  .ds-lock-account::before {
+    content: var(--ds-lock-account-rim-content, none); position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+    background: var(--ds-liquid-glass-rim);
+    -webkit-mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
+    -webkit-mask-composite: xor;
+    mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
+    mask-composite: exclude; pointer-events: none;
+  }
   .ds-lock-avatar {
     margin-bottom: 14px; border-color: rgba(255, 255, 255, .5);
     background: color-mix(in srgb, var(--ds-display-color) 64%, rgb(36, 50, 71)); color: inherit;
     box-shadow: var(--ds-lock-glass-shadow, 0 6px 24px rgb(0 0 0 / calc(.14 * var(--ds-shadow-strength))));
   }
-  .ds-lock-account > h2 { margin: 0 0 20px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; text-shadow: 0 1px 8px rgba(0, 0, 0, .2); }
+  .ds-lock-account > h2 { margin: 0 0 20px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
   .ds-lock-fields { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
   .ds-lock-fields-body { display: grid; gap: var(--ds-space-md); min-width: 0; }
   .ds-lock-password {
@@ -96,10 +111,12 @@
   }
   @media (forced-colors: active) {
     .ds-lock-screen { --ds-lock-focus: Highlight; background: Canvas; backdrop-filter: none; -webkit-backdrop-filter: none; color: CanvasText; }
-    .ds-lock-countdown, .ds-lock-password, .ds-lock-unlock, .ds-lock-avatar {
+    .ds-lock-countdown, .ds-lock-account, .ds-lock-password, .ds-lock-unlock, .ds-lock-avatar {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       box-shadow: none;
     }
+    .ds-lock-account { background: Canvas; border-color: CanvasText; }
+    .ds-lock-account::before { content: none; }
   }
 }

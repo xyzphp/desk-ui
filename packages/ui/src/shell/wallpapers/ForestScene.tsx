@@ -155,7 +155,7 @@ function useForestPointer(refs: PointerRefs, enabled: boolean, night: boolean) {
   }, [enabled, refs]);
 }
 
-export function ForestScene({ animated }: { animated: boolean }) {
+export function ForestScene({ animated, assets }: { animated: boolean; assets?: Readonly<Record<string, string>> }) {
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const painting = useRef<SVGGElement>(null);
@@ -242,7 +242,7 @@ export function ForestScene({ animated }: { animated: boolean }) {
         </defs>
 
         <g ref={painting} className="ds-fs-painting" transform={basePainting}>
-          <image href={forestImage} x="0" y="0" width={sceneWidth} height={sceneHeight} preserveAspectRatio="none" />
+          <image href={assets?.forest ?? forestImage} x="0" y="0" width={sceneWidth} height={sceneHeight} preserveAspectRatio="none" />
         </g>
 
         <g className="ds-fs-day-light">

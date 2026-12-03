@@ -9,7 +9,7 @@ interface Swatch {
 const colors: Swatch[] = [
   { token: '--ds-on-accent', label: 'On-accent text', note: 'Unified foreground for primary buttons, steps, and today' },
   { token: '--ds-desktop-foreground', label: 'Desktop icon text', note: 'Fixed foreground on the wallpaper, independent of artwork brightness' },
-  { token: '--ds-icon-image-bg', label: 'Image icon backdrop', note: 'Fixed white backdrop for image icons; unused in transparent mode' },
+  { token: '--ds-icon-image-bg', label: 'Image icon backdrop', note: 'Transparent image icon backdrop; supports a custom color, unused in transparent mode' },
   { token: '--ds-shade', label: 'Darkening blend', note: 'Fixed blend color for primary button hover' },
   { token: '--ds-window-close', label: 'macOS close', note: 'Platform fixed red' },
   { token: '--ds-window-minimize', label: 'macOS minimize', note: 'Platform fixed yellow' },

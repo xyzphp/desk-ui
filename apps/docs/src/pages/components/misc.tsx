@@ -29,6 +29,8 @@ import lockSettingsSource from './LockSettingsDemo.tsx?raw';
 import { AquariumWallpaperDemo } from './AquariumWallpaperDemo';
 import aquariumSource from './AquariumWallpaperDemo.tsx?raw';
 
+const stillPoster = new URL('../../assets/preview-lake.svg?no-inline', import.meta.url).pathname;
+
 const accents = [
   { value: '#0a84ff', label: '蓝色' },
   { value: '#bf5af2', label: '紫色' },
@@ -484,17 +486,22 @@ export const wallpaperPickerDoc: ComponentDoc = {
     'presets 可限制内置预设列表。缺省时保留完整列表，宿主可以将部分场景交由扩展包提供。',
     '独立桌面的控制中心与系统设置共用此选择器，上传、保存和恢复预设由宿主调用既有接口。',
     'Desktop 的 wallpaperUrl 可显示宿主提供的同源图片路径，wallpaper 指定预设回退。',
+    '上传图片与媒体封面居中覆盖容器并保持比例，视口外的部分裁切，背景使用单张画面铺满。',
     '宿主提供已经按主题调色的静态图片时，可用 --ds-wallpaper-dark-filter: none 保留原图亮度。',
     'Desktop 的 wallpaperMotion 开启动态壁纸：渐变预设叠加变形光斑与摆动色带，图片壁纸缓慢推移；系统减弱动态效果时保持静止。',
     'aquarium（水族馆「深海秘境」：海底画作上的光柱与 Canvas 鱼群，18 条鱼逐帧摆尾、远小近大，两侧气泡上升）、forest（森林「晨雾秘境」：流动薄雾、瀑布水线、湖面波纹、摇曳与飘落的叶子）、grassland（草原「风的牧场」：随风摆动的草丛与草茎、吃草的牛羊、云带与山谷薄雾）、galaxy（星空「星海之境」：漂移的星云、行星光环、闪烁的星星、星尘与流星）是手绘画作上的 SVG / Canvas 动画，选中时才按需加载场景代码与画作；深色主题切到各自的夜景（森林另有月亮、星星与萤火虫）。未开启 wallpaperMotion 或系统减弱动态效果时画面完整但静止。开启动态后，水族馆的鱼躲开指针，点击空白处惊散鱼群并冒出气泡；森林随指针轻微视差、散出光点，划过湖面泛起涟漪，点击空白处迸出一簇光点（按钮、链接、输入框、窗口、菜单栏、Dock、图标与 data-desktop-interactive 区域除外）。',
     '传入 Desktop.wallpaperMedia 或 Wallpaper.media 可播放宿主提供的同源视频。light、dark 分别包含 video、poster 路径，按最近的 data-theme 切换。',
     '媒体可来自同源文件或无扩展名的资源处理器，例如 /media/serve?asset=scene%2Fday.jpg。查询参数支持百分号编码，宿主负责资源访问校验。',
+    '媒体封面、视频、雨滴前景与鱼类图集也接受浏览器生成的 Blob URL。宿主可预先取得素材供离线或锁屏展示，负责会话归属、授权及 URL.revokeObjectURL 清理。减少动态效果与页面可见性仍控制动画。',
     '也可传入 effect: "rain" 和两种主题的同源 poster。雨滴与底图独立，亮暗切换时持续播放。nightTint 可调暗深色海报。',
+    'effect: "landscape" 使用宿主提供的 forest、grassland 或 galaxy 场景素材。landscape 包含 kind 和 assets，按 landscapeAssetKeys(kind) 提供完整图层。素材接受同源或 Blob 地址，动画遵循动态开关、页面可见性与减少动态效果。',
+    'effect: "image" 展示 light / dark 的 poster。切换图片时保留上一帧，等新图加载完成后用 0.8 秒淡入，加载失败保留旧图。支持同源地址、Blob URL、主题切换与封面就绪回调；减少动态效果时直接切换，适合图片幻灯片。',
     'overlay 可提供中灰前景 MP4。保持 overlay 地址一致时，换底图沿用同一播放进度。前景以 #808080 为中性，高光与阴影叠加在底图上。',
     'rainEnabled 控制独立雨滴层，默认开启。rainDensity 取 sparse、normal 或 dense，默认 normal，调整内置雨滴的数量。使用 overlay 时由宿主提供对应密度的视频。',
     'effect: "aquarium" 使用两张底图与 aquarium 配置。sprites 提供同源十帧鱼类图集，fishSpecies 选择已提供的鱼，fishCount 为 1–48，bubbleSize 为 50–200%，bubbleDensity 为 0–100，0 关闭气泡。normalizeAquariumOptions 可按可用鱼类规整宿主偏好。',
     '水族馆在切换底图、主题或气泡参数时保留当前鱼群。切换鱼类与数量时重新布置鱼群，减少动态效果与页面可见性共同控制动画和指针交互。',
     '切换主题时，等待目标封面加载再淡化画面。视频就绪前显示目标封面，淡化结束后释放旧视频。关闭动态、减少动态效果或隐藏标签页时显示封面。',
+    'Desktop.onWallpaperReady 与 Wallpaper.onReady 在当前主题封面完成加载或加载失败时回调，参数为该封面地址。渐变或内置场景回调传 undefined。宿主可据此安排启动遮罩，图片换源与卸载会清理旧加载回调。',
     'Wallpaper 是 Desktop 内部的壁纸层，也可单独铺在登录页等全屏背景里；指针交互只在 .ds-desktop 或带 data-wallpaper-scope 的祖先内生效。isSceneWallpaper / isDynamicWallpaper 判断壁纸类型，宿主可在选中动态壁纸时一并开启 wallpaperMotion。',
   ],
   demos: [
@@ -505,6 +512,23 @@ export const wallpaperPickerDoc: ComponentDoc = {
 <Desktop wallpaper={wallpaper} wallpaperMotion={motion} style={{ height: 180 }} />
 <WallpaperPicker value={wallpaper} onChange={setWallpaper} disabled={busy} />`,
       render: () => <WallpaperDemo />,
+    },
+    {
+      title: '昼夜图片背景',
+      layout: 'stack',
+      code: `const poster = new URL('../../assets/preview-lake.svg?no-inline', import.meta.url).pathname;
+<Desktop wallpaperMedia={{
+  effect: 'image',
+  light: { poster },
+  dark: { poster },
+  nightTint: true,
+}} style={{ height: 240, position: 'relative' }} />`,
+      render: () => <Desktop wallpaperMedia={{
+        effect: 'image',
+        light: { poster: stillPoster },
+        dark: { poster: stillPoster },
+        nightTint: true,
+      }} style={{ height: 240, position: 'relative' }} />,
     },
     {
       title: '自定义水族馆鱼群与气泡',
@@ -532,13 +556,14 @@ export const wallpaperPickerDoc: ComponentDoc = {
         {
           name: 'wallpaperMedia / media',
           type: 'WallpaperMedia',
-          description: 'light / dark 可用视频与封面。effect: "rain" 使用两张底图，可选 nightTint、同源前景 overlay、rainEnabled 与 rainDensity。',
+          description: 'light / dark 可用视频与封面，支持同源路径与 Blob URL。effect="image" 只显示图片。effect="rain" 可选 nightTint、overlay、rainEnabled 与 rainDensity。',
         },
         {
           name: 'media.aquarium',
           type: 'AquariumOptions & { sprites: AquariumSprites }',
           description: 'effect="aquarium" 时必填。提供 fishSpecies、fishCount、bubbleSize、bubbleDensity 与包内图集地址。',
         },
+        { name: 'onWallpaperReady / onReady', type: '(source?: string) => void', description: '当前主题封面加载完成或失败的通知，供宿主协调启动显示。' },
       ],
     },
     {

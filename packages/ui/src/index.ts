@@ -524,3 +524,5 @@ export {
 } from './shell/DockWorkspace';
 export type { GridPlacement } from './shell/gridPlacement';
 export type { GridLayoutOptions, GridLayoutLabels } from './shell/useGridLayout';
+
+export { landscapeAssetKeys, type LandscapeMedia } from './shell/LandscapeWallpaper';

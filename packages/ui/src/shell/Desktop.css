@@ -106,6 +106,11 @@
     --ds-shell-panel-radius: initial;
     --ds-lock-veil-bg: initial;
     --ds-lock-veil-backdrop: initial;
+    --ds-lock-account-bg: initial;
+    --ds-lock-account-border: initial;
+    --ds-lock-account-backdrop: initial;
+    --ds-lock-account-shadow: initial;
+    --ds-lock-account-rim-content: initial;
     --ds-lock-glass-field-bg: initial;
     --ds-lock-glass-field-focus: initial;
     --ds-lock-glass-field-border: initial;
@@ -167,8 +172,13 @@
     --ds-start-menu-motion: ds-liquid-start-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     --ds-shell-item-hover: var(--ds-liquid-glass-chip-bg);
     --ds-shell-panel-radius: calc(16px * var(--ds-radius-scale));
-    --ds-lock-veil-bg: linear-gradient(180deg, rgba(12, 18, 30, .14), rgba(12, 18, 30, .38));
-    --ds-lock-veil-backdrop: blur(12px) saturate(165%);
+    --ds-lock-veil-bg: linear-gradient(180deg, rgba(12, 18, 30, .04), rgba(12, 18, 30, .10) 55%, rgba(12, 18, 30, .20));
+    --ds-lock-veil-backdrop: saturate(112%);
+    --ds-lock-account-bg: rgba(16, 24, 38, .48);
+    --ds-lock-account-border: var(--ds-liquid-glass-border);
+    --ds-lock-account-backdrop: var(--ds-liquid-glass-filter-soft);
+    --ds-lock-account-shadow: var(--ds-liquid-glass-shadow);
+    --ds-lock-account-rim-content: "";
     --ds-lock-glass-field-bg: rgba(255, 255, 255, .18);
     --ds-lock-glass-field-focus: rgba(255, 255, 255, .28);
     --ds-lock-glass-field-border: rgba(255, 255, 255, .3);
@@ -181,7 +191,10 @@
   .ds-desktop *, .ds-desktop *::before, .ds-desktop *::after { box-sizing: border-box; }
   .ds-desktop :is(button, input, select, textarea) { font-family: inherit; }
 
-  .ds-wallpaper { position: absolute; inset: 0; background-size: cover; background-position: center; transition: background .8s; }
+  .ds-wallpaper {
+    position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat;
+    transition: background .8s;
+  }
   .ds-wallpaper.has-media { isolation: isolate; }
   .ds-desktop, .ds-wallpaper, .ds-wallpaper-poster { --ds-wallpaper-night-tint: brightness(.54) saturate(.88); }
   [data-theme="dark"] .ds-wallpaper:where(:not(.has-media)) { filter: var(--ds-wallpaper-dark-filter, brightness(.62) saturate(1.1)); }
@@ -189,6 +202,14 @@
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
   }
   .ds-wallpaper-media-layer[data-theme-variant="dark"] { opacity: 0; }
+  .ds-wallpaper-photo {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: filter .8s ease-in-out;
+  }
+  .ds-wallpaper-photo[data-pending] { opacity: 0; }
+  .ds-wallpaper-photo[data-entering] { animation: ds-wallpaper-photo-enter .8s ease-in-out both; }
+  .ds-wallpaper-photo-stack[data-night-tint] > .ds-wallpaper-photo { filter: var(--ds-wallpaper-night-tint); }
+  @keyframes ds-wallpaper-photo-enter { from { opacity: 0; } to { opacity: 1; } }
   .ds-wallpaper-media-layer[data-night-tint] > img { filter: var(--ds-wallpaper-night-tint); }
   .ds-wallpaper-media[data-night] > .ds-wallpaper-media-layer[data-theme-variant="dark"] { opacity: 1; }
   .ds-wallpaper-media[data-fading] > .ds-wallpaper-media-layer[data-theme-variant="dark"] {
@@ -219,14 +240,15 @@
     100% { transform: translate(var(--ds-rain-drift), 106%); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
+    .ds-wallpaper-photo { animation: none; transition: none; }
     .ds-wallpaper-media[data-fading] > .ds-wallpaper-media-layer[data-theme-variant="dark"],
     .ds-wallpaper-media video { transition: none; }
     .ds-wallpaper-rain { display: none; }
   }
-  .ds-wp-sequoia { background: var(--ds-wallpaper-sequoia); }
-  .ds-wp-sonoma { background: var(--ds-wallpaper-sonoma); }
-  .ds-wp-aurora { background: var(--ds-wallpaper-aurora); }
-  .ds-wp-dusk { background: var(--ds-wallpaper-dusk); }
+  .ds-wp-sequoia { background: var(--ds-wallpaper-sequoia) center / cover no-repeat; }
+  .ds-wp-sonoma { background: var(--ds-wallpaper-sonoma) center / cover no-repeat; }
+  .ds-wp-aurora { background: var(--ds-wallpaper-aurora) center / cover no-repeat; }
+  .ds-wp-dusk { background: var(--ds-wallpaper-dusk) center / cover no-repeat; }
   /* 动态壁纸：渐变预设的流动层见 WallpaperScene.css，画作场景见 wallpapers/wallpapers.css；这里只映射各预设的光斑主色。 */
   .ds-wallpaper.is-animated { overflow: hidden; }
   .ds-wp-sequoia { --ds-wallpaper-glow-a: var(--ds-wallpaper-sequoia-glow-a); --ds-wallpaper-glow-b: var(--ds-wallpaper-sequoia-glow-b); --ds-wallpaper-glow-c: var(--ds-wallpaper-sequoia-glow-c); }
@@ -352,7 +374,7 @@
   .ds-desktop-icon > span:last-child { display: -webkit-box; width: 100%; max-height: 32px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 4px; border-radius: calc(4px * var(--ds-radius-scale)); color: var(--ds-desktop-foreground); font-size: 12px; line-height: 16px; text-align: center; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); overflow-wrap: anywhere; }
   .ds-desktop-icon.is-selected > span:last-child { font-weight: 650; text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 4px rgba(0, 0, 0, .72); }
 
-  .ds-app-icon { display: flex; width: var(--ds-app-icon-size, 56px); height: var(--ds-app-icon-size, 56px); flex-shrink: 0; align-items: center; justify-content: center; border-radius: 22%; color: var(--ds-desktop-foreground); font-size: clamp(12px, var(--ds-app-icon-symbol-size, calc(var(--ds-app-icon-size, 56px) / 2 * var(--ds-app-icon-symbol-scale, 1))), var(--ds-app-icon-size, 56px)); box-shadow: 0 4px 10px rgb(0 0 0 / calc(.22 * var(--ds-shadow-strength))), inset 0 1px 0 rgba(255, 255, 255, .36), inset 0 0 0 .5px rgba(255, 255, 255, .18); }
+  .ds-app-icon { display: flex; width: var(--ds-app-icon-size, 56px); height: var(--ds-app-icon-size, 56px); flex-shrink: 0; align-items: center; justify-content: center; border-radius: 22%; background-clip: padding-box; color: var(--ds-desktop-foreground); font-size: clamp(12px, var(--ds-app-icon-symbol-size, calc(var(--ds-app-icon-size, 56px) / 2 * var(--ds-app-icon-symbol-scale, 1))), var(--ds-app-icon-size, 56px)); box-shadow: 0 4px 10px rgb(0 0 0 / calc(.22 * var(--ds-shadow-strength))), inset 0 1px 0 rgba(255, 255, 255, .12); }
   .ds-app-icon--graphic { filter: brightness(var(--ds-app-icon-brightness, 1)); }
   .ds-app-icon--image { overflow: hidden; background: var(--ds-icon-image-bg); box-shadow: none; }
   .ds-app-icon--transparent { background: transparent; border-radius: 0; overflow: visible; }

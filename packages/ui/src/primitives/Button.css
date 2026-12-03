@@ -9,6 +9,7 @@
   }
   .ds-button[hidden] { display: none; }
   .ds-button .ds-icon { width: 14px; height: 14px; }
+  .ds-button-loader { flex: 0 0 auto; animation: ds-spin .8s linear infinite; }
   .ds-button:where(:hover):where(:not(:disabled)) { background: var(--hover); }
   .ds-button:disabled { opacity: .45; cursor: default; }
   .ds-button:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: -2px; }
@@ -25,4 +26,7 @@
   .ds-button--icon { flex: 0 0 var(--ds-control-sm); width: var(--ds-control-sm); min-width: var(--ds-control-sm); height: var(--ds-control-sm); min-height: var(--ds-control-sm); padding: 5px; }
   .ds-button--sm { min-height: var(--ds-control-sm); padding: 4px 8px; }
   .ds-button--block { display: flex; width: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-button-loader { animation-duration: 2s; }
+  }
 }

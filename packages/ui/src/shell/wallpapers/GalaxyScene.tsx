@@ -212,7 +212,7 @@ function useStarField(canvasRef: RefObject<HTMLCanvasElement | null>, play: bool
   }, [canvasRef, play, night, density]);
 }
 
-export function GalaxyScene({ animated }: { animated: boolean }) {
+export function GalaxyScene({ animated, assets }: { animated: boolean; assets?: Readonly<Record<string, string>> }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const { night, play } = useSceneState(root, animated);
@@ -229,11 +229,11 @@ export function GalaxyScene({ animated }: { animated: boolean }) {
       aria-hidden="true"
     >
       <div className="ds-gx-stage" style={{ transform: `translate(-50%, -50%) scale(${fit.scale || 1})` }}>
-        <img className="ds-gx-painting" data-kind="day" src={dayImage} alt="" draggable={false} />
-        <img className="ds-gx-painting" data-kind="night" src={nightImage} alt="" draggable={false} />
+        <img className="ds-gx-painting" data-kind="day" src={assets?.['galaxy-day'] ?? dayImage} alt="" draggable={false} />
+        <img className="ds-gx-painting" data-kind="night" src={assets?.['galaxy-night'] ?? nightImage} alt="" draggable={false} />
         <div className="ds-gx-nebula-drift">
-          <img className="ds-gx-painting" data-kind="day" src={dayImage} alt="" draggable={false} />
-          <img className="ds-gx-painting" data-kind="night" src={nightImage} alt="" draggable={false} />
+          <img className="ds-gx-painting" data-kind="day" src={assets?.['galaxy-day'] ?? dayImage} alt="" draggable={false} />
+          <img className="ds-gx-painting" data-kind="night" src={assets?.['galaxy-night'] ?? nightImage} alt="" draggable={false} />
         </div>
         <div className="ds-gx-nebula-glow" />
         <div className="ds-gx-orbital-glow" />

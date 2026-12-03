@@ -1,5 +1,6 @@
-import { createContext, useContext, type ComponentProps, type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, type ComponentProps, type CSSProperties } from 'react';
 import { cx } from '../foundation/cx';
+import { useLatest } from '../foundation/useLatest';
 import { MediaWallpaper, validWallpaperMedia, type RainDensity, type WallpaperMedia } from './MediaWallpaper';
 import { WallpaperFlow } from './WallpaperScene';
 import { sceneWallpaperNames, type SceneWallpaperName } from './wallpapers/names';
@@ -75,8 +76,10 @@ export interface DesktopProps extends ComponentProps<'div'> {
   wallpaper?: WallpaperName;
   /** 同源图片路径，或本地安全光栅图片 Data URL / Blob URL，预设壁纸作为回退。 */
   wallpaperUrl?: string;
-  /** Theme-aware clips or stills with a desktop-rendered effect. */
+  /** Theme-aware same-origin or Blob media with a desktop-rendered effect. */
   wallpaperMedia?: WallpaperMedia;
+  /** 当前主题封面完成加载或失败时回调。渐变与内置场景传 undefined。 */
+  onWallpaperReady?: (source?: string) => void;
   /**
    * 动态壁纸：渐变预设叠加变形光斑与摆动色带，图片壁纸缓慢推移；水族馆、森林、草原、星空是手绘画作上的动画层
    * （摆尾的鱼群与气泡、雾、水波、草浪、牛羊、星星与流星）。水族馆的鱼躲开指针，点击桌面空白处惊散鱼群、冒出气泡；
@@ -99,6 +102,7 @@ export function Desktop({
   wallpaperUrl,
   wallpaperMedia,
   wallpaperMotion,
+  onWallpaperReady,
   className,
   children,
   ...rest
@@ -114,7 +118,7 @@ export function Desktop({
         data-card-style={cardStyle}
         {...rest}
       >
-        <Wallpaper name={wallpaper} url={wallpaperUrl} media={wallpaperMedia} motion={wallpaperMotion} />
+        <Wallpaper name={wallpaper} url={wallpaperUrl} media={wallpaperMedia} motion={wallpaperMotion} onReady={onWallpaperReady} />
         {children}
       </div>
     </DesktopContext.Provider>
@@ -128,24 +132,54 @@ export interface WallpaperProps extends Omit<ComponentProps<'div'>, 'children'> 
   media?: WallpaperMedia;
   /** 同 Desktop 的 wallpaperMotion。 */
   motion?: boolean;
+  onReady?: (source?: string) => void;
 }
 
 /**
  * 壁纸层：预设渐变、画作场景或宿主图片。Desktop 内部使用，也可单独铺在登录页等全屏背景里；
  * 指针交互只在 .ds-desktop 或带 data-wallpaper-scope 的祖先范围内生效。
  */
-export function Wallpaper({ name = 'sequoia', url, media, motion, className, style, ...rest }: WallpaperProps) {
+export function Wallpaper({ name = 'sequoia', url, media, motion, onReady, className, style, ...rest }: WallpaperProps) {
   const image = wallpaperImage(url);
   const source = !image && validWallpaperMedia(media) ? media : undefined;
-  const mediaKey = source && (source.effect === 'aquarium' ? `aquarium|${Object.values(source.aquarium.sprites).join('|')}` : source.overlay ??
-    [source.effect, source.light.video, source.light.poster, source.dark.video, source.dark.poster, source.nightTint].join('|'));
+  const ready = useLatest(onReady);
+  const notifyReady = Boolean(onReady);
+  useEffect(() => {
+    if (!notifyReady || source) return;
+    if (!image) {
+      ready.current?.();
+      return;
+    }
+    let settled = false;
+    const poster = new Image();
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      ready.current?.(url);
+    };
+    poster.onload = settle;
+    poster.onerror = settle;
+    poster.src = url!;
+    if (poster.complete) settle();
+    return () => {
+      settled = true;
+      poster.onload = null;
+      poster.onerror = null;
+    };
+  }, [image, notifyReady, ready, source, url]);
+  const mediaKey = source && (
+    source.effect === 'image' ? 'image'
+      : source.effect === 'landscape' ? `landscape|${source.landscape.kind}`
+      : source.effect === 'aquarium' ? `aquarium|${Object.values(source.aquarium.sprites).join('|')}`
+        : source.overlay ?? [source.effect, source.light.video, source.light.poster, source.dark.video, source.dark.poster, source.nightTint].join('|')
+  );
   return (
     <div
       className={cx('ds-wallpaper', `ds-wp-${name}`, motion && !source && 'is-animated', image && 'has-image', source && 'has-media', className)}
       style={image ? { ...style, backgroundImage: image } : style}
       {...rest}
     >
-      {source && <MediaWallpaper key={mediaKey} media={source} motion={!!motion} />}
+      {source && <MediaWallpaper key={mediaKey} media={source} motion={!!motion} onReady={onReady} />}
       {!source && !image && isSceneWallpaper(name) && <SceneWallpaper name={name} animated={!!motion} />}
       {!source && !image && !isDynamicWallpaper(name) && motion && <WallpaperFlow />}
     </div>
