@@ -373,16 +373,53 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root,
   [data-theme] {
+    --bg-glass: var(--bg-panel);
+    --bg-glass-strong: var(--bg-panel);
     --ds-liquid-glass-bg: var(--bg-panel);
     --ds-liquid-glass-bg-strong: var(--bg-panel);
+    --ds-liquid-glass-card: var(--bg-panel);
+    --ds-liquid-glass-bg-soft: var(--bg-panel);
+    --ds-liquid-glass-track-bg: var(--bg-win);
+    --ds-liquid-glass-chip-bg: var(--bg-panel);
+    --ds-liquid-glass-chip-border: var(--border);
+    --ds-liquid-glass-active-bg: var(--ds-selection-bg);
     --ds-liquid-glass-text: var(--ds-theme-text);
     --ds-liquid-glass-text-2: var(--ds-theme-text-2);
     --ds-liquid-glass-text-shadow: none;
+    --ds-liquid-glass-border: var(--border);
+    --ds-liquid-glass-border-hover: var(--ds-input-border-hover);
+    --ds-liquid-glass-rim: none;
+    --ds-liquid-glass-light: transparent;
+    --ds-liquid-glass-sheen: none;
+    --ds-liquid-glass-filter: none;
+    --ds-liquid-glass-filter-strong: none;
+    --ds-liquid-glass-filter-soft: none;
+    --ds-liquid-glass-veil-bg: #18202e;
+    --ds-liquid-glass-veil-filter: none;
+    --ds-liquid-glass-lock-bg: #18202e;
     --ds-clear-glass-bg: var(--bg-panel);
     --ds-clear-glass-bg-strong: var(--bg-panel);
+    --ds-clear-glass-card: var(--bg-panel);
+    --ds-clear-glass-field-bg: var(--bg-panel);
+    --ds-clear-glass-bg-soft: var(--bg-panel);
+    --ds-clear-glass-track-bg: var(--bg-win);
+    --ds-clear-glass-chip-bg: var(--bg-panel);
+    --ds-clear-glass-chip-border: var(--border);
+    --ds-clear-glass-active-bg: var(--ds-selection-bg);
     --ds-clear-glass-text: var(--ds-theme-text);
     --ds-clear-glass-text-2: var(--ds-theme-text-2);
     --ds-clear-glass-text-shadow: none;
+    --ds-clear-glass-border: var(--border);
+    --ds-clear-glass-border-hover: var(--ds-input-border-hover);
+    --ds-clear-glass-rim: none;
+    --ds-clear-glass-light: transparent;
+    --ds-clear-glass-sheen: none;
+    --ds-clear-glass-filter: none;
+    --ds-clear-glass-filter-strong: none;
+    --ds-clear-glass-filter-soft: none;
+    --ds-clear-glass-veil-bg: #18202e;
+    --ds-clear-glass-veil-filter: none;
+    --ds-clear-glass-lock-bg: #18202e;
   }
 }
 
@@ -390,11 +427,15 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root,
   [data-theme] {
+    --bg-glass: var(--bg-panel);
+    --bg-glass-strong: var(--bg-panel);
     --ds-liquid-glass-bg: var(--bg-panel);
     --ds-liquid-glass-bg-strong: var(--bg-panel);
     --ds-liquid-glass-card: var(--bg-panel);
     --ds-liquid-glass-bg-soft: var(--bg-panel);
+    --ds-liquid-glass-track-bg: var(--bg-win);
     --ds-liquid-glass-chip-bg: var(--bg-panel);
+    --ds-liquid-glass-chip-border: var(--border);
     --ds-liquid-glass-active-bg: var(--ds-selection-bg);
     --ds-liquid-glass-text: var(--ds-theme-text);
     --ds-liquid-glass-text-2: var(--ds-theme-text);
@@ -415,7 +456,9 @@
     --ds-clear-glass-card: var(--bg-panel);
     --ds-clear-glass-field-bg: var(--bg-panel);
     --ds-clear-glass-bg-soft: var(--bg-panel);
+    --ds-clear-glass-track-bg: var(--bg-win);
     --ds-clear-glass-chip-bg: var(--bg-panel);
+    --ds-clear-glass-chip-border: var(--border);
     --ds-clear-glass-active-bg: var(--ds-selection-bg);
     --ds-clear-glass-text: var(--ds-theme-text);
     --ds-clear-glass-text-2: var(--ds-theme-text);

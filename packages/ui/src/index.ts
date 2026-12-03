@@ -12,6 +12,7 @@ export {
 } from './domain/Chart';
 
 export { cx } from './foundation/cx';
+export { useVisualEffectsPreferences, type VisualEffectsPreferences } from './foundation/useVisualEffectsPreferences';
 export { dateFormatForYear, formatCivilDate, type DateDisplayFormat } from './foundation/dateFormat';
 export { matchesSearch } from './foundation/search';
 export { LockScreen, type LockScreenProps, type LockScreenLabels } from './shell/LockScreen';

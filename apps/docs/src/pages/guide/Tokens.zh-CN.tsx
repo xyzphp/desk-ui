@@ -308,7 +308,11 @@ export function TokensZh() {
           </li>
           <li>选中底色、选中边框和菜单投影在主题边界重新计算，嵌套深浅色不会沿用外层底色。</li>
           <li>
-            液态玻璃和通透玻璃响应减少透明度和增加对比度偏好，使用实色底板并关闭背景滤镜。减少动态效果时使用静止高光。
+            减少透明度、增加对比度或缺少背景滤镜时，玻璃外层、内卡片和输入采用协调的主题底色与文字。减少动态效果时使用静止高光。
+          </li>
+          <li>
+            Windows 可按 Win+U，在辅助功能的视觉效果中调整透明效果与动画效果。宿主可通过
+            <code className="docs-code-inline">useVisualEffectsPreferences()</code> 读取状态并提供按需帮助。
           </li>
           <li>
             主题通过根元素的 <code className="docs-code-inline">data-theme="light | dark"</code> 切换；缺省为浅色。

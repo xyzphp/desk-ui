@@ -336,8 +336,12 @@ export function TokensEn() {
             and dark never inherit the outer background.
           </li>
           <li>
-            Liquid and clear glass use opaque fills and disables backdrop filters for reduced transparency or increased
-            contrast. Reduced motion keeps highlights static.
+            Reduced transparency, increased contrast, or missing backdrop filters use coordinated theme backgrounds and
+            text for outer surfaces, inner cards, and inputs. Reduced motion keeps highlights static.
+          </li>
+          <li>
+            On Windows, press Win+U and open Accessibility → Visual effects to adjust transparency and animation.
+            Hosts can read <code className="docs-code-inline">useVisualEffectsPreferences()</code> to provide contextual help.
           </li>
           <li>
             Themes switch through the root element <code className="docs-code-inline">data-theme="light | dark"</code>;

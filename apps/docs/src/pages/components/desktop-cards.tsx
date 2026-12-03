@@ -164,6 +164,8 @@ export const desktopCardDoc: ComponentDoc = {
     '默认使用毛玻璃（frosted）。液态玻璃使用 cardStyle="liquid"，采用薄透底色、10px 柔化与方向性边缘反光。通透玻璃使用 cardStyle="clear"，浅色采用 12% 白色底色，深色采用 12% 深色底色，使用 6px 柔化。两种玻璃均使用白色主文字、浅灰次要文字与暗色字形阴影，实色控件与纸张使用主题前景。',
     '液态玻璃和通透玻璃卡片在精细鼠标悬停时按指针位置轻微 3D 倾斜，两个轴各限制为 2.5°。局部边缘光点跟随指针，移出后平滑回正。坐标更新共用一个动画帧和稳定的悬停区域。',
     '表面用 CSS 模拟玻璃透色、反光与厚度。减少透明度或增加对比度时使用实色底与清晰边框；减少动态效果时停止倾斜和跟随光点，保留静止材质。',
+    '缺少标准或 WebKit 背景滤镜时，外层表面、内卡片、输入与选中状态统一使用主题底色和文字。Windows 可按 Win+U，在辅助功能的视觉效果中开启透明效果与动画效果。',
+    'useVisualEffectsPreferences() 返回背景滤镜的 CSS 支持情况及减少动画、减少透明度、增加对比度、强制颜色状态，系统偏好变化时同步更新。宿主可结合 HelpTip 提供设置引导，滤镜支持状态只描述 CSS 能力。',
     '标题与操作布局一致，主体通过 children 组合已有 List、Checkbox、Progress 等；独立迁移站已取消备忘录，原站来源仍用于说明组件设计。',
     '折叠使用 hidden 保留正文节点；variant="solid" 可嵌入普通应用。宽度与桌面位置交给外层布局，不自动抢占整张桌面。',
     hostBoundary,
@@ -186,6 +188,21 @@ export const desktopCardDoc: ComponentDoc = {
   ],
   api: [
     { component: 'DesktopCard', props: cardProps },
+    {
+      component: 'useVisualEffectsPreferences()',
+      props: [
+        {
+          name: 'backdropFilter',
+          type: 'boolean',
+          description: '支持标准或 WebKit 背景滤镜时为 true。描述 CSS 语法支持，实际渲染取决于浏览器与图形环境。',
+        },
+        {
+          name: 'reducedMotion / reducedTransparency / increasedContrast / forcedColors',
+          type: 'boolean',
+          description: '对应系统媒体查询的当前状态，监听变化并在卸载时清理。缺少检测接口时为 false。',
+        },
+      ],
+    },
     {
       component: 'DesktopCardToolbar',
       props: [
