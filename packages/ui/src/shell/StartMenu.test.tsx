@@ -98,7 +98,7 @@ describe('开始菜单', () => {
 
   it('置于液态玻璃 Desktop 内时保留开始菜单与搜索结构', () => {
     render(
-      <Desktop cardStyle="liquid" dockStyle="windows">
+      <Desktop data-theme="dark" cardStyle="liquid" dockStyle="windows">
         <Harness initialOpen />
       </Desktop>,
     );

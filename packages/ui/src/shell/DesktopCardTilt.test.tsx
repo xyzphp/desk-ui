@@ -38,6 +38,7 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
       callback?.(0);
     });
   beforeEach(() => {
+    document.documentElement.dataset.theme = 'dark';
     frame = undefined;
     media = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
     vi.stubGlobal('matchMedia', () => media);
@@ -50,6 +51,7 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
     });
   });
   afterEach(() => {
+    delete document.documentElement.dataset.theme;
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -157,5 +159,19 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
     expect(header.current).toBe(root.current);
     expect(screen.getByRole('article', { name: 'Frosted' })).not.toHaveAttribute('data-card-tilt');
     expect(screen.getByRole('article', { name: 'Solid' })).not.toHaveAttribute('data-card-tilt');
+  });
+
+  it('allows frosted overlay tilt and clears pointer work when it is disabled', () => {
+    const view = render(<DesktopCard title="Overlay" variant="overlay" tilt><input defaultValue="Draft" /></DesktopCard>);
+    const card = screen.getByRole('article');
+    const input = screen.getByRole('textbox');
+    measure(card);
+    pointer(card, 'pointermove');
+    flush();
+    expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('-2.50deg');
+    view.rerender(<DesktopCard title="Overlay" variant="overlay" tilt={false}><input defaultValue="Draft" /></DesktopCard>);
+    expect(card).not.toHaveAttribute('data-card-tilt');
+    expect(card.style.getPropertyValue('--ds-card-tilt-x')).toBe('');
+    expect(screen.getByRole('textbox')).toBe(input);
   });
 });

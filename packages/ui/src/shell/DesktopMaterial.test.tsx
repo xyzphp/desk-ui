@@ -1,0 +1,60 @@
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { createRef } from 'react';
+import { describe, expect, it } from 'vitest';
+import { Desktop, resolveDesktopCardStyle, useDesktop } from './Desktop';
+import { DesktopCard, DesktopCardToolbar } from './DesktopCard';
+
+function MaterialProbe() {
+  const { cardStyle } = useDesktop();
+  return <span data-testid="material">{cardStyle}</span>;
+}
+
+describe('Desktop material availability', () => {
+  it.each(['liquid', 'clear'] as const)('restores the preferred %s material after light mode', async (preferred) => {
+    const root = createRef<HTMLDivElement>();
+    render(
+      <Desktop ref={root} data-theme="dark" cardStyle={preferred}>
+        <MaterialProbe />
+        <DesktopCard title="Draft">
+          <input aria-label="Draft input" defaultValue="Keep this" />
+        </DesktopCard>
+        <DesktopCardToolbar title="Tools" />
+      </Desktop>,
+    );
+    const input = screen.getByRole('textbox');
+    expect(screen.getByTestId('material')).toHaveTextContent(preferred);
+    act(() => {
+      root.current!.dataset.theme = 'light';
+    });
+    await waitFor(() => expect(root.current).toHaveAttribute('data-card-style', 'frosted'));
+    expect(screen.getByTestId('material')).toHaveTextContent('frosted');
+    expect(screen.getByRole('article', { name: 'Draft' })).not.toHaveAttribute('data-card-tilt');
+    expect(root.current!.querySelector('.ds-desktop-card-toolbar')).toHaveAttribute('data-card-material', 'frosted');
+    act(() => {
+      root.current!.dataset.theme = 'dark';
+    });
+    await waitFor(() => expect(root.current).toHaveAttribute('data-card-style', preferred));
+    expect(screen.getByRole('textbox')).toBe(input);
+    expect(input).toHaveValue('Keep this');
+  });
+
+  it('resolves standalone cards at the nearest theme boundary and follows boundary removal', async () => {
+    const boundary = createRef<HTMLDivElement>();
+    render(
+      <div data-theme="dark">
+        <div ref={boundary} data-theme="light">
+          <DesktopCard title="Standalone" cardStyle="clear" />
+          <DesktopCardToolbar title="Standalone tools" cardStyle="liquid" />
+        </div>
+      </div>,
+    );
+    const card = screen.getByRole('article');
+    expect(card).toHaveAttribute('data-card-style', 'frosted');
+    act(() => {
+      delete boundary.current!.dataset.theme;
+    });
+    await waitFor(() => expect(card).toHaveAttribute('data-card-style', 'clear'));
+    expect(boundary.current!.querySelector('.ds-desktop-card-toolbar')).toHaveAttribute('data-card-material', 'liquid');
+    expect(resolveDesktopCardStyle('clear', false)).toBe('frosted');
+  });
+});

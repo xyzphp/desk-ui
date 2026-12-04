@@ -8,6 +8,7 @@ export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
   description?: string;
+  disabled?: boolean;
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -40,7 +41,7 @@ export function SegmentedControl<T extends string>({
         <button
           key={option.value}
           type="button"
-          disabled={disabled}
+          disabled={disabled || option.disabled}
           aria-label={option.description}
           title={option.description}
           aria-pressed={option.value === value}

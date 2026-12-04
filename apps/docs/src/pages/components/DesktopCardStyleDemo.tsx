@@ -9,11 +9,15 @@ import {
   Modal,
   SegmentedControl,
   Text,
+  useDesktop,
+  resolveDesktopCardStyle,
   type DesktopCardStyle,
 } from '@xyzos/desk-ui';
 
 export function DesktopCardStyleDemo() {
-  const [cardStyle, setCardStyle] = useState<DesktopCardStyle>('liquid');
+  const { dark } = useDesktop();
+  const [cardStyle, setCardStyle] = useState<DesktopCardStyle>('frosted');
+  const material = resolveDesktopCardStyle(cardStyle, dark === true);
   const [modalOpen, setModalOpen] = useState(false);
   return (
     <div style={{ position: 'relative', zIndex: 1, padding: 20, width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
@@ -23,10 +27,10 @@ export function DesktopCardStyleDemo() {
           aria-label="卡片样式"
           options={[
             { value: 'frosted', label: '毛玻璃' },
-            { value: 'liquid', label: '液态玻璃' },
-            { value: 'clear', label: '通透玻璃' },
+            { value: 'liquid', label: '液态玻璃', disabled: !dark },
+            { value: 'clear', label: '通透玻璃', disabled: !dark },
           ]}
-          value={cardStyle}
+          value={material}
           onChange={setCardStyle}
         />
       </div>
@@ -34,13 +38,13 @@ export function DesktopCardStyleDemo() {
         title="卡片外观预览"
         icon="sparkles"
         cardStyle={cardStyle}
-        meta={{ frosted: '毛玻璃', liquid: '液态玻璃', clear: '通透玻璃' }[cardStyle]}
+        meta={{ frosted: '毛玻璃', liquid: '液态玻璃', clear: '通透玻璃' }[material]}
       >
         <Text as="p" size="sm">
-          移动鼠标查看边缘光点与轻微倾斜，移开后平滑回正。
+          毛玻璃柔化壁纸，液态玻璃与通透玻璃可随鼠标轻微倾斜。
         </Text>
         <Text size="sm" tone="muted">
-          液态玻璃与通透玻璃在亮暗主题中均使用白色文字。
+          切到暗色主题后可选液态玻璃和通透玻璃，浅色主题使用毛玻璃。
         </Text>
         <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
           <Input aria-label="卡片输入" placeholder="输入文字" />

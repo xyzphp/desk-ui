@@ -49,7 +49,7 @@ describe('LockScreen', () => {
   });
   it('放入液态玻璃 Desktop 时保留锁屏与倒计时结构及交互', () => {
     const { container } = render(
-      <Desktop cardStyle="liquid">
+      <Desktop data-theme="dark" cardStyle="liquid">
         <LockCountdown seconds={20} onCancel={vi.fn()} />
         <LockScreen label="锁屏" name="示例用户" time="15:42" requiresPassword onUnlock={vi.fn()} />
       </Desktop>,

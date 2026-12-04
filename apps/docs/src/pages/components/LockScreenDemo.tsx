@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Desktop, LockScreen, SegmentedControl, Stack, Text, type DesktopCardStyle } from '@xyzos/desk-ui';
+import { Desktop, LockScreen, SegmentedControl, Stack, Text, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from '@xyzos/desk-ui';
 
 export function LockScreenDemo({ requiresPassword }: { requiresPassword: boolean }) {
+  const { dark } = useDesktop();
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [result, setResult] = useState('');
   const [cardStyle, setCardStyle] = useState<DesktopCardStyle>('frosted');
   const [surface, setSurface] = useState<'card' | 'fullscreen'>('card');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined), attempts = useRef(0), screen = useRef<HTMLElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
   return <Stack gap="lg">
-    <SegmentedControl aria-label="锁屏材质" value={cardStyle} onChange={setCardStyle} options={[
-      { value: 'frosted', label: '毛玻璃' }, { value: 'liquid', label: '液态玻璃' }, { value: 'clear', label: '通透玻璃' },
+    <SegmentedControl aria-label="锁屏材质" value={resolveDesktopCardStyle(cardStyle, dark === true)} onChange={setCardStyle} options={[
+      { value: 'frosted', label: '毛玻璃' },
+      { value: 'liquid', label: '液态玻璃', disabled: !dark },
+      { value: 'clear', label: '通透玻璃', disabled: !dark },
     ]} />
     <SegmentedControl aria-label="玻璃覆盖范围" value={surface} onChange={setSurface} options={[
       { value: 'card', label: '账号卡片' }, { value: 'fullscreen', label: '全屏遮罩' },

@@ -359,6 +359,7 @@ export const pickersDoc: ComponentDoc = {
   },
   usage: [
     '通过 options 提供值与文字，value + onChange 由调用方控制。',
+    'options 中的 disabled 可逐项禁用，适合受主题或宿主能力限制的选项；控件的 disabled 禁用整组。',
     '控制中心使用等宽短选项，系统设置使用紧凑的 settings 外观；长说明可作为 description 显示悬停提示和无障碍名称。',
     '壁纸和图片上使用 overlay 外观，局部主题衬底配合 13px 文字与独立选中底板，亮暗主题分别使用对应的主题前景。',
   ],
@@ -395,11 +396,12 @@ export const pickersDoc: ComponentDoc = {
       props: [
         {
           name: 'options',
-          type: '{ value: T; label: string; description?: string }[]',
-          description: '必填；description 可选，用作提示与无障碍名称。',
+          type: '{ value: T; label: string; description?: string; disabled?: boolean }[]',
+          description: '必填。description 提供提示与无障碍名称，disabled 使用原生按钮禁用单项。',
         },
         { name: 'value / onChange', type: 'T / (v: T) => void', description: '必填。' },
         { name: 'aria-label', type: 'string', description: '必填，分组名称。' },
+        { name: 'disabled', type: 'boolean', default: 'false', description: '禁用整组按钮，与单项 disabled 合并。' },
         {
           name: 'variant',
           type: "'default' | 'settings' | 'overlay'",
@@ -410,7 +412,7 @@ export const pickersDoc: ComponentDoc = {
   ],
   a11y: [
     '分组使用 role="group" 与提供的名称；选项为原生 button，aria-pressed 表达当前值。description 提供悬停提示和选项的无障碍名称。',
-    'Tab 聚焦各选项，Enter 或空格选择。overlay 在减少透明度 / 增加对比度时使用实色底板，强制颜色时保留选中和焦点。',
+    'Tab 聚焦可用选项，Enter 或空格选择。禁用项退出 Tab 顺序。overlay 在减少透明度 / 增加对比度时使用实色底板，强制颜色时保留选中和焦点。',
   ],
 };
 
@@ -572,6 +574,12 @@ export const wallpaperPickerDoc: ComponentDoc = {
       component: 'Desktop / Wallpaper',
       props: [
         {
+          name: 'Desktop.cardStyle',
+          type: "'frosted' | 'liquid' | 'clear'",
+          default: "'frosted'",
+          description: '材质偏好。浅色统一毛玻璃，暗色支持液态与通透玻璃。按最近 data-theme 解析，宿主负责保存偏好。',
+        },
+        {
           name: 'wallpaperMedia / media',
           type: 'WallpaperMedia',
           description: 'light / dark 可用视频与封面，支持同源路径与 Blob URL。effect="image" 只显示图片。effect="rain" 可选 nightTint、overlay、rainEnabled 与 rainDensity。',
@@ -582,6 +590,21 @@ export const wallpaperPickerDoc: ComponentDoc = {
           description: 'effect="aquarium" 时必填。提供 fishSpecies、fishCount、bubbleSize、bubbleDensity 与包内图集地址。',
         },
         { name: 'onWallpaperReady / onReady', type: '(source?: string) => void', description: '当前主题封面加载完成或失败的通知，供宿主协调启动显示。' },
+      ],
+    },
+    {
+      component: 'resolveDesktopCardStyle(preferred, dark) / useDesktop()',
+      props: [
+        {
+          name: 'resolveDesktopCardStyle',
+          type: '(preferred: DesktopCardStyle, dark: boolean) => DesktopCardStyle',
+          description: '返回有效材质，供宿主显示选中项并保留原偏好。浅色返回 frosted，暗色返回 preferred。',
+        },
+        {
+          name: 'useDesktop().cardStyle / .dark',
+          type: 'DesktopCardStyle / boolean | undefined',
+          description: '最近 Desktop 的有效材质和主题。Desktop 外部的 dark 为 undefined，cardStyle 默认 frosted。',
+        },
       ],
     },
     {

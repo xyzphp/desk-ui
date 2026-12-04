@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 
 /** Pointer feedback uses one frame at a time and a stable hover rectangle to avoid geometry feedback. */
-export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled: boolean) {
+export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled: boolean, maxAngle = 2.5) {
   useEffect(() => {
     const element = root.current;
     const doc = element?.ownerDocument;
@@ -11,6 +11,7 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
     let bounds: DOMRect | undefined;
     let point: { x: number; y: number } | undefined;
     let frame = 0;
+    const angle = Number.isFinite(maxAngle) ? Math.max(0, Math.min(2.5, maxAngle)) : 2.5;
 
     const reset = () => {
       view.cancelAnimationFrame(frame);
@@ -27,8 +28,8 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
       if (!bounds || !point) return;
       const x = Math.max(-1, Math.min(1, ((point.x - bounds.left) / bounds.width) * 2 - 1));
       const y = Math.max(-1, Math.min(1, ((point.y - bounds.top) / bounds.height) * 2 - 1));
-      element.style.setProperty('--ds-card-tilt-x', `${(-y * 2.5).toFixed(2)}deg`);
-      element.style.setProperty('--ds-card-tilt-y', `${(x * 2.5).toFixed(2)}deg`);
+      element.style.setProperty('--ds-card-tilt-x', `${(-y * angle).toFixed(2)}deg`);
+      element.style.setProperty('--ds-card-tilt-y', `${(x * angle).toFixed(2)}deg`);
       element.style.setProperty('--ds-card-light-x', `${((x + 1) * 50).toFixed(2)}%`);
       element.style.setProperty('--ds-card-light-y', `${((y + 1) * 50).toFixed(2)}%`);
     };
@@ -75,5 +76,5 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
       view.removeEventListener('resize', reset);
       motion?.removeEventListener('change', reset);
     };
-  }, [enabled, root]);
+  }, [enabled, root, maxAngle]);
 }

@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, type ComponentProps, type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, useImperativeHandle, useRef, type ComponentProps, type CSSProperties } from 'react';
 import { cx } from '../foundation/cx';
 import { useLatest } from '../foundation/useLatest';
+import { useElementDark } from '../foundation/useElementDark';
 import { MediaWallpaper, validWallpaperMedia, type RainDensity, type WallpaperMedia } from './MediaWallpaper';
 import { WallpaperFlow } from './WallpaperScene';
 import { sceneWallpaperNames, type SceneWallpaperName } from './wallpapers/names';
@@ -9,6 +10,10 @@ import { SceneWallpaper } from './wallpapers/SceneWallpaper';
 export type DockStyle = 'macos' | 'windows';
 export type WindowPlatform = 'macos' | 'windows';
 export type DesktopCardStyle = 'frosted' | 'liquid' | 'clear';
+/** Liquid and clear materials are available in dark themes. The preferred value can be stored independently. */
+export function resolveDesktopCardStyle(preferred: DesktopCardStyle, dark: boolean): DesktopCardStyle {
+  return dark ? preferred : 'frosted';
+}
 export type { SceneWallpaperName, WallpaperMedia, RainDensity };
 export type WallpaperName = 'sequoia' | 'sonoma' | 'aurora' | 'dusk' | SceneWallpaperName;
 export interface WallpaperPoster {
@@ -51,6 +56,7 @@ interface DesktopContextValue {
   windowPlatform: WindowPlatform;
   dockStyle: DockStyle;
   cardStyle: DesktopCardStyle;
+  dark?: boolean;
 }
 
 const DesktopContext = createContext<DesktopContextValue>({
@@ -71,7 +77,7 @@ export interface DesktopProps extends ComponentProps<'div'> {
   windowPlatform?: WindowPlatform;
   /** Windows 任务栏里应用按钮（含开始按钮）的位置：居中（默认）或靠左；仅 dockStyle="windows" 生效。 */
   dockAlign?: 'center' | 'left';
-  /** 桌面及工作区材质：frosted（毛玻璃，默认）、liquid（液态玻璃）、clear（通透玻璃）。 */
+  /** Preferred material. Light themes render frosted, dark themes also support liquid and clear. */
   cardStyle?: DesktopCardStyle;
   wallpaper?: WallpaperName;
   /** 同源图片路径，或本地安全光栅图片 Data URL / Blob URL，预设壁纸作为回退。 */
@@ -105,17 +111,23 @@ export function Desktop({
   onWallpaperReady,
   className,
   children,
+  ref,
   ...rest
 }: DesktopProps) {
+  const root = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => root.current!, []);
+  const dark = useElementDark(root) === true;
+  const material = resolveDesktopCardStyle(cardStyle, dark);
   const platform = windowPlatform ?? dockStyle;
   return (
-    <DesktopContext.Provider value={{ windowPlatform: platform, dockStyle, cardStyle }}>
+    <DesktopContext.Provider value={{ windowPlatform: platform, dockStyle, cardStyle: material, dark }}>
       <div
+        ref={root}
         className={cx('ds-desktop', 'ds-scrollable', className)}
         data-dock-style={dockStyle}
         data-window-platform={platform}
         data-dock-align={dockStyle === 'windows' && dockAlign === 'left' ? 'left' : undefined}
-        data-card-style={cardStyle}
+        data-card-style={material}
         {...rest}
       >
         <Wallpaper name={wallpaper} url={wallpaperUrl} media={wallpaperMedia} motion={wallpaperMotion} onReady={onWallpaperReady} />

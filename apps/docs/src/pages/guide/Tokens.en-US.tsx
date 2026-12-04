@@ -8,6 +8,21 @@ interface Swatch {
 
 const colors: Swatch[] = [
   {
+    token: '--ds-frosted-overlay-bg / --ds-frosted-overlay-filter',
+    label: 'Frosted overlay surface',
+    note: 'Frosted desktop cards, toolbars, forms, and sidebars over wallpaper share a 10% white tint and 20px backdrop blur',
+  },
+  {
+    token: '--ds-frosted-overlay-text / --ds-frosted-overlay-text-2',
+    label: 'Frosted overlay text',
+    note: 'Primary text is white, secondary text is 88% white, and text-shadow adds a soft dark glyph shadow',
+  },
+  {
+    token: '--ds-frosted-overlay-field-bg / --ds-frosted-overlay-rim',
+    label: 'Frosted overlay fields and rim',
+    note: 'Fields use an 82% theme tint and the rim fades downwards. Readability preferences restore opaque surfaces and theme text',
+  },
+  {
     token: '--ds-theme-text / --ds-theme-text-2',
     label: 'Theme surface text',
     note: 'Foregrounds for filled controls, panels, and paper. Skin text palettes also update these tokens',
@@ -15,12 +30,12 @@ const colors: Swatch[] = [
   {
     token: '--ds-clear-glass-bg',
     label: 'Clear glass base',
-    note: 'Wallpaper-facing cards, sign-in surfaces, and bars use a 12% white tint in light mode and a 12% dark tint in dark mode',
+    note: 'Dark-theme cards, sign-in surfaces, and bars use a 12% dark tint. Light themes resolve to frosted',
   },
   {
     token: '--ds-clear-glass-text-shadow',
     label: 'Clear glass text shadow',
-    note: 'White glyphs use a soft dark shadow in both themes; contrast preferences disable the shadow',
+    note: 'White glyphs on dark glass use a soft dark shadow. Contrast preferences disable the shadow',
   },
   {
     token: '--ds-clear-glass-bg-strong',
@@ -35,7 +50,7 @@ const colors: Swatch[] = [
   {
     token: '--ds-clear-glass-field-bg',
     label: 'Clear glass field backing',
-    note: 'Sign-in input fields use a local 64% / 72% light / dark tint opacity',
+    note: 'Sign-in input fields on dark clear glass use a local 72% dark tint',
   },
   {
     token: '--ds-clear-glass-bg-soft',
@@ -147,7 +162,7 @@ const colors: Swatch[] = [
   {
     token: '--ds-liquid-glass-text',
     label: 'Liquid glass primary text',
-    note: 'White on cards, sign-in surfaces, and shell bars in both themes; dense panels use the theme foreground',
+    note: 'White on dark-theme cards, sign-in surfaces, and shell bars. Dense panels use the theme foreground',
   },
   {
     token: '--ds-liquid-glass-text-2',
@@ -229,12 +244,12 @@ const metrics: Metric[] = [
   {
     token: '--ds-widget-shadow',
     value: '0 8px 26px rgba(0, 0, 0, .16) with an inner highlight',
-    use: 'Default frosted mode keeps desktop-widgets.css card shadows; no live backdrop filters',
+    use: 'Base shadow for paper and theme panels. Thin frosted cards use --ds-frosted-overlay-shadow',
   },
   {
     token: '--ds-liquid-glass-filter',
-    value: 'blur(10px) saturate(135% / 130%) brightness(1.06 / .96)',
-    use: 'Thin material for wallpaper-facing cards, shell bars, navigation, and boards, with light / dark values respectively',
+    value: 'blur(10px) saturate(130%) brightness(.96)',
+    use: 'Thin material for dark-theme wallpaper-facing cards, shell bars, navigation, and boards',
   },
   {
     token: '--ds-clear-glass-filter / -strong / -soft / -veil-filter',
@@ -243,12 +258,12 @@ const metrics: Metric[] = [
   },
   {
     token: '--ds-liquid-glass-filter-strong',
-    value: 'blur(22px) saturate(135% / 130%)',
+    value: 'blur(22px) saturate(130%)',
     use: 'Text-rich menus, Control Center, calendar, notifications, and Dock sorting, inherited through --ds-shell-glass-backdrop-strong',
   },
   {
     token: '--ds-liquid-glass-filter-soft',
-    value: 'blur(4px) saturate(125% / 120%)',
+    value: 'blur(4px) saturate(120%)',
     use: 'Lightweight search, favorites, tooltips, and secondary controls. Nested content uses light fills to avoid stacking backdrop filters',
   },
   {

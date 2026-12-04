@@ -23,6 +23,20 @@ describe('SegmentedControl', () => {
     { value: 'windows', label: 'Windows' },
   ];
 
+  it('disables individual choices while preserving the active option and enabled keyboard action', async () => {
+    const onChange = vi.fn();
+    render(<SegmentedControl aria-label="Material" value="frosted" onChange={onChange} options={[
+      { value: 'frosted', label: 'Frosted' },
+      { value: 'clear', label: 'Clear', disabled: true },
+    ]} />);
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith('frosted');
+  });
+
   it('分组有名称，当前项 aria-pressed，点击回调选项值', async () => {
     const onChange = vi.fn();
     render(<SegmentedControl aria-label="窗口风格" options={options} value="macos" onChange={onChange} />);

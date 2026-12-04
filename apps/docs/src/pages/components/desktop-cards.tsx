@@ -1,6 +1,6 @@
 import { ClockCard, DesktopCard, Text } from '@xyzos/desk-ui';
 import type { ComponentDoc, PropSpec } from '../../blocks/types';
-import { DesktopCardDemo, HeaderlessCardDemo } from './DesktopCardDemo';
+import { DesktopCardDemo, HeaderlessCardDemo, OverlayCardDemo } from './DesktopCardDemo';
 import cardSource from './DesktopCardDemo.tsx?raw';
 import { DesktopNoteDemo } from './DesktopNoteDemo';
 import noteSource from './DesktopNoteDemo.tsx?raw';
@@ -136,13 +136,19 @@ const cardProps: PropSpec[] = [
     name: 'cardStyle',
     type: "'frosted' | 'liquid' | 'clear'",
     default: '继承 Desktop（frosted）',
-    description: '单独指定毛玻璃、液态玻璃或通透玻璃。variant="solid" 与纸张便签使用不透明底板。',
+    description: '材质偏好，浅色按最近主题边界回退毛玻璃，暗色可用液态与通透玻璃。variant="solid" 与纸张便签使用不透明底板。',
   },
   {
     name: 'variant',
-    type: "'glass' | 'solid'",
+    type: "'glass' | 'solid' | 'overlay'",
     default: "'glass'",
-    description: '桌面主题半透明底板或不透明应用面板。',
+    description: 'glass 跟随桌面材质，solid 为实色面板，overlay 为壁纸上的轻毛玻璃，使用白字。',
+  },
+  {
+    name: 'tilt',
+    type: 'boolean',
+    default: '液态与通透玻璃为 true',
+    description: '开启鼠标跟随倾斜，毛玻璃和 overlay 可显式开启。solid、纸张、触摸与减少动态效果保持静止。',
   },
   {
     name: 'headerProps / …article 属性',
@@ -161,8 +167,13 @@ export const desktopCardDoc: ComponentDoc = {
       'Shared desktop card shell for clocks, todos, and extension apps, unifying title, actions, collapse, and footer.',
   },
   usage: [
-    '默认使用毛玻璃（frosted）。液态玻璃使用 cardStyle="liquid"，采用薄透底色、10px 柔化与方向性边缘反光。通透玻璃使用 cardStyle="clear"，浅色采用 12% 白色底色，深色采用 12% 深色底色，使用 6px 柔化。两种玻璃均使用白色主文字、浅灰次要文字与暗色字形阴影，实色控件与纸张使用主题前景。',
+    '壁纸上的表单可用 variant="overlay"，采用 10% 白色底色、20px 背景模糊、白色主文字和渐隐边缘高光，字形配暗色阴影。输入框和实色按钮使用当前主题的底色与文字。',
+    'overlay 固定为轻毛玻璃；切换 Desktop 材质不会改变它。非卡片侧栏可使用公共 ds-frosted-overlay 类，共享底色、背景滤镜、文字和表单令牌，容器负责宽度、边框与圆角。',
+    '默认毛玻璃（frosted）的卡片、时钟、卡片便签和工具条共用 overlay 的 10% 白色底色、20px 背景模糊、白色文字与渐隐边缘高光。显式指定 frosted 时在当前卡片边界重新应用材质。',
+    '浅色主题统一使用毛玻璃，暗色支持 cardStyle="liquid" 与 cardStyle="clear"。液态玻璃采用薄透底色、10px 柔化与方向性边缘反光，通透玻璃采用 12% 深色底色与 6px 柔化。玻璃使用白色主文字、浅白次要文字与暗色字形阴影，实色控件与纸张使用主题前景。',
+    'Desktop、独立卡片和工具条读取最近的 data-theme 边界，显式指定的材质同样遵循浅色回退。宿主保存原偏好，使用 resolveDesktopCardStyle(preferred, dark) 和 useDesktop().dark 显示有效值，切回暗色恢复偏好。',
     '液态玻璃和通透玻璃卡片在精细鼠标悬停时按指针位置轻微 3D 倾斜，两个轴各限制为 2.5°。局部边缘光点跟随指针，移出后平滑回正。坐标更新共用一个动画帧和稳定的悬停区域。',
+    'tilt 可为毛玻璃和 overlay 开启同一倾斜交互。独立侧栏可使用 useDesktopCardTilt(root, enabled, maxAngle)，并添加 ds-glass-tilt 类与 data-card-tilt 属性，maxAngle 范围为 0–2.5°。',
     '表面用 CSS 模拟玻璃透色、反光与厚度。减少透明度或增加对比度时使用实色底与清晰边框；减少动态效果时停止倾斜和跟随光点，保留静止材质。',
     '缺少标准或 WebKit 背景滤镜时，外层表面、内卡片、输入与选中状态统一使用主题底色和文字。Windows 可按 Win+U，在辅助功能的视觉效果中开启透明效果与动画效果。',
     'useVisualEffectsPreferences() 返回背景滤镜的 CSS 支持情况及减少动画、减少透明度、增加对比度、强制颜色状态，系统偏好变化时同步更新。宿主可结合 HelpTip 提供设置引导，滤镜支持状态只描述 CSS 能力。',
@@ -174,6 +185,7 @@ export const desktopCardDoc: ComponentDoc = {
   demos: [
     { title: '直接拖动标题栏', layout: 'stage', code: motionSource, render: () => <DesktopCardMotionDemo /> },
     { title: '纯正文临时值', layout: 'stack', code: cardSource, render: () => <HeaderlessCardDemo /> },
+    { title: '壁纸上的轻毛玻璃', layout: 'stage', code: cardSource, render: () => <OverlayCardDemo /> },
     { title: '待办卡片与折叠', layout: 'stage', code: cardSource, render: () => <DesktopCardDemo /> },
     { title: '三种玻璃材质切换', layout: 'stage', code: styleSource, render: () => <DesktopCardStyleDemo /> },
     {
@@ -189,6 +201,14 @@ export const desktopCardDoc: ComponentDoc = {
   ],
   api: [
     { component: 'DesktopCard', props: cardProps },
+    {
+      component: 'useDesktopCardTilt(root, enabled, maxAngle?)',
+      props: [
+        { name: 'root', type: 'RefObject<HTMLElement | null>', description: '稳定的表面 ref，挂载后注册监听，卸载清理。' },
+        { name: 'enabled', type: 'boolean', description: '关闭时清理倾斜与指针光点。公共 CSS 通过 ds-glass-tilt 类和 data-card-tilt 属性启用。' },
+        { name: 'maxAngle', type: 'number', default: '2.5', description: '每轴最大角度，限制为 0–2.5°。较大侧栏可使用 0.6°。' },
+      ],
+    },
     {
       component: 'useVisualEffectsPreferences()',
       props: [
@@ -216,14 +236,14 @@ export const desktopCardDoc: ComponentDoc = {
           name: 'cardStyle',
           type: "'frosted' | 'liquid' | 'clear'",
           default: '继承 Desktop（frosted）',
-          description: '工具条玻璃风格，未传时继承外层 Desktop 的 cardStyle。',
+          description: '工具条材质偏好，未传时继承外层 Desktop，浅色回退毛玻璃。',
         },
       ],
     },
   ],
   a11y: [
     '卡片使用 article 并关联 h3 标题；折叠按钮带 aria-expanded / aria-controls，所有图标操作有名称。',
-    '拖动或按压时回正，键盘操作沿用原有焦点。触摸和系统减少动态效果时采用静止表面，毛玻璃、实心卡与纸张便签使用各自的材质。',
+    '拖动或按压时回正，键盘操作沿用原有焦点。触摸和系统减少动态效果时采用静止表面。毛玻璃默认静止，可显式开启 tilt。',
     '标题栏聚焦后，Escape 可取消当前拖动。宿主可用 headerProps 提供键盘移动和位置播报。',
     '深浅主题及强制颜色保留边框回退。',
   ],

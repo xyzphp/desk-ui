@@ -136,7 +136,7 @@ export const menubarDoc: ComponentDoc = {
   },
   usage: [
     '必须放在 Desktop 内；位置、高度和是否上下排列由 Desktop 的 dockStyle 变量决定，页面不单独设置。',
-    '所在 Desktop 设 cardStyle="liquid" 时，菜单栏同步切换为液态玻璃底板与细高光边界，嵌套示例舞台不会向外或向内泄漏。',
+    '所在暗色 Desktop 设 cardStyle="liquid" 时，菜单栏同步切换为液态玻璃底板与细高光边界，嵌套示例舞台不会向外或向内泄漏。',
     '菜单栏图标按钮使用 MenuBarIconButton，必须提供 label。',
     '点击标志展开系统菜单；使用 Popover variant="system" 复刻原站强调色悬停、纯文字项与分隔线，应用启动入口留在桌面与 Dock。',
     '窄屏（≤900px）自动改为两行排布，与原系统一致。',
@@ -200,7 +200,7 @@ export const dockDoc: ComponentDoc = {
   },
   usage: [
     '放在 dockStyle="macos" 的 Desktop 中，窗口与系统菜单仍由各自组件负责。',
-    '所在 Desktop 设 cardStyle="liquid" 时，macOS 悬浮 Dock 切换为液态玻璃底板、方向性高光环与悬停提示泡；嵌套示例舞台独立回退默认样式。',
+    '所在暗色 Desktop 设 cardStyle="liquid" 时，macOS 悬浮 Dock 切换为液态玻璃底板、方向性高光环与悬停提示泡；嵌套示例舞台独立回退默认样式。',
     '图标放在 DockItem 内，running 表示窗口已打开，显示指示点。',
     '用 DockSeparator 分隔常驻应用与其他应用；hidden 可让程序坞滑出屏幕，autoHide 可在 macOS 风格下默认收起并在鼠标移至容器底部边缘时自动上滑显示、离开后延后收起（holdOpen 可在打开图标右键菜单等期间保持展开）。',
     '指针放大沿用原系统参数：静止 54px，指针正下方 84px，150px 内按余弦衰减，离开后恢复；传入 itemSize 时峰值与范围按 54px 基准等比缩放；进入 Dock 时立即响应，移动时按未放大前的位置计算，避免图标变宽后相互挤动；Windows 任务栏不放大。DockItem 的 running 由 false 变为 true 时图标跳动两次（1.2 秒），首次渲染已在运行不跳。开启“减少动态效果”时 Dock 仍响应指针尺寸变化但取消过渡，启动跳动停用。',
@@ -266,7 +266,7 @@ export const taskbarDoc: ComponentDoc = {
     '使用 Desktop 的 dockStyle="windows"，复用现有 Dock 与 MenuBar，不创建另一套任务栏组件。',
     'DockItem 的 running 与 onActivate 仍由调用方维护。',
     'Windows 风格不启用悬停放大或提示；隐藏应用区域时仍保留任务栏占位。',
-    '所在 Desktop 设 cardStyle="liquid" 时，任务栏底条切换为液态玻璃底板与顶缘高光，嵌套的常规舞台独立保留毛玻璃效果。',
+    '所在暗色 Desktop 设 cardStyle="liquid" 时，任务栏底条切换为液态玻璃底板与顶缘高光，嵌套的常规舞台独立保留毛玻璃效果。',
     '开始按钮与开始菜单见“开始菜单”页：StartMenu 作为 Dock 的第一个子元素，随应用按钮组一起居中；要让整组靠左，给 Desktop 设置 dockAlign="left"（默认 center），右侧仍会为托盘留白。',
   ],
   demos: [

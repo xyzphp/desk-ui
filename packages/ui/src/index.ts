@@ -371,6 +371,7 @@ export {
   DesktopArea,
   DesktopIcons,
   useDesktop,
+  resolveDesktopCardStyle,
   Wallpaper,
   wallpapers,
   isDynamicWallpaper,
@@ -386,6 +387,7 @@ export {
   type RainDensity,
   type SceneWallpaperName,
 } from './shell/Desktop';
+export { useDesktopCardTilt } from './shell/useDesktopCardTilt';
 export {
   aquariumSpecies,
   defaultAquariumOptions,

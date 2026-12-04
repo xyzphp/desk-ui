@@ -8,6 +8,21 @@ interface Swatch {
 
 const colors: Swatch[] = [
   {
+    token: '--ds-frosted-overlay-bg / --ds-frosted-overlay-filter',
+    label: '轻毛玻璃表面',
+    note: '毛玻璃桌面卡片、工具条及壁纸上的表单与侧栏共用 10% 白色底色和 20px 背景模糊',
+  },
+  {
+    token: '--ds-frosted-overlay-text / --ds-frosted-overlay-text-2',
+    label: '轻毛玻璃文字',
+    note: '主文字为白色，次要文字为 88% 白色，text-shadow 提供轻微暗色字形阴影',
+  },
+  {
+    token: '--ds-frosted-overlay-field-bg / --ds-frosted-overlay-rim',
+    label: '轻毛玻璃控件与高光',
+    note: '输入底色按当前主题混入 82%，边缘高光向下渐隐，系统高可读性偏好下回退实色与主题文字',
+  },
+  {
     token: '--ds-theme-text / --ds-theme-text-2',
     label: '主题表面文字',
     note: '实色按钮、输入、面板和纸张的前景，皮肤文字色同步到这两个令牌',
@@ -15,12 +30,12 @@ const colors: Swatch[] = [
   {
     token: '--ds-clear-glass-bg',
     label: '通透玻璃底板',
-    note: '卡片、登录与系统栏的薄透表面，浅色采用 12% 白色底色，深色采用 12% 深色底色',
+    note: '暗色主题中卡片、登录与系统栏的薄透表面，采用 12% 深色底色，浅色主题回退毛玻璃',
   },
   {
     token: '--ds-clear-glass-text-shadow',
     label: '通透玻璃文字阴影',
-    note: '两种主题的白色文字均使用轻微暗色阴影，辅助对比度设置下关闭',
+    note: '暗色玻璃的白色文字使用轻微暗色阴影，辅助对比度设置下关闭',
   },
   {
     token: '--ds-clear-glass-bg-strong',
@@ -35,7 +50,7 @@ const colors: Swatch[] = [
   {
     token: '--ds-clear-glass-field-bg',
     label: '通透玻璃输入衬底',
-    note: '登录输入框局部使用 64% / 72% 的亮暗底色遮盖率',
+    note: '暗色通透玻璃的登录输入框使用局部 72% 深色衬底',
   },
   {
     token: '--ds-clear-glass-bg-soft',
@@ -144,7 +159,7 @@ const colors: Swatch[] = [
   { token: '--ds-liquid-glass-chip-bg', label: '液态玻璃胶囊底色', note: '顶栏按钮、开始菜单搜索栏、导航/控制中心胶囊、内联通知卡与悬停态底色' },
   { token: '--ds-liquid-glass-chip-border', label: '液态玻璃胶囊细边', note: '卡片头部按钮、胶囊与表盘等次级控件的柔和玻璃描边' },
   { token: '--ds-liquid-glass-active-bg', label: '液态玻璃选中胶囊底色', note: '控制中心分段选中项与当前主题卡的高对比高亮玻璃胶囊' },
-  { token: '--ds-liquid-glass-text', label: '液态玻璃主文字', note: '卡片、登录区与系统栏在亮暗主题中均使用白色，文字密集浮层使用主题前景' },
+  { token: '--ds-liquid-glass-text', label: '液态玻璃主文字', note: '暗色主题中的卡片、登录区与系统栏使用白色，文字密集浮层使用主题前景' },
   { token: '--ds-liquid-glass-text-2', label: '液态玻璃次级文字', note: '壁纸表面使用固定浅灰色，实色控件与纸张使用主题前景' },
   { token: '--ds-liquid-glass-text-shadow', label: '液态玻璃文字阴影', note: '白色文字配轻微暗色阴影，辅助对比度设置下关闭' },
   { token: '--ds-liquid-glass-active-text', label: '液态玻璃选中文字', note: '选中胶囊使用当前主题前景色，强制颜色下跟随系统高亮文字' },
@@ -154,7 +169,7 @@ const colors: Swatch[] = [
   {
     token: '--ds-liquid-glass-light',
     label: '液态玻璃局部光点',
-    note: '卡片边缘跟随鼠标的高光颜色，亮暗主题独立取值',
+    note: '暗色玻璃卡片边缘跟随鼠标的高光颜色',
   },
   {
     token: '--ds-liquid-glass-sheen',
@@ -209,12 +224,12 @@ const metrics: Metric[] = [
   {
     token: '--ds-widget-shadow',
     value: '0 8px 26px rgba(0, 0, 0, .16) 与内侧高光',
-    use: '常规毛玻璃模式下沿用 desktop-widgets.css 的桌面卡片投影，不使用实时背景滤镜',
+    use: '纸张与主题面板沿用的基础投影，轻毛玻璃卡片使用 --ds-frosted-overlay-shadow',
   },
   {
     token: '--ds-liquid-glass-filter',
-    value: 'blur(10px) saturate(135% / 130%) brightness(1.06 / .96)',
-    use: '壁纸上的卡片、系统栏、导航与看板的薄透材质，数值依次对应浅色 / 深色主题',
+    value: 'blur(10px) saturate(130%) brightness(.96)',
+    use: '暗色主题下壁纸上的卡片、系统栏、导航与看板的薄透材质',
   },
   {
     token: '--ds-clear-glass-filter / -strong / -soft / -veil-filter',
@@ -223,12 +238,12 @@ const metrics: Metric[] = [
   },
   {
     token: '--ds-liquid-glass-filter-strong',
-    value: 'blur(22px) saturate(135% / 130%)',
+    value: 'blur(22px) saturate(130%)',
     use: '文字密集的菜单、控制中心、日历、通知与 Dock 排序面板，通过 --ds-shell-glass-backdrop-strong 继承',
   },
   {
     token: '--ds-liquid-glass-filter-soft',
-    value: 'blur(4px) saturate(125% / 120%)',
+    value: 'blur(4px) saturate(120%)',
     use: '搜索框、收藏栏、工具提示与轻量控制表面。嵌套内容使用轻量底色，避免多次背景模糊',
   },
   {

@@ -203,7 +203,7 @@ function CardStyleProbe({ label }: { label: string }) {
 describe('Desktop cardStyle', () => {
   it('默认为毛玻璃，支持切换液态玻璃且嵌套桌面互不泄漏', () => {
     const { container } = render(
-      <Desktop>
+      <Desktop data-theme="dark">
         <CardStyleProbe label="default-desktop" />
         <Desktop cardStyle="liquid">
           <CardStyleProbe label="liquid-desktop" />
@@ -225,7 +225,7 @@ describe('Desktop cardStyle', () => {
   it('液态玻璃桌面为系统栏、Dock 与浮层保留作用域隔离及嵌套回退', () => {
     const anchor = createRef<HTMLButtonElement>();
     const { container } = render(
-      <Desktop cardStyle="liquid" dockStyle="windows">
+      <Desktop data-theme="dark" cardStyle="liquid" dockStyle="windows">
         <MenuBar
           left={
             <button ref={anchor} type="button">

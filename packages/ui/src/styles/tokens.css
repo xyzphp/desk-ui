@@ -166,6 +166,17 @@
   --ds-picker-shadow:
     0 3px 6px -4px color-mix(in srgb, var(--text) calc(12% * var(--ds-shadow-strength)), transparent),
     0 6px 16px color-mix(in srgb, var(--text) calc(8% * var(--ds-shadow-strength)), transparent);
+  --ds-frosted-overlay-bg: rgba(255, 255, 255, 0.1);
+  --ds-frosted-overlay-filter: blur(20px);
+  --ds-frosted-overlay-text: #fff;
+  --ds-frosted-overlay-text-2: rgba(255, 255, 255, 0.88);
+  --ds-frosted-overlay-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --ds-frosted-overlay-border: rgba(255, 255, 255, 0.12);
+  --ds-frosted-overlay-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 70%);
+  --ds-frosted-overlay-shadow: 0 12px 32px rgb(0 0 0 / calc(0.12 * var(--ds-shadow-strength)));
+  --ds-frosted-overlay-field-bg: color-mix(in srgb, var(--bg-panel) 82%, transparent);
+  --ds-frosted-overlay-chip-bg: rgba(255, 255, 255, 0.12);
+  --ds-frosted-overlay-chip-border: rgba(255, 255, 255, 0.18);
 }
 
 :root,
@@ -373,6 +384,17 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root,
   [data-theme] {
+    --ds-frosted-overlay-bg: var(--bg-panel);
+    --ds-frosted-overlay-filter: none;
+    --ds-frosted-overlay-text: var(--ds-theme-text);
+    --ds-frosted-overlay-text-2: var(--ds-theme-text-2);
+    --ds-frosted-overlay-text-shadow: none;
+    --ds-frosted-overlay-border: var(--border);
+    --ds-frosted-overlay-rim: none;
+    --ds-frosted-overlay-shadow: none;
+    --ds-frosted-overlay-field-bg: var(--bg-panel);
+    --ds-frosted-overlay-chip-bg: var(--bg-win);
+    --ds-frosted-overlay-chip-border: var(--border);
     --bg-glass: var(--bg-panel);
     --bg-glass-strong: var(--bg-panel);
     --ds-liquid-glass-bg: var(--bg-panel);
@@ -427,6 +449,17 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root,
   [data-theme] {
+    --ds-frosted-overlay-bg: var(--bg-panel);
+    --ds-frosted-overlay-filter: none;
+    --ds-frosted-overlay-text: var(--ds-theme-text);
+    --ds-frosted-overlay-text-2: var(--ds-theme-text);
+    --ds-frosted-overlay-text-shadow: none;
+    --ds-frosted-overlay-border: var(--ds-theme-text-2);
+    --ds-frosted-overlay-rim: none;
+    --ds-frosted-overlay-shadow: none;
+    --ds-frosted-overlay-field-bg: var(--bg-panel);
+    --ds-frosted-overlay-chip-bg: var(--bg-win);
+    --ds-frosted-overlay-chip-border: var(--ds-theme-text-2);
     --bg-glass: var(--bg-panel);
     --bg-glass-strong: var(--bg-panel);
     --ds-liquid-glass-bg: var(--bg-panel);
@@ -480,6 +513,17 @@
 @media (forced-colors: active) {
   :root,
   [data-theme] {
+    --ds-frosted-overlay-bg: Canvas;
+    --ds-frosted-overlay-filter: none;
+    --ds-frosted-overlay-text: CanvasText;
+    --ds-frosted-overlay-text-2: CanvasText;
+    --ds-frosted-overlay-text-shadow: none;
+    --ds-frosted-overlay-border: CanvasText;
+    --ds-frosted-overlay-rim: none;
+    --ds-frosted-overlay-shadow: none;
+    --ds-frosted-overlay-field-bg: Canvas;
+    --ds-frosted-overlay-chip-bg: Canvas;
+    --ds-frosted-overlay-chip-border: CanvasText;
     --ds-theme-text: CanvasText;
     --ds-theme-text-2: CanvasText;
     --ds-liquid-glass-text: CanvasText;

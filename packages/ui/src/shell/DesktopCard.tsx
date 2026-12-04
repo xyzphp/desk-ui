@@ -13,9 +13,10 @@ import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
 import { useControllable } from '../foundation/useControllable';
 import { useFormReset } from '../foundation/useFormReset';
+import { useElementDark } from '../foundation/useElementDark';
 import { usePointerGesture, type PointerPoint } from '../foundation/usePointerGesture';
 import { clockZoneInfo } from './clockFormat';
-import { useDesktop, type DesktopCardStyle } from './Desktop';
+import { resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
 
 export type DesktopCardDrag =
@@ -40,12 +41,17 @@ export interface DesktopCardToolbarProps extends Omit<ComponentProps<'div'>, 'ti
 /** 桌面卡片栏的标题与操作区。 */
 export function DesktopCardToolbar({ title, cardStyle, className, children, ...rest }: DesktopCardToolbarProps) {
   const desktop = useDesktop();
+  const root = useRef<HTMLDivElement>(null);
+  useImperativeHandle(rest.ref, () => root.current!, []);
+  const dark = useElementDark(root) === true;
+  const material = resolveDesktopCardStyle(cardStyle ?? desktop.cardStyle, dark);
   return (
     <div
       {...rest}
+      ref={root}
       className={cx('ds-desktop-card-toolbar', className)}
-      data-card-style={cardStyle}
-      data-card-material={cardStyle ?? desktop.cardStyle}
+      data-card-style={cardStyle ? material : undefined}
+      data-card-material={material}
     >
       <span className="ds-desktop-card-toolbar-title">
         <Icon name="layout-grid" />
@@ -73,8 +79,11 @@ export interface DesktopCardProps extends Omit<ComponentProps<'article'>, 'title
   onCollapsedChange?: (value: boolean) => void;
   collapsible?: boolean;
   labels?: Partial<DesktopCardLabels>;
-  variant?: 'glass' | 'solid';
+  /** Overlay uses a thin frosted surface and bright text over wallpaper. */
+  variant?: 'glass' | 'solid' | 'overlay';
   cardStyle?: DesktopCardStyle;
+  /** Enables gentle pointer tilt on glass and overlay surfaces. Defaults to liquid and clear materials. */
+  tilt?: boolean;
   bodyProps?: ComponentProps<'div'>;
   /** 供宿主接入拖动 / 键盘定位，宿主必须排除内部按钮与编辑控件。 */
   headerProps?: ComponentProps<'header'>;
@@ -101,6 +110,7 @@ export function DesktopCard({
   labels: overrides,
   variant = 'glass',
   cardStyle,
+  tilt,
   bodyProps = {},
   headerProps = {},
   onHeaderDrag,
@@ -112,8 +122,9 @@ export function DesktopCard({
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(rest.ref, () => root.current!, []);
   useImperativeHandle(headerless ? headerProps.ref : undefined, () => root.current!, []);
-  const material = cardStyle ?? desktop.cardStyle;
-  const tiltEnabled = variant === 'glass' && (material === 'liquid' || material === 'clear');
+  const dark = useElementDark(root) === true;
+  const material = variant === 'overlay' ? 'frosted' : resolveDesktopCardStyle(cardStyle ?? desktop.cardStyle, dark);
+  const tiltEnabled = variant !== 'solid' && (tilt ?? (material === 'liquid' || material === 'clear'));
   useDesktopCardTilt(root, tiltEnabled);
   const [folded, setFolded] = useControllable(collapsed, defaultCollapsed, onCollapsedChange);
   const id = useId();
@@ -146,13 +157,15 @@ export function DesktopCard({
       ref={root}
       className={cx(
         'ds-desktop-card',
+        tiltEnabled && 'ds-glass-tilt',
         variant === 'solid' && 'is-solid',
+        variant === 'overlay' && 'ds-frosted-overlay',
         visiblyFolded && 'is-collapsed',
         headerless && 'is-headerless',
         headerless && headerProps.className,
         className,
       )}
-      data-card-style={variant === 'solid' ? undefined : cardStyle}
+      data-card-style={variant === 'glass' && cardStyle ? material : undefined}
       data-card-material={variant === 'solid' ? undefined : material}
       data-card-tilt={tiltEnabled || undefined}
       data-movable={headerless && onHeaderDrag ? true : undefined}

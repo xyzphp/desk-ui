@@ -5,12 +5,36 @@ import { ClockCard, DesktopCard, DesktopCardToolbar, DesktopNote } from './Deskt
 import { Desktop } from './Desktop';
 
 describe('桌面卡片', () => {
+  it('keeps the overlay material independent from the desktop and preserves input when switching variants', () => {
+    const content = (overlay: boolean) => (
+      <Desktop data-theme="dark" cardStyle="liquid">
+        <DesktopCard title="Profile" variant={overlay ? 'overlay' : 'glass'} cardStyle="liquid">
+          <input aria-label="Display name" defaultValue="Alex" />
+        </DesktopCard>
+      </Desktop>
+    );
+    const view = render(content(true));
+    const card = screen.getByRole('article', { name: 'Profile' });
+    const input = screen.getByRole('textbox', { name: 'Display name' });
+    expect(card).toHaveClass('ds-frosted-overlay');
+    expect(card).toHaveAttribute('data-card-material', 'frosted');
+    expect(card).not.toHaveAttribute('data-card-tilt');
+    expect(card).not.toHaveAttribute('data-card-style');
+    view.rerender(content(false));
+    expect(card).not.toHaveClass('ds-frosted-overlay');
+    expect(card).toHaveAttribute('data-card-material', 'liquid');
+    expect(card).toHaveAttribute('data-card-tilt', 'true');
+    expect(screen.getByRole('textbox', { name: 'Display name' })).toBe(input);
+    expect(input).toHaveValue('Alex');
+  });
   it('resolves clear material within each desktop and preserves explicit card overrides', () => {
     const { container } = render(
-      <Desktop cardStyle="clear">
+      <Desktop data-theme="dark" cardStyle="clear">
         <DesktopCardToolbar title="Outer tools" />
         <DesktopCard title="Clear" />
         <DesktopCard title="Liquid override" cardStyle="liquid" />
+        <DesktopCard title="Frosted override" cardStyle="frosted" />
+        <DesktopCardToolbar title="Frosted tools" cardStyle="frosted" />
         <Desktop>
           <DesktopCardToolbar title="Inner tools" />
           <DesktopCard title="Nested frosted" />
@@ -19,10 +43,39 @@ describe('桌面卡片', () => {
     );
     expect(screen.getByRole('article', { name: 'Clear' })).toHaveAttribute('data-card-material', 'clear');
     expect(screen.getByRole('article', { name: 'Liquid override' })).toHaveAttribute('data-card-material', 'liquid');
+    expect(screen.getByRole('article', { name: 'Frosted override' })).toHaveAttribute('data-card-material', 'frosted');
+    expect(screen.getByRole('article', { name: 'Frosted override' })).not.toHaveAttribute('data-card-tilt');
     expect(screen.getByRole('article', { name: 'Nested frosted' })).toHaveAttribute('data-card-material', 'frosted');
     const toolbars = container.querySelectorAll('.ds-desktop-card-toolbar');
     expect(toolbars[0]).toHaveAttribute('data-card-material', 'clear');
     expect(toolbars[1]).toHaveAttribute('data-card-material', 'frosted');
+    expect(toolbars[2]).toHaveAttribute('data-card-material', 'frosted');
+  });
+  it('preserves note drafts and collapsed content when the inherited material changes', async () => {
+    const content = (cardStyle: 'frosted' | 'liquid' | 'clear') => (
+      <Desktop data-theme="dark" cardStyle={cardStyle}>
+        <DesktopNote title="Draft" placement="card" defaultValue="Keep this draft" />
+        <DesktopNote title="Paper" placement="note" defaultValue="Paper note" />
+        <DesktopCard title="Panel" variant="solid" cardStyle="frosted" />
+      </Desktop>
+    );
+    const view = render(content('frosted'));
+    const card = screen.getByRole('article', { name: 'Draft' });
+    const draft = within(card).getByRole('textbox');
+    fireEvent.change(draft, { target: { value: 'Edited draft' } });
+    await userEvent.click(within(card).getByRole('button', { name: '折叠便签' }));
+    for (const cardStyle of ['liquid', 'clear', 'frosted'] as const) {
+      view.rerender(content(cardStyle));
+      expect(card).toHaveAttribute('data-card-material', cardStyle);
+      expect(within(card).getByRole('button', { name: '展开便签' })).toHaveAttribute('aria-expanded', 'false');
+      expect(within(card).getByRole('textbox', { hidden: true })).toBe(draft);
+      expect(draft).toHaveValue('Edited draft');
+      expect(screen.getByRole('article', { name: 'Paper' })).toHaveAttribute('data-placement', 'note');
+      expect(screen.getByRole('article', { name: 'Panel' })).not.toHaveAttribute('data-card-material');
+    }
+    await userEvent.click(within(card).getByRole('button', { name: '展开便签' }));
+    expect(draft).toBeVisible();
+    expect(card).not.toHaveAttribute('data-card-tilt');
   });
   it('shows headerless content even with a stored collapsed preference and retains keyboard placement', () => {
     const key = vi.fn();
@@ -234,7 +287,7 @@ describe('桌面卡片', () => {
 
   it('桌面卡片与工具条透传 cardStyle，solid 与纸张便签保持独立底板', () => {
     const { container } = render(
-      <>
+      <div data-theme="dark">
         <DesktopCardToolbar title="卡片" cardStyle="liquid" />
         <DesktopCard title="玻璃卡" cardStyle="liquid">
           内容
@@ -244,7 +297,7 @@ describe('桌面卡片', () => {
         </DesktopCard>
         <DesktopNote title="纸张便签" placement="note" cardStyle="liquid" defaultValue="便签" />
         <DesktopNote title="卡片便签" placement="card" cardStyle="liquid" defaultValue="卡片" />
-      </>,
+      </div>,
     );
     expect(container.querySelector('.ds-desktop-card-toolbar')).toHaveAttribute('data-card-style', 'liquid');
     expect(screen.getByRole('article', { name: '玻璃卡' })).toHaveAttribute('data-card-style', 'liquid');

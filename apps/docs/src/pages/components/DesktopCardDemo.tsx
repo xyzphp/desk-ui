@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, DesktopCard, Divider, ExpiringValue, Progress, Text } from '@xyzos/desk-ui';
+import { Button, Checkbox, DesktopCard, Divider, ExpiringValue, Field, Input, Progress, Stack, Text } from '@xyzos/desk-ui';
 
 export function DesktopCardDemo() {
   const [completed, setCompleted] = useState(false);
@@ -31,5 +31,20 @@ export function HeaderlessCardDemo() {
         onCopy={() => Promise.resolve()}
       />
     </DesktopCard>
+  );
+}
+
+export function OverlayCardDemo() {
+  return (
+    <div style={{ position: 'relative', zIndex: 1, padding: 20, width: 'min(100%, 420px)' }}>
+      <DesktopCard title="个人空间" variant="overlay" tilt collapsible={false}>
+        <Stack gap="md">
+          <Field label="显示名称">
+            <Input defaultValue="Alex" />
+          </Field>
+          <Button variant="primary">保存</Button>
+        </Stack>
+      </DesktopCard>
+    </div>
   );
 }

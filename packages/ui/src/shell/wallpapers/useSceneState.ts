@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
+import { useElementDark } from '../../foundation/useElementDark';
 
 /*
  * 画作类动态壁纸（水族馆、森林、草原、星空）的公共状态：
@@ -6,26 +7,11 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
  * - play：开启动态壁纸、未要求减弱动态效果且页面可见时才播放动画与交互。
  */
 export function useSceneState(root: RefObject<HTMLElement | null>, animated: boolean) {
-  const [night, setNight] = useState<boolean>();
+  const night = useElementDark(root);
   const [reduced, setReduced] = useState(
     () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   );
   const [visible, setVisible] = useState(() => typeof document !== 'undefined' && document.visibilityState !== 'hidden');
-
-  // 首帧前读到主题，避免深色主题下先闪一下白天再过渡到夜景。
-  useLayoutEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    const doc = element.ownerDocument;
-    const source = element.closest<HTMLElement>('[data-theme]') ?? doc.documentElement;
-    const read = () => setNight(source.getAttribute('data-theme') === 'dark');
-    read();
-    const view = doc.defaultView;
-    if (!view || typeof view.MutationObserver !== 'function') return;
-    const observer = new view.MutationObserver(read);
-    observer.observe(source, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, [root]);
 
   useEffect(() => {
     const element = root.current;

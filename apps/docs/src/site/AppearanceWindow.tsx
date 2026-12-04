@@ -18,6 +18,7 @@ import {
   WallpaperPicker,
   useLabels,
   useMessages,
+  useDesktop,
   type DesktopCardStyle,
   type WallpaperName,
 } from '@xyzos/desk-ui';
@@ -68,6 +69,7 @@ export function AppearanceWindow({
   onChange,
   onReset,
 }: AppearanceWindowProps) {
+  const desktop = useDesktop();
   const docs = useMessages(docsMessages).docs;
   const t = docs.appearance;
   const sidebarLabels = useLabels('adminSidebar');
@@ -95,10 +97,10 @@ export function AppearanceWindow({
     value,
     label: t.sizes[value],
   }));
-  const cardStyleOptions: { value: DesktopCardStyle; label: string }[] = [
+  const cardStyleOptions: { value: DesktopCardStyle; label: string; disabled?: boolean }[] = [
     { value: 'frosted', label: docs.cardStyles.frosted },
-    { value: 'liquid', label: docs.cardStyles.liquid },
-    { value: 'clear', label: docs.cardStyles.clear },
+    { value: 'liquid', label: docs.cardStyles.liquid, disabled: !desktop.dark },
+    { value: 'clear', label: docs.cardStyles.clear, disabled: !desktop.dark },
   ];
   const adminSidebarOptions: { value: AdminSidebarStyle; label: string }[] = [
     { value: 'rail', label: t.adminSidebars.rail },
@@ -153,6 +155,16 @@ export function AppearanceWindow({
                   <Stack gap="sm">
                     <SettingsRow label={t.theme}>
                       <ThemePicker variant="settings" value={prefs.theme} onChange={(theme) => onChange({ theme })} />
+                    </SettingsRow>
+                    <SettingsRow label={t.cardStyle}>
+                      <HelpTip text={t.cardStyleHint} />
+                      <SegmentedControl
+                        variant="settings"
+                        aria-label={t.cardStyle}
+                        options={cardStyleOptions}
+                        value={desktop.cardStyle}
+                        onChange={(cardStyle) => onChange({ cardStyle })}
+                      />
                     </SettingsRow>
                     <SettingsRow label={t.accent}>
                       <AccentPicker variant="settings" {...accentPickerProps} />
@@ -333,7 +345,7 @@ export function AppearanceWindow({
                     {wallpaperError && <Notice tone="error">{wallpaperError}</Notice>}
                     <div
                       className="docs-wallpaper-preview"
-                      data-card-style={prefs.cardStyle}
+                      data-card-style={desktop.cardStyle}
                       role="img"
                       aria-label={`${t.wallpaperPreview}: ${wallpaperLabel}`}
                     >
@@ -357,16 +369,6 @@ export function AppearanceWindow({
                       aria-label={t.wallpaperMotion}
                       checked={prefs.wallpaperMotion}
                       onCheckedChange={(wallpaperMotion) => onChange({ wallpaperMotion })}
-                    />
-                  </SettingsRow>
-                  <SettingsRow label={t.cardStyle}>
-                    <HelpTip text={t.cardStyleHint} />
-                    <SegmentedControl
-                      variant="settings"
-                      aria-label={t.cardStyle}
-                      options={cardStyleOptions}
-                      value={prefs.cardStyle}
-                      onChange={(cardStyle) => onChange({ cardStyle })}
                     />
                   </SettingsRow>
                 </Stack>

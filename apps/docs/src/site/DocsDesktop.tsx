@@ -32,6 +32,7 @@ import {
   isDynamicWallpaper,
   useLabels,
   useMessages,
+  resolveDesktopCardStyle,
   wallpapers,
   type DesktopCardStyle,
   type StartMenuAction,
@@ -232,10 +233,10 @@ export function DocsDesktop() {
     { value: 'auto', label: docs.appearance.dockVisibilityModes.auto },
     { value: 'hidden', label: docs.appearance.dockVisibilityModes.hidden },
   ];
-  const cardStyleOptions: { value: DesktopCardStyle; label: string }[] = [
+  const cardStyleOptions: { value: DesktopCardStyle; label: string; disabled?: boolean }[] = [
     { value: 'frosted', label: docs.cardStyles.frosted },
-    { value: 'liquid', label: docs.cardStyles.liquid },
-    { value: 'clear', label: docs.cardStyles.clear },
+    { value: 'liquid', label: docs.cardStyles.liquid, disabled: !darkNow },
+    { value: 'clear', label: docs.cardStyles.clear, disabled: !darkNow },
   ];
 
   const startItems: StartMenuItem[] = [
@@ -478,7 +479,7 @@ export function DocsDesktop() {
             <SegmentedControl
               aria-label={menu.cardStyleAria}
               options={cardStyleOptions}
-              value={prefs.cardStyle}
+              value={resolveDesktopCardStyle(prefs.cardStyle, darkNow)}
               onChange={(cardStyle) => setPrefs({ cardStyle })}
             />
           </>
