@@ -167,6 +167,7 @@ export const desktopCardDoc: ComponentDoc = {
     '缺少标准或 WebKit 背景滤镜时，外层表面、内卡片、输入与选中状态统一使用主题底色和文字。Windows 可按 Win+U，在辅助功能的视觉效果中开启透明效果与动画效果。',
     'useVisualEffectsPreferences() 返回背景滤镜的 CSS 支持情况及减少动画、减少透明度、增加对比度、强制颜色状态，系统偏好变化时同步更新。宿主可结合 HelpTip 提供设置引导，滤镜支持状态只描述 CSS 能力。',
     '标题与操作布局一致，主体通过 children 组合已有 List、Checkbox、Progress 等；独立迁移站已取消备忘录，原站来源仍用于说明组件设计。',
+    '三种材质示例中的“打开弹窗”用于核对主题边界，弹窗采用与自身底板配套的文字和无字形阴影样式。',
     '折叠使用 hidden 保留正文节点；variant="solid" 可嵌入普通应用。宽度与桌面位置交给外层布局，不自动抢占整张桌面。',
     hostBoundary,
   ],

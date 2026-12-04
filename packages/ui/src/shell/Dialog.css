@@ -1,5 +1,10 @@
 /* 系统弹窗：280px 面板与操作层级。 */
 @layer ds {
+  .ds-dialog-layer, .ds-modal, .ds-dialog {
+    --text: var(--ds-theme-text);
+    --text-2: var(--ds-theme-text-2);
+    text-shadow: none;
+  }
   .ds-dialog-layer {
     position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
     margin: 0; padding: 12px; border: 0; box-sizing: border-box; overflow: auto;

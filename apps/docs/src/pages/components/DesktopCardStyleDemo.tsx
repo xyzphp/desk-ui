@@ -6,6 +6,7 @@ import {
   DesktopCardToolbar,
   DesktopNote,
   Input,
+  Modal,
   SegmentedControl,
   Text,
   type DesktopCardStyle,
@@ -13,6 +14,7 @@ import {
 
 export function DesktopCardStyleDemo() {
   const [cardStyle, setCardStyle] = useState<DesktopCardStyle>('liquid');
+  const [modalOpen, setModalOpen] = useState(false);
   return (
     <div style={{ position: 'relative', zIndex: 1, padding: 20, width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -43,9 +45,29 @@ export function DesktopCardStyleDemo() {
         <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
           <Input aria-label="卡片输入" placeholder="输入文字" />
           <div style={{ display: 'flex', gap: 8 }}>
-            <Button>普通按钮</Button>
+            <Button onClick={() => setModalOpen(true)}>打开弹窗</Button>
             <Button variant="quiet">透明按钮</Button>
           </div>
+          <Modal
+            open={modalOpen}
+            title="主题文字"
+            description="弹窗标题、正文和操作使用当前主题的文字颜色。"
+            onCancel={() => setModalOpen(false)}
+            footer={
+              <>
+                <Button onClick={() => setModalOpen(false)}>关闭</Button>
+                <Button variant="primary" onClick={() => setModalOpen(false)}>
+                  确认
+                </Button>
+              </>
+            }
+          >
+            <Text as="p">验证信息</Text>
+            <Text as="p" tone="muted">
+              当前状态已就绪。
+            </Text>
+            <Input aria-label="弹窗输入" placeholder="输入文字" />
+          </Modal>
           <DesktopCard title="实色内容" variant="solid" collapsible={false}>
             <Text size="sm" tone="muted">
               面板内容使用当前主题的文字颜色。
