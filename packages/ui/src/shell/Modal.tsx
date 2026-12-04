@@ -21,6 +21,8 @@ export interface ModalProps {
   /** Use the system window title bar for a string title. */
   titlebarPlatform?: WindowPlatform;
   size?: 'sm' | 'md' | 'lg';
+  /** solid 使用实色主题底板，适合长表单、密集数据或叠层内容。 */
+  surface?: 'glass' | 'solid';
   initialFocus?: RefObject<HTMLElement | null>;
   /** 特例内容可接管首次聚焦；不负责打开、关闭或焦点返回。 */
   onOpenFocus?: () => void;

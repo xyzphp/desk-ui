@@ -131,6 +131,7 @@ export const modalDoc: ComponentDoc = {
     '多字段编辑和详情使用 Modal；简短确认、输入确认仍用 ConfirmDialog / PromptDialog。',
     '正文使用独立滚动容器，footer 保持在可见底部。表单按钮放到 footer 时，给正文 form 设置唯一 id，并通过按钮的 form 属性关联，保留原生校验与提交。',
     'titlebarPlatform 对字符串标题启用系统窗口标题栏，由宿主传入当前外观配置；切换时更新同一属性。',
+    'surface="solid" 使用当前主题的实色底板，适合密集表格、长表单和叠层内容，可在示例中切换表面。renderNative 的表面由调用方提供。',
     '弹窗表面重置为当前主题的主文字和次要文字，并清除继承的字形阴影。放在液态或通透玻璃卡片中时，浅色底板使用深色文字，深色底板使用浅色文字。',
     '宿主控制 open、请求和错误，组件不会保存或自动关闭。busy 禁用内部原生表单控件并阻止 Esc / 背景取消。',
     '关闭卸载内容，需恢复的草稿放在宿主状态；initialFocus 可指定安全的首个控件。',
@@ -170,6 +171,7 @@ export const modalDoc: ComponentDoc = {
           description: '忙碌防重复动作，标题关闭按钮。',
         },
         { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '360 / 520 / 760px，受视口限制。' },
+        { name: 'surface', type: "'glass' | 'solid'", default: "'glass'", description: '玻璃或实色主题底板。原生结构模式由调用方管理表面。' },
         { name: 'titlebarPlatform', type: "'macos' | 'windows'", description: '字符串标题使用系统标题栏，关闭、忙碌与焦点规则沿用 Modal。' },
         {
           name: 'initialFocus / labels',

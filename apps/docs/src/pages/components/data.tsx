@@ -212,9 +212,10 @@ export const tableDoc: ComponentDoc = {
   usage: [
     '列通过 columns 声明；缺省 render 时读取行对象的同名字段。',
     '排序是受控的：传入 sort 与 onSortChange，在回调里对 rows 重新排序（或请求服务端）。',
+    'columns[].width 支持像素或百分比，可按比例分配列宽。align="end" 的排序标签与数值右边缘对齐，图标位于标签左侧。',
     '数据列表默认单行省略；说明类表格（如本页 API）用 wrap 允许换行。多列含固定列宽时可配合 minWidth，在窄容器内转为横向滚动，避免挤扁自适应列。',
     '行选中用 onRowSelect + selectedKey，行可聚焦并支持 Enter / Space。',
-    '需要分页时在同一个 Panel 下组合 Pagination；Table 只接收当前页 rows，不自行切片或请求。',
+    '需要分页时在同一布局中组合 Pagination。Table 接收当前页 rows，分页计算和请求由调用方提供。',
   ],
   demos: [
     {

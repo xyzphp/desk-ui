@@ -10,6 +10,7 @@
   .ds-table tbody tr.is-selected { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
   .ds-table tbody tr[tabindex]:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: -2px; }
   .ds-table-sort { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .ds-table-sort--end { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
   .ds-table-sort > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-table-sort > .ds-icon { width: 12px; height: 12px; color: var(--text-2); opacity: .45; }
   .ds-table-sort:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; border-radius: calc(4px * var(--ds-radius-scale)); }

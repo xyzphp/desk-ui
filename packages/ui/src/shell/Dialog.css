@@ -20,6 +20,7 @@
   }
   .ds-modal--sm { width: 360px; }
   .ds-modal--lg { width: 760px; }
+  .ds-modal--solid { background: var(--bg-win); }
   .ds-modal.is-draggable > .ds-window-titlebar { cursor: grab; }
   .ds-modal.has-window-titlebar { overflow: hidden; }
   .ds-modal.has-window-titlebar > .ds-modal-content { padding-top: var(--ds-space-lg); }

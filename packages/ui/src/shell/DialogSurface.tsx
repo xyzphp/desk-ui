@@ -25,6 +25,7 @@ export function DialogSurface({
   draggable = false,
   titlebarPlatform,
   size = 'md',
+  surface = 'glass',
   initialFocus,
   onOpenFocus,
   renderNative,
@@ -136,6 +137,7 @@ export function DialogSurface({
         <section
           className={cx(
             'ds-modal',
+            surface === 'solid' && 'ds-modal--solid',
             variant === 'drawer' && 'ds-drawer',
             `ds-modal--${size}`,
             canDrag && 'is-draggable',

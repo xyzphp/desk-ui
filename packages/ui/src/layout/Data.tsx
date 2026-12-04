@@ -20,7 +20,7 @@ export interface TableColumn<T> {
   render?: (row: T) => ReactNode;
   sortable?: boolean;
   align?: 'start' | 'end';
-  /** 固定列宽，如 "120px"；其余列均分剩余宽度。 */
+  /** 列宽支持像素或百分比，如 "120px" / "50%"，其余列均分剩余宽度。 */
   width?: string;
 }
 
@@ -85,7 +85,11 @@ export function Table<T>({
                 aria-sort={c.sortable ? (sort?.key === c.key ? sort.direction : 'none') : undefined}
               >
                 {c.sortable ? (
-                  <button type="button" className="ds-table-sort" onClick={() => onSortChange?.(nextSort(sort, c.key))}>
+                  <button
+                    type="button"
+                    className={cx('ds-table-sort', c.align === 'end' && 'ds-table-sort--end')}
+                    onClick={() => onSortChange?.(nextSort(sort, c.key))}
+                  >
                     <span>{c.header}</span>
                     <Icon
                       name={

@@ -4,6 +4,23 @@ import { describe, expect, it, vi } from 'vitest';
 import { Modal } from './Modal';
 
 describe('Modal 原生结构入口', () => {
+  it('selects a solid theme surface while preserving the default glass surface', () => {
+    const { rerender } = render(
+      <Modal open title="Details" surface="solid">
+        <input aria-label="Name" />
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Details' });
+    expect(dialog.querySelector('.ds-modal')).toHaveClass('ds-modal--solid');
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+    rerender(
+      <Modal open title="Details">
+        <input aria-label="Name" />
+      </Modal>,
+    );
+    expect(dialog.querySelector('.ds-modal')).not.toHaveClass('ds-modal--solid');
+  });
+
   it('uses the selected system title bar and preserves busy cancellation protection', () => {
     const cancel = vi.fn();
     const { rerender } = render(

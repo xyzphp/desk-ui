@@ -147,6 +147,27 @@ describe('Pagination', () => {
 });
 
 describe('Table', () => {
+  it('keeps numeric sorting aligned with end-aligned cells', async () => {
+    const change = vi.fn();
+    render(
+      <Table
+        caption="Records"
+        columns={[{ key: 'count', header: 'Count', sortable: true, align: 'end' }]}
+        rows={[{ count: 42 }]}
+        rowKey={(row) => String(row.count)}
+        sort={{ key: 'count', direction: 'descending' }}
+        onSortChange={change}
+      />,
+    );
+    const header = screen.getByRole('columnheader', { name: 'Count' });
+    expect(header).toHaveClass('is-end');
+    expect(header).toHaveAttribute('aria-sort', 'descending');
+    const button = screen.getByRole('button', { name: 'Count' });
+    expect(button).toHaveClass('ds-table-sort--end');
+    await userEvent.click(button);
+    expect(change).toHaveBeenCalledWith({ key: 'count', direction: 'ascending' });
+  });
+
   it('ref 指向滚动容器，可读写滚动位置', () => {
     const ref = createRef<HTMLDivElement>();
     render(

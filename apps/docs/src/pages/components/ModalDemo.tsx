@@ -8,6 +8,7 @@ export function ModalDemo() {
   const [name, setName] = useState('周末计划');
   const [saved, setSaved] = useState('');
   const [platform, setPlatform] = useState<'macos' | 'windows'>('windows');
+  const [surface, setSurface] = useState<'glass' | 'solid'>('solid');
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!busy) return;
@@ -24,6 +25,14 @@ export function ModalDemo() {
         <option value="windows">Windows</option>
         <option value="macos">macOS</option>
       </Select>
+      <Select
+        aria-label="弹窗表面"
+        value={surface}
+        onChange={(event) => setSurface(event.target.value as 'glass' | 'solid')}
+      >
+        <option value="solid">实色表面</option>
+        <option value="glass">玻璃表面</option>
+      </Select>
       <Button onClick={() => setOpen(true)}>编辑详细设置</Button>
       {saved && <Notice>已保存：{saved}</Notice>}
       <Modal
@@ -31,6 +40,7 @@ export function ModalDemo() {
         title="详细设置"
         description="可组合任意表单、列表和底部操作。"
         titlebarPlatform={platform}
+        surface={surface}
         initialFocus={field}
         onCancel={() => setOpen(false)}
         busy={busy}
