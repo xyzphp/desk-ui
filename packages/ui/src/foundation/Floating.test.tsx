@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AnchorPopover } from './AnchorPopover';
-import { floatingPosition } from './floatingPosition';
+import { floatingPosition, readFloatingSafeArea } from './floatingPosition';
 import { MenuItem, Popover } from '../shell/Overlay';
 import { ContextMenu, ContextMenuItem } from '../shell/ContextMenu';
 
@@ -198,5 +198,26 @@ describe('AnchorPopover', () => {
     expect(screen.queryByRole('dialog', { name: '内层' })).not.toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: '外层' })).toBeInTheDocument();
     expect(screen.getByText('内层入口')).toHaveFocus();
+  });
+});
+
+describe('floating safe area', () => {
+  it('keeps panels out of host-covered edges', () => {
+    const anchor = { left: 980, right: 980, top: 10, bottom: 10, width: 0 };
+    const position = floatingPosition(anchor, { width: 200, height: 120 }, { width: 1200, height: 800 }, 'bottom-start', 0, {
+      top: 40,
+      right: 300,
+      bottom: 0,
+      left: 0,
+    });
+    expect(position).toEqual({ left: 692, top: 48 });
+  });
+
+  it('reads the root safe-area variables and ignores invalid values', () => {
+    document.documentElement.style.setProperty('--ds-floating-safe-right', '320px');
+    document.documentElement.style.setProperty('--ds-floating-safe-top', 'auto');
+    expect(readFloatingSafeArea(document)).toEqual({ top: 0, right: 320, bottom: 0, left: 0 });
+    document.documentElement.style.removeProperty('--ds-floating-safe-right');
+    document.documentElement.style.removeProperty('--ds-floating-safe-top');
   });
 });

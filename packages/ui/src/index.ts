@@ -132,7 +132,7 @@ export {
 } from './primitives/Copy';
 export { useCopyFeedback, type CopyHandler, type CopyState } from './primitives/useCopyFeedback';
 export { AnchorPopover, type AnchorPopoverProps } from './foundation/AnchorPopover';
-export type { FloatingPlacement, FloatingPoint } from './foundation/floatingPosition';
+export type { FloatingPlacement, FloatingPoint, FloatingSafeArea } from './foundation/floatingPosition';
 export type { DismissReason } from './foundation/useDismiss';
 export { createDragGhost, setDragGhostImage, type DragGhost, type DragGhostOptions } from './foundation/dragGhost';
 export {

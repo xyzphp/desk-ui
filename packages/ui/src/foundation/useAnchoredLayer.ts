@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import { floatingPosition, type FloatingPlacement, type FloatingPoint } from './floatingPosition';
+import { floatingPosition, readFloatingSafeArea, type FloatingPlacement, type FloatingPoint } from './floatingPosition';
 import { useDismiss, type DismissReason } from './useDismiss';
 import { useLatest } from './useLatest';
 
@@ -81,6 +81,7 @@ export function useAnchoredLayer<T extends HTMLElement>(panel: RefObject<T | nul
         },
         placement,
         pointX !== undefined && pointY !== undefined ? 0 : gap,
+        readFloatingSafeArea(doc),
       );
       node.style.left = `${position.left}px`;
       node.style.top = `${position.top}px`;
