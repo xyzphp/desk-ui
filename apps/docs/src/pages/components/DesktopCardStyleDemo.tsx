@@ -2,11 +2,13 @@ import { useState } from 'react';
 import {
   Button,
   ClockCard,
+  Desktop,
   DesktopCard,
   DesktopCardToolbar,
   DesktopNote,
   Input,
   Modal,
+  RangeInput,
   SegmentedControl,
   Text,
   useDesktop,
@@ -82,5 +84,65 @@ export function DesktopCardStyleDemo() {
       <ClockCard title="世界时钟" cardStyle={cardStyle} now={Date.UTC(2026, 0, 15, 8, 30)} timeZone="Asia/Tokyo" />
       <DesktopNote title="随手记" cardStyle={cardStyle} placement="card" inputProps={{ rows: 2 }} />
     </div>
+  );
+}
+
+export function GlassSurfaceDemo() {
+  const { dark } = useDesktop();
+  const [cardStyle, setCardStyle] = useState<DesktopCardStyle>('frosted');
+  const [wallpaperDim, setWallpaperDim] = useState(10);
+  const material = resolveDesktopCardStyle(cardStyle, dark === true);
+  return (
+    <Desktop
+      wallpaper="sonoma"
+      wallpaperContrast="enhanced"
+      wallpaperDim={wallpaperDim}
+      cardStyle={cardStyle}
+      style={{ height: 'auto', minHeight: 320, padding: 20 }}
+    >
+      <div style={{ position: 'relative', display: 'grid', gap: 12 }}>
+        <RangeInput
+          label="壁纸蒙版强度"
+          value={wallpaperDim}
+          onValueChange={setWallpaperDim}
+          min={0}
+          max={100}
+          step={1}
+          suffix="%"
+          disabled={dark === true}
+        />
+        <SegmentedControl
+          variant="overlay"
+          aria-label="玻璃材质"
+          value={material}
+          onChange={setCardStyle}
+          options={[
+            { value: 'frosted', label: '毛玻璃' },
+            { value: 'liquid', label: '液态玻璃', disabled: !dark },
+            { value: 'clear', label: '通透玻璃', disabled: !dark },
+          ]}
+        />
+        <div
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 12 }}
+        >
+          <DesktopCard title="桌面卡片" collapsible={false}>
+            <Text>今日计划</Text>
+            <Text as="p" tone="muted">
+              今天 18:00 前完成
+            </Text>
+          </DesktopCard>
+          <section className="ds-glass-surface" aria-label="自定义布局" style={{ borderRadius: 18, padding: 14 }}>
+            <strong>自定义布局</strong>
+            <div
+              className="ds-glass-surface ds-glass-surface--inset"
+              style={{ borderRadius: 10, padding: 10, marginTop: 12 }}
+            >
+              <Text>准备周报</Text>
+            </div>
+            <Input aria-label="任务名称" placeholder="任务名称" />
+          </section>
+        </div>
+      </div>
+    </Desktop>
   );
 }

@@ -12,7 +12,7 @@ import { ClockCardDemo } from './ClockCardDemo';
 import clockSource from './ClockCardDemo.tsx?raw';
 import { DesktopCardMotionDemo } from './DesktopCardMotionDemo';
 import motionSource from './DesktopCardMotionDemo.tsx?raw';
-import { DesktopCardStyleDemo } from './DesktopCardStyleDemo';
+import { DesktopCardStyleDemo, GlassSurfaceDemo } from './DesktopCardStyleDemo';
 import styleSource from './DesktopCardStyleDemo.tsx?raw';
 import { DesktopCardRailDemo } from './DesktopCardRailDemo';
 import railSource from './DesktopCardRailDemo.tsx?raw';
@@ -136,7 +136,8 @@ const cardProps: PropSpec[] = [
     name: 'cardStyle',
     type: "'frosted' | 'liquid' | 'clear'",
     default: '继承 Desktop（frosted）',
-    description: '材质偏好，浅色按最近主题边界回退毛玻璃，暗色可用液态与通透玻璃。variant="solid" 与纸张便签使用不透明底板。',
+    description:
+      '材质偏好，浅色按最近主题边界回退毛玻璃，暗色可用液态与通透玻璃。variant="solid" 与纸张便签使用不透明底板。',
   },
   {
     name: 'variant',
@@ -168,7 +169,7 @@ export const desktopCardDoc: ComponentDoc = {
   },
   usage: [
     '壁纸上的表单可用 variant="overlay"，采用 10% 白色底色、20px 背景模糊、白色主文字和渐隐边缘高光，字形配暗色阴影。输入框和实色按钮使用当前主题的底色与文字。',
-    'overlay 固定为轻毛玻璃；切换 Desktop 材质不会改变它。非卡片侧栏可使用公共 ds-frosted-overlay 类，共享底色、背景滤镜、文字和表单令牌，容器负责宽度、边框与圆角。',
+    'Desktop 的 wallpaperContrast="enhanced" 为浅色白字工作区采用 10% 壁纸蒙版、48% 深灰面板和 96% 白色次要文字。overlay 固定为轻毛玻璃；切换 Desktop 材质不会改变它。非卡片侧栏可使用公共 ds-frosted-overlay 类，共享底色、背景滤镜、文字和表单令牌，容器负责宽度、边框与圆角。',
     '默认毛玻璃（frosted）的卡片、时钟、卡片便签和工具条共用 overlay 的 10% 白色底色、20px 背景模糊、白色文字与渐隐边缘高光。显式指定 frosted 时在当前卡片边界重新应用材质。',
     '浅色主题统一使用毛玻璃，暗色支持 cardStyle="liquid" 与 cardStyle="clear"。液态玻璃采用薄透底色、10px 柔化与方向性边缘反光，通透玻璃采用 12% 深色底色与 6px 柔化。玻璃使用白色主文字、浅白次要文字与暗色字形阴影，实色控件与纸张使用主题前景。',
     'Desktop、独立卡片和工具条读取最近的 data-theme 边界，显式指定的材质同样遵循浅色回退。宿主保存原偏好，使用 resolveDesktopCardStyle(preferred, dark) 和 useDesktop().dark 显示有效值，切回暗色恢复偏好。',
@@ -179,6 +180,7 @@ export const desktopCardDoc: ComponentDoc = {
     'useVisualEffectsPreferences() 返回背景滤镜的 CSS 支持情况及减少动画、减少透明度、增加对比度、强制颜色状态，系统偏好变化时同步更新。宿主可结合 HelpTip 提供设置引导，滤镜支持状态只描述 CSS 能力。',
     '标题与操作布局一致，主体通过 children 组合已有 List、Checkbox、Progress 等；独立迁移站已取消备忘录，原站来源仍用于说明组件设计。',
     '三种材质示例中的“打开弹窗”用于核对主题边界，弹窗采用与自身底板配套的文字和无字形阴影样式。',
+    '自定义布局在 Desktop 内使用公共 ds-glass-surface 类，共享桌面卡片的材质、文字、边缘反光与辅助功能降级。宿主负责尺寸、间距和圆角。嵌套区组合 ds-glass-surface--inset，只叠加轻底色。',
     '折叠使用 hidden 保留正文节点；variant="solid" 可嵌入普通应用。宽度与桌面位置交给外层布局，不自动抢占整张桌面。',
     hostBoundary,
   ],
@@ -188,6 +190,7 @@ export const desktopCardDoc: ComponentDoc = {
     { title: '壁纸上的轻毛玻璃', layout: 'stage', code: cardSource, render: () => <OverlayCardDemo /> },
     { title: '待办卡片与折叠', layout: 'stage', code: cardSource, render: () => <DesktopCardDemo /> },
     { title: '三种玻璃材质切换', layout: 'stage', code: styleSource, render: () => <DesktopCardStyleDemo /> },
+    { title: '卡片与自定义布局共用玻璃', layout: 'stack', code: styleSource, render: () => <GlassSurfaceDemo /> },
     {
       title: '应用中的不透明卡片',
       layout: 'stack',
@@ -204,9 +207,22 @@ export const desktopCardDoc: ComponentDoc = {
     {
       component: 'useDesktopCardTilt(root, enabled, maxAngle?)',
       props: [
-        { name: 'root', type: 'RefObject<HTMLElement | null>', description: '稳定的表面 ref，挂载后注册监听，卸载清理。' },
-        { name: 'enabled', type: 'boolean', description: '关闭时清理倾斜与指针光点。公共 CSS 通过 ds-glass-tilt 类和 data-card-tilt 属性启用。' },
-        { name: 'maxAngle', type: 'number', default: '2.5', description: '每轴最大角度，限制为 0–2.5°。较大侧栏可使用 0.6°。' },
+        {
+          name: 'root',
+          type: 'RefObject<HTMLElement | null>',
+          description: '稳定的表面 ref，挂载后注册监听，卸载清理。',
+        },
+        {
+          name: 'enabled',
+          type: 'boolean',
+          description: '关闭时清理倾斜与指针光点。公共 CSS 通过 ds-glass-tilt 类和 data-card-tilt 属性启用。',
+        },
+        {
+          name: 'maxAngle',
+          type: 'number',
+          default: '2.5',
+          description: '每轴最大角度，限制为 0–2.5°。较大侧栏可使用 0.6°。',
+        },
       ],
     },
     {

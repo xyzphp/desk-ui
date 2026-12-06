@@ -161,6 +161,10 @@
   --ds-focus-ring: color-mix(in srgb, var(--text) 28%, transparent);
   --ds-selection-bg: color-mix(in srgb, var(--accent) 10%, var(--bg-panel));
   --ds-selection-border: color-mix(in srgb, var(--accent) 35%, var(--border));
+  --ds-segment-selected-bg: var(--bg-panel);
+  --ds-segment-selected-text: var(--accent);
+  --ds-segment-selected-border: var(--border);
+  --ds-segment-selected-ring: transparent;
   --ds-input-border-hover: color-mix(in srgb, var(--text) 22%, var(--border));
   --ds-input-border-focus: color-mix(in srgb, var(--text) 45%, var(--border));
   --ds-picker-shadow:
@@ -177,11 +181,21 @@
   --ds-frosted-overlay-field-bg: color-mix(in srgb, var(--bg-panel) 82%, transparent);
   --ds-frosted-overlay-chip-bg: rgba(255, 255, 255, 0.12);
   --ds-frosted-overlay-chip-border: rgba(255, 255, 255, 0.18);
+  --ds-wallpaper-scrim-color: rgb(32 34 38);
+  --ds-wallpaper-contrast-scrim: transparent;
+  --ds-wallpaper-contrast-bg: rgba(255, 255, 255, 0.1);
+  --ds-wallpaper-contrast-text-2: rgba(255, 255, 255, 0.88);
+  --ds-wallpaper-contrast-chip-bg: rgba(255, 255, 255, 0.12);
 }
 
 :root,
 [data-theme='light'] {
   color-scheme: light;
+  --ds-wallpaper-scrim: rgb(32 34 38 / 0.18);
+  --ds-wallpaper-contrast-scrim: color-mix(in srgb, var(--ds-wallpaper-scrim-color) 10%, transparent);
+  --ds-wallpaper-contrast-bg: rgba(28, 32, 38, 0.48);
+  --ds-wallpaper-contrast-text-2: rgba(255, 255, 255, 0.96);
+  --ds-wallpaper-contrast-chip-bg: rgba(16, 22, 30, 0.12);
   --bg-glass: rgba(255, 255, 255, 0.62);
   --bg-glass-strong: rgba(246, 246, 248, 0.86);
   /* 轻薄表面用于壁纸上的卡片与控制条，文字密集浮层使用 regular 底色和滤镜。
@@ -295,6 +309,11 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
+  --ds-wallpaper-scrim: transparent;
+  --ds-segment-selected-bg: color-mix(in srgb, var(--accent) 24%, var(--bg-panel));
+  --ds-segment-selected-text: var(--ds-theme-text);
+  --ds-segment-selected-border: color-mix(in srgb, var(--accent) 55%, var(--border));
+  --ds-segment-selected-ring: color-mix(in srgb, var(--accent) 48%, transparent);
   --bg-glass: rgba(40, 40, 46, 0.55);
   --bg-glass-strong: rgba(36, 36, 40, 0.88);
   --ds-liquid-glass-bg: rgba(18, 22, 30, 0.3);
@@ -460,6 +479,9 @@
     --ds-frosted-overlay-field-bg: var(--bg-panel);
     --ds-frosted-overlay-chip-bg: var(--bg-win);
     --ds-frosted-overlay-chip-border: var(--ds-theme-text-2);
+    --ds-wallpaper-contrast-bg: var(--bg-panel);
+    --ds-wallpaper-contrast-text-2: var(--ds-theme-text);
+    --ds-wallpaper-contrast-chip-bg: var(--bg-win);
     --bg-glass: var(--bg-panel);
     --bg-glass-strong: var(--bg-panel);
     --ds-liquid-glass-bg: var(--bg-panel);
@@ -513,6 +535,10 @@
 @media (forced-colors: active) {
   :root,
   [data-theme] {
+    --ds-segment-selected-bg: Highlight;
+    --ds-segment-selected-text: HighlightText;
+    --ds-segment-selected-border: Highlight;
+    --ds-segment-selected-ring: transparent;
     --ds-frosted-overlay-bg: Canvas;
     --ds-frosted-overlay-filter: none;
     --ds-frosted-overlay-text: CanvasText;
@@ -524,6 +550,9 @@
     --ds-frosted-overlay-field-bg: Canvas;
     --ds-frosted-overlay-chip-bg: Canvas;
     --ds-frosted-overlay-chip-border: CanvasText;
+    --ds-wallpaper-contrast-bg: Canvas;
+    --ds-wallpaper-contrast-text-2: CanvasText;
+    --ds-wallpaper-contrast-chip-bg: Canvas;
     --ds-theme-text: CanvasText;
     --ds-theme-text-2: CanvasText;
     --ds-liquid-glass-text: CanvasText;

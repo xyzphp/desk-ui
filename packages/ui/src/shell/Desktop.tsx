@@ -14,6 +14,12 @@ export type DesktopCardStyle = 'frosted' | 'liquid' | 'clear';
 export function resolveDesktopCardStyle(preferred: DesktopCardStyle, dark: boolean): DesktopCardStyle {
   return dark ? preferred : 'frosted';
 }
+
+/** Theme-aware wallpaper tint for desktop roots and mirrored surfaces. Opacity is a percentage. */
+export function wallpaperScrim(opacity: number, dark: boolean): string {
+  const percent = Number.isFinite(opacity) ? Math.min(100, Math.max(0, opacity)) : 10;
+  return dark ? 'transparent' : `color-mix(in srgb, var(--ds-wallpaper-scrim-color) ${percent}%, transparent)`;
+}
 export type { SceneWallpaperName, WallpaperMedia, RainDensity };
 export type WallpaperName = 'sequoia' | 'sonoma' | 'aurora' | 'dusk' | SceneWallpaperName;
 export interface WallpaperPoster {
@@ -80,6 +86,10 @@ export interface DesktopProps extends ComponentProps<'div'> {
   /** Preferred material. Light themes render frosted, dark themes also support liquid and clear. */
   cardStyle?: DesktopCardStyle;
   wallpaper?: WallpaperName;
+  /** Enhanced wallpaper contrast combines a light-theme tint with frosted panels for white text. */
+  wallpaperContrast?: 'standard' | 'enhanced';
+  /** Light-theme wallpaper tint percentage, 0–100. Omit to use theme tokens. */
+  wallpaperDim?: number;
   /** 同源图片路径，或本地安全光栅图片 Data URL / Blob URL，预设壁纸作为回退。 */
   wallpaperUrl?: string;
   /** Theme-aware same-origin or Blob media with a desktop-rendered effect. */
@@ -105,11 +115,14 @@ export function Desktop({
   dockAlign,
   cardStyle = 'frosted',
   wallpaper = 'sequoia',
+  wallpaperContrast = 'standard',
+  wallpaperDim,
   wallpaperUrl,
   wallpaperMedia,
   wallpaperMotion,
   onWallpaperReady,
   className,
+  style,
   children,
   ref,
   ...rest
@@ -128,6 +141,11 @@ export function Desktop({
         data-window-platform={platform}
         data-dock-align={dockStyle === 'windows' && dockAlign === 'left' ? 'left' : undefined}
         data-card-style={material}
+        data-wallpaper-contrast={wallpaperContrast === 'enhanced' ? 'enhanced' : undefined}
+        style={wallpaperDim === undefined ? style : {
+          ...style,
+          '--ds-wallpaper-scrim': wallpaperScrim(wallpaperDim, dark),
+        } as CSSProperties}
         {...rest}
       >
         <Wallpaper name={wallpaper} url={wallpaperUrl} media={wallpaperMedia} motion={wallpaperMotion} onReady={onWallpaperReady} />

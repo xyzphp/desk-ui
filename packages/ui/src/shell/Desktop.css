@@ -283,14 +283,24 @@
     --ds-lock-unlock-hover: rgba(255, 255, 255, .88);
     --ds-lock-unlock-border: rgba(255, 255, 255, .42);
   }
+  .ds-desktop[data-wallpaper-contrast="enhanced"] {
+    --ds-wallpaper-scrim: var(--ds-wallpaper-contrast-scrim);
+    --ds-frosted-overlay-bg: var(--ds-wallpaper-contrast-bg);
+    --ds-frosted-overlay-text-2: var(--ds-wallpaper-contrast-text-2);
+    --ds-frosted-overlay-chip-bg: var(--ds-wallpaper-contrast-chip-bg);
+  }
   .ds-desktop *, .ds-desktop *::before, .ds-desktop *::after { box-sizing: border-box; }
   .ds-desktop :is(button, input, select, textarea) { font-family: inherit; }
 
   .ds-wallpaper {
     position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat;
+    isolation: isolate;
     transition: background .8s;
   }
-  .ds-wallpaper.has-media { isolation: isolate; }
+  .ds-wallpaper::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: var(--ds-wallpaper-scrim);
+  }
   .ds-desktop, .ds-wallpaper, .ds-wallpaper-poster { --ds-wallpaper-night-tint: brightness(.54) saturate(.88); }
   [data-theme="dark"] .ds-wallpaper:where(:not(.has-media)) { filter: var(--ds-wallpaper-dark-filter, brightness(.62) saturate(1.1)); }
   .ds-wallpaper-media, .ds-wallpaper-media-layer, .ds-wallpaper-media-layer > img, .ds-wallpaper-media video {
@@ -556,6 +566,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .ds-dock::before, .ds-dock-item, .ds-dock-item .ds-app-icon, .ds-dock-wrap, .ds-dock-wrap.is-hidden, .ds-desktop-icon, .ds-wallpaper { transition: none; } .ds-dock-item.is-bouncing, .ds-wallpaper.is-animated { animation: none; } }
   @media (forced-colors: active) {
+    .ds-wallpaper::before { display: none; }
     .ds-desktop { --ds-clear-glass-text-shadow: none; }
     .ds-desktop-icon-art, .ds-app-icon, .ds-app-icon .ds-icon { filter: none; }
     .ds-menubar, .ds-dock-wrap, .ds-dock, .ds-dock-tip {

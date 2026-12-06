@@ -1,5 +1,53 @@
 /* 桌面卡片共用薄透底板、方向性边缘反光与按指针位置更新的局部高光。 */
 @layer ds {
+  /* Free-layout wallpaper panels share the desktop card material without its geometry. */
+  .ds-glass-surface {
+    --text: var(--ds-card-surface-text, var(--ds-frosted-overlay-text));
+    --text-2: var(--ds-card-surface-text-2, var(--ds-frosted-overlay-text-2));
+    --ds-glass-chip-bg: var(--ds-card-chip-bg, var(--ds-frosted-overlay-chip-bg));
+    --ds-glass-chip-border: var(--ds-card-chip-border, var(--ds-frosted-overlay-chip-border));
+    --ds-glass-border: var(--ds-card-surface-border, var(--ds-frosted-overlay-border));
+    position: relative;
+    border: 1px solid var(--ds-glass-border);
+    background: var(--ds-card-surface-bg, var(--ds-frosted-overlay-bg));
+    color: var(--text);
+    box-shadow: var(--ds-card-surface-shadow, var(--ds-frosted-overlay-shadow));
+    backdrop-filter: var(--ds-card-surface-backdrop, var(--ds-frosted-overlay-filter));
+    -webkit-backdrop-filter: var(--ds-card-surface-backdrop, var(--ds-frosted-overlay-filter));
+    text-shadow: var(--ds-card-surface-text-shadow, var(--ds-frosted-overlay-text-shadow));
+  }
+  .ds-glass-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--ds-card-surface-rim, var(--ds-frosted-overlay-rim));
+    -webkit-mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
+    -webkit-mask-composite: xor;
+    mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .ds-glass-surface--inset {
+    border-color: var(--ds-glass-chip-border);
+    background: var(--ds-glass-chip-bg);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .ds-glass-surface--inset::before { content: none; }
+  @media (forced-colors: active) {
+    .ds-glass-surface {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .ds-glass-surface::before { content: none; }
+  }
   .ds-desktop-card-toolbar {
     --ds-card-light-x: 50%; --ds-card-light-y: 0%;
     display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; min-width: 0; min-height: 38px;
@@ -161,6 +209,7 @@
   }
   /* Filled controls keep the foreground of their own theme-colored background. */
   :where(
+    .ds-glass-surface,
     .ds-frosted-overlay,
     .ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"]),
     .ds-desktop-card[data-card-material],
@@ -172,6 +221,7 @@
     text-shadow: none;
   }
   :where(
+    .ds-glass-surface,
     .ds-frosted-overlay,
     .ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"]),
     .ds-desktop-card[data-card-material],

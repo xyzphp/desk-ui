@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
-import { Desktop, resolveDesktopCardStyle, useDesktop } from './Desktop';
+import { Desktop, resolveDesktopCardStyle, useDesktop, wallpaperScrim } from './Desktop';
 import { DesktopCard, DesktopCardToolbar } from './DesktopCard';
 
 function MaterialProbe() {
@@ -10,6 +10,41 @@ function MaterialProbe() {
 }
 
 describe('Desktop material availability', () => {
+  it('updates wallpaper dimming, preserves host styles and removes the override when omitted', async () => {
+    const { container, rerender } = render(<Desktop wallpaperDim={10} style={{ height: 240 }} />);
+    const desktop = container.firstElementChild as HTMLElement;
+    expect(desktop.style.getPropertyValue('--ds-wallpaper-scrim')).toBe(wallpaperScrim(10, false));
+    expect(desktop.style.height).toBe('240px');
+    expect(desktop).not.toHaveAttribute('wallpaperDim');
+    rerender(<Desktop wallpaperDim={0} />);
+    expect(desktop.style.getPropertyValue('--ds-wallpaper-scrim')).toBe(wallpaperScrim(0, false));
+    rerender(<Desktop wallpaperDim={25} data-theme="dark" />);
+    await waitFor(() => expect(desktop.style.getPropertyValue('--ds-wallpaper-scrim')).toBe('transparent'));
+    rerender(<Desktop />);
+    expect(desktop.style.getPropertyValue('--ds-wallpaper-scrim')).toBe('');
+  });
+
+  it('bounds wallpaper dimming, defaults invalid values to 10% and leaves dark wallpapers transparent', () => {
+    expect(wallpaperScrim(-1, false)).toBe(wallpaperScrim(0, false));
+    expect(wallpaperScrim(150, false)).toBe(wallpaperScrim(100, false));
+    expect(wallpaperScrim(Number.NaN, false)).toBe(wallpaperScrim(10, false));
+    expect(wallpaperScrim(Number.POSITIVE_INFINITY, false)).toBe(wallpaperScrim(10, false));
+    expect(wallpaperScrim(100, true)).toBe('transparent');
+  });
+
+  it('scopes enhanced wallpaper contrast to the requested desktop and permits returning to standard', () => {
+    const { container, rerender } = render(
+      <Desktop wallpaperContrast="enhanced">
+        <Desktop />
+      </Desktop>,
+    );
+    const desktops = container.querySelectorAll('.ds-desktop');
+    expect(desktops[0]).toHaveAttribute('data-wallpaper-contrast', 'enhanced');
+    expect(desktops[1]).not.toHaveAttribute('data-wallpaper-contrast');
+    rerender(<Desktop wallpaperContrast="standard" />);
+    expect(container.firstElementChild).not.toHaveAttribute('data-wallpaper-contrast');
+  });
+
   it.each(['liquid', 'clear'] as const)('restores the preferred %s material after light mode', async (preferred) => {
     const root = createRef<HTMLDivElement>();
     render(

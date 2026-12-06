@@ -8,14 +8,39 @@ interface Swatch {
 
 const colors: Swatch[] = [
   {
+    token: '--ds-wallpaper-scrim-color',
+    label: '壁纸蒙版基础颜色',
+    note: '深灰基色。Desktop.wallpaperDim 接收 0–100 的百分比，wallpaperScrim(opacity, dark) 生成蒙版令牌；镜像页实时接收颜色和蒙版令牌',
+  },
+  {
+    token: '--ds-wallpaper-contrast-scrim / --ds-wallpaper-contrast-bg',
+    label: '增强工作区对比度',
+    note: 'Desktop.wallpaperContrast 为 enhanced 时使用。浅色采用 10% 壁纸蒙版与 48% 灰色面板，镜像页面独立启用',
+  },
+  {
+    token: '--ds-wallpaper-scrim',
+    label: '壁纸蒙版',
+    note: '浅色默认叠加 18% 深灰蒙版，enhanced 模式使用 10%。覆盖全部壁纸图层，位于界面内容下方，暗色取透明值',
+  },
+  {
+    token: '--ds-segment-selected-bg / --ds-segment-selected-text',
+    label: '分段选中底色与文字',
+    note: '暗色使用 24% 强调色混合底色与主题文字，浅色使用面板底色与强调色文字',
+  },
+  {
+    token: '--ds-segment-selected-border / --ds-segment-selected-ring',
+    label: '分段选中轮廓',
+    note: '边框与内侧细轮廓，紧凑设置样式同样可见，强制颜色使用系统高亮',
+  },
+  {
     token: '--ds-frosted-overlay-bg / --ds-frosted-overlay-filter',
     label: '轻毛玻璃表面',
-    note: '毛玻璃桌面卡片、工具条及壁纸上的表单与侧栏共用 10% 白色底色和 20px 背景模糊',
+    note: '毛玻璃卡片、工具条与壁纸表单共用 10% 白色底色和 20px 模糊。enhanced 模式的浅色面板采用 48% 深灰底色',
   },
   {
     token: '--ds-frosted-overlay-text / --ds-frosted-overlay-text-2',
     label: '轻毛玻璃文字',
-    note: '主文字为白色，次要文字为 88% 白色，text-shadow 提供轻微暗色字形阴影',
+    note: '主文字为白色，次要文字默认 88% 白色，enhanced 模式的浅色次要文字为 96% 白色，字形配暗色阴影',
   },
   {
     token: '--ds-frosted-overlay-field-bg / --ds-frosted-overlay-rim',
@@ -45,7 +70,7 @@ const colors: Swatch[] = [
   {
     token: '--ds-clear-glass-card',
     label: '通透玻璃内层卡片',
-    note: '书签与任务的玻璃内容使用 18% 主题底色',
+    note: '较厚内容衬底使用 18% 主题底色，嵌套桌面布局使用卡片 chip 令牌',
   },
   {
     token: '--ds-clear-glass-field-bg',
@@ -147,22 +172,62 @@ const colors: Swatch[] = [
   { token: '--ds-note-green', label: '绿色便签', note: '纸张与颜色选项共用' },
   { token: '--ds-note-pink', label: '粉色便签', note: '纸张与颜色选项共用' },
   { token: '--ds-note-white', label: '白色便签', note: '主题下的中性纸张色' },
-  { token: '--ds-liquid-glass-bg', label: '液态玻璃底色', note: '卡片、导航树、分组、看板列与菜单栏 / Dock / 任务栏 / 模式栏的高透纯色玻璃底' },
+  {
+    token: '--ds-liquid-glass-bg',
+    label: '液态玻璃底色',
+    note: '卡片、导航树、分组、看板列与菜单栏 / Dock / 任务栏 / 模式栏的高透纯色玻璃底',
+  },
   {
     token: '--ds-liquid-glass-bg-strong',
     label: '液态玻璃常规底色',
     note: '开始菜单、弹出面板、右键菜单、浮动通知、锁屏倒计时、Dock 排序面板及收藏/筛选栏的文字承载底色',
   },
-  { token: '--ds-liquid-glass-card', label: '液态玻璃内卡底色', note: '导航书签卡、任务卡片与登录页输入框 / 激活页签等内层玻璃卡面' },
-  { token: '--ds-liquid-glass-bg-soft', label: '液态玻璃柔和底色', note: '嵌套分组、开始菜单底栏与添加触发区的轻透玻璃底' },
+  {
+    token: '--ds-liquid-glass-card',
+    label: '液态玻璃内卡底色',
+    note: '导航书签卡、任务卡片与登录页输入框 / 激活页签等内层玻璃卡面',
+  },
+  {
+    token: '--ds-liquid-glass-bg-soft',
+    label: '液态玻璃柔和底色',
+    note: '嵌套分组、开始菜单底栏与添加触发区的轻透玻璃底',
+  },
   { token: '--ds-liquid-glass-track-bg', label: '液态玻璃分段底槽', note: '控制中心等弹层内分段选择器的内凹对比底槽' },
-  { token: '--ds-liquid-glass-chip-bg', label: '液态玻璃胶囊底色', note: '顶栏按钮、开始菜单搜索栏、导航/控制中心胶囊、内联通知卡与悬停态底色' },
-  { token: '--ds-liquid-glass-chip-border', label: '液态玻璃胶囊细边', note: '卡片头部按钮、胶囊与表盘等次级控件的柔和玻璃描边' },
-  { token: '--ds-liquid-glass-active-bg', label: '液态玻璃选中胶囊底色', note: '控制中心分段选中项与当前主题卡的高对比高亮玻璃胶囊' },
-  { token: '--ds-liquid-glass-text', label: '液态玻璃主文字', note: '暗色主题中的卡片、登录区与系统栏使用白色，文字密集浮层使用主题前景' },
-  { token: '--ds-liquid-glass-text-2', label: '液态玻璃次级文字', note: '壁纸表面使用固定浅灰色，实色控件与纸张使用主题前景' },
-  { token: '--ds-liquid-glass-text-shadow', label: '液态玻璃文字阴影', note: '白色文字配轻微暗色阴影，辅助对比度设置下关闭' },
-  { token: '--ds-liquid-glass-active-text', label: '液态玻璃选中文字', note: '选中胶囊使用当前主题前景色，强制颜色下跟随系统高亮文字' },
+  {
+    token: '--ds-liquid-glass-chip-bg',
+    label: '液态玻璃胶囊底色',
+    note: '顶栏按钮、开始菜单搜索栏、导航/控制中心胶囊、内联通知卡与悬停态底色',
+  },
+  {
+    token: '--ds-liquid-glass-chip-border',
+    label: '液态玻璃胶囊细边',
+    note: '卡片头部按钮、胶囊与表盘等次级控件的柔和玻璃描边',
+  },
+  {
+    token: '--ds-liquid-glass-active-bg',
+    label: '液态玻璃选中胶囊底色',
+    note: '控制中心分段选中项与当前主题卡的高对比高亮玻璃胶囊',
+  },
+  {
+    token: '--ds-liquid-glass-text',
+    label: '液态玻璃主文字',
+    note: '暗色主题中的卡片、登录区与系统栏使用白色，文字密集浮层使用主题前景',
+  },
+  {
+    token: '--ds-liquid-glass-text-2',
+    label: '液态玻璃次级文字',
+    note: '壁纸表面使用固定浅灰色，实色控件与纸张使用主题前景',
+  },
+  {
+    token: '--ds-liquid-glass-text-shadow',
+    label: '液态玻璃文字阴影',
+    note: '白色文字配轻微暗色阴影，辅助对比度设置下关闭',
+  },
+  {
+    token: '--ds-liquid-glass-active-text',
+    label: '液态玻璃选中文字',
+    note: '选中胶囊使用当前主题前景色，强制颜色下跟随系统高亮文字',
+  },
   { token: '--ds-liquid-glass-border', label: '液态玻璃高光边框', note: '玻璃轮廓的轻透边缘描边' },
   { token: '--ds-liquid-glass-border-hover', label: '液态玻璃悬停边框', note: '卡片悬停时柔和增强的高光描边' },
   { token: '--ds-liquid-glass-rim', label: '液态玻璃高光环', note: '145° 方向性反光，使用 1px 镂空边缘呈现玻璃厚度' },
@@ -228,7 +293,7 @@ const metrics: Metric[] = [
   },
   {
     token: '--ds-liquid-glass-filter',
-    value: 'blur(10px) saturate(130%) brightness(.96)',
+    value: 'blur(10px) saturate(110%) brightness(.96)',
     use: '暗色主题下壁纸上的卡片、系统栏、导航与看板的薄透材质',
   },
   {
@@ -238,7 +303,7 @@ const metrics: Metric[] = [
   },
   {
     token: '--ds-liquid-glass-filter-strong',
-    value: 'blur(22px) saturate(130%)',
+    value: 'blur(22px) saturate(110%)',
     use: '文字密集的菜单、控制中心、日历、通知与 Dock 排序面板，通过 --ds-shell-glass-backdrop-strong 继承',
   },
   {

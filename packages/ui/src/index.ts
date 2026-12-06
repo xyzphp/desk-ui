@@ -372,6 +372,7 @@ export {
   DesktopIcons,
   useDesktop,
   resolveDesktopCardStyle,
+  wallpaperScrim,
   Wallpaper,
   wallpapers,
   isDynamicWallpaper,

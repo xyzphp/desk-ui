@@ -58,13 +58,14 @@ describe('SegmentedControl', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('preserves keyboard selection and disabled state in the overlay variant', async () => {
+  it.each(['default', 'settings', 'overlay'] as const)('preserves keyboard selection and disabled state in %s', async (variant) => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const { rerender } = render(
-      <SegmentedControl variant="overlay" aria-label="Display" options={options} value="macos" onChange={onChange} />,
+      <SegmentedControl variant={variant} aria-label="Display" options={options} value="macos" onChange={onChange} />,
     );
-    expect(screen.getByRole('group', { name: 'Display' })).toHaveClass('ds-segmented--overlay');
+    expect(screen.getByRole('group', { name: 'Display' })).toHaveClass('ds-segmented');
+    if (variant !== 'default') expect(screen.getByRole('group', { name: 'Display' })).toHaveClass(`ds-segmented--${variant}`);
     expect(screen.getByRole('button', { name: 'macOS' })).toHaveAttribute('aria-pressed', 'true');
     await user.tab();
     await user.keyboard('{Enter}');
@@ -75,7 +76,7 @@ describe('SegmentedControl', () => {
     expect(onChange).toHaveBeenLastCalledWith('windows');
     rerender(
       <SegmentedControl
-        variant="overlay"
+        variant={variant}
         aria-label="Display"
         options={options}
         value="windows"
