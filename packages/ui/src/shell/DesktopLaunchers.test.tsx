@@ -18,8 +18,8 @@ describe('CommandPalette', () => {
       </DesktopCard>
     </Desktop></div>;
     const view = render(content('glass'));
-    const first = screen.getByRole('option', { name: '第一项 M' });
-    const second = screen.getByRole('option', { name: '第二项 W' });
+    const first = screen.getByRole('option', { name: /^第一项\s*M$/ });
+    const second = screen.getByRole('option', { name: /^第二项\s*W$/ });
     expect(first.querySelector('kbd')).toHaveTextContent('M');
     expect(second.querySelector('kbd')).toHaveTextContent('W');
     expect(first).toHaveClass('ds-glass-surface', 'ds-glass-surface--inset');
@@ -72,7 +72,7 @@ describe('CommandPalette', () => {
     const execute = vi.fn(), filter = vi.fn();
     render(<div data-theme="dark"><Desktop cardStyle="clear">
       <DesktopCard title="快捷操作" tilt collapsible={false}>
-        <CommandPalette label="命令" items={[
+        <CommandPalette label="命令" variant="glass" items={[
           { id: 'theme', label: '外观设置', description: '查看主题', group: '设置', keywords: ['theme'] },
         ]} filters={<button onClick={filter}>全部分类</button>} onExecute={execute} />
       </DesktopCard>
@@ -86,7 +86,8 @@ describe('CommandPalette', () => {
     expect(input).toHaveValue('theme');
     expect(execute).not.toHaveBeenCalled();
     await userEvent.click(input);
-    const option = screen.getByRole('option', { name: '外观设置 查看主题 设置' });
+    const option = screen.getByRole('option', { name: /^外观设置\s*查看主题\s*设置$/ });
+    expect(option).toHaveClass('ds-glass-surface--inset');
     expect(option).toHaveAttribute('aria-selected', 'true');
     expect(input).toHaveAttribute('aria-activedescendant', option.id);
     expect(option.closest('.ds-desktop-card')).toHaveAttribute('data-card-material', 'clear');
