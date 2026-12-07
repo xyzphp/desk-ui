@@ -215,7 +215,8 @@
     .ds-desktop-card[data-card-material],
     .ds-desktop-card-toolbar[data-card-material]
   )
-    :where(.ds-button:not(.ds-button--quiet), .ds-field, .ds-field-addon, .ds-picker-surface, .ds-number-input, .ds-password-input, .ds-note-color) {
+    :where(.ds-button:not(.ds-button--quiet), .ds-field, .ds-field-addon, .ds-picker-surface,
+      .ds-number-input, .ds-password-input, .ds-note-color, .ds-search) {
     --text: var(--ds-theme-text);
     --text-2: var(--ds-theme-text-2);
     text-shadow: none;

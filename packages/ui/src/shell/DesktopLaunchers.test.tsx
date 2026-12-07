@@ -4,8 +4,40 @@ import { describe, expect, it, vi } from 'vitest';
 import { CommandPalette } from './CommandPalette';
 import { Launchpad } from './Launchpad';
 import { WindowSwitcher } from './WindowSwitcher';
+import { Desktop } from './Desktop';
+import { DesktopCard } from './DesktopCard';
 
 describe('CommandPalette', () => {
+  it('玻璃选中项复用内嵌表面，方向键与鼠标切换时跟随当前项', async () => {
+    const execute = vi.fn();
+    const content = (variant: 'default' | 'glass') => <div data-theme="dark"><Desktop cardStyle="clear">
+      <DesktopCard title="快捷操作" collapsible={false}>
+        <CommandPalette label="命令" variant={variant} items={[
+          { id: 'first', label: '第一项', shortcut: 'M' }, { id: 'second', label: '第二项', shortcut: 'W' },
+        ]} onExecute={execute} />
+      </DesktopCard>
+    </Desktop></div>;
+    const view = render(content('glass'));
+    const first = screen.getByRole('option', { name: '第一项 M' });
+    const second = screen.getByRole('option', { name: '第二项 W' });
+    expect(first.querySelector('kbd')).toHaveTextContent('M');
+    expect(second.querySelector('kbd')).toHaveTextContent('W');
+    expect(first).toHaveClass('ds-glass-surface', 'ds-glass-surface--inset');
+    expect(second).not.toHaveClass('ds-glass-surface');
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(second).toHaveAttribute('aria-selected', 'true');
+    expect(second).toHaveClass('ds-glass-surface', 'ds-glass-surface--inset');
+    expect(first).not.toHaveClass('ds-glass-surface');
+    fireEvent.mouseMove(first);
+    expect(first).toHaveClass('ds-glass-surface--inset');
+    expect(second).not.toHaveClass('ds-glass-surface');
+    expect(execute).not.toHaveBeenCalled();
+    view.rerender(content('default'));
+    expect(first).toHaveAttribute('aria-selected', 'true');
+    expect(first).not.toHaveClass('ds-glass-surface');
+  });
+
   const items = [{ id: 'a', label: '新建便签', keywords: ['note'] }, { id: 'b', label: '禁用命令', disabled: true },
     { id: 'c', label: '外观设置', keywords: ['theme'] }];
   it('虚拟焦点跳过禁用项，输入法不执行，搜索和 Enter 只回调一次', async () => {
@@ -35,6 +67,32 @@ describe('CommandPalette', () => {
     expect(screen.getAllByRole('option').every((option) => option.hasAttribute('disabled'))).toBe(true);
     rerender(<CommandPalette label="命令" items={[]} onExecute={execute} />);
     expect(screen.getByText('没有匹配的命令')).toBeInTheDocument();
+  });
+  it('玻璃卡片内保留搜索与选中项的说明、分组及单次执行', async () => {
+    const execute = vi.fn(), filter = vi.fn();
+    render(<div data-theme="dark"><Desktop cardStyle="clear">
+      <DesktopCard title="快捷操作" tilt collapsible={false}>
+        <CommandPalette label="命令" items={[
+          { id: 'theme', label: '外观设置', description: '查看主题', group: '设置', keywords: ['theme'] },
+        ]} filters={<button onClick={filter}>全部分类</button>} onExecute={execute} />
+      </DesktopCard>
+    </Desktop></div>);
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, 'theme');
+    const category = screen.getByRole('button', { name: '全部分类' });
+    expect(input.compareDocumentPosition(category) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await userEvent.click(category);
+    expect(filter).toHaveBeenCalledTimes(1);
+    expect(input).toHaveValue('theme');
+    expect(execute).not.toHaveBeenCalled();
+    await userEvent.click(input);
+    const option = screen.getByRole('option', { name: '外观设置 查看主题 设置' });
+    expect(option).toHaveAttribute('aria-selected', 'true');
+    expect(input).toHaveAttribute('aria-activedescendant', option.id);
+    expect(option.closest('.ds-desktop-card')).toHaveAttribute('data-card-material', 'clear');
+    await userEvent.keyboard('{Enter}');
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(execute.mock.calls[0]![0].id).toBe('theme');
   });
 });
 

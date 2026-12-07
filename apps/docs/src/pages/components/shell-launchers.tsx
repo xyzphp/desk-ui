@@ -1,5 +1,5 @@
 import type { ComponentDoc } from '../../blocks/types';
-import { CommandPaletteDemo } from './CommandPaletteDemo';
+import { CommandPaletteDemo, GlassCommandPaletteDemo } from './CommandPaletteDemo';
 import { LaunchpadDemo } from './LaunchpadDemo';
 import commandSource from './CommandPaletteDemo.tsx?raw';
 import launchSource from './LaunchpadDemo.tsx?raw';
@@ -7,23 +7,33 @@ import launchSource from './LaunchpadDemo.tsx?raw';
 export const commandPaletteDoc: ComponentDoc = {
   name: { 'zh-CN': '命令面板', 'en-US': 'Command palette' },
   summary: {
-    'zh-CN': '可嵌入的命令搜索与执行列表，沿用公共搜索和浅色选中状态。',
-    'en-US': 'Embeddable command search and execution list following the shared search and light selected state.',
+    'zh-CN': '可嵌入的命令搜索与执行列表，支持主题选中态与玻璃选中态。',
+    'en-US': 'Embeddable command search and execution list with theme and glass selection surfaces.',
   },
   usage: ['组件展示命令内容，不创建弹窗。宿主需要临时窗口时可组合 Modal；文档站搜索仍在侧栏直接筛选。',
     'items 使用稳定唯一 id，注入标题、说明、分组、快捷键和搜索别名；不内置业务动作或注册全局快捷键。',
     '查询支持受控 / 非受控，按名称、说明、分组和别名匹配，保留 NFKC / 大小写归一化与多关键词交集。',
-    '加载时保留搜索草稿，冻结命令执行；禁用项仍展示但不参与键盘定位。执行和取消只触发宿主回调。'],
-  demos: [{ title: '搜索、键盘执行与加载', layout: 'stack', code: commandSource, render: () => <CommandPaletteDemo /> }],
+    'filters 在搜索框下方插入分类控件，宿主按当前分类过滤 items。切换分类保留搜索词，结果变化时更新键盘定位。',
+    '加载时保留搜索草稿，冻结命令执行；禁用项仍展示但不参与键盘定位。执行和取消只触发宿主回调。',
+    '玻璃面板组合 DesktopCard 与 Desktop，材质跟随主题及 cardStyle。tilt 开启轻微指针倾斜，液态与通透材质提供局部高光。',
+    '玻璃容器使用 variant="glass"，选中项复用 ds-glass-surface--inset 的半透明底色、细边框和玻璃文字。默认模式采用主题选中态。',
+    '搜索框使用实色主题前景。模态组合使用 Modal.renderNative 并将 titleId 交给标题，onOpenFocus 聚焦搜索。'],
+  demos: [
+    { title: '搜索、键盘执行与加载', layout: 'stack', code: commandSource, render: () => <CommandPaletteDemo /> },
+    { title: '桌面卡片玻璃材质与动效', layout: 'stack', code: commandSource, render: () => <GlassCommandPaletteDemo /> },
+  ],
   api: [{ component: 'CommandPalette', props: [
     { name: 'label / items / onExecute', type: 'string / readonly CommandItem[] / (item) => void', description: '必填区域名称、命令快照与执行回调。' },
     { name: 'CommandItem', type: '{ id, label, description?, icon?, group?, shortcut?, keywords?, disabled? }', description: '命令文字与装饰信息，快捷键仅展示。' },
     { name: 'query / defaultQuery / onQueryChange', type: 'string / string / (query) => void', default: '— / 空串 / —', description: '搜索值，不联网或持久化。' },
     { name: 'loading / disabled / error / onCancel', type: 'boolean / boolean / string / () => void', description: '加载、禁用、宿主错误与可选取消回调。' },
+    { name: 'filters', type: 'ReactNode', description: '搜索框与结果之间的分类控件插槽，可组合 SegmentedControl，由宿主筛选 items。' },
+    { name: 'variant', type: "'default' | 'glass'", default: 'default', description: '选中项材质，glass 使用外层桌面卡片的半透明内嵌玻璃。' },
     { name: 'labels / …section 属性', type: 'Partial<CommandPaletteLabels> / ComponentProps<section>', description: '默认文案、ref、className、style 与原生事件。' },
   ] }],
   a11y: ['输入使用 combobox / listbox / aria-activedescendant，方向键定位、Enter 执行，禁用项跳过；焦点留在输入框。',
-    'Home / End 保留文本编辑，Esc 在提供 onCancel 时回调；输入法组合回车不执行。鼠标点击与键盘各只执行一次。'],
+    'Home / End 保留文本编辑，Esc 在提供 onCancel 时回调；输入法组合回车不执行。鼠标点击与键盘各只执行一次。',
+    '玻璃卡片沿用公共减少动态效果、减少透明度与强制颜色降级。指针倾斜仅用于精细鼠标，触屏和键盘使用稳定布局。'],
 };
 
 export const launchpadDoc: ComponentDoc = {

@@ -51,7 +51,8 @@ export const kbdDoc: ComponentDoc = {
   name: { 'zh-CN': '快捷键提示', 'en-US': 'Kbd' },
   summary: { 'zh-CN': '沿用菜单快捷键的等宽文字层次，提供可组合的原生键帽。', 'en-US': 'Follows the monospace hierarchy of menu shortcuts and provides composable native key caps.' },
   usage: ['只展示快捷键，不注册监听；组合键内容由宿主按平台和实际操作提供。',
-    '特殊符号可通过 aria-label 提供明确名称；多个键帽使用公共 Inline 排列。'],
+    '特殊符号可通过 aria-label 提供明确名称；多个键帽使用公共 Inline 排列。',
+    '键帽使用当前主题的窗口底色与正文色，在玻璃表面和选中行内保持对比度。'],
   demos: [{ title: '组合键与平台符号', layout: 'stack', code: statusSource, render: () => <KbdDemo /> }],
   api: [{ component: 'Kbd', props: [
     { name: 'children / …kbd 属性', type: 'ReactNode / ComponentProps<kbd>', description: '键帽内容、ref、aria-label、className 与原生属性。' },

@@ -1,4 +1,4 @@
-import { useId, useImperativeHandle, useRef, type ComponentProps } from 'react';
+import { useId, useImperativeHandle, useRef, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
 import { useLabels } from '../foundation/ConfigProvider';
@@ -23,6 +23,10 @@ export interface CommandPaletteProps extends Omit<ComponentProps<'section'>, 'ch
   defaultQuery?: string;
   onQueryChange?: (query: string) => void;
   onCancel?: () => void;
+  /** Optional category controls between the search field and results. The host filters items. */
+  filters?: ReactNode;
+  /** Glass selection uses the surrounding desktop card's translucent inset material. */
+  variant?: 'default' | 'glass';
   loading?: boolean;
   disabled?: boolean;
   error?: string;
@@ -30,7 +34,7 @@ export interface CommandPaletteProps extends Omit<ComponentProps<'section'>, 'ch
 }
 /** 可嵌入的命令内容；不创建弹窗、不绑定全局快捷键、不内置业务命令。 */
 export function CommandPalette({ label, items, onExecute, query, defaultQuery = '', onQueryChange, onCancel,
-  loading, disabled, error, labels: overrides, className, ref, onKeyDown, ...rest }: CommandPaletteProps) {
+  filters, variant = 'default', loading, disabled, error, labels: overrides, className, ref, onKeyDown, ...rest }: CommandPaletteProps) {
   const root = useRef<HTMLElement>(null), input = useRef<HTMLInputElement>(null), id = useId();
   const labels = useLabels('commandPalette', overrides);
   const [search, changeSearch] = useControllable(query, defaultQuery, onQueryChange);
@@ -52,12 +56,14 @@ export function CommandPalette({ label, items, onExecute, query, defaultQuery = 
         // 外层仍可通过捕获阶段接管；仅输入框负责虚拟焦点，原生选项不会重复执行。
         navigation.keyDown(event);
       }} />
+    {filters}
     {error && <Notice tone="error">{error}</Notice>}
     {loading && <div className="ds-command-loading"><Spinner label={labels.loading} /><span>{labels.loading}</span></div>}
     <div id={`${id}-results`} role="listbox" aria-label={labels.results} aria-busy={loading || undefined}
       className="ds-command-results ds-scrollable">
       {filtered.map((item, index) => <button type="button" role="option" id={`${id}-option-${index}`} key={item.id}
-        className="ds-command-option" tabIndex={-1} aria-selected={item.id === navigation.active?.id}
+        className={cx('ds-command-option', variant === 'glass' && item.id === navigation.active?.id &&
+          'ds-glass-surface ds-glass-surface--inset')} tabIndex={-1} aria-selected={item.id === navigation.active?.id}
         aria-disabled={item.disabled || undefined} disabled={item.disabled} data-choice-id={item.id}
         onPointerDown={(event) => event.preventDefault()} onMouseMove={() => { if (!item.disabled) navigation.setActive(item.id); }}
         onClick={() => { if (!item.disabled) { input.current?.focus(); onExecute(item); } }}>
