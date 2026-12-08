@@ -144,6 +144,8 @@ export interface ListItemProps {
   showSelectionMark?: boolean;
   /** 右侧附加内容，如状态标签。 */
   trailing?: ReactNode;
+  /** 同行的独立操作按钮，与选择按钮共用整行选中背景。 */
+  actions?: ReactNode;
   onSelect?: () => void;
 }
 
@@ -157,14 +159,18 @@ export function ListItem({
   disabled,
   showSelectionMark = true,
   trailing,
+  actions,
   onSelect,
 }: ListItemProps) {
   const showCheck = selected && showSelectionMark;
   return (
-    <li>
+    <li
+      className={cx(actions != null && 'ds-list-row')}
+      data-selected={actions != null ? (selected ?? false) : undefined}
+    >
       <button
         type="button"
-        className="ds-list-item"
+        className={cx('ds-list-item', actions != null && 'ds-list-item--with-actions')}
         aria-pressed={selected ?? false}
         disabled={disabled}
         onClick={onSelect}
@@ -186,6 +192,7 @@ export function ListItem({
           </span>
         )}
       </button>
+      {actions != null && <div className="ds-list-row-actions">{actions}</div>}
     </li>
   );
 }

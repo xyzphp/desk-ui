@@ -461,6 +461,7 @@ export const scrollableDoc: ComponentDoc = {
     '通过高度与 overflow 建立真实滚动容器；Scrollable 只提供公共滚动条，不模拟滚动。',
     '滚动条样式已改为全局生效（base.css 的 * 规则）：页面、文本域、下拉列表等所有滚动容器都是 8px 宽、无轨道的圆角细滑块（可见部分约 4px，悬停加深），颜色取当前元素正文色的混合，随浅色 / 深色主题自动适配；Scrollable 不再是必需的，仅保留为语义标记。需要隐藏滚动条时用 ds-scrollable-hidden。',
     '独立区域提供 role、名称和 tabIndex，窗口内正文只保留一个负责滚动的层级。',
+    '第三方控件可在已有的定位滑块上添加 ds-scrollbar-thumb，并把其自身滑块背景设为透明。滚动槽宽度读取 --ds-scrollbar-size，公共伪元素复用内缩、圆角与主题颜色，悬停 / active 加深，强制颜色使用 CanvasText。该类不提供滚动事件或键盘逻辑。',
   ],
   demos: [
     {
