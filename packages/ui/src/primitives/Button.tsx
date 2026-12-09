@@ -62,3 +62,10 @@ export function IconButton({ icon, label, variant = 'default', className, ...res
     />
   );
 }
+
+export type BackButtonProps = Omit<IconButtonProps, 'icon'>;
+
+/** 返回上一级的图标按钮；由使用方提供目标名称与导航操作。 */
+export function BackButton({ variant = 'quiet', className, ...rest }: BackButtonProps) {
+  return <IconButton {...rest} className={cx('ds-button--back', className)} variant={variant} icon="chevron-left" />;
+}

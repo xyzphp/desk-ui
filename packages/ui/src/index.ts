@@ -180,7 +180,9 @@ export {
 } from './layout/Statistic';
 export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem, type BreadcrumbLabels } from './layout/Breadcrumb';
 
-export { Button, IconButton, type ButtonProps, type ButtonVariant, type IconButtonProps } from './primitives/Button';
+export {
+  Button, IconButton, BackButton, type ButtonProps, type ButtonVariant, type IconButtonProps, type BackButtonProps,
+} from './primitives/Button';
 export {
   Text,
   Link,

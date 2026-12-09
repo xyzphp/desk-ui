@@ -5,6 +5,18 @@ import { Scrollable, Workspace } from '../foundation/Workspace';
 import { List, ListItem, SearchField, Sidebar, SidebarAddButton, SplitLayout, DocumentPane } from './Layout';
 import { SettingsRow } from './Nav';
 
+describe('SettingsRow required', () => {
+  it('marks a required field while preserving its control name and native validation', () => {
+    const { container } = render(
+      <SettingsRow label="Name" required tip="Enter a display name">
+        <input aria-label="Name" required />
+      </SettingsRow>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBeRequired();
+    expect(container.querySelector('.ds-settings-row-head [aria-hidden="true"]')).toHaveTextContent('*');
+  });
+});
+
 describe('SearchField', () => {
   it('可省略装饰图标，并保留名称与原生输入', () => {
     const { container } = render(<SearchField label="搜索收藏" showIcon={false} />);
@@ -150,6 +162,19 @@ describe('DocumentPane', () => {
 });
 
 describe('SettingsRow', () => {
+  it('分组行保留名称、提示和子控件，默认独立卡片保持原样', () => {
+    const { rerender } = render(
+      <SettingsRow grouped label="自动刷新" tip="定期获取更新">
+        <input type="checkbox" role="switch" aria-label="自动刷新" disabled />
+      </SettingsRow>,
+    );
+    expect(screen.getByRole('group', { name: '自动刷新' })).toHaveClass('ds-settings-row--grouped');
+    expect(screen.getByRole('switch', { name: '自动刷新' })).toBeDisabled();
+    expect(screen.getByRole('img', { name: '定期获取更新' })).toBeInTheDocument();
+    rerender(<SettingsRow label="自动刷新">设置内容</SettingsRow>);
+    expect(screen.getByRole('group', { name: '自动刷新' })).not.toHaveClass('ds-settings-row--grouped');
+  });
+
   it('渲染组标题与可选问号悬停提示且不改变组名称', () => {
     const { rerender } = render(
       <SettingsRow label="启用 AI 写作助手" tip="开启编辑区悬浮选区优化与表单智能补全">

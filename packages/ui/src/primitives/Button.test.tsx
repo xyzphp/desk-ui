@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, IconButton } from './Button';
+import { BackButton, Button, IconButton } from './Button';
 import { Checkbox } from './Feedback';
 import { Field, Input } from './Field';
 
@@ -64,6 +64,26 @@ describe('IconButton', () => {
     expect(button).toBeDisabled();
     expect(button.querySelectorAll('.ds-icon')).toHaveLength(1);
     expect(button.querySelector('.ds-button-loader')).toBeInTheDocument();
+  });
+});
+
+describe('BackButton', () => {
+  it('uses a labeled return icon, supports the keyboard and respects disabled state', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const { rerender } = render(<BackButton label="Back to list" onClick={onClick} />);
+    const button = screen.getByRole('button', { name: 'Back to list' });
+    expect(button).toHaveAttribute('title', 'Back to list');
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveClass('ds-button--icon', 'ds-button--quiet');
+    expect(button.querySelector('.lucide-chevron-left')).toBeInTheDocument();
+    expect(button.textContent).toBe('');
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledOnce();
+    rerender(<BackButton label="Back to list" disabled onClick={onClick} />);
+    await user.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
   });
 });
 

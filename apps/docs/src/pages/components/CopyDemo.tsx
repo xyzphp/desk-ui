@@ -37,5 +37,14 @@ export function CodeBlockDemo() {
   return <>
     <CodeBlock label="标记文本" language="html" code={code} onCopy={copyText} />
     <CodeBlock label="自动换行" wrap code={'长内容示例 '.repeat(35)} />
+    <CodeBlock label="指定最大高度" maxHeight={120} code={'多行代码内容\n'.repeat(12)} onCopy={copyText} />
+    <CodeBlock label="随内容展开" wrap maxHeight="none" code={'可复制的多行文本\n由外层页面统一滚动。'} onCopy={copyText} />
   </>;
+}
+
+export function InsetCodeBlockDemo() {
+  return <CodeBlock label="操作提示" variant="inset" wrap maxHeight="none"
+    header={<CopyButton text="DEMO-1234" onCopy={copyText} labels={{ copy: '复制示例编号' }} />}
+    code={'请在项目目录中应用以下配置。\n\n{\n  "mode": "preview"\n}'}
+    onCopy={copyText} copyLabels={{ copy: '复制提示词' }} />;
 }

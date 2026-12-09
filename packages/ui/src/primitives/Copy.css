@@ -1,4 +1,5 @@
 @layer ds {
+  .ds-code-summary { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
   .ds-copy-action { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; }
   .ds-copy-feedback { color: var(--text-2); font-size: 12px; line-height: 1.5; }
   .ds-copy-feedback:empty { height: 0; overflow: hidden; }
@@ -10,6 +11,7 @@
   .ds-code-block { min-width: 0; width: 100%; margin: 0; border: 1px solid var(--border); border-radius: var(--ds-radius-md); overflow: hidden; }
   .ds-code-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg-panel); color: var(--text); font-size: 13px; }
   .ds-code-head > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+  .ds-code-head > .ds-copy-action { flex-shrink: 0; }
   .ds-code-language { color: var(--text-2); font-size: 12px; }
   .ds-code-content {
     max-height: 320px; margin: 0; padding: 14px; overflow: auto; border-top: 1px solid var(--border);
@@ -19,4 +21,12 @@
   .ds-code-content > code { font: inherit; }
   .ds-code-content:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: -1px; }
   .ds-code-block.is-wrapped .ds-code-content { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ds-code-block--inset { padding: 14px; background: var(--bg-panel); }
+  .ds-code-head--inset { padding: 0; background: transparent; }
+  .ds-code-content--inset {
+    margin-top: 12px; border: 1px solid var(--border); border-radius: var(--ds-radius-md);
+    background: var(--ds-code-block-bg); color: var(--ds-code-block-text);
+    --scrollbar-thumb: var(--ds-code-block-thumb);
+    --scrollbar-thumb-hover: var(--ds-code-block-thumb-hover);
+  }
 }

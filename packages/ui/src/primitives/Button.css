@@ -25,6 +25,8 @@
   .ds-button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ds-danger) 8%, transparent); }
   .ds-button--icon { flex: 0 0 var(--ds-control-sm); width: var(--ds-control-sm); min-width: var(--ds-control-sm); height: var(--ds-control-sm); min-height: var(--ds-control-sm); padding: 5px; }
   .ds-button--sm { min-height: var(--ds-control-sm); padding: 4px 8px; }
+  .ds-button--back { padding: 3px; }
+  .ds-button--back .ds-icon { flex: 0 0 20px; width: 20px; height: 20px; }
   .ds-button--block { display: flex; width: 100%; }
   @media (prefers-reduced-motion: reduce) {
     .ds-button-loader { animation-duration: 2s; }

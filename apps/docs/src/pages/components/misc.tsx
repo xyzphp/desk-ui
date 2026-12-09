@@ -23,7 +23,9 @@ import {
   type WallpaperName,
 } from '@xyzos/desk-ui';
 import type { ComponentDoc } from '../../blocks/types';
-import { RainWallpaperDemo, SettingsRowDemo, WallpaperSettingsDemo } from './SettingsRowDemo';
+import {
+  EditableSettingsRowDemo, GroupedSettingsRowDemo, RainWallpaperDemo, SettingsRowDemo, WallpaperSettingsDemo,
+} from './SettingsRowDemo';
 import settingsSource from './SettingsRowDemo.tsx?raw';
 import { LockSettingsDemo } from './LockSettingsDemo';
 import lockSettingsSource from './LockSettingsDemo.tsx?raw';
@@ -225,17 +227,31 @@ export const appLayoutDoc: ComponentDoc = {
 export const settingsRowDoc: ComponentDoc = {
   name: { 'zh-CN': '设置行', 'en-US': 'Settings row' },
   summary: {
-    'zh-CN': '原站系统设置的独立选项卡片，支持标签旁的控件和占满下方的预览内容。',
+    'zh-CN': '独立卡片或连续分组的设置行，支持标签旁控件和下方预览内容。',
     'en-US':
-      'Standalone option card from the original system settings, supporting controls next to the label and full-height preview content below.',
+      'Settings rows for standalone cards or shared groups, with controls beside labels and previews below.',
   },
   usage: [
     '常规设置用默认布局，标签在左、控件在右。多项设置可用 Stack gap="sm" 纵向排列。',
+    '连续设置用 Panel flush muted 包裹 grouped 行，共用底色与外框，相邻行显示分隔线。FormSection 可提供分组标题。',
     '选择器与保存按钮组合时，用 Inline wrap={false} 保持同一行，限制选择器宽度并允许窄窗口收缩。',
     '壁纸等需要整行预览的设置使用 stacked，标题旁的按钮放在 actions，预览内容放在 children。',
     '设置面板可放入 AppMain，内容宽度不足时操作与预览自动换行。选中状态与持久化由宿主管理。',
   ],
   demos: [
+    {
+      title: '一行一个表单项',
+      layout: 'stack',
+      code: settingsSource,
+      render: () => <EditableSettingsRowDemo />,
+    },
+    {
+      title: '连续分组设置',
+      description: '设置行共享中性底色与外框，控件靠右排列，帮助通过问号按需显示。',
+      layout: 'stack',
+      code: settingsSource,
+      render: () => <GroupedSettingsRowDemo />,
+    },
     {
       title: '系统设置的外观布局',
       description: '试试切换主题选项、Dock 样式或壁纸。示例状态仅用于本页预览。',
@@ -255,8 +271,10 @@ export const settingsRowDoc: ComponentDoc = {
     {
       component: 'SettingsRow',
       props: [
+        { name: 'grouped', type: 'boolean', default: 'false', description: '嵌入共用外框的连续行，配合 Panel flush muted 使用。' },
         { name: 'label', type: 'string', description: '必填，可见标签及设置组名称。' },
         { name: 'tip', type: 'string', description: '标签旁的问号悬停提示，用于收起说明小字以保持设置行紧凑。' },
+        { name: 'required', type: 'boolean', default: 'false', description: '标签显示必填星号，内部控件仍需提供 required 或 aria-required。' },
         {
           name: 'layout',
           type: "'inline' | 'stacked'",
@@ -273,6 +291,7 @@ export const settingsRowDoc: ComponentDoc = {
   ],
   a11y: [
     '可见标签通过 aria-labelledby 命名设置组，各控件仍提供自己的名称。',
+    'grouped 只改变表面样式，保留行名称、帮助、焦点和子控件禁用状态。',
     'Tab 顺序沿用文档顺序，窄容器折行保留全部操作。',
   ],
 };

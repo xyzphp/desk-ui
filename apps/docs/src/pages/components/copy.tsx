@@ -1,5 +1,5 @@
 import type { ComponentDoc } from '../../blocks/types';
-import { CopyButtonDemo, CopyFieldDemo, CodeBlockDemo, CopyFeedbackDemo } from './CopyDemo';
+import { CopyButtonDemo, CopyFieldDemo, CodeBlockDemo, CopyFeedbackDemo, InsetCodeBlockDemo } from './CopyDemo';
 import source from './CopyDemo.tsx?raw';
 
 const copyBoundary = 'onCopy 是注入的复制操作，返回 void / true 视为成功，false 或拒绝的 Promise 视为失败；组件不会读取剪贴板或发请求。';
@@ -53,13 +53,23 @@ export const codeBlockDoc: ComponentDoc = {
     'en-US': 'Code container shown verbatim with unified title, language tag, scrolling, and optional copy action.',
   },
   usage: ['code 作为纯文本转义，保留换行和缩进；language 仅显示名称，不加载高亮依赖或执行代码。',
-    '默认横向滚动，wrap 可启用换行；长内容限高滚动，不撑破窗口。', '仅提供 onCopy 时显示复制按钮，复用 CopyButton 的异步反馈与统一文案。'],
-  demos: [{ title: '转义标记与长内容', layout: 'stack', code: source, render: () => <CodeBlockDemo /> }],
+    '默认横向滚动，wrap 可启用换行；内容区默认最高 320px。maxHeight 可指定像素高度，设为 none 时自然展开，适合由外层弹窗统一滚动的短文本。',
+    '仅提供 onCopy 时显示复制按钮，复用 CopyButton 的异步反馈与统一文案。copyLabels 可设置当前操作的复制文案。',
+    'variant="inset" 适合配置或操作提示卡片，标题与复制操作在顶部，深色内容区内嵌在主题面板中。'],
+  demos: [
+    { title: '转义标记与长内容', layout: 'stack', code: source, render: () => <CodeBlockDemo /> },
+    { title: '内嵌内容与复制提示词', layout: 'stack', code: source, render: () => <InsetCodeBlockDemo /> },
+  ],
   api: [{ component: 'CodeBlock', props: [
     { name: 'code', type: 'string', description: '必填原文，不解析 HTML。' },
     { name: 'label / language', type: 'string', description: '标题 / 可访问名称和语言标签，默认标题读取配置。' },
+    { name: 'variant', type: "'default' | 'inset'", default: "'default'", description: '默认代码块或主题面板内嵌深色内容区。' },
     { name: 'wrap / onCopy', type: 'boolean / CopyHandler', default: 'false / —', description: '换行和复制能力。' },
+    { name: 'maxHeight', type: "number | 'none'", default: '320（样式）', description: '内容区最大高度，数字单位为像素。none 自然展开，组合 wrap 避免短文本嵌套滚动。' },
     { name: 'labels', type: 'Partial<CodeBlockLabels>', description: 'code 标题；复制动作读取 copyButton 文案分组。' },
+    { name: 'copyLabels', type: 'Partial<CopyButtonLabels>', description: '当前代码块的 copy / copying / copied / failed 文案。' },
+    { name: 'header', type: 'ReactNode', description: '同一卡片内标题上方的补充状态或操作，与代码复制动作独立。' },
   ] }],
-  a11y: ['语义 figure / figcaption / pre / code，代码区可聚焦并滚动。', '原文不会作为脚本、链接或事件属性执行。'],
+  a11y: ['语义 figure / figcaption / pre / code，代码区可聚焦并滚动。自然展开时由外层容器承接纵向滚动，保留选择和复制。',
+    '原文不会作为脚本、链接或事件属性执行。'],
 };

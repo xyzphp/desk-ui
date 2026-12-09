@@ -17,6 +17,10 @@ export interface SettingsRowProps extends Omit<ComponentProps<'div'>, 'role' | '
   label: string;
   /** 标签旁的问号悬停提示，用于收起长段说明以保持设置行紧凑。 */
   tip?: string;
+  /** 显示必填标记；内部输入的 required 或 aria-required 由使用方提供。 */
+  required?: boolean;
+  /** 与相邻设置行共用外层 Panel 的边框和底色。 */
+  grouped?: boolean;
   layout?: 'inline' | 'stacked';
   /** 堆叠布局中与标签同一行的操作。 */
   actions?: ReactNode;
@@ -26,6 +30,8 @@ export interface SettingsRowProps extends Omit<ComponentProps<'div'>, 'role' | '
 export function SettingsRow({
   label,
   tip,
+  required = false,
+  grouped = false,
   layout = 'inline',
   actions,
   children,
@@ -34,9 +40,10 @@ export function SettingsRow({
 }: SettingsRowProps) {
   const id = useId();
   const stacked = layout === 'stacked';
-  const title = <span id={id}>{label}</span>;
+  const title = <span id={id}>{label}{required && <span aria-hidden="true"> *</span>}</span>;
   return (
-    <div {...rest} className={cx('ds-settings-row', className)} data-layout={layout} role="group" aria-labelledby={id}>
+    <div {...rest} className={cx('ds-settings-row', grouped && 'ds-settings-row--grouped', className)}
+      data-layout={layout} role="group" aria-labelledby={id}>
       <div className="ds-settings-row-head">
         {tip ? (
           <div className="ds-settings-row-label">

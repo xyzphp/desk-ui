@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import type { CopyButtonLabels } from '../foundation/locale';
@@ -49,23 +49,37 @@ export function CopyField({ value, onCopy, onCopied, onCopyError, labels, classN
 export interface CodeBlockLabels { code: string }
 export interface CodeBlockProps extends Omit<ComponentProps<'figure'>, 'children' | 'onCopy'> {
   code: string;
+  /** 同一卡片内位于标题与代码上方的补充操作。 */
+  header?: ReactNode;
   label?: string;
   language?: string;
+  /** inset 使用面板内嵌的深色内容区。 */
+  variant?: 'default' | 'inset';
   wrap?: boolean;
+  /** 内容区最大高度（像素）；none 让内容自然展开，由外层页面管理滚动。 */
+  maxHeight?: number | 'none';
   onCopy?: CopyHandler;
+  copyLabels?: Partial<CopyButtonLabels>;
   labels?: Partial<CodeBlockLabels>;
 }
 
 /** 仅渲染转义文字，语言标签不触发执行、网络请求或语法高亮依赖。 */
-export function CodeBlock({ code, label, language, wrap = false, onCopy, labels: overrides, className, ...rest }: CodeBlockProps) {
+export function CodeBlock({
+  code, header, label, language, variant = 'default', wrap = false, maxHeight, onCopy, copyLabels,
+  labels: overrides, className, ...rest
+}: CodeBlockProps) {
   const labels = useLabels('codeBlock', overrides);
   const name = label ?? labels.code;
-  return <figure {...rest} className={cx('ds-code-block', wrap && 'is-wrapped', className)}>
-    <figcaption className="ds-code-head">
+  const inset = variant === 'inset';
+  return <figure {...rest} className={cx('ds-code-block', inset && 'ds-code-block--inset', wrap && 'is-wrapped', className)}>
+    {header && <div className="ds-code-summary">{header}</div>}
+    <figcaption className={cx('ds-code-head', inset && 'ds-code-head--inset')}>
       <span>{name}</span>
       {language && <span className="ds-code-language">{language}</span>}
-      {onCopy && <CopyButton text={code} onCopy={onCopy} size="sm" variant="quiet" />}
+      {onCopy && <CopyButton text={code} onCopy={onCopy} labels={copyLabels} size="sm" variant={inset ? 'default' : 'quiet'} />}
     </figcaption>
-    <pre tabIndex={0} aria-label={name} className="ds-code-content ds-scrollable"><code>{code}</code></pre>
+    <pre tabIndex={0} aria-label={name}
+      className={cx('ds-code-content', 'ds-scrollable', inset && 'ds-code-content--inset')}
+      style={{ maxHeight }}><code>{code}</code></pre>
   </figure>;
 }

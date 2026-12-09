@@ -1,12 +1,49 @@
 import { useId, useState, type CSSProperties } from 'react';
 import {
-  AppLayout, AppMain, Button, Desktop, Inline, NavItem, NavSidebar, SegmentedControl, Select, SettingsRow, Stack, Switch, ThemePicker, WallpaperPicker,
+  AppLayout, AppMain, Button, Desktop, FormSection, Inline, Input, InputNumber, NavItem, NavSidebar, Panel,
+  SegmentedControl, Select, SettingsRow, Stack, Switch, Text, ThemePicker, WallpaperPicker,
 } from '@xyzos/desk-ui';
 import type { RainDensity, ThemeChoice, WallpaperName, WallpaperPickerOption } from '@xyzos/desk-ui';
 
 const sample = new URL('../../assets/preview-lake.svg?no-inline', import.meta.url).pathname;
 const coast = new URL('../../assets/preview-coast.svg?no-inline', import.meta.url).pathname;
 const additionalWallpapers: WallpaperPickerOption[] = [{ id: 'coast', label: '海岸', poster: { light: coast } }];
+
+export function EditableSettingsRowDemo() {
+  const [name, setName] = useState('预览配置');
+  const [mode, setMode] = useState('preview');
+  return <Stack gap="sm">
+    <SettingsRow label="名称" required tip="填写这份配置的显示名称">
+      <Input aria-label="名称" required value={name} onChange={(event) => setName(event.currentTarget.value)}
+        style={{ width: 280, maxWidth: '100%' }} />
+    </SettingsRow>
+    <SettingsRow label="模式">
+      <Select aria-label="模式" value={mode} onChange={(event) => setMode(event.currentTarget.value)}
+        style={{ width: 280, maxWidth: '100%' }}>
+        <option value="preview">预览</option><option value="edit">编辑</option>
+      </Select>
+    </SettingsRow>
+  </Stack>;
+}
+
+export function GroupedSettingsRowDemo() {
+  const [enabled, setEnabled] = useState(true);
+  const [seconds, setSeconds] = useState<number | null>(30);
+  return (
+    <FormSection label="刷新设置" columns={1} gap="none">
+      <Panel flush muted>
+        <SettingsRow grouped label="自动刷新" tip="开启后定期读取更新">
+          <Switch aria-label="自动刷新" checked={enabled} onCheckedChange={setEnabled} />
+        </SettingsRow>
+        <SettingsRow grouped label="刷新间隔" tip="设置 5–300 秒之间的间隔">
+          <InputNumber aria-label="刷新间隔" min={5} max={300} value={seconds} controls={false}
+            disabled={!enabled} onValueChange={setSeconds} style={{ width: 100, maxWidth: '100%' }} />
+          <Text tone="muted" size="sm">秒</Text>
+        </SettingsRow>
+      </Panel>
+    </FormSection>
+  );
+}
 
 export function WallpaperSettingsDemo() {
   const [wallpaper, setWallpaper] = useState<WallpaperName>('sequoia');

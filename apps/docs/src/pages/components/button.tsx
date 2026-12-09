@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Checkbox, Field, IconButton, Select, type ButtonVariant } from '@xyzos/desk-ui';
+import { BackButton, Button, Checkbox, Field, IconButton, Select, type ButtonVariant } from '@xyzos/desk-ui';
 import type { ComponentDoc } from '../../blocks/types';
 
 function Toggle() {
@@ -141,4 +141,28 @@ export const iconButtonDoc: ComponentDoc = {
     { name: '…button 属性', type: "ComponentProps<'button'>", description: 'disabled / onClick / ref 等透传，默认 type="button"。' },
   ] }],
   a11y: ['使用原生 button，Enter / Space 可激活，label 提供可访问名称。', '禁用与焦点沿用公共按钮；图标本身对读屏隐藏。'],
+};
+
+export const backButtonDoc: ComponentDoc = {
+  name: { 'zh-CN': '返回按钮', 'en-US': 'Back button' },
+  summary: {
+    'zh-CN': '返回上一级页面的图标按钮，统一20px 左尖括号图标、尺寸与焦点反馈。',
+    'en-US': 'Icon button for returning to a parent page, with a consistent 20px left chevron, size and focus feedback.',
+  },
+  usage: [
+    '放在页面工具栏的标题前，label 说明返回目标，导航与离开确认由调用方处理。',
+    '沿用 IconButton 的尺寸与状态，默认 quiet；label 同时作为无障碍名称和悬停提示。',
+  ],
+  demos: [{
+    title: '返回列表与禁用',
+    code: `<BackButton label="返回列表" />\n<BackButton label="返回列表" disabled />`,
+    render: () => <><BackButton label="返回列表" /><BackButton label="返回列表" disabled /></>,
+  }],
+  api: [{ component: 'BackButton', props: [
+    { name: 'label', type: 'string', description: '必填，返回目标的无障碍名称和悬停提示。' },
+    { name: 'variant', type: "'default' | 'primary' | 'quiet' | 'danger'", default: "'quiet'", description: '公共按钮变体。' },
+    { name: '…button 属性', type: 'BackButtonProps', description: 'disabled / loading / onClick / ref 等透传，默认 type="button"。' },
+  ] }],
+  a11y: ['使用原生 button，Enter / Space 可激活，箭头图标为装饰，label 提供返回目标。',
+    '忙碌和禁用状态由调用方提供，组件沿用公共按钮的焦点和加载反馈。'],
 };

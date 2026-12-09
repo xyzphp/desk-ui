@@ -342,6 +342,9 @@ export const pages: DocPage[] = [
   component('icon-button', 'foundation', 'pencil', docs22.iconButtonDoc!, () =>
     import('./pages/components/button').then((module) => module.iconButtonDoc),
   ),
+  component('back-button', 'foundation', 'chevron-left', docs22.backButtonDoc!, () =>
+    import('./pages/components/button').then((module) => module.backButtonDoc),
+  ),
   component('text', 'foundation', 'type', docs34.textDoc!, () =>
     import('./pages/components/basic').then((module) => module.textDoc),
   ),

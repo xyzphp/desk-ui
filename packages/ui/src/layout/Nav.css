@@ -126,6 +126,17 @@
     gap: 10px 14px;
     min-width: 0;
   }
+  .ds-settings-row--grouped {
+    min-height: 52px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .ds-settings-row--grouped + .ds-settings-row--grouped {
+    border-top: 1px solid var(--border);
+  }
   .ds-settings-row-label {
     display: inline-flex;
     align-items: center;
