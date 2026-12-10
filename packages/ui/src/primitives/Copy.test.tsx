@@ -5,6 +5,21 @@ import { CodeBlock, CopyButton, CopyField } from './Copy';
 import { Field } from './Field';
 
 describe('CopyButton / CopyField / CodeBlock', () => {
+  it('can share a parent panel border while preserving its content and copy action', async () => {
+    const code = '<example>\n  keep spacing';
+    const copy = vi.fn();
+    const { rerender } = render(
+      <CodeBlock label="Preview" code={code} variant="inset" bordered={false} wrap onCopy={copy} />,
+    );
+    const content = screen.getByLabelText('Preview');
+    expect(content.closest('figure')).toHaveClass('ds-code-block--borderless', 'ds-code-block--inset');
+    expect(content.querySelector('code')?.textContent).toBe(code);
+    expect(content).toHaveAttribute('tabindex', '0');
+    await userEvent.click(screen.getByRole('button', { name: '复制' }));
+    expect(copy).toHaveBeenCalledExactlyOnceWith(code);
+    rerender(<CodeBlock label="Preview" code={code} />);
+    expect(content.closest('figure')).not.toHaveClass('ds-code-block--borderless');
+  });
   it('supports an inset code panel with custom copy text and preserves the full source', async () => {
     const code = '<example>\n  second line';
     const copy = vi.fn();

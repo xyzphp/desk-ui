@@ -25,7 +25,7 @@ A React 19 + TypeScript component library for admin apps and browser desktops �
 - DesktopCard 默认毛玻璃与 `overlay` 外观共用 10% 白色底色、20px 模糊、白色文字和渐隐高光，时钟、卡片便签和工具条沿用同一材质。输入控件使用当前主题的底色与文字。毛玻璃可通过 `tilt` 开启倾斜，独立侧栏可复用 `useDesktopCardTilt`。
 - 自定义桌面布局可使用 `ds-glass-surface` 共用卡片材质，嵌套区组合 `ds-glass-surface--inset`。暗色分段控件通过强调色底板与细选中轮廓呈现当前项，文档站提供亮暗对照。
 - 分段验证码支持逐位显示、整段粘贴和数字自动填充，`block` 模式让各格均分表单宽度，兼容玻璃表面、键盘与错误状态。
-- 壁纸支持宿主预先取得的 Blob 图片、视频和动画图集，按比例居中覆盖容器。Button 与 IconButton 的 loading 状态提供加载图标、禁用反馈和 aria-busy。
+- 壁纸支持宿主预先取得的 Blob 图片、视频和动画图集，按比例居中覆盖容器。Button 与 IconButton 的 loading 状态提供加载图标、禁用反馈和 aria-busy。默认与 danger 按钮悬停时保留主题底色，适合直接叠放在壁纸上，文档页提供对照示例。CodeBlock 可通过 `bordered={false}` 嵌入已有面板，与公共侧栏布局共用外框。
 - 锁屏支持账号玻璃卡片与全屏玻璃遮罩，跟随毛玻璃、液态玻璃和通透玻璃材质。Desktop 与 Wallpaper 提供当前主题封面的就绪通知，供宿主协调启动与首屏显示。
 - WallpaperMedia 支持宿主提供的 landscape 场景图层，按需渲染森林、草原与星空，使用同源或 Blob 素材。图片图标衬底默认透明，避免圆角边缘出现浅色光圈，支持令牌指定衬底色。
 - WallpaperMedia 的图片模式支持昼夜封面与同图夜色，换图期间保留已显示图片，解码完成后淡入，失败保留原图，尊重减少动态效果偏好。

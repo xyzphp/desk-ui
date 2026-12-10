@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Button, CodeBlock, CopyButton, CopyField, Field, IconButton, Switch, useCopyFeedback } from '@xyzos/desk-ui';
+import {
+  Button, CodeBlock, CopyButton, CopyField, Field, IconButton, List, ListItem, Panel, Sidebar, SplitLayout, Switch, useCopyFeedback,
+} from '@xyzos/desk-ui';
 
 /** 文档页充当宿主，只有点击时请求系统复制；组件库本身不调用剪贴板。 */
 export async function copyText(text: string) {
@@ -47,4 +49,44 @@ export function InsetCodeBlockDemo() {
     header={<CopyButton text="DEMO-1234" onCopy={copyText} labels={{ copy: '复制示例编号' }} />}
     code={'请在项目目录中应用以下配置。\n\n{\n  "mode": "preview"\n}'}
     onCopy={copyText} copyLabels={{ copy: '复制提示词' }} />;
+}
+
+export function EmbeddedCodeBlockDemo() {
+  const [selected, setSelected] = useState('setup');
+  const examples = [
+    { id: 'setup', label: '准备配置', text: '请检查当前目录中的配置文件。\n\n保留已有设置并报告检查结果。' },
+    { id: 'status', label: '检查状态', text: '请读取当前连接状态并报告结果。' },
+  ];
+  const current = examples.find((example) => example.id === selected)!;
+  return (
+    <Panel flush>
+      <SplitLayout
+        sidebar={
+          <Sidebar>
+            <List aria-label="操作示例">
+              {examples.map((example) => (
+                <ListItem
+                  key={example.id}
+                  title={example.label}
+                  selected={selected === example.id}
+                  onSelect={() => setSelected(example.id)}
+                />
+              ))}
+            </List>
+          </Sidebar>
+        }
+      >
+        <CodeBlock
+          key={current.id}
+          label={current.label}
+          code={current.text}
+          variant="inset"
+          bordered={false}
+          wrap
+          maxHeight="none"
+          onCopy={copyText}
+        />
+      </SplitLayout>
+    </Panel>
+  );
 }

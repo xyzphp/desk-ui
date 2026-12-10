@@ -1,5 +1,5 @@
 import type { ComponentDoc } from '../../blocks/types';
-import { CopyButtonDemo, CopyFieldDemo, CodeBlockDemo, CopyFeedbackDemo, InsetCodeBlockDemo } from './CopyDemo';
+import { CopyButtonDemo, CopyFieldDemo, CodeBlockDemo, CopyFeedbackDemo, InsetCodeBlockDemo, EmbeddedCodeBlockDemo } from './CopyDemo';
 import source from './CopyDemo.tsx?raw';
 
 const copyBoundary = 'onCopy 是注入的复制操作，返回 void / true 视为成功，false 或拒绝的 Promise 视为失败；组件不会读取剪贴板或发请求。';
@@ -55,15 +55,18 @@ export const codeBlockDoc: ComponentDoc = {
   usage: ['code 作为纯文本转义，保留换行和缩进；language 仅显示名称，不加载高亮依赖或执行代码。',
     '默认横向滚动，wrap 可启用换行；内容区默认最高 320px。maxHeight 可指定像素高度，设为 none 时自然展开，适合由外层弹窗统一滚动的短文本。',
     '仅提供 onCopy 时显示复制按钮，复用 CopyButton 的异步反馈与统一文案。copyLabels 可设置当前操作的复制文案。',
-    'variant="inset" 适合配置或操作提示卡片，标题与复制操作在顶部，深色内容区内嵌在主题面板中。'],
+    'variant="inset" 适合配置或操作提示卡片，标题与复制操作在顶部，深色内容区内嵌在主题面板中。',
+    '嵌入已有 Panel 或 SplitLayout 时，可使用 bordered={false} 与外层共用边框，内容区继续保留内边距和焦点样式。'],
   demos: [
     { title: '转义标记与长内容', layout: 'stack', code: source, render: () => <CodeBlockDemo /> },
     { title: '内嵌内容与复制提示词', layout: 'stack', code: source, render: () => <InsetCodeBlockDemo /> },
+    { title: '同一面板内的侧栏与预览', layout: 'stack', code: source, render: () => <EmbeddedCodeBlockDemo /> },
   ],
   api: [{ component: 'CodeBlock', props: [
     { name: 'code', type: 'string', description: '必填原文，不解析 HTML。' },
     { name: 'label / language', type: 'string', description: '标题 / 可访问名称和语言标签，默认标题读取配置。' },
     { name: 'variant', type: "'default' | 'inset'", default: "'default'", description: '默认代码块或主题面板内嵌深色内容区。' },
+    { name: 'bordered', type: 'boolean', default: 'true', description: '是否显示外框，关闭后适合嵌入已有面板。' },
     { name: 'wrap / onCopy', type: 'boolean / CopyHandler', default: 'false / —', description: '换行和复制能力。' },
     { name: 'maxHeight', type: "number | 'none'", default: '320（样式）', description: '内容区最大高度，数字单位为像素。none 自然展开，组合 wrap 避免短文本嵌套滚动。' },
     { name: 'labels', type: 'Partial<CodeBlockLabels>', description: 'code 标题；复制动作读取 copyButton 文案分组。' },

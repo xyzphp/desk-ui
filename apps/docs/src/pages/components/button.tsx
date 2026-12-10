@@ -44,6 +44,7 @@ export const doc: ComponentDoc = {
     '切换类按钮（筛选、显示开关）使用 pressed，渲染为 aria-pressed，按下态为浅色强调背景。',
     '默认 type="button"，放进表单时需要提交请显式传 type="submit"。',
     '异步操作使用 loading 显示旋转图标并禁用重复点击。加载期间保留按钮文字，宿主可同步更新操作状态。',
+    '默认和 danger 按钮悬停时保留主题底色，叠放在壁纸上也有稳定的文字与图标背景。quiet 使用透明底色和轻量悬停反馈。',
   ],
   demos: [
     {
@@ -76,6 +77,26 @@ export const doc: ComponentDoc = {
           <Button icon="rotate-ccw">刷新</Button>
         </>
       ),
+    },
+    {
+      title: '壁纸上的按钮',
+      description: '切换亮暗主题，逐个悬停并用 Tab 聚焦，比较常规、强调、危险、弱操作和禁用状态。',
+      code: `<Button icon="folder">打开项目</Button>
+<Button icon="pencil" variant="primary">编辑资料</Button>
+<Button icon="trash-2" variant="danger">删除</Button>
+<Button icon="refresh-cw" variant="quiet">刷新</Button>
+<Button icon="pause" disabled>暂停</Button>`,
+      render: () => (
+        <>
+          <Button icon="folder">打开项目</Button>
+          <Button icon="pencil" variant="primary">编辑资料</Button>
+          <Button icon="trash-2" variant="danger">删除</Button>
+          <Button icon="refresh-cw" variant="quiet">刷新</Button>
+          <Button icon="pause" disabled>暂停</Button>
+        </>
+      ),
+      layout: 'stage',
+      stage: { wallpaper: 'sequoia' },
     },
     {
       title: '切换按钮',
