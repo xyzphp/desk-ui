@@ -129,7 +129,7 @@
     max-height: 220px;
     margin: 8px 0 0;
     padding: 10px;
-    border-radius: calc(5px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
     background: var(--bg-win);
     color: var(--text);
     white-space: pre-wrap;

@@ -96,7 +96,7 @@
   .ds-count {
     min-width: 22px;
     padding: 2px 6px;
-    border-radius: 99px;
+    border-radius: 999px;
     background: var(--hover);
     color: var(--text-2);
     font-size: 12px;
@@ -129,7 +129,7 @@
     min-width: 0;
     padding: 0 9px;
     border: 1px solid var(--border);
-    border-radius: calc(8px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-sm);
     background: var(--bg-panel);
     color: var(--text-2);
   }
@@ -163,7 +163,7 @@
   .ds-search--pill {
     height: 40px;
     padding: 0 16px;
-    border-radius: calc(20px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xxl);
     background: color-mix(in srgb, var(--bg-panel) 70%, transparent);
   }
   .ds-search--pill input {
@@ -264,7 +264,7 @@
     width: 32px;
     height: 32px;
     place-items: center;
-    border-radius: calc(8px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-sm);
     background: color-mix(in srgb, var(--accent) 9%, transparent);
     color: var(--accent);
   }
@@ -331,7 +331,7 @@
   }
   :is(.ds-workspace--ambient, .ds-document--ambient) .ds-panel {
     border-color: color-mix(in srgb, var(--ds-accent-blue) 10%, var(--border));
-    box-shadow: 0 6px 20px rgb(0 0 0 / calc(0.035 * var(--ds-shadow-strength)));
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--ds-shade) calc(3.5% * var(--ds-shadow-strength)), transparent);
   }
   .ds-title {
     margin: 0;
@@ -402,7 +402,7 @@
     min-width: 0;
     padding: 4px 0;
     border: 0;
-    border-radius: calc(4px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -479,7 +479,7 @@
       padding: 18px;
     }
     .ds-title {
-      font-size: 25px;
+      font-size: 24px;
     }
     .ds-property {
       grid-template-columns: minmax(0, 1fr);

@@ -12,5 +12,5 @@
   .ds-choice-option.is-active:not([aria-selected="true"]) { background: var(--hover); }
   .ds-multi-values { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--ds-space-xs); min-width: 0; padding: 4px 6px; }
   .ds-multi-placeholder { color: var(--text-2); opacity: .7; padding: 2px 3px; font-size: 13px; }
-  .ds-multi-count { padding: 3px 6px; border-radius: calc(5px * var(--ds-radius-scale)); background: var(--hover); color: var(--text-2); font-size: 12px; }
+  .ds-multi-count { padding: 3px 6px; border-radius: var(--ds-radius-xs); background: var(--hover); color: var(--text-2); font-size: 12px; }
 }

@@ -16,7 +16,7 @@
     height: 18px;
     padding: 2px;
     border: 0;
-    border-radius: calc(4px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
     background: transparent;
     color: inherit;
     cursor: pointer;

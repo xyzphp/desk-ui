@@ -81,8 +81,14 @@
   --ds-drawer-sm: 320px;
   --ds-drawer-md: 420px;
   --ds-drawer-lg: 640px;
+  /* 圆角档位（样式检查只放行这些令牌、999px 胶囊与百分比形状）：xs 标签 / 勾选框，sm 按钮 / 输入，md 列表项 / 卡片内块，
+   * lg 窗口与卡片（同 --radius），xl 弹窗 / 通知 / 大卡片，xxl 程序坞与登录卡片等大面板。 */
+  --ds-radius-xs: calc(4px * var(--ds-radius-scale));
   --ds-radius-sm: calc(7px * var(--ds-radius-scale));
   --ds-radius-md: calc(9px * var(--ds-radius-scale));
+  --ds-radius-lg: var(--radius);
+  --ds-radius-xl: calc(16px * var(--ds-radius-scale));
+  --ds-radius-xxl: calc(20px * var(--ds-radius-scale));
   /* apps.css 的 .settings-switch：保留轨道、滑块尺寸与白色滑块。 */
   --ds-switch-width: 32px;
   --ds-switch-height: 20px;
@@ -144,6 +150,16 @@
   --ds-wallpaper-grain-opacity: 0.09;
   --ds-on-accent: #fff;
   --ds-shade: #000;
+  /* 与 --ds-shade 成对：高光描边、玻璃面板与深色衬底上的半透明白，用 color-mix 调透明度。 */
+  --ds-highlight: #fff;
+  /* 锁屏与玻璃面板的深蓝衬底（输入框、账号卡片、遮罩渐变），以及解锁按钮的深蓝文字。 */
+  --ds-glass-ink: #141c2a;
+  --ds-glass-ink-soft: #253047;
+  /* 雨天动态壁纸的雨丝与水滴，色值与画面配套。 */
+  --ds-wallpaper-rain-trail: rgb(185 218 239 / 42%);
+  --ds-wallpaper-rain-highlight: rgb(242 250 255 / 92%);
+  --ds-wallpaper-rain-drop: rgb(20 46 63 / 35%);
+  --ds-wallpaper-rain-edge: rgb(5 26 41 / 80%);
   --ds-desktop-foreground: #fff;
   --ds-icon-image-bg: transparent;
   --ds-window-close: #ff5f57;

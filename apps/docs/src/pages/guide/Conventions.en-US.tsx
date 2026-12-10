@@ -23,7 +23,9 @@ export function ConventionsEn() {
         <ul className="docs-list">
           <li>Class names use the <code className="docs-code-inline">ds-</code> prefix, and all rules live in <code className="docs-code-inline">@layer ds</code>. Note that unlayered native CSS beats any layered rule, so never reuse native class names or write bare element selectors that reach into components.</li>
           <li>Do not override components with <code className="docs-code-inline">!important</code> or higher selector weight; extend component props first when a difference is real.</li>
-          <li>All visible text stays at 12px or larger; keep clear keyboard focus, disabled, loading, and error states.</li>
+          <li>Font sizes use the scale 12 / 13 / 14 / 16 / 18 / 20 / 24 / 28px, with 32 / 36px reserved for display figures such as clocks; visible text never drops below 12px and avoids relative units such as em and rem. Keep clear keyboard focus, disabled, loading, and error states.</li>
+          <li>Corner radii use the six tokens <code className="docs-code-inline">--ds-radius-xs</code> to <code className="docs-code-inline">--ds-radius-xxl</code>, which follow the skin radius scale; 0, percentages, and 999px pills are also allowed.</li>
+          <li>Colors reference tokens only; translucency uses <code className="docs-code-inline">color-mix(in srgb, var(--token) N%, transparent)</code>. <code className="docs-code-inline">pnpm lint</code> enforces these rules.</li>
           <li>Narrow windows adapt with container queries (800px and 600px breakpoints match native pages), never viewport width.</li>
         </ul>
       </Panel>
@@ -32,7 +34,7 @@ export function ConventionsEn() {
       <Panel>
         <ul className="docs-list">
           <li>User text renders through React default escaping only; no <code className="docs-code-inline">dangerouslySetInnerHTML</code>.</li>
-          <li>Primary flows avoid intrusive modals; secondary actions expand in place. Confirm with ConfirmDialog, and use Modal for arbitrary modal content.</li>
+          <li>Primary flows avoid intrusive modals; secondary actions expand in place. Confirm with ConfirmDialog, and use Modal for arbitrary modal content. Confirmations for deletes and other destructive actions are centered: the title names the object, the confirm button names the action, and danger is set.</li>
           <li>Use HelpTip question marks for necessary hints instead of stacking fine-print descriptions.</li>
           <li>Bind behavior to stable <code className="docs-code-inline">data-*</code> attributes or IDs, never style class names.</li>
         </ul>

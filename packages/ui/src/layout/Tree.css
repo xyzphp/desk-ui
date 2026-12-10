@@ -14,7 +14,7 @@
   .ds-tree-check { color: var(--accent); }
   .ds-tree-toggle, .ds-tree-spacer { flex: 0 0 20px; width: 20px; height: 24px; }
   .ds-tree-toggle {
-    display: grid; place-items: center; padding: 0; border: 0; border-radius: calc(4px * var(--ds-radius-scale));
+    display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--ds-radius-xs);
     background: transparent; color: inherit; cursor: pointer;
   }
   .ds-tree-toggle:disabled { cursor: not-allowed; }

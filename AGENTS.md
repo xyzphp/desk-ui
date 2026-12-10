@@ -8,4 +8,4 @@
 - 发布（`changeset version` / `changeset publish`）只由手动触发的 `Release` 工作流执行，不在本地发布，也不在日常推送 `main` 时自动发 npm；日常组件改动附带 `.changeset/*.md` 累积，统一在明确打 Release 时发布。
 - 本仓库可能作为 git 子模块被其他工作区引用：在那种检出里按上层工作区的说明安装依赖与运行检查，不在子模块目录单独执行 `pnpm install`。
 - 公开仓库：不提交任何下游项目的业务文案、业务标识、内部地址或私有路径；示例与测试数据使用中性内容和 `example.com`。
-- `I18N_CLEAN`、色值白名单等质量规则只在 `scripts/check-quality.mjs` 维护。
+- `I18N_CLEAN`、色值白名单等质量规则只在 `scripts/check-quality.mjs` 维护；样式硬性规则（字号档位、圆角令牌、色值、`!important`）的实现只在 `scripts/style-rules.mjs` 维护，说明见 CONTRIBUTING「样式硬性规则」。

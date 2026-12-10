@@ -108,7 +108,7 @@ function SegmentedThemeDemo() {
         <section
           key={theme}
           data-theme={theme}
-          style={{ background: 'var(--bg-panel)', color: 'var(--text)', padding: 16, borderRadius: 12 }}
+          style={{ background: 'var(--bg-panel)', color: 'var(--text)', padding: 16, borderRadius: 'var(--ds-radius-lg)' }}
         >
           <Text>{theme === 'light' ? '浅色' : '暗色'}</Text>
           <SegmentedDemo />

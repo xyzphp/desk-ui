@@ -58,7 +58,7 @@ export function AdminShellDemo() {
         position: 'relative',
         height: 360,
         border: '1px solid var(--border)',
-        borderRadius: 10,
+        borderRadius: 'var(--ds-radius-md)',
         overflow: 'hidden',
       }}
     >

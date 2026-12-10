@@ -23,7 +23,9 @@ export function ConventionsZh() {
         <ul className="docs-list">
           <li>类名统一使用 <code className="docs-code-inline">ds-</code> 前缀，规则全部在 <code className="docs-code-inline">@layer ds</code> 中。注意：没有分层的原生 CSS 优先级高于任何分层规则，所以不要复用原生类名，也不要写会命中组件内部的裸元素选择器。</li>
           <li>不要用 <code className="docs-code-inline">!important</code> 或提高选择器权重覆盖组件；确有差异先扩展组件属性。</li>
-          <li>所有可见文字不低于 12px；保留清晰的键盘焦点、禁用、加载和错误状态。</li>
+          <li>字号只用档位 12 / 13 / 14 / 16 / 18 / 20 / 24 / 28px，32 / 36px 仅用于时钟等展示数字；所有可见文字不低于 12px，不用 em、rem 等相对单位。保留清晰的键盘焦点、禁用、加载和错误状态。</li>
+          <li>圆角只用 <code className="docs-code-inline">--ds-radius-xs</code> 到 <code className="docs-code-inline">--ds-radius-xxl</code> 六档令牌（随皮肤圆角比例缩放），另可用 0、百分比与 999px 胶囊。</li>
+          <li>颜色只引用令牌，半透明用 <code className="docs-code-inline">color-mix(in srgb, var(--令牌) N%, transparent)</code>。以上规则由 <code className="docs-code-inline">pnpm lint</code> 检查。</li>
           <li>窄窗口使用容器查询适配（800px、600px 断点沿用原生页面），不依赖视口宽度。</li>
         </ul>
       </Panel>
@@ -32,7 +34,7 @@ export function ConventionsZh() {
       <Panel>
         <ul className="docs-list">
           <li>用户文本只经 React 默认转义渲染，不使用 <code className="docs-code-inline">dangerouslySetInnerHTML</code>。</li>
-          <li>常规主操作流不使用侵入式模态弹窗，次级操作就地展开；确认用 ConfirmDialog，任意模态内容用 Modal。</li>
+          <li>常规主操作流不使用侵入式模态弹窗，次级操作就地展开；确认用 ConfirmDialog，任意模态内容用 Modal。删除等危险操作的确认居中显示：标题点名对象，确认按钮写动作，设置 danger。</li>
           <li>必要提示统一用 HelpTip 问号悬停，不堆叠说明小字。</li>
           <li>行为绑定用稳定的 <code className="docs-code-inline">data-*</code> 或 ID，不依赖样式类名。</li>
         </ul>

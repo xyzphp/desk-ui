@@ -9,10 +9,27 @@
 
 - 组件不发请求、不读写浏览器存储、不依赖全局宿主对象，不包含业务文案和业务标识；数据、权限、保存与生命周期由使用方通过属性和回调注入。
 - 样式：类名使用 `ds-` 前缀，规则放在 `@layer ds`，颜色与尺寸引用 `styles/tokens.css` 中的令牌；不使用 `!important`，不提高选择器权重。
-- 可见文字不小于 `12px`；支持浅色、深色与高对比度；声明了 ARIA 角色就实现对应的键盘操作与焦点管理。
+- 可见文字只用字号档位且不小于 `12px`（见下文「样式硬性规则」）；支持浅色、深色与高对比度；声明了 ARIA 角色就实现对应的键盘操作与焦点管理。
 - 默认文案放在 `foundation/locale.ts`，中英文同步补齐，组件通过 `useLabels` 读取并合并局部覆盖；`scripts/check-quality.mjs` 的 `I18N_CLEAN` 范围内不得出现中文字面量。
 - 用户文本只经 React 默认转义渲染；不使用未经审查的 `dangerouslySetInnerHTML`，不把不可信 URL 或事件属性放进 DOM。
 - 代码质量：渲染期不写 ref；同一逻辑出现第二处就抽成 hook；事件监听必须清理；单行不超过 160 字符。
+
+## 样式硬性规则
+
+`pnpm lint` 运行 `scripts/check-quality.mjs`，违规即失败。规则实现在 `scripts/style-rules.mjs`，以子模块引用本仓库的工作区可以导入同一份实现，测试为 `scripts/style-rules.test.mjs`（`pnpm test:scripts`）。
+
+- **字号**只用档位 12 / 13 / 14 / 16 / 18 / 20 / 24 / 28px；32 / 36px 仅用于时钟、头像首字等展示数字。不低于 12px，不用 `em`、`rem`、百分比或 `smaller` 等关键字。`calc()` / `clamp()` 中的每个 `px` 值、`var()` 的回退值、`font` 简写和内联 `fontSize` 同样检查。
+- **圆角**只用 `--ds-radius-xs` / `sm` / `md` / `lg` / `xl` / `xxl`（默认 4 / 7 / 9 / 12 / 16 / 20px，随 `--ds-radius-scale` 缩放）或 `--radius`；另可用 `0`、百分比和 `999px` 胶囊。内联写成 `borderRadius: 'var(--ds-radius-md)'`。
+- **颜色**只在 `styles/tokens.css` 定义，其他样式与代码引用令牌；半透明用 `color-mix(in srgb, var(--令牌) N%, transparent)`，黑白分别用 `--ds-shade` / `--ds-highlight`。色板预设、导出底色等数据常量确需字面色值时，在 `check-quality.mjs` 的白名单登记并注明原因。
+- **不用 `!important`**，样式表与代码字符串都检查。
+
+```css
+/* 错误 */
+.ds-meta { font-size: 11px; border-radius: 8px; color: #666; }
+
+/* 正确 */
+.ds-meta { font-size: 12px; border-radius: var(--ds-radius-sm); color: var(--text-2); }
+```
 
 ## 兼容性
 

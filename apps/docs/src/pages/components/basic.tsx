@@ -420,9 +420,9 @@ export const workspaceDoc: ComponentDoc = {
     {
       title: '浅雾微光工作台画布',
       layout: 'stack',
-      code: `<Workspace surface="ambient" style={{ padding: 16, gap: 12, borderRadius: 10 }}><Text strong>目录与商店画布</Text><Text tone="muted">微光底色从工具栏贯穿整块内容区域</Text></Workspace>`,
+      code: `<Workspace surface="ambient" style={{ padding: 16, gap: 12, borderRadius: 'var(--ds-radius-md)' }}><Text strong>目录与商店画布</Text><Text tone="muted">微光底色从工具栏贯穿整块内容区域</Text></Workspace>`,
       render: () => (
-        <Workspace surface="ambient" style={{ padding: 16, gap: 12, borderRadius: 10 }}>
+        <Workspace surface="ambient" style={{ padding: 16, gap: 12, borderRadius: 'var(--ds-radius-md)' }}>
           <Text strong>目录与商店画布</Text>
           <Text tone="muted">微光底色从工具栏贯穿整块内容区域</Text>
         </Workspace>

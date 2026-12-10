@@ -13,7 +13,7 @@
   .ds-table-sort--end { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
   .ds-table-sort > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-table-sort > .ds-icon { width: 12px; height: 12px; color: var(--text-2); opacity: .45; }
-  .ds-table-sort:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; border-radius: calc(4px * var(--ds-radius-scale)); }
+  .ds-table-sort:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; border-radius: var(--ds-radius-xs); }
   .ds-table-sort:hover, th[aria-sort="ascending"] > .ds-table-sort, th[aria-sort="descending"] > .ds-table-sort { color: var(--accent); }
   .ds-table-sort:hover > .ds-icon, th:is([aria-sort="ascending"], [aria-sort="descending"]) > .ds-table-sort > .ds-icon { color: inherit; opacity: 1; }
 
@@ -40,7 +40,7 @@
   .ds-step { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; gap: 9px; padding: 0 5px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; text-align: center; white-space: normal; cursor: pointer; }
   .ds-step:hover:not(:disabled) { color: var(--accent); }
   .ds-step:disabled { opacity: .45; cursor: default; }
-  .ds-step:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; border-radius: calc(6px * var(--ds-radius-scale)); }
+  .ds-step:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; border-radius: var(--ds-radius-sm); }
   .ds-step[aria-current="step"] { color: var(--accent); font-weight: 650; }
   .ds-step-indicator { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 50%; background: var(--bg-panel); color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
   .ds-stepper :is(.is-complete, [aria-current="step"]) .ds-step-indicator { border-color: var(--accent); background: var(--accent); color: var(--ds-on-accent); }

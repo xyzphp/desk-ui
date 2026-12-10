@@ -42,7 +42,7 @@ export function PasswordInputDemo() {
           style={{
             overflow: 'hidden',
             border: '1px solid var(--border)',
-            borderRadius: 12,
+            borderRadius: 'var(--ds-radius-lg)',
             background: 'var(--bg-panel)',
           }}
         >
@@ -80,7 +80,7 @@ export function PasswordInputDemo() {
                   height: 38,
                   placeItems: 'center',
                   border: '1px solid var(--border)',
-                  borderRadius: 8,
+                  borderRadius: 'var(--ds-radius-sm)',
                   color: 'var(--accent)',
                   fontFamily: 'serif',
                   fontSize: 20,

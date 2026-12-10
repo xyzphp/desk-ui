@@ -1,7 +1,7 @@
 @layer ds {
   .ds-month-calendar { min-width: 0; color: var(--text); font: 13px var(--font); }
   .ds-month-calendar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-md); }
-  .ds-month-calendar-head > h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .ds-month-calendar-head > h3 { margin: 0; font-size: 16px; font-weight: 600; }
   .ds-month-calendar-actions { display: flex; align-items: center; gap: var(--ds-space-xs); }
   .ds-month-calendar-scroll { margin-top: var(--ds-space-md); max-width: 100%; overflow: auto; }
   .ds-month-calendar-table { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
@@ -21,7 +21,7 @@
   .ds-month-events > li { min-width: 0; }
   .ds-month-event {
     display: block; box-sizing: border-box; width: 100%; padding: 3px 5px; border: 0; border-left: 2px solid var(--ds-display-color);
-    border-radius: calc(3px * var(--ds-radius-scale)); background: var(--bg-win); color: var(--text); font: 12px/1.5 var(--font); text-align: left;
+    border-radius: var(--ds-radius-xs); background: var(--bg-win); color: var(--text); font: 12px/1.5 var(--font); text-align: left;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   button.ds-month-event { cursor: pointer; }

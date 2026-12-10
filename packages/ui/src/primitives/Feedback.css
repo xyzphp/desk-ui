@@ -88,7 +88,7 @@
     flex-shrink: 0;
     gap: 4px;
     padding: 3px 7px;
-    border-radius: calc(6px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-sm);
     background: var(--hover);
     color: var(--text);
     font-size: 12px;
@@ -192,7 +192,7 @@
     align-items: center;
     gap: 4px;
     padding: 3px 7px 3px 9px;
-    background: color-mix(in srgb, var(--ds-tag-color) 58%, black);
+    background: color-mix(in srgb, var(--ds-tag-color) 58%, var(--ds-shade));
     color: var(--ds-on-accent);
     font-weight: 600;
   }
@@ -217,7 +217,7 @@
     align-items: center;
     justify-content: center;
     padding: 2px;
-    border-radius: calc(4px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
     color: var(--text-2);
     vertical-align: middle;
     cursor: help;
@@ -248,7 +248,7 @@
     margin: 0;
     padding: 10px 13px;
     border: 1px solid color-mix(in srgb, var(--ds-success) 36%, var(--border));
-    border-radius: calc(11px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-lg);
     background: color-mix(in srgb, var(--ds-success) 10%, var(--bg-win));
     color: var(--ds-success);
     font-size: 13px;

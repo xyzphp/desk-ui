@@ -35,7 +35,7 @@
   .ds-language-switcher--plain {
     height: var(--ds-control-sm);
     padding: 0 6px;
-    border-radius: calc(6px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-sm);
   }
   .ds-language-switcher--plain:where(:hover, .is-active) {
     background: var(--hover);

@@ -18,28 +18,28 @@
   .ds-lock-countdown > svg { flex: 0 0 auto; width: 16px; height: 16px; }
   .ds-lock-countdown > button { flex: 0 0 auto; }
   .ds-lock-screen {
-    --ds-lock-field-bg: var(--ds-lock-glass-field-bg, rgba(24, 30, 43, .32));
-    --ds-lock-field-focus: var(--ds-lock-glass-field-focus, rgba(24, 30, 43, .48));
-    --ds-lock-field-border: var(--ds-lock-glass-field-border, rgba(255, 255, 255, .3));
+    --ds-lock-field-bg: var(--ds-lock-glass-field-bg, color-mix(in srgb, var(--ds-glass-ink) 32%, transparent));
+    --ds-lock-field-focus: var(--ds-lock-glass-field-focus, color-mix(in srgb, var(--ds-glass-ink) 48%, transparent));
+    --ds-lock-field-border: var(--ds-lock-glass-field-border, color-mix(in srgb, var(--ds-highlight) 30%, transparent));
     --ds-lock-focus: var(--ds-desktop-foreground);
     position: relative; z-index: 1; display: flex; justify-content: center; box-sizing: border-box; width: 100%; height: 100%;
     overflow: auto; padding: clamp(20px, 5vh, 48px) 24px; container-type: inline-size;
-    background: var(--ds-lock-veil-bg, linear-gradient(180deg, rgba(12, 18, 30, .08), rgba(12, 18, 30, .16) 55%, rgba(12, 18, 30, .26)));
+    background: var(--ds-lock-veil-bg, linear-gradient(180deg, color-mix(in srgb, var(--ds-glass-ink) 8%, transparent), color-mix(in srgb, var(--ds-glass-ink) 16%, transparent) 55%, color-mix(in srgb, var(--ds-glass-ink) 26%, transparent)));
     backdrop-filter: var(--ds-lock-veil-backdrop, blur(1.5px));
     -webkit-backdrop-filter: var(--ds-lock-veil-backdrop, blur(1.5px));
     color: var(--ds-desktop-foreground); font: 13px var(--font); text-align: center;
   }
   .ds-lock-screen:where([data-surface="fullscreen"]) {
-    background: var(--ds-lock-fullscreen-bg, linear-gradient(180deg, rgba(12, 18, 30, .08), rgba(12, 18, 30, .20)),
-      var(--ds-shell-glass-bg-soft, rgba(20, 28, 42, .22)));
+    background: var(--ds-lock-fullscreen-bg, linear-gradient(180deg, color-mix(in srgb, var(--ds-glass-ink) 8%, transparent), color-mix(in srgb, var(--ds-glass-ink) 20%, transparent)),
+      var(--ds-shell-glass-bg-soft, color-mix(in srgb, var(--ds-glass-ink) 22%, transparent)));
     backdrop-filter: var(--ds-lock-fullscreen-backdrop, var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%)));
     -webkit-backdrop-filter: var(--ds-lock-fullscreen-backdrop, var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%)));
-    box-shadow: inset 0 1px 0 var(--ds-shell-glass-border-hover, rgba(255, 255, 255, .24)),
-      inset 0 -1px 0 var(--ds-shell-glass-border, rgba(255, 255, 255, .14));
+    box-shadow: inset 0 1px 0 var(--ds-shell-glass-border-hover, color-mix(in srgb, var(--ds-highlight) 24%, transparent)),
+      inset 0 -1px 0 var(--ds-shell-glass-border, color-mix(in srgb, var(--ds-highlight) 14%, transparent));
   }
   .ds-lock-screen:focus-visible { outline: 2px solid var(--ds-lock-focus); outline-offset: -2px; }
   .ds-lock-panel { display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 400px); min-height: min(560px, 100%); }
-  .ds-lock-clock { margin-top: clamp(8px, 6vh, 72px); text-shadow: 0 1px 4px rgba(0, 0, 0, .42), 0 2px 20px rgba(0, 0, 0, .18); }
+  .ds-lock-clock { margin-top: clamp(8px, 6vh, 72px); text-shadow: 0 1px 4px color-mix(in srgb, var(--ds-shade) 42%, transparent), 0 2px 20px color-mix(in srgb, var(--ds-shade) 18%, transparent); }
   .ds-lock-clock > p { margin: 0; font-size: clamp(15px, 2.4cqw, 19px); font-weight: 550; }
   .ds-lock-clock > time {
     display: block; margin-top: 4px; font-size: clamp(68px, 14cqw, 108px); font-weight: 600; line-height: 1.08;
@@ -49,11 +49,11 @@
     position: relative; isolation: isolate; box-sizing: border-box; width: min(100%, 344px); margin: auto 0; padding: 24px 20px 16px;
   }
   :where(.ds-lock-screen[data-surface="card"]) .ds-lock-account {
-    border: 1px solid var(--ds-lock-account-border, rgba(255, 255, 255, .24));
-    border-radius: calc(24px * var(--ds-radius-scale)); background: var(--ds-lock-account-bg, rgba(20, 28, 42, .54));
+    border: 1px solid var(--ds-lock-account-border, color-mix(in srgb, var(--ds-highlight) 24%, transparent));
+    border-radius: var(--ds-radius-xxl); background: var(--ds-lock-account-bg, color-mix(in srgb, var(--ds-glass-ink) 54%, transparent));
     backdrop-filter: var(--ds-lock-account-backdrop, blur(20px) saturate(125%));
     -webkit-backdrop-filter: var(--ds-lock-account-backdrop, blur(20px) saturate(125%));
-    box-shadow: var(--ds-lock-account-shadow, 0 12px 32px rgb(0 0 0 / calc(.16 * var(--ds-shadow-strength))), inset 0 1px 0 rgba(255, 255, 255, .16));
+    box-shadow: var(--ds-lock-account-shadow, 0 12px 32px color-mix(in srgb, var(--ds-shade) calc(16% * var(--ds-shadow-strength)), transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 16%, transparent));
   }
   :where(.ds-lock-screen[data-surface="card"]) .ds-lock-account::before {
     content: var(--ds-lock-account-rim-content, none); position: absolute; inset: 0; border-radius: inherit; padding: 1px;
@@ -64,13 +64,13 @@
     mask-composite: exclude; pointer-events: none;
   }
   .ds-lock-avatar {
-    margin-bottom: 14px; border-color: rgba(255, 255, 255, .5);
-    background: color-mix(in srgb, var(--ds-display-color) 64%, rgb(36, 50, 71)); color: inherit;
-    box-shadow: var(--ds-lock-glass-shadow, 0 6px 24px rgb(0 0 0 / calc(.14 * var(--ds-shadow-strength))));
+    margin-bottom: 14px; border-color: color-mix(in srgb, var(--ds-highlight) 50%, transparent);
+    background: color-mix(in srgb, var(--ds-display-color) 64%, var(--ds-glass-ink-soft)); color: inherit;
+    box-shadow: var(--ds-lock-glass-shadow, 0 6px 24px color-mix(in srgb, var(--ds-shade) calc(14% * var(--ds-shadow-strength)), transparent));
   }
-  .ds-lock-account > h2 { margin: 0 0 20px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+  .ds-lock-account > h2 { margin: 0 0 20px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; text-shadow: 0 1px 4px color-mix(in srgb, var(--ds-shade) 50%, transparent); }
   :where(.ds-lock-screen[data-surface="fullscreen"]) .ds-lock-account :where(.ds-lock-status, .ds-lock-signout, .ds-lock-fields-body > p) {
-    text-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+    text-shadow: 0 1px 4px color-mix(in srgb, var(--ds-shade) 50%, transparent);
   }
   .ds-lock-fields { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
   .ds-lock-fields-body { display: grid; gap: var(--ds-space-md); min-width: 0; }
@@ -80,12 +80,12 @@
     --border: var(--ds-lock-field-border);
     --ds-input-border-hover: var(--ds-lock-field-border);
     --ds-input-border-focus: var(--ds-lock-field-border);
-    --ds-selection-bg: rgba(255, 255, 255, .28);
+    --ds-selection-bg: color-mix(in srgb, var(--ds-highlight) 28%, transparent);
     --text: var(--ds-desktop-foreground);
-    --text-2: rgba(255, 255, 255, .8);
+    --text-2: color-mix(in srgb, var(--ds-highlight) 80%, transparent);
     --bg-win: var(--ds-lock-field-bg);
-    --hover: rgba(255, 255, 255, .12);
-    border-radius: calc(12px * var(--ds-radius-scale));
+    --hover: color-mix(in srgb, var(--ds-highlight) 12%, transparent);
+    border-radius: var(--ds-radius-lg);
     backdrop-filter: var(--ds-lock-glass-backdrop, none); -webkit-backdrop-filter: var(--ds-lock-glass-backdrop, none);
     box-shadow: var(--ds-lock-glass-shadow, none); transition: background .15s, box-shadow .15s;
   }
@@ -95,15 +95,15 @@
   }
   .ds-lock-password > .ds-password-entry { align-self: stretch; padding: 0 6px 0 14px; font: inherit; font-size: 14px; }
   .ds-lock-password > .ds-password-entry::-ms-reveal { display: none; }
-  .ds-lock-password > .ds-password-entry::placeholder { color: rgba(255, 255, 255, .75); }
-  .ds-lock-password > .ds-picker-tool { flex-basis: 30px; width: 30px; height: 30px; margin: 0 5px 0 0; border-radius: calc(7px * var(--ds-radius-scale)); }
+  .ds-lock-password > .ds-password-entry::placeholder { color: color-mix(in srgb, var(--ds-highlight) 75%, transparent); }
+  .ds-lock-password > .ds-picker-tool { flex-basis: 30px; width: 30px; height: 30px; margin: 0 5px 0 0; border-radius: var(--ds-radius-sm); }
   .ds-lock-password > .ds-picker-tool > .ds-icon { width: 18px; height: 18px; }
   .ds-lock-unlock {
-    min-height: 40px; border-color: var(--ds-lock-unlock-border, rgba(255, 255, 255, .36));
-    border-radius: calc(12px * var(--ds-radius-scale)); background: var(--ds-lock-unlock-bg, rgba(255, 255, 255, .9));
+    min-height: 40px; border-color: var(--ds-lock-unlock-border, color-mix(in srgb, var(--ds-highlight) 36%, transparent));
+    border-radius: var(--ds-radius-lg); background: var(--ds-lock-unlock-bg, color-mix(in srgb, var(--ds-highlight) 90%, transparent));
     backdrop-filter: var(--ds-lock-glass-backdrop, none); -webkit-backdrop-filter: var(--ds-lock-glass-backdrop, none);
     box-shadow: var(--ds-lock-glass-shadow, none);
-    color: rgb(37, 48, 71); font-size: 14px; font-weight: 600; white-space: normal;
+    color: var(--ds-glass-ink-soft); font-size: 14px; font-weight: 600; white-space: normal;
     transition: background .15s, transform .15s;
   }
   .ds-lock-unlock:where(:hover:not(:disabled)) { background: var(--ds-lock-unlock-hover, var(--ds-desktop-foreground)); }
@@ -111,10 +111,10 @@
   .ds-lock-unlock:disabled { opacity: .6; }
   .ds-lock-status { min-height: 18px; font-size: 13px; overflow-wrap: anywhere; }
   .ds-lock-signout {
-    min-height: 0; max-width: 100%; padding: 8px 14px; border: 0; border-radius: calc(8px * var(--ds-radius-scale)); background: transparent;
-    color: rgba(255, 255, 255, .82); font-weight: 400; white-space: normal;
+    min-height: 0; max-width: 100%; padding: 8px 14px; border: 0; border-radius: var(--ds-radius-sm); background: transparent;
+    color: color-mix(in srgb, var(--ds-highlight) 82%, transparent); font-weight: 400; white-space: normal;
   }
-  .ds-lock-signout:where(:hover:not(:disabled)) { background: rgba(255, 255, 255, .1); color: var(--ds-desktop-foreground); }
+  .ds-lock-signout:where(:hover:not(:disabled)) { background: color-mix(in srgb, var(--ds-highlight) 10%, transparent); color: var(--ds-desktop-foreground); }
   :is(.ds-lock-unlock, .ds-lock-signout):focus-visible, .ds-lock-password > .ds-picker-tool:focus-visible {
     outline: 2px solid var(--ds-lock-focus); outline-offset: 3px;
   }

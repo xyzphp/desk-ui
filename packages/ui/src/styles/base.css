@@ -3,7 +3,7 @@
   :root {
     --ds-scrollbar-size: 8px;
     --ds-scrollbar-inset: 2px;
-    --ds-scrollbar-radius: calc(10px * var(--ds-radius-scale, 1));
+    --ds-scrollbar-radius: var(--ds-radius-md);
   }
   .ds-workspace {
     container: ds-workspace / inline-size;
@@ -40,6 +40,12 @@
     color: var(--text);
   }
 
+  /* 字号下限兜底：未单独设置字号的 <small> 按浏览器默认会缩到父级的 83%，13px 正文里约 10.8px。
+   * :where 不增加权重，组件或页面写了字号时以它们为准。 */
+  :where(small) {
+    font-size: max(12px, 0.833em);
+  }
+
   .ds-icon {
     display: inline-block;
     flex: 0 0 auto;
@@ -53,7 +59,7 @@
    * 不再依赖 .ds-scrollable 祖先；需要隐藏滚动条时用 .ds-scrollable-hidden。 */
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb, color-mix(in srgb, var(--text, rgb(115, 119, 128)) 28%, transparent))
+    scrollbar-color: var(--scrollbar-thumb, color-mix(in srgb, var(--text, var(--ds-accent-gray)) 28%, transparent))
       transparent;
   }
   @supports selector(::-webkit-scrollbar) {
@@ -74,15 +80,15 @@
       min-height: 24px;
       border: var(--ds-scrollbar-inset) solid transparent;
       border-radius: var(--ds-scrollbar-radius);
-      background: var(--scrollbar-thumb, color-mix(in srgb, var(--text, rgb(115, 119, 128)) 28%, transparent))
+      background: var(--scrollbar-thumb, color-mix(in srgb, var(--text, var(--ds-accent-gray)) 28%, transparent))
         padding-box;
     }
     *::-webkit-scrollbar-thumb:hover {
-      background: var(--scrollbar-thumb-hover, color-mix(in srgb, var(--text, rgb(115, 119, 128)) 45%, transparent))
+      background: var(--scrollbar-thumb-hover, color-mix(in srgb, var(--text, var(--ds-accent-gray)) 45%, transparent))
         padding-box;
     }
     *::-webkit-scrollbar-thumb:active {
-      background: var(--scrollbar-thumb-hover, color-mix(in srgb, var(--text, rgb(115, 119, 128)) 58%, transparent))
+      background: var(--scrollbar-thumb-hover, color-mix(in srgb, var(--text, var(--ds-accent-gray)) 58%, transparent))
         padding-box;
     }
     *::-webkit-scrollbar-button {

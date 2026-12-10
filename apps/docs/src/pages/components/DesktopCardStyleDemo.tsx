@@ -131,11 +131,11 @@ export function GlassSurfaceDemo() {
               今天 18:00 前完成
             </Text>
           </DesktopCard>
-          <section className="ds-glass-surface" aria-label="自定义布局" style={{ borderRadius: 18, padding: 14 }}>
+          <section className="ds-glass-surface" aria-label="自定义布局" style={{ borderRadius: 'var(--ds-radius-xxl)', padding: 14 }}>
             <strong>自定义布局</strong>
             <div
               className="ds-glass-surface ds-glass-surface--inset"
-              style={{ borderRadius: 10, padding: 10, marginTop: 12 }}
+              style={{ borderRadius: 'var(--ds-radius-md)', padding: 10, marginTop: 12 }}
             >
               <Text>准备周报</Text>
             </div>

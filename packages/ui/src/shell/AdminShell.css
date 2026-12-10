@@ -161,7 +161,7 @@
     margin: 2px 0;
     padding: 0 10px;
     border: 0;
-    border-radius: calc(7px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-sm);
     background: transparent;
     color: var(--text);
     font: inherit;
@@ -195,7 +195,7 @@
     right: 6px;
     left: 6px;
     height: 2px;
-    border-radius: calc(1px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
     background: var(--accent);
     content: '';
   }
@@ -209,7 +209,7 @@
     place-items: center;
     width: 22px;
     height: 22px;
-    font-size: 22px;
+    font-size: 20px;
   }
   .ds-admin-menu-icon > .ds-icon {
     width: 16px;
@@ -221,7 +221,7 @@
   }
   .ds-admin-menu-icon .ds-app-icon:not(.ds-app-icon--tinted),
   .ds-page-tab-icon .ds-app-icon {
-    box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.18 * var(--ds-shadow-strength)));
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) calc(18% * var(--ds-shadow-strength)), transparent);
   }
   .ds-admin-menu-text {
     flex: 1;
@@ -340,7 +340,7 @@
     min-height: 58px;
     margin: 4px 0;
     padding: 7px 2px 6px;
-    border-radius: calc(10px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-md);
     font-size: 12px;
     text-align: center;
   }
@@ -348,7 +348,7 @@
     flex-basis: 26px;
     width: 26px;
     height: 26px;
-    font-size: 26px;
+    font-size: 24px;
   }
   .ds-admin-sidebar[data-variant='rail'] .ds-admin-menu-icon > .ds-icon {
     width: 20px;
@@ -396,7 +396,7 @@
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -453,7 +453,7 @@
     height: 32px;
     border: 1px solid transparent;
     border-bottom: 0;
-    border-radius: calc(8px * var(--ds-radius-scale)) calc(8px * var(--ds-radius-scale)) 0 0;
+    border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0;
     color: var(--text-2);
   }
   .ds-page-tab[data-dragging] {
@@ -464,7 +464,7 @@
     top: 4px;
     bottom: 0;
     width: 2px;
-    border-radius: calc(1px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
     background: var(--accent);
     content: '';
   }

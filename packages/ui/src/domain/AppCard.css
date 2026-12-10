@@ -29,7 +29,7 @@
     overflow: hidden;
     isolation: isolate;
     border: 1px solid color-mix(in srgb, var(--ds-card-tint) var(--ds-app-card-border-mix), var(--border));
-    border-radius: calc(16px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xl);
     background: linear-gradient(
       135deg,
       var(--bg-panel) 0%,
@@ -37,7 +37,7 @@
       color-mix(in srgb, var(--ds-card-tint-end) var(--ds-app-card-stop-end), var(--bg-panel)) 100%
     );
     box-shadow:
-      0 8px 24px rgb(0 0 0 / calc(0.045 * var(--ds-shadow-strength))),
+      0 8px 24px color-mix(in srgb, var(--ds-shade) calc(4.5% * var(--ds-shadow-strength)), transparent),
       var(--ds-app-card-inset);
     transition:
       transform 0.22s ease,
@@ -104,7 +104,7 @@
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--ds-card-tint) var(--ds-app-card-border-hover-mix), var(--border));
     box-shadow:
-      0 14px 30px rgb(0 0 0 / calc(0.08 * var(--ds-shadow-strength))),
+      0 14px 30px color-mix(in srgb, var(--ds-shade) calc(8% * var(--ds-shadow-strength)), transparent),
       var(--ds-app-card-inset);
   }
   .ds-app-card[data-tint='neutral'].is-interactive:hover {
@@ -119,7 +119,7 @@
   }
   .ds-app-card-icon {
     flex-shrink: 0;
-    box-shadow: 0 5px 14px rgb(0 0 0 / calc(0.1 * var(--ds-shadow-strength)));
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent);
   }
   .ds-app-card-heading {
     display: flex;
@@ -136,7 +136,7 @@
   .ds-app-card-title {
     margin: 0;
     color: var(--text);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 650;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -156,7 +156,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: calc(16px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xl);
   }
   .ds-app-card-open:focus-visible {
     outline: none;
@@ -226,7 +226,7 @@
   .ds-app-card-actions > .ds-button {
     min-height: 28px;
     padding: 4px 10px;
-    border-radius: calc(8px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-sm);
     font-size: 12px;
     font-weight: 600;
   }

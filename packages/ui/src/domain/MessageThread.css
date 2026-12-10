@@ -55,7 +55,7 @@
     max-width: 100%;
     padding: 10px 12px;
     border: 1px solid var(--border);
-    border-radius: calc(8px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-sm);
     background: var(--bg-panel);
     color: var(--text);
     overflow-wrap: anywhere;

@@ -26,7 +26,7 @@
   }
 
   .ds-markdown h2 {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .ds-markdown h3 {
@@ -34,7 +34,7 @@
   }
 
   .ds-markdown :is(h4, h5, h6) {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .ds-markdown :is(p, ul, ol) {
@@ -56,14 +56,14 @@
   }
 
   .ds-markdown a:focus-visible {
-    border-radius: calc(3px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
     outline: 2px solid var(--ds-focus-ring);
     outline-offset: 2px;
   }
 
   .ds-markdown code {
     padding: 2px 5px;
-    border-radius: calc(5px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
     background: var(--hover);
     font:
       13px/1.6 Consolas,
@@ -75,7 +75,7 @@
     overflow: auto;
     padding: 13px;
     border: 1px solid var(--border);
-    border-radius: calc(9px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-md);
     background: var(--bg-panel);
   }
 
@@ -149,7 +149,7 @@
     max-width: 100%;
     height: auto;
     margin: 0;
-    border-radius: calc(8px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-sm);
     object-fit: contain;
   }
 

@@ -5,7 +5,7 @@
     border-radius: var(--ds-radius-sm); background: transparent;
   }
   .ds-resize-handle[hidden] { display: none; }
-  .ds-resize-handle::before { content: ''; width: 2px; height: 28px; border-radius: calc(2px * var(--ds-radius-scale)); background: var(--border); }
+  .ds-resize-handle::before { content: ''; width: 2px; height: 28px; border-radius: var(--ds-radius-xs); background: var(--border); }
   .ds-resize-handle:where(:hover, :focus-visible), .ds-resize-handle.is-dragging { background: var(--hover); }
   .ds-resize-handle:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: -1px; }
   .ds-resize-handle[aria-orientation="horizontal"] { width: 100%; height: var(--ds-resize-hit-size); cursor: row-resize; }

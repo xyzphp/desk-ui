@@ -6,7 +6,7 @@
   }
   .ds-toast {
     position: relative; display: flex; flex-shrink: 0; align-items: flex-start; gap: 10px; padding: 14px;
-    border: 1px solid var(--border); border-radius: calc(12px * var(--ds-radius-scale)); background: var(--bg-glass-strong);
+    border: 1px solid var(--border); border-radius: var(--ds-radius-lg); background: var(--bg-glass-strong);
     color: var(--text); box-shadow: var(--ds-picker-shadow); font: 13px var(--font); pointer-events: auto;
     animation: ds-slide-in .2s ease-out;
   }
@@ -21,7 +21,7 @@
   .ds-toast-activate:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: -2px; }
   .ds-toast-close {
     position: relative; z-index: 1; display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px;
-    margin: -2px -2px 0 0; padding: 4px; border: 0; border-radius: calc(5px * var(--ds-radius-scale)); background: transparent; color: var(--text-2); cursor: pointer;
+    margin: -2px -2px 0 0; padding: 4px; border: 0; border-radius: var(--ds-radius-xs); background: transparent; color: var(--text-2); cursor: pointer;
   }
   .ds-toast-close:hover { background: var(--hover); }
   .ds-toast-close:focus-visible { outline: 2px solid var(--ds-focus-ring); }

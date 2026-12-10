@@ -11,14 +11,14 @@
   .ds-text--sm { font-size: 12px; }
   .ds-text--lg { font-size: 14px; }
   .ds-text.is-strong { font-weight: 600; }
-  .ds-text.is-code { padding: 2px 5px; border: 1px solid var(--border); border-radius: calc(4px * var(--ds-radius-scale)); background: var(--bg-win); font-family: var(--font-mono); }
+  .ds-text.is-code { padding: 2px 5px; border: 1px solid var(--border); border-radius: var(--ds-radius-xs); background: var(--bg-win); font-family: var(--font-mono); }
   .ds-text.is-ellipsis { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-link { color: var(--accent); font: inherit; font-size: 13px; line-height: 1.6; text-decoration: none; text-underline-offset: 3px; overflow-wrap: anywhere; cursor: pointer; }
   .ds-link:where(:hover):not([aria-disabled="true"]) { text-decoration: underline; }
   .ds-link.is-quiet { color: var(--text-2); }
   .ds-link.is-quiet:where(:hover):not([aria-disabled="true"]) { color: var(--accent); }
   .ds-link[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-  .ds-link:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: 3px; border-radius: calc(2px * var(--ds-radius-scale)); }
+  .ds-link:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: 3px; border-radius: var(--ds-radius-xs); }
   .ds-divider { --ds-divider-spacing: 16px; display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; margin-block: var(--ds-divider-spacing); color: var(--text-2); font-size: 12px; }
   .ds-divider::before, .ds-divider::after { flex: 1; min-width: 0; border-top: 1px solid var(--border); content: ''; }
   .ds-divider:not(:has(.ds-divider-label))::after { display: none; }
@@ -56,7 +56,7 @@
   .ds-skeleton-placeholder { display: flex; align-items: flex-start; min-width: 0; gap: 12px; }
   .ds-skeleton-avatar { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: var(--hover); }
   .ds-skeleton-lines { display: grid; flex: 1; min-width: 0; gap: 12px; padding-block: 4px; }
-  .ds-skeleton-lines > span { display: block; height: 9px; border-radius: calc(4px * var(--ds-radius-scale)); background: var(--hover); }
+  .ds-skeleton-lines > span { display: block; height: 9px; border-radius: var(--ds-radius-xs); background: var(--hover); }
   .ds-skeleton-lines > span:last-child:not(:first-child) { width: 62%; }
   .ds-skeleton.is-animated :is(.ds-skeleton-avatar, .ds-skeleton-lines > span) { background: linear-gradient(90deg, var(--hover), color-mix(in srgb, var(--text) 10%, var(--hover)), var(--hover)); background-size: 200% 100%; animation: ds-skeleton-pulse 1.6s ease-in-out infinite; }
   @keyframes ds-skeleton-pulse { to { background-position: -200% 0; } }

@@ -161,7 +161,7 @@
     --ds-card-chip-border: var(--ds-liquid-glass-chip-border);
     --menubar-background: var(--ds-liquid-glass-sheen), var(--ds-liquid-glass-bg);
     --menubar-backdrop: var(--ds-liquid-glass-filter);
-    --menubar-shadow: inset 0 -1px 0 var(--ds-liquid-glass-border), inset 0 1px 0 var(--ds-liquid-glass-border-hover), 0 4px 14px rgb(0 0 0 / calc(0.08 * var(--ds-shadow-strength)));
+    --menubar-shadow: inset 0 -1px 0 var(--ds-liquid-glass-border), inset 0 1px 0 var(--ds-liquid-glass-border-hover), 0 4px 14px color-mix(in srgb, var(--ds-shade) calc(8% * var(--ds-shadow-strength)), transparent);
     --dock-background: var(--ds-liquid-glass-sheen), var(--ds-liquid-glass-bg);
     --dock-backdrop: var(--ds-liquid-glass-filter);
     --dock-shadow: var(--ds-liquid-glass-shadow);
@@ -195,7 +195,7 @@
     --ds-shell-glass-motion: ds-liquid-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     --ds-start-menu-motion: ds-liquid-start-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     --ds-shell-item-hover: var(--ds-liquid-glass-chip-bg);
-    --ds-shell-panel-radius: calc(16px * var(--ds-radius-scale));
+    --ds-shell-panel-radius: var(--ds-radius-xl);
     --ds-lock-veil-bg: var(--ds-liquid-glass-veil-bg);
     --ds-lock-veil-backdrop: var(--ds-liquid-glass-veil-filter);
     --ds-lock-fullscreen-bg: var(--ds-liquid-glass-veil-bg);
@@ -205,14 +205,14 @@
     --ds-lock-account-backdrop: var(--ds-liquid-glass-filter-soft);
     --ds-lock-account-shadow: var(--ds-liquid-glass-shadow);
     --ds-lock-account-rim-content: "";
-    --ds-lock-glass-field-bg: rgba(255, 255, 255, .18);
-    --ds-lock-glass-field-focus: rgba(255, 255, 255, .28);
-    --ds-lock-glass-field-border: rgba(255, 255, 255, .3);
+    --ds-lock-glass-field-bg: color-mix(in srgb, var(--ds-highlight) 18%, transparent);
+    --ds-lock-glass-field-focus: color-mix(in srgb, var(--ds-highlight) 28%, transparent);
+    --ds-lock-glass-field-border: color-mix(in srgb, var(--ds-highlight) 30%, transparent);
     --ds-lock-glass-backdrop: var(--ds-liquid-glass-filter-soft);
     --ds-lock-glass-shadow: var(--ds-liquid-glass-shadow-sm);
-    --ds-lock-unlock-bg: rgba(255, 255, 255, .74);
-    --ds-lock-unlock-hover: rgba(255, 255, 255, .88);
-    --ds-lock-unlock-border: rgba(255, 255, 255, .42);
+    --ds-lock-unlock-bg: color-mix(in srgb, var(--ds-highlight) 74%, transparent);
+    --ds-lock-unlock-hover: color-mix(in srgb, var(--ds-highlight) 88%, transparent);
+    --ds-lock-unlock-border: color-mix(in srgb, var(--ds-highlight) 42%, transparent);
   }
   .ds-desktop[data-card-style="clear"] {
     --ds-card-surface-text: var(--ds-clear-glass-text);
@@ -229,7 +229,7 @@
     --ds-card-chip-border: var(--ds-clear-glass-chip-border);
     --menubar-background: var(--ds-clear-glass-sheen), var(--ds-clear-glass-bg);
     --menubar-backdrop: var(--ds-clear-glass-filter);
-    --menubar-shadow: inset 0 -1px 0 var(--ds-clear-glass-border), inset 0 1px 0 var(--ds-clear-glass-border-hover), 0 4px 14px rgb(0 0 0 / calc(0.08 * var(--ds-shadow-strength)));
+    --menubar-shadow: inset 0 -1px 0 var(--ds-clear-glass-border), inset 0 1px 0 var(--ds-clear-glass-border-hover), 0 4px 14px color-mix(in srgb, var(--ds-shade) calc(8% * var(--ds-shadow-strength)), transparent);
     --dock-background: var(--ds-clear-glass-sheen), var(--ds-clear-glass-bg);
     --dock-backdrop: var(--ds-clear-glass-filter);
     --dock-shadow: var(--ds-clear-glass-shadow);
@@ -264,7 +264,7 @@
     --ds-shell-glass-motion: ds-liquid-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     --ds-start-menu-motion: ds-liquid-start-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     --ds-shell-item-hover: var(--ds-clear-glass-chip-bg);
-    --ds-shell-panel-radius: calc(16px * var(--ds-radius-scale));
+    --ds-shell-panel-radius: var(--ds-radius-xl);
     --ds-lock-veil-bg: var(--ds-clear-glass-veil-bg);
     --ds-lock-veil-backdrop: var(--ds-clear-glass-veil-filter);
     --ds-lock-fullscreen-bg: var(--ds-clear-glass-veil-bg);
@@ -274,14 +274,14 @@
     --ds-lock-account-backdrop: var(--ds-clear-glass-filter-soft);
     --ds-lock-account-shadow: var(--ds-clear-glass-shadow);
     --ds-lock-account-rim-content: "";
-    --ds-lock-glass-field-bg: rgba(255, 255, 255, .18);
-    --ds-lock-glass-field-focus: rgba(255, 255, 255, .28);
-    --ds-lock-glass-field-border: rgba(255, 255, 255, .3);
+    --ds-lock-glass-field-bg: color-mix(in srgb, var(--ds-highlight) 18%, transparent);
+    --ds-lock-glass-field-focus: color-mix(in srgb, var(--ds-highlight) 28%, transparent);
+    --ds-lock-glass-field-border: color-mix(in srgb, var(--ds-highlight) 30%, transparent);
     --ds-lock-glass-backdrop: var(--ds-clear-glass-filter-soft);
     --ds-lock-glass-shadow: var(--ds-clear-glass-shadow-sm);
-    --ds-lock-unlock-bg: rgba(255, 255, 255, .74);
-    --ds-lock-unlock-hover: rgba(255, 255, 255, .88);
-    --ds-lock-unlock-border: rgba(255, 255, 255, .42);
+    --ds-lock-unlock-bg: color-mix(in srgb, var(--ds-highlight) 74%, transparent);
+    --ds-lock-unlock-hover: color-mix(in srgb, var(--ds-highlight) 88%, transparent);
+    --ds-lock-unlock-border: color-mix(in srgb, var(--ds-highlight) 42%, transparent);
   }
   .ds-desktop[data-wallpaper-contrast="enhanced"] {
     --ds-wallpaper-scrim: var(--ds-wallpaper-contrast-scrim);
@@ -331,13 +331,13 @@
   }
   .ds-wallpaper-rain > i::before {
     content: ""; position: absolute; bottom: 100%; left: 25%; width: 50%; height: var(--ds-rain-trail);
-    border-radius: 100%; background: linear-gradient(transparent, rgb(185 218 239 / .42));
+    border-radius: 100%; background: linear-gradient(transparent, var(--ds-wallpaper-rain-trail));
   }
   .ds-wallpaper-rain > i::after {
     content: ""; position: absolute; top: -2px; width: 100%; aspect-ratio: .68;
     border-radius: 55% 45% 48% 52%;
-    background: radial-gradient(ellipse at 68% 71%, rgb(242 250 255 / .92), transparent 53%), rgb(20 46 63 / .35);
-    box-shadow: 0 0 1px rgb(5 26 41 / .8);
+    background: radial-gradient(ellipse at 68% 71%, var(--ds-wallpaper-rain-highlight), transparent 53%), var(--ds-wallpaper-rain-drop);
+    box-shadow: 0 0 1px var(--ds-wallpaper-rain-edge);
   }
   @keyframes ds-wallpaper-rain-fall {
     0% { transform: translate(0, -4%); opacity: 0; }
@@ -406,10 +406,10 @@
     --dock-hidden-opacity: 1;
     --dock-hidden-visibility: hidden;
     --dock-max-width: 100%;
-    --dock-radius: 0px;
+    --dock-radius: 0;
     --dock-align: center;
     --dock-icon-size: 32px;
-    --dock-item-radius: calc(6px * var(--ds-radius-scale));
+    --dock-item-radius: var(--ds-radius-sm);
     --dock-padding: 2px 8px;
     --dock-hover-bg: var(--hover);
     --dock-overflow-x: auto;
@@ -432,13 +432,13 @@
   .ds-desktop[data-card-style="liquid"][data-dock-style="windows"] {
     --dock-wrap-background: var(--ds-liquid-glass-sheen), var(--ds-liquid-glass-bg);
     --dock-wrap-backdrop: var(--ds-liquid-glass-filter);
-    --dock-wrap-shadow: inset 0 1px 0 var(--ds-liquid-glass-border), 0 -4px 16px rgb(0 0 0 / calc(0.1 * var(--ds-shadow-strength)));
+    --dock-wrap-shadow: inset 0 1px 0 var(--ds-liquid-glass-border), 0 -4px 16px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent);
     --dock-hover-bg: var(--ds-liquid-glass-chip-bg);
   }
   .ds-desktop[data-card-style="clear"][data-dock-style="windows"] {
     --dock-wrap-background: var(--ds-clear-glass-sheen), var(--ds-clear-glass-bg);
     --dock-wrap-backdrop: var(--ds-clear-glass-filter);
-    --dock-wrap-shadow: inset 0 1px 0 var(--ds-clear-glass-border), 0 -4px 16px rgb(0 0 0 / calc(0.1 * var(--ds-shadow-strength)));
+    --dock-wrap-shadow: inset 0 1px 0 var(--ds-clear-glass-border), 0 -4px 16px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent);
     --dock-hover-bg: var(--ds-clear-glass-chip-bg);
   }
   /* 应用按钮组靠左：开始按钮是 Dock 的第一项，整组靠左，右侧仍给托盘留出空间。 */
@@ -466,12 +466,12 @@
   .ds-menubar-center { justify-content: center; }
   .ds-menubar-right { justify-content: flex-end; max-width: var(--menubar-right-max-width, none); }
   .ds-menubar-right > * { flex: var(--menubar-control-flex, 0 1 auto); }
-  .ds-menubar-item, .ds-menubar-logo, .ds-menubar-app { padding: 0 10px; height: 22px; line-height: 22px; border-radius: calc(5px * var(--ds-radius-scale)); cursor: default; }
+  .ds-menubar-item, .ds-menubar-logo, .ds-menubar-app { padding: 0 10px; height: 22px; line-height: 22px; border-radius: var(--ds-radius-xs); cursor: default; }
   .ds-menubar-item:hover, .ds-menubar-logo:hover, .ds-menubar-item.is-active, .ds-menubar-logo.is-active { background: var(--ds-shell-item-hover, var(--hover)); }
   .ds-menubar-icon { display: grid; width: 30px; place-items: center; padding: 0; border: 0; background: transparent; color: var(--text); cursor: pointer; }
   .ds-menubar-icon .ds-icon { width: 15px; height: 15px; }
   .ds-menubar-icon:focus-visible, .ds-menubar-logo:focus-visible, .ds-menubar-clock:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .ds-menubar-logo { display: flex; align-items: center; justify-content: center; width: var(--menubar-logo-width, 36px); height: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font-size: 15px; cursor: pointer; }
+  .ds-menubar-logo { display: flex; align-items: center; justify-content: center; width: var(--menubar-logo-width, 36px); height: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font-size: 14px; cursor: pointer; }
   .ds-menubar-logo .ds-app-icon { --ds-app-icon-size: var(--menubar-avatar-size, 24px); width: var(--menubar-avatar-size, 24px); height: var(--menubar-avatar-size, 24px); box-shadow: none; }
   .ds-menubar-image { display: block; width: var(--menubar-avatar-size, 24px); height: var(--menubar-avatar-size, 24px); object-fit: contain; }
   .ds-menubar-image.is-avatar { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--border); }
@@ -483,29 +483,29 @@
   .ds-desktop-area { position: absolute; top: var(--menubar-h); left: 0; right: 0; bottom: 0; }
   .ds-desktop[data-dock-style="windows"] > .ds-desktop-area { top: 0; bottom: var(--dock-space); }
   .ds-desktop-icons { position: absolute; top: 16px; right: 16px; bottom: var(--desktop-icons-bottom); left: 16px; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 6px; overflow-x: hidden; overflow-y: auto; }
-  .ds-desktop-icon { display: flex; width: max(84px, calc(var(--desktop-icon-size, 56px) + 28px)); height: calc(var(--desktop-icon-size, 56px) + 48px); flex: 0 0 auto; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 1px solid transparent; border-radius: calc(9px * var(--ds-radius-scale)); background: transparent; font: inherit; text-align: center; cursor: default; transition: background .12s, border-color .12s, box-shadow .12s; }
-  .ds-desktop-icon:where(:not([data-dragging])):hover { background: rgba(255, 255, 255, .1); }
-  .ds-desktop-icon.is-selected:where(:not([data-dragging])) { border-color: rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .22); box-shadow: 0 3px 12px rgb(0 0 0 / calc(.18 * var(--ds-shadow-strength))), inset 0 1px 0 rgba(255, 255, 255, .14); }
-  .ds-desktop-icon:where(:not([data-dragging])):focus-visible { outline: 2px solid rgba(255, 255, 255, .88); outline-offset: 1px; }
+  .ds-desktop-icon { display: flex; width: max(84px, calc(var(--desktop-icon-size, 56px) + 28px)); height: calc(var(--desktop-icon-size, 56px) + 48px); flex: 0 0 auto; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 1px solid transparent; border-radius: var(--ds-radius-md); background: transparent; font: inherit; text-align: center; cursor: default; transition: background .12s, border-color .12s, box-shadow .12s; }
+  .ds-desktop-icon:where(:not([data-dragging])):hover { background: color-mix(in srgb, var(--ds-highlight) 10%, transparent); }
+  .ds-desktop-icon.is-selected:where(:not([data-dragging])) { border-color: color-mix(in srgb, var(--ds-highlight) 24%, transparent); background: color-mix(in srgb, var(--ds-highlight) 22%, transparent); box-shadow: 0 3px 12px color-mix(in srgb, var(--ds-shade) calc(18% * var(--ds-shadow-strength)), transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 14%, transparent); }
+  .ds-desktop-icon:where(:not([data-dragging])):focus-visible { outline: 2px solid color-mix(in srgb, var(--ds-highlight) 88%, transparent); outline-offset: 1px; }
   .ds-desktop-icon-art { display: grid; width: var(--desktop-icon-size, 56px); height: var(--desktop-icon-size, 56px); flex: 0 0 auto; place-items: center; pointer-events: none; filter: brightness(var(--ds-app-icon-brightness, 1)); }
   .ds-desktop-icon.has-app-unread > .ds-desktop-icon-art { position: relative; }
-  .ds-app-icon-unread { position: absolute; top: -6px; right: -6px; display: flex; min-width: 22px; height: 22px; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 5px; border: 2px solid var(--bg-panel); border-radius: calc(12px * var(--ds-radius-scale)); background: var(--ds-dialog-danger); color: var(--ds-on-accent); font-size: 12px; font-weight: 600; line-height: 18px; }
+  .ds-app-icon-unread { position: absolute; top: -6px; right: -6px; display: flex; min-width: 22px; height: 22px; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 5px; border: 2px solid var(--bg-panel); border-radius: var(--ds-radius-lg); background: var(--ds-dialog-danger); color: var(--ds-on-accent); font-size: 12px; font-weight: 600; line-height: 18px; }
   .ds-desktop-icon.app-attention-flash > .ds-desktop-icon-art,
   .ds-dock-item.app-attention-flash > .ds-app-icon { animation: ds-app-attention 1.2s ease-in-out infinite; }
   @keyframes ds-app-attention { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
   .ds-desktop-icon-art .ds-app-icon { --ds-app-icon-size: var(--desktop-icon-size, 56px); width: 100%; height: 100%; }
-  .ds-desktop-icon > span:last-child { display: -webkit-box; width: 100%; max-height: 32px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 4px; border-radius: calc(4px * var(--ds-radius-scale)); color: var(--ds-desktop-foreground); font-size: 12px; line-height: 16px; text-align: center; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); overflow-wrap: anywhere; }
-  .ds-desktop-icon.is-selected > span:last-child { font-weight: 650; text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 4px rgba(0, 0, 0, .72); }
+  .ds-desktop-icon > span:last-child { display: -webkit-box; width: 100%; max-height: 32px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 4px; border-radius: var(--ds-radius-xs); color: var(--ds-desktop-foreground); font-size: 12px; line-height: 16px; text-align: center; text-overflow: ellipsis; text-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 60%, transparent); overflow-wrap: anywhere; }
+  .ds-desktop-icon.is-selected > span:last-child { font-weight: 650; text-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) 95%, transparent), 0 0 4px color-mix(in srgb, var(--ds-shade) 72%, transparent); }
 
-  .ds-app-icon { display: flex; width: var(--ds-app-icon-size, 56px); height: var(--ds-app-icon-size, 56px); flex-shrink: 0; align-items: center; justify-content: center; border-radius: 22%; background-clip: padding-box; color: var(--ds-desktop-foreground); font-size: clamp(12px, var(--ds-app-icon-symbol-size, calc(var(--ds-app-icon-size, 56px) / 2 * var(--ds-app-icon-symbol-scale, 1))), var(--ds-app-icon-size, 56px)); box-shadow: 0 4px 10px rgb(0 0 0 / calc(.22 * var(--ds-shadow-strength))), inset 0 1px 0 rgba(255, 255, 255, .12); }
+  .ds-app-icon { display: flex; width: var(--ds-app-icon-size, 56px); height: var(--ds-app-icon-size, 56px); flex-shrink: 0; align-items: center; justify-content: center; border-radius: 22%; background-clip: padding-box; color: var(--ds-desktop-foreground); font-size: clamp(12px, var(--ds-app-icon-symbol-size, calc(var(--ds-app-icon-size, 56px) / 2 * var(--ds-app-icon-symbol-scale, 1))), var(--ds-app-icon-size, 56px)); box-shadow: 0 4px 10px color-mix(in srgb, var(--ds-shade) calc(22% * var(--ds-shadow-strength)), transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 12%, transparent); }
   .ds-app-icon--graphic { filter: brightness(var(--ds-app-icon-brightness, 1)); }
   .ds-app-icon--image { overflow: hidden; background: var(--ds-icon-image-bg); box-shadow: none; }
   .ds-app-icon--transparent { background: transparent; border-radius: 0; overflow: visible; }
   /* 同色阴影：声明在 --image 之后，图片图标也能带色；颜色来自内联变量 --ds-app-icon-shadow-color。 */
-  .ds-app-icon--tinted, .ds-app-icon--image.ds-app-icon--tinted { box-shadow: 0 calc(var(--ds-app-icon-size, 56px) * .14) calc(var(--ds-app-icon-size, 56px) * .3) calc(var(--ds-app-icon-size, 56px) * -.04) color-mix(in srgb, var(--ds-app-icon-shadow-color) 62%, transparent), 0 1px 2px color-mix(in srgb, var(--ds-app-icon-shadow-color) 36%, transparent), inset 0 1px 0 rgba(255, 255, 255, .36), inset 0 0 0 .5px rgba(255, 255, 255, .18); }
+  .ds-app-icon--tinted, .ds-app-icon--image.ds-app-icon--tinted { box-shadow: 0 calc(var(--ds-app-icon-size, 56px) * .14) calc(var(--ds-app-icon-size, 56px) * .3) calc(var(--ds-app-icon-size, 56px) * -.04) color-mix(in srgb, var(--ds-app-icon-shadow-color) 62%, transparent), 0 1px 2px color-mix(in srgb, var(--ds-app-icon-shadow-color) 36%, transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 36%, transparent), inset 0 0 0 .5px color-mix(in srgb, var(--ds-highlight) 18%, transparent); }
   .ds-app-icon--transparent.ds-app-icon--tinted { box-shadow: none; filter: brightness(var(--ds-app-icon-brightness, 1)) drop-shadow(0 calc(var(--ds-app-icon-size, 56px) * .1) calc(var(--ds-app-icon-size, 56px) * .16) color-mix(in srgb, var(--ds-app-icon-shadow-color) 80%, transparent)); }
   .ds-app-icon img { display: block; width: min(100%, var(--ds-app-icon-symbol-size, 100%)); height: min(100%, var(--ds-app-icon-symbol-size, 100%)); object-fit: contain; }
-  .ds-app-icon .ds-icon { width: min(100%, var(--ds-app-icon-symbol-size, calc(50% * var(--ds-app-icon-symbol-scale, 1)))); height: min(100%, var(--ds-app-icon-symbol-size, calc(50% * var(--ds-app-icon-symbol-scale, 1)))); vertical-align: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .18)); }
+  .ds-app-icon .ds-icon { width: min(100%, var(--ds-app-icon-symbol-size, calc(50% * var(--ds-app-icon-symbol-scale, 1)))); height: min(100%, var(--ds-app-icon-symbol-size, calc(50% * var(--ds-app-icon-symbol-scale, 1)))); vertical-align: 0; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--ds-shade) 18%, transparent)); }
 
   /* Dock */
   .ds-dock-edge-trigger { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: var(--dock-wrap-z-index, 8000); background: transparent; pointer-events: auto; }
@@ -518,7 +518,7 @@
     }
   }
   .ds-dock-wrap.is-hidden .ds-dock { visibility: var(--dock-hidden-visibility, visible); pointer-events: none; }
-  .ds-dock { pointer-events: auto; position: var(--dock-position, static); display: flex; flex: 0 1 auto; align-items: var(--dock-align, flex-end); gap: 4px; width: max-content; min-width: 0; max-width: var(--dock-max-width, calc(100% - 16px)); padding: var(--dock-padding, 6px 8px); height: var(--dock-height, 70px); border-radius: var(--dock-radius, calc(20px * var(--ds-radius-scale))); overflow-x: var(--dock-overflow-x, visible); overflow-y: var(--dock-overflow-y, visible); background: var(--dock-background, var(--bg-glass)); backdrop-filter: var(--dock-backdrop, blur(30px) saturate(180%)); -webkit-backdrop-filter: var(--dock-backdrop, blur(30px) saturate(180%)); box-shadow: var(--dock-shadow, 0 10px 30px rgb(0 0 0 / calc(.2 * var(--ds-shadow-strength))), inset 0 0 0 .5px rgba(255, 255, 255, .3)); }
+  .ds-dock { pointer-events: auto; position: var(--dock-position, static); display: flex; flex: 0 1 auto; align-items: var(--dock-align, flex-end); gap: 4px; width: max-content; min-width: 0; max-width: var(--dock-max-width, calc(100% - 16px)); padding: var(--dock-padding, 6px 8px); height: var(--dock-height, 70px); border-radius: var(--dock-radius, var(--ds-radius-xxl)); overflow-x: var(--dock-overflow-x, visible); overflow-y: var(--dock-overflow-y, visible); background: var(--dock-background, var(--bg-glass)); backdrop-filter: var(--dock-backdrop, blur(30px) saturate(180%)); -webkit-backdrop-filter: var(--dock-backdrop, blur(30px) saturate(180%)); box-shadow: var(--dock-shadow, 0 10px 30px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent), inset 0 0 0 .5px color-mix(in srgb, var(--ds-highlight) 30%, transparent)); }
   .ds-dock::before {
     content: var(--dock-rim-content, none);
     position: absolute;
@@ -536,17 +536,17 @@
     pointer-events: none;
   }
   .ds-dock:where(:hover, :focus-within)::before { background-position: 100% 100%; }
-  .ds-dock-item { position: relative; flex: 0 0 auto; width: var(--dock-item, 54px); height: var(--dock-item, 54px); display: flex; align-items: var(--dock-align, flex-end); justify-content: center; border: 0; padding: 0; background: transparent; border-radius: var(--dock-item-radius, 0px); cursor: pointer; transition: width .15s, height .15s, margin .15s; }
+  .ds-dock-item { position: relative; flex: 0 0 auto; width: var(--dock-item, 54px); height: var(--dock-item, 54px); display: flex; align-items: var(--dock-align, flex-end); justify-content: center; border: 0; padding: 0; background: transparent; border-radius: var(--dock-item-radius, 0); cursor: pointer; transition: width .15s, height .15s, margin .15s; }
   .ds-dock-item:hover { background: var(--dock-hover-bg, transparent); }
   .ds-dock-item .ds-app-icon { --ds-app-icon-size: var(--dock-icon-size, 54px); width: var(--ds-app-icon-size, 100%); height: var(--ds-app-icon-size, 100%); }
   .ds-dock-item .ds-app-icon { transition: font-size .15s; }
   .ds-dock-item.is-bouncing { animation: ds-dock-bounce .6s ease 2; }
   @keyframes ds-dock-bounce { 50% { transform: translateY(-18px); } }
-  .ds-dock-dot { position: absolute; bottom: var(--dock-dot-bottom, -5px); width: var(--dock-dot-width, 4px); height: var(--dock-dot-height, 4px); border-radius: calc(4px * var(--ds-radius-scale)); background: var(--dock-dot-color, var(--text)); opacity: 0; }
+  .ds-dock-dot { position: absolute; bottom: var(--dock-dot-bottom, -5px); width: var(--dock-dot-width, 4px); height: var(--dock-dot-height, 4px); border-radius: var(--ds-radius-xs); background: var(--dock-dot-color, var(--text)); opacity: 0; }
   .ds-dock-item.is-running .ds-dock-dot { opacity: .8; }
-  .ds-dock-tip { display: var(--dock-tip-display, block); position: absolute; bottom: calc(100% + 14px); padding: 4px 10px; border: 1px solid var(--ds-shell-glass-border, transparent); border-radius: calc(6px * var(--ds-radius-scale)); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); color: var(--ds-shell-glass-text, var(--text)); white-space: nowrap; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s; box-shadow: var(--ds-shell-glass-shadow-sm, 0 2px 10px rgb(0 0 0 / calc(.2 * var(--ds-shadow-strength)))); }
+  .ds-dock-tip { display: var(--dock-tip-display, block); position: absolute; bottom: calc(100% + 14px); padding: 4px 10px; border: 1px solid var(--ds-shell-glass-border, transparent); border-radius: var(--ds-radius-sm); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); color: var(--ds-shell-glass-text, var(--text)); white-space: nowrap; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s; box-shadow: var(--ds-shell-glass-shadow-sm, 0 2px 10px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent)); }
   .ds-dock-item:hover .ds-dock-tip, .ds-dock-item:focus-visible .ds-dock-tip { opacity: 1; }
-  .ds-dock-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--dock-item-radius, calc(12px * var(--ds-radius-scale))); }
+  .ds-dock-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--dock-item-radius, var(--ds-radius-lg)); }
   .ds-dock-separator { flex: 0 0 1px; width: 1px; height: var(--dock-sep-height, 48px); margin: 0 6px 3px; background: var(--border); align-self: var(--dock-align, flex-end); }
 
   @media (max-width: 900px) {

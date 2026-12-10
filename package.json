@@ -14,10 +14,11 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "test:metadata": "node --test apps/docs/build/docMetadata.test.mjs",
+    "test:scripts": "node --test scripts/style-rules.test.mjs",
     "lint": "eslint packages/ui/src apps/docs/src apps/docs/build scripts && node scripts/check-quality.mjs",
     "format": "prettier --write",
     "format:check": "prettier --check eslint.config.mjs .prettierrc.json scripts apps/docs/build",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:metadata && pnpm build:ui && pnpm build:docs",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:metadata && pnpm test:scripts && pnpm build:ui && pnpm build:docs",
     "changeset": "changeset",
     "release": "pnpm build:ui && changeset publish"
   },

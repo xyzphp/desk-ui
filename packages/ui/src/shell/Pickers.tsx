@@ -4,6 +4,11 @@ import { useLabels } from '../foundation/ConfigProvider';
 import { Icon } from '../foundation/Icon';
 import { wallpaperImage, wallpaperPosterStyle, wallpapers, type WallpaperName, type WallpaperPoster } from './Desktop';
 
+// 图片壁纸缩略图上的深色渐变，让叠加的文字在亮图上也可读。
+const IMAGE_SHADE =
+  'linear-gradient(180deg, color-mix(in srgb, var(--ds-glass-ink) 2%, transparent), ' +
+  'color-mix(in srgb, var(--ds-glass-ink) 48%, transparent))';
+
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
@@ -218,7 +223,7 @@ export function WallpaperPicker({ value, disabled, presets = wallpapers, onChang
           onClick={custom.onClick}
           style={
             image
-              ? { backgroundImage: `linear-gradient(180deg, rgba(10, 18, 32, .02), rgba(10, 18, 32, .48)), ${image}` }
+              ? { backgroundImage: `${IMAGE_SHADE}, ${image}` }
               : undefined
           }
         >

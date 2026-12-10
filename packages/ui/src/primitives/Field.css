@@ -131,7 +131,7 @@
     align-items: center;
     min-width: 0;
     padding: 12px 0;
-    border-radius: calc(4px * var(--ds-radius-scale));
+    border-radius: var(--ds-radius-xs);
   }
   .ds-range-input {
     appearance: none;
@@ -140,7 +140,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 99px;
+    border-radius: 999px;
     background: var(
       --ds-range-background,
       linear-gradient(to right, var(--accent) var(--ds-range-fill), var(--hover) var(--ds-range-fill))
