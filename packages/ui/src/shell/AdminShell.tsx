@@ -414,6 +414,7 @@ export function PageTabs({
           )}
           {onCloseOthers && (
             <ContextMenuItem
+              icon="minus"
               disabled={!items.some((item) => item.id !== menu.id && closable(item))}
               onClick={() => {
                 setMenu(undefined);
@@ -425,6 +426,7 @@ export function PageTabs({
           )}
           {onCloseAll && (
             <ContextMenuItem
+              icon="circle-off"
               disabled={!items.some(closable)}
               onClick={() => {
                 setMenu(undefined);

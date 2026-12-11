@@ -99,17 +99,19 @@ export function normalizeDesktopIcons(
   ids: readonly string[],
   source: readonly GridPlacement[],
   geometry: DesktopGridGeometry,
+  sizes?: ReadonlyMap<string, { width?: number; height?: number }>,
 ) {
   const byId = new Map(source.map((entry) => [entry.id, entry]));
   const placed: GridPlacement[] = [];
   [...new Set(ids)].forEach((id, index) => {
     const saved = byId.get(id);
+    const declared = sizes?.get(id);
     const entry = {
       id,
       column: saved?.column ?? Math.floor(index / geometry.rows),
       row: saved?.row ?? index % geometry.rows,
-      width: boundedInteger(saved?.width, 1, 1, geometry.columns),
-      height: boundedInteger(saved?.height, 1, 1, geometry.rows),
+      width: boundedInteger(declared?.width ?? saved?.width, 1, 1, geometry.columns),
+      height: boundedInteger(declared?.height ?? saved?.height, 1, 1, geometry.rows),
       zIndex: boundedInteger(saved?.zIndex, 0, 0, 10000),
     };
     const position = nearestPlacement(entry, placed, geometry);

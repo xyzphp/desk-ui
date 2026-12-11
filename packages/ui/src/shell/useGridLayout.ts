@@ -59,7 +59,7 @@ interface DragSession {
 const dragThreshold = 4;
 /** 图标与卡片共用布局模型。拖动只修改预览，取消不触发宿主回调。 */
 export function useGridLayout(
-  items: readonly { id: string; disabled?: boolean }[],
+  items: readonly { id: string; disabled?: boolean; width?: number; height?: number }[],
   options: GridLayoutOptions,
   root: RefObject<HTMLElement | null>,
   overlap: boolean,
@@ -93,13 +93,21 @@ export function useGridLayout(
   );
   const entries = useMemo(() => {
     const ids = items.map((item) => item.id);
+    const sizeMap = new Map<string, { width?: number; height?: number }>();
+    items.forEach((item) => {
+      if (item.width !== undefined || item.height !== undefined) {
+        sizeMap.set(item.id, { width: item.width, height: item.height });
+      }
+    });
     if (geometry && autoArrange) {
       const allowed = new Set(ids);
       const ordered = [...new Set(source.map((entry) => entry.id).filter((id) => allowed.has(id)))];
       ids.forEach((id) => { if (!ordered.includes(id)) ordered.push(id); });
-      return normalizeDesktopIcons(ordered, [], geometry);
+      return normalizeDesktopIcons(ordered, [], geometry, sizeMap);
     }
-    return geometry ? normalizeDesktopIcons(ids, source, geometry) : normalizeLayout(ids, source, bounds, overlap);
+    return geometry
+      ? normalizeDesktopIcons(ids, source, geometry, sizeMap)
+      : normalizeLayout(ids, source, bounds, overlap);
   }, [items, source, geometry, bounds, overlap, autoArrange]);
   const layoutKey = JSON.stringify(entries);
   const signature = JSON.stringify([entries, [...locked], geometry]);
@@ -176,10 +184,17 @@ export function useGridLayout(
       const offset = offsetOf(session, point);
       if (session.group) {
         draggedId.current = session.id;
+        const clamped = clampDesktopPoint(offset, session.group.limits);
         setDrag({
           ids: session.group.ids,
-          offset: clampDesktopPoint(offset, session.group.limits),
+          offset: clamped,
         });
+        if (session.group.ids.size === 1) {
+          const next = candidate(session, clamped);
+          setPreview(next?.find((entry) => entry.id === session.id) ?? null);
+        } else {
+          setPreview(null);
+        }
       } else {
         const next = candidate(session, offset);
         setPreview(next?.find((entry) => entry.id === session.id) ?? null);

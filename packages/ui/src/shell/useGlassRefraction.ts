@@ -94,7 +94,7 @@ interface UserAgentBrands {
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const DEFAULTS = { strength: 48, bezel: 64, dispersion: 6, highlight: 0.6, glow: 0.3 } as const;
+const DEFAULTS = { strength: 48, bezel: 64, dispersion: 6, highlight: 0.3, glow: 0.3 } as const;
 /** 边缘宽度最多占短边的比例；菜单栏这类窄条也只在边上折一点。 */
 const BEZEL_SHARE = 0.4;
 const MIN_BEZEL = 4;
@@ -106,15 +106,15 @@ const FLUSH_TOLERANCE = 1;
 /** 边缘最外圈的倾斜角；越靠外越陡，高光落在外圈。 */
 const MAX_TILT = (50 * Math.PI) / 180;
 /** 高光的锐利程度，越大高光带越细。 */
-const SHINE_EXPONENT = 32;
+const SHINE_EXPONENT = 64;
 /** 补光（主光对侧）相对主光的亮度。 */
-const FILL_WEIGHT = 0.45;
+const FILL_WEIGHT = 0.35;
 /** 光源仰角；取低一些，平面部分几乎没有高光，只有朝向光源的倾斜边缘会亮。 */
 const LIGHT_ELEVATION = 25;
 /** 鼠标不在表面上时的光源方向：左上。 */
 const RESTING_LIGHT: Point = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
 /** 鼠标附近高光的范围半径，单位 px：只有这一圈里的边缘被鼠标照亮，长边不会整条发白。 */
-const SPOT_RADIUS = 180;
+const SPOT_RADIUS = 140;
 const SPOT_SIZE = 128;
 /** 鼠标移入、移出时光晕淡入淡出的时长，单位 ms。 */
 const FADE_MS = 320;

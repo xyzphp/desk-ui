@@ -1,0 +1,170 @@
+@layer ds {
+  .ds-widget-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 10px;
+    gap: 6px;
+    overflow: hidden;
+    user-select: none;
+    cursor: default;
+    contain: none;
+  }
+  .ds-widget-frame.is-compact {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .ds-widget-frame.is-frameless {
+    padding: 0;
+    gap: 0;
+  }
+  .ds-widget-frame-head {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-width: 0;
+    min-height: 22px;
+    flex: 0 0 auto;
+    cursor: default;
+    touch-action: none;
+  }
+  .ds-widget-frame-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: 1 1 auto;
+    cursor: default;
+    touch-action: none;
+  }
+  .ds-widget-frame-symbol {
+    display: grid;
+    flex: 0 0 18px;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--ds-radius-xs);
+    background: var(--ds-card-chip-bg, color-mix(in srgb, var(--text) 10%, transparent));
+    color: var(--accent);
+    overflow: hidden;
+  }
+  .ds-widget-frame-symbol.is-image {
+    padding: 2px;
+  }
+  .ds-widget-frame-symbol > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .ds-widget-frame-symbol > .ds-icon {
+    width: 12px;
+    height: 12px;
+  }
+  .ds-widget-frame-title {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ds-widget-frame-actions {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .ds-widget-frame:hover .ds-widget-frame-actions,
+  .ds-widget-frame:focus-within .ds-widget-frame-actions {
+    opacity: 1;
+  }
+  .ds-widget-frame-action {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--ds-card-chip-border, color-mix(in srgb, var(--text) 14%, transparent));
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-card-chip-bg, color-mix(in srgb, var(--bg-glass) 72%, transparent));
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .ds-widget-frame-action:hover:not(:disabled) {
+    background: var(--ds-card-action-hover-bg, color-mix(in srgb, var(--accent) 18%, transparent));
+    color: var(--ds-card-action-hover-text, var(--accent));
+  }
+  .ds-widget-frame-action > .ds-icon {
+    width: 12px;
+    height: 12px;
+  }
+  .ds-widget-frame-overlay-bar {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .ds-widget-frame-drag-pill {
+    pointer-events: auto;
+    margin-right: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-card-chip-bg, color-mix(in srgb, var(--bg-glass) 78%, transparent));
+    border: 1px solid var(--ds-card-chip-border, color-mix(in srgb, var(--text) 14%, transparent));
+    color: var(--text-2);
+    cursor: default;
+    touch-action: none;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .ds-widget-frame-drag-pill > .ds-icon {
+    width: 13px;
+    height: 13px;
+  }
+  .ds-widget-frame:hover .ds-widget-frame-drag-pill,
+  .ds-widget-frame:focus-within .ds-widget-frame-drag-pill {
+    opacity: 1;
+  }
+  .ds-widget-frame-overlay-bar .ds-widget-frame-actions {
+    pointer-events: auto;
+  }
+  .ds-widget-frame-body {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (hover: none) {
+    .ds-widget-frame-actions,
+    .ds-widget-frame-drag-pill {
+      opacity: 0.94;
+    }
+  }
+}

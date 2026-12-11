@@ -64,6 +64,7 @@
 @import "../shell/NotificationCenter.css";
 @import "../shell/WindowSwitcher.css";
 @import "../shell/DesktopCard.css";
+@import "../shell/DesktopWidgetFrame.css";
 @import "../shell/Window.css";
 @import "../shell/Overlay.css";
 @import "../shell/Dialog.css";

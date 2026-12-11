@@ -1,4 +1,4 @@
-import { useId, useRef, type ComponentProps } from 'react';
+import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { useControllable } from '../foundation/useControllable';
@@ -11,6 +11,14 @@ import { useDesktopIconWidth } from './useDesktopIconWidth';
 export interface DesktopIconGridItem {
   id: string;
   label: string;
+  /** Default is 'icon'; 'widget' renders a multi-cell interactive widget surface on the same grid. */
+  kind?: 'icon' | 'widget';
+  /** Column span on the desktop grid (defaults to 1). */
+  width?: number;
+  /** Row span on the desktop grid (defaults to 1). */
+  height?: number;
+  /** Custom content when kind === 'widget'. */
+  content?: ReactNode;
   app?: AppIconAppearance;
   unreadCount?: number;
   attention?: boolean;
@@ -100,11 +108,85 @@ export function DesktopIconGrid({
       >
         {(previewIds) => (
           <div ref={root} className="ds-grid-canvas" style={{ height: grid.height }}>
+            {grid.preview && (
+              <div className="ds-grid-ghost" style={grid.styleOf(grid.preview)} aria-hidden="true" />
+            )}
             {grid.entries.map((entry) => {
               const item = byId.get(entry.id)!;
               const unavailable = disabled || item.disabled;
               const offset = grid.drag?.ids.has(item.id) ? grid.drag.offset : null;
               const style = grid.styleOf(entry);
+              const isWidget = item.kind === 'widget';
+              if (isWidget) {
+                return (
+                  <div
+                    key={item.id}
+                    className={cx(
+                      'ds-grid-slot',
+                      'ds-grid-desktop-widget-slot',
+                      previewIds.includes(item.id) && 'is-selected',
+                    )}
+                    style={
+                      offset
+                        ? { ...style, transform: `translate(${offset.x}px, ${offset.y}px)`, zIndex: 10002 }
+                        : style
+                    }
+                    data-selection-id={item.id}
+                    data-selection-disabled={unavailable || undefined}
+                    data-dragging={offset ? true : undefined}
+                    data-widget-grid-item="true"
+                    tabIndex={unavailable ? -1 : 0}
+                    aria-label={item.label}
+                    aria-describedby={unavailable ? undefined : instructions}
+                    aria-keyshortcuts={
+                      unavailable
+                        ? undefined
+                        : `Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown${onItemContextMenu ? ' Shift+F10' : ''}`
+                    }
+                    onPointerDown={(event) => {
+                      if (unavailable || event.button !== 0) return;
+                      const target = event.target as Element | null;
+                      const interactive = target?.closest(
+                        'button, input, select, textarea, a, audio, video, iframe, [contenteditable], [data-widget-interactive]',
+                      );
+                      if (interactive) return;
+                      grid.pointerDown(event, item.id, item.label, []);
+                    }}
+                    onClickCapture={(event) => {
+                      if (event.detail > 0 && grid.wasDragged(item.id)) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                      }
+                    }}
+                    onContextMenu={(event) => {
+                      if (unavailable || !onItemContextMenu || event.defaultPrevented) return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onItemContextMenu(item, { x: event.clientX, y: event.clientY });
+                    }}
+                    onKeyDown={(event) => {
+                      if (unavailable) return;
+                      if (
+                        onItemContextMenu &&
+                        !event.nativeEvent.isComposing &&
+                        !event.defaultPrevented &&
+                        (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))
+                      ) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (!event.repeat) {
+                          const rect = event.currentTarget.getBoundingClientRect();
+                          onItemContextMenu(item, { x: rect.right, y: rect.top });
+                        }
+                        return;
+                      }
+                      grid.keyDown(event, item.id, item.label);
+                    }}
+                  >
+                    {item.content}
+                  </div>
+                );
+              }
               return (
                 <div
                   key={item.id}

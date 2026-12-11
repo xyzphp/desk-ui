@@ -482,6 +482,15 @@
     --ds-shell-glass-text-2: var(--ds-theme-text);
     --ds-shell-glass-text-shadow: none;
   }
+  /* 应用窗口与管理后台是不透明主题表面，不继承桌面玻璃壳层的文字与按钮变量。 */
+  .ds-window,
+  .ds-admin {
+    --ds-shell-glass-text: initial;
+    --ds-shell-glass-text-2: initial;
+    --ds-shell-glass-text-shadow: initial;
+    --ds-shell-glass-chip-bg: initial;
+    --ds-shell-glass-border: initial;
+  }
   /* 折射玻璃按这些变量取材质（见 useGlassRefraction）：macOS 风格的玻璃在 Dock 上，Windows 风格在整条任务栏上。 */
   .ds-menubar {
     --ds-refraction-surface: var(--menubar-backdrop, blur(30px) saturate(180%));

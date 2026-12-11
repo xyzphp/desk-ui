@@ -106,13 +106,13 @@ describe('PageTabs 右键菜单与排序', () => {
     { id: 'logs', label: '日志' },
   ];
 
-  it('右键页签显示刷新 / 关闭 / 关闭其他 / 关闭所有，并按回调触发', () => {
+  it('右键页签显示刷新当前 / 关闭当前 / 关闭其他 / 关闭所有，并按回调触发', () => {
     const handlers = { onClose: vi.fn(), onRefresh: vi.fn(), onCloseOthers: vi.fn(), onCloseAll: vi.fn() };
     render(<PageTabs items={items} value="users" {...handlers} />);
     const tab = (name: string) => screen.getByRole('tab', { name });
     fireEvent.contextMenu(tab('账号'));
     expect(screen.getByRole('menu', { name: '页签菜单' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('menuitem', { name: '刷新' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: '刷新当前' }));
     expect(handlers.onRefresh).toHaveBeenCalledWith('users');
     fireEvent.contextMenu(tab('账号'));
     fireEvent.click(screen.getByRole('menuitem', { name: '关闭其他' }));
@@ -121,14 +121,14 @@ describe('PageTabs 右键菜单与排序', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: '关闭所有' }));
     expect(handlers.onCloseAll).toHaveBeenCalledOnce();
     fireEvent.contextMenu(tab('日志'));
-    fireEvent.click(screen.getByRole('menuitem', { name: '关闭' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: '关闭当前' }));
     expect(handlers.onClose).toHaveBeenCalledWith('logs');
   });
 
-  it('固定页签的“关闭”禁用；其余页签都不可关闭时“关闭其他 / 关闭所有”禁用', () => {
+  it('固定页签的“关闭当前”禁用；其余页签都不可关闭时“关闭其他 / 关闭所有”禁用', () => {
     render(<PageTabs items={[items[0]!]} onClose={vi.fn()} onCloseOthers={vi.fn()} onCloseAll={vi.fn()} />);
     fireEvent.contextMenu(screen.getByRole('tab', { name: '首页' }));
-    expect(screen.getByRole('menuitem', { name: '关闭' })).toBeDisabled();
+    expect(screen.getByRole('menuitem', { name: '关闭当前' })).toBeDisabled();
     expect(screen.getByRole('menuitem', { name: '关闭其他' })).toBeDisabled();
     expect(screen.getByRole('menuitem', { name: '关闭所有' })).toBeDisabled();
   });

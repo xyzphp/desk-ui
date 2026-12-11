@@ -21,7 +21,7 @@
     min-height: 0;
   }
   .ds-nav {
-    width: 184px;
+    width: var(--ds-sidebar-width);
     flex-shrink: 0;
     padding: 16px 8px;
     overflow: auto;

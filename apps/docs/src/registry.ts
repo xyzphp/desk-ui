@@ -51,6 +51,7 @@ import docs45 from './pages/components/app-card?metadata';
 import docs46 from './pages/components/image-gallery?metadata';
 import docs47 from './pages/components/detail-layout?metadata';
 import expiryDocs from './pages/components/expiry?metadata';
+import widgetFrameDocs from './pages/components/desktop-widget-frame?metadata';
 
 /** 组件分类。每个分类在文档桌面上是一个应用图标，点击打开一个窗口，窗口左侧列出该分类下的页面。 */
 export interface DocCategory {
@@ -75,14 +76,20 @@ export const categories: DocCategory[] = [
   {
     id: 'foundation',
     name: { 'zh-CN': '基础', 'en-US': 'Foundations' },
-    summary: { 'zh-CN': '按钮、文字、头像、徽标、进度与容器', 'en-US': 'Buttons, text, avatars, badges, progress, and containers' },
+    summary: {
+      'zh-CN': '按钮、文字、头像、徽标、进度与容器',
+      'en-US': 'Buttons, text, avatars, badges, progress, and containers',
+    },
     icon: 'layers',
     color: appGradients.purple,
   },
   {
     id: 'shell',
     name: { 'zh-CN': '桌面系统', 'en-US': 'Desktop system' },
-    summary: { 'zh-CN': '菜单栏、程序坞、窗口、弹层与通知', 'en-US': 'Menu bar, dock, windows, overlays, and notifications' },
+    summary: {
+      'zh-CN': '菜单栏、程序坞、窗口、弹层与通知',
+      'en-US': 'Menu bar, dock, windows, overlays, and notifications',
+    },
     icon: 'app-window',
     color: appGradients.indigo,
   },
@@ -460,6 +467,9 @@ export const pages: DocPage[] = [
   ),
   component('desktop-card', 'shell', 'layout-grid', docs35.desktopCardDoc!, () =>
     import('./pages/components/desktop-cards').then((module) => module.desktopCardDoc),
+  ),
+  component('desktop-widget-frame', 'shell', 'layout-grid', widgetFrameDocs.doc!, () =>
+    import('./pages/components/desktop-widget-frame').then((module) => module.doc),
   ),
   component('desktop-card-rail', 'shell', 'layout-grid', docs35.desktopCardRailDoc!, () =>
     import('./pages/components/desktop-cards').then((module) => module.desktopCardRailDoc),

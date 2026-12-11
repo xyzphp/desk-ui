@@ -16,7 +16,7 @@ export const adminShellDoc: ComponentDoc = {
     'AdminHeader 是后台顶栏：title 放当前页名称，end 放模式切换、通知、主题和账号菜单等操作，children 放中间内容。',
     'AdminMenuItem 的 current 表示当前页，open 表示已打开但不在前台，badge 放未读数等角标。应用较多时用 AdminMenuGroup 分组。',
     'PageTabs 每个打开的页面一个页签；提供 onClose 后页签可关闭（closable: false 的固定页签除外），支持中键与 Delete 关闭。',
-    '页签右键菜单按提供的回调显示：onRefresh（刷新）、onClose（关闭）、onCloseOthers（关闭其他）、onCloseAll（关闭所有）；固定页签不可关闭，没有可关闭的目标时对应项禁用。关闭其他 / 关闭所有只给出意图，实际关闭哪些页签、遇到未保存内容是否取消由调用方决定。',
+    '页签右键菜单按提供的回调显示：onRefresh（刷新当前）、onClose（关闭当前）、onCloseOthers（关闭其他）、onCloseAll（关闭所有）；固定页签不可关闭，没有可关闭的目标时对应项禁用。关闭其他 / 关闭所有只给出意图，实际关闭哪些页签、遇到未保存内容是否取消由调用方决定。',
     '提供 onReorder 后页签可拖拽排序（拖到目标页签的左半或右半，出现强调色插入线），也可用 Ctrl + Shift + ← / → 移动当前页签；页签顺序由调用方保存。',
     '桌面壳的后台侧栏菜单项由外壳接管排序：菜单项提供 data-dragging 与 data-drop（before / after）状态样式，插入线与页签栏一致，键盘排序快捷键由调用方约定。',
     '桌面壳中把 Window 设为 embedded，即可让同一个窗口在桌面模式与后台模式间切换而不重新挂载内容；' +

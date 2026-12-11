@@ -265,7 +265,7 @@ export const desktopCardDoc: ComponentDoc = {
         {
           name: 'options.strength / bezel / dispersion / blur / highlight / glow',
           type: 'number',
-          default: '48 / 64 / 6 / 令牌 / 0.6 / 0.3',
+          default: '48 / 64 / 6 / 令牌 / 0.3 / 0.3',
           description:
             '位移、边缘宽度、色散（px），中间模糊（px，缺省读 --ds-refraction-blur），高光与光晕强度（0–1）。边缘最多取短边的 40%，位移与色散同比缩小。',
         },

@@ -47,10 +47,8 @@
   .ds-progress-circle { position: relative; display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; }
   .ds-progress-arc { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--ds-display-color) var(--ds-progress-percent), var(--hover) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), var(--text) 0); }
   .ds-progress-circle-value { color: var(--ds-display-color); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .ds-progress-arc.is-indeterminate { animation: ds-progress-spin 1.4s linear infinite; }
-  @keyframes ds-progress-spin { to { transform: rotate(360deg); } }
-  .ds-progress-fill.is-indeterminate { animation: ds-progress-move 1.4s ease-in-out infinite alternate; }
-  @keyframes ds-progress-move { from { transform: translateX(-15%); } to { transform: translateX(200%); } }
+  .ds-progress-arc.is-indeterminate { will-change: transform; animation: ds-progress-spin 1.4s linear infinite; }
+  .ds-progress-fill.is-indeterminate { will-change: transform; animation: ds-progress-move 1.4s cubic-bezier(.4, 0, .2, 1) infinite; }
   .ds-skeleton { min-width: 0; }
   .ds-skeleton-content[hidden] { display: none; }
   .ds-skeleton-placeholder { display: flex; align-items: flex-start; min-width: 0; gap: 12px; }
@@ -59,10 +57,10 @@
   .ds-skeleton-lines > span { display: block; height: 9px; border-radius: var(--ds-radius-xs); background: var(--hover); }
   .ds-skeleton-lines > span:last-child:not(:first-child) { width: 62%; }
   .ds-skeleton.is-animated :is(.ds-skeleton-avatar, .ds-skeleton-lines > span) { background: linear-gradient(90deg, var(--hover), color-mix(in srgb, var(--text) 10%, var(--hover)), var(--hover)); background-size: 200% 100%; animation: ds-skeleton-pulse 1.6s ease-in-out infinite; }
-  @keyframes ds-skeleton-pulse { to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) {
     .ds-progress-fill { transition: none; }
-    .ds-progress-fill.is-indeterminate, .ds-progress-arc.is-indeterminate, .ds-skeleton.is-animated :is(.ds-skeleton-avatar, .ds-skeleton-lines > span) { animation: none; }
+    .ds-progress-fill.is-indeterminate, .ds-progress-arc.is-indeterminate { animation-duration: 2.8s; }
+    .ds-skeleton.is-animated :is(.ds-skeleton-avatar, .ds-skeleton-lines > span) { animation: none; }
   }
   @media (forced-colors: active) {
     .ds-avatar, .ds-badge-indicator { border-color: CanvasText; }
@@ -72,3 +70,6 @@
     .ds-skeleton-lines > span, .ds-skeleton-avatar { border: 1px solid GrayText; }
   }
 }
+@keyframes ds-progress-spin { to { transform: rotate(360deg); } }
+@keyframes ds-progress-move { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@keyframes ds-skeleton-pulse { to { background-position: -200% 0; } }

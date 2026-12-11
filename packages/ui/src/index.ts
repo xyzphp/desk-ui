@@ -529,6 +529,7 @@ export { SelectionArea, type SelectionAreaProps, type SelectionAreaLabels } from
 export { DesktopIconGrid, type DesktopIconGridProps, type DesktopIconGridItem } from './shell/DesktopIconGrid';
 export { useDesktopIconViewport } from './shell/useDesktopIconViewport';
 export { DesktopCardRail, type DesktopCardRailProps, type DesktopCardRailItem } from './shell/DesktopCardRail';
+export { DesktopWidgetFrame, type DesktopWidgetFrameProps } from './shell/DesktopWidgetFrame';
 export { WindowDialog, type WindowDialogProps } from './shell/WindowDialog';
 export { desktopIconMetrics, type DesktopIconPlacementMode } from './shell/desktopIconPlacement';
 export { WidgetLayout, type WidgetLayoutProps, type WidgetLayoutItem } from './shell/WidgetLayout';

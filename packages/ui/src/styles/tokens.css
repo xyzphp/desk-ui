@@ -81,6 +81,8 @@
   --ds-drawer-sm: 320px;
   --ds-drawer-md: 420px;
   --ds-drawer-lg: 640px;
+  --ds-sidebar-width: 248px;
+  --ds-sidebar-width-compact: 210px;
   /* 圆角档位（样式检查只放行这些令牌、999px 胶囊与百分比形状）：xs 标签 / 勾选框，sm 按钮 / 输入，md 列表项 / 卡片内块，
    * lg 窗口与卡片（同 --radius），xl 弹窗 / 通知 / 大卡片，xxl 程序坞与登录卡片等大面板。 */
   --ds-radius-xs: calc(4px * var(--ds-radius-scale));
