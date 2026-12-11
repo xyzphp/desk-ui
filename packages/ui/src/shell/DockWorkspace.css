@@ -1,4 +1,10 @@
 @layer ds {
+  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）。 */
+  .ds-dock-sort-panel {
+    --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, none));
+    --ds-refraction-tint: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong));
+    --ds-refraction-blur: var(--ds-refraction-blur-strong);
+  }
   .ds-dock-window-preview { padding: var(--ds-space-md); max-width: min(760px, calc(100vw - 24px)); }
   .ds-dock-item[aria-disabled="true"] { opacity: .45; cursor: default; }
   .ds-dock-sort-panel { position: absolute; inset-inline: var(--ds-space-lg); bottom: 90px; max-height: 60%; overflow: auto;

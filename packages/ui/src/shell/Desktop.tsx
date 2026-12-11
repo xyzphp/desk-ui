@@ -9,10 +9,24 @@ import { SceneWallpaper } from './wallpapers/SceneWallpaper';
 
 export type DockStyle = 'macos' | 'windows';
 export type WindowPlatform = 'macos' | 'windows';
-export type DesktopCardStyle = 'frosted' | 'liquid' | 'clear';
-/** Liquid and clear materials are available in dark themes. The preferred value can be stored independently. */
+export type DesktopCardStyle = 'frosted' | 'liquid' | 'clear' | 'refractive';
+/** CSS 玻璃材质：折射玻璃在其上叠加边缘折射。 */
+export type DesktopGlassMaterial = Exclude<DesktopCardStyle, 'refractive'>;
+/**
+ * Liquid and clear materials are available in dark themes; refractive glass is available in both themes.
+ * The preferred value can be stored independently.
+ */
 export function resolveDesktopCardStyle(preferred: DesktopCardStyle, dark: boolean): DesktopCardStyle {
-  return dark ? preferred : 'frosted';
+  return dark || preferred === 'refractive' ? preferred : 'frosted';
+}
+
+/**
+ * 表面实际使用的 CSS 玻璃：折射玻璃在浅色主题下用毛玻璃、暗色主题下用液态玻璃，
+ * 不支持折射的浏览器就显示这一层。扩展应用收到的 appearance.cardStyle 也取这个值。
+ */
+export function desktopGlassMaterial(preferred: DesktopCardStyle, dark: boolean): DesktopGlassMaterial {
+  const style = resolveDesktopCardStyle(preferred, dark);
+  return style === 'refractive' ? (dark ? 'liquid' : 'frosted') : style;
 }
 
 /** Theme-aware wallpaper tint for desktop roots and mirrored surfaces. Opacity is a percentage. */
@@ -61,7 +75,10 @@ export function wallpaperPosterStyle({ light, dark, nightTint }: WallpaperPoster
 interface DesktopContextValue {
   windowPlatform: WindowPlatform;
   dockStyle: DockStyle;
+  /** 生效的玻璃特效（浅色主题下液态、通透统一为 frosted）。 */
   cardStyle: DesktopCardStyle;
+  /** 表面实际使用的 CSS 玻璃，见 desktopGlassMaterial。 */
+  glassMaterial: DesktopGlassMaterial;
   dark?: boolean;
 }
 
@@ -69,6 +86,7 @@ const DesktopContext = createContext<DesktopContextValue>({
   windowPlatform: 'macos',
   dockStyle: 'macos',
   cardStyle: 'frosted',
+  glassMaterial: 'frosted',
 });
 
 /** 读取最近的 Desktop 配置（窗口标题栏平台、Dock 样式、桌面卡片样式）。 */
@@ -83,7 +101,7 @@ export interface DesktopProps extends ComponentProps<'div'> {
   windowPlatform?: WindowPlatform;
   /** Windows 任务栏里应用按钮（含开始按钮）的位置：居中（默认）或靠左；仅 dockStyle="windows" 生效。 */
   dockAlign?: 'center' | 'left';
-  /** Preferred material. Light themes render frosted, dark themes also support liquid and clear. */
+  /** Preferred material. Light themes render frosted or refractive, dark themes also support liquid and clear. */
   cardStyle?: DesktopCardStyle;
   wallpaper?: WallpaperName;
   /** Enhanced wallpaper contrast combines a light-theme tint with frosted panels for white text. */
@@ -130,10 +148,13 @@ export function Desktop({
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current!, []);
   const dark = useElementDark(root) === true;
-  const material = resolveDesktopCardStyle(cardStyle, dark);
+  const effective = resolveDesktopCardStyle(cardStyle, dark);
+  const material = desktopGlassMaterial(cardStyle, dark);
   const platform = windowPlatform ?? dockStyle;
   return (
-    <DesktopContext.Provider value={{ windowPlatform: platform, dockStyle, cardStyle: material, dark }}>
+    <DesktopContext.Provider
+      value={{ windowPlatform: platform, dockStyle, cardStyle: effective, glassMaterial: material, dark }}
+    >
       <div
         ref={root}
         className={cx('ds-desktop', 'ds-scrollable', className)}
@@ -141,6 +162,7 @@ export function Desktop({
         data-window-platform={platform}
         data-dock-align={dockStyle === 'windows' && dockAlign === 'left' ? 'left' : undefined}
         data-card-style={material}
+        data-card-refraction={effective === 'refractive' || undefined}
         data-wallpaper-contrast={wallpaperContrast === 'enhanced' ? 'enhanced' : undefined}
         style={wallpaperDim === undefined ? style : {
           ...style,

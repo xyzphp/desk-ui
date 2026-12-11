@@ -197,6 +197,9 @@
   --ds-frosted-overlay-field-bg: color-mix(in srgb, var(--bg-panel) 82%, transparent);
   --ds-frosted-overlay-chip-bg: rgba(255, 255, 255, 0.12);
   --ds-frosted-overlay-chip-border: rgba(255, 255, 255, 0.18);
+  /* 折射玻璃中间的模糊；菜单、弹层这类文字密集的表面用 strong。 */
+  --ds-refraction-blur: 4px;
+  --ds-refraction-blur-strong: 12px;
   --ds-wallpaper-scrim-color: rgb(32 34 38);
   --ds-wallpaper-contrast-scrim: transparent;
   --ds-wallpaper-contrast-bg: rgba(255, 255, 255, 0.1);

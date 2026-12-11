@@ -7,6 +7,7 @@ import { AnchorPopover } from '../foundation/AnchorPopover';
 import { SortableList } from '../layout/SortableList';
 import { AppIcon, type AppIconAppearance } from './AppIcon';
 import { Dock, DockItem, DockSeparator } from './Dock';
+import { useGlassRefraction } from './useGlassRefraction';
 import { WindowSwitcher, type WindowSwitcherItem } from './WindowSwitcher';
 
 export interface DockWorkspaceItem {
@@ -113,6 +114,8 @@ export function DockWorkspace({
   const [openId, setOpenId] = useState<string | null>(null);
   const [sorting, setSorting] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const sortPanel = useRef<HTMLDivElement>(null);
+  const sortRefraction = useGlassRefraction(sortPanel);
   const sortId = useId();
   const closeSorting = () => {
     setSorting(false);
@@ -125,8 +128,10 @@ export function DockWorkspace({
     <section {...rest} aria-label={label} className={cx('ds-dock-workspace', className)} hidden={hidden}>
       {sorting && !hidden && (
         <div
+          ref={sortPanel}
           id={sortId}
           className="ds-dock-sort-panel"
+          style={sortRefraction.style}
           role="region"
           aria-label={labels.reorder}
           onKeyDown={(event) => {

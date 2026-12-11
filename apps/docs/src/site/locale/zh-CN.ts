@@ -77,6 +77,14 @@ export const zhCN = {
       frosted: '毛玻璃',
       liquid: '液态玻璃',
       clear: '通透玻璃',
+      refractive: '折射玻璃',
+    },
+    /** 控制中心宽度有限，四种材质用短名。 */
+    cardStylesShort: {
+      frosted: '毛玻璃',
+      liquid: '液态',
+      clear: '通透',
+      refractive: '折射',
     },
     appearance: {
       title: '外观设置',
@@ -130,7 +138,8 @@ export const zhCN = {
       wallpaperMotionHint:
         '渐变壁纸的光斑与色带缓慢流动，场景壁纸（水族馆 / 森林 / 草原 / 星空）呈现动态元素与指针交互；系统开启“减弱动态效果”时保持静止。',
       cardStyle: '玻璃特效',
-      cardStyleHint: '浅色模式使用毛玻璃，暗色模式可选液态玻璃和通透玻璃。切回暗色会恢复已保存的材质偏好。',
+      cardStyleHint:
+        '折射玻璃亮暗都可用，边缘会弯折背景，只在 Chrome、Edge 等 Chromium 内核浏览器生效，其他浏览器显示毛玻璃或液态玻璃。液态玻璃和通透玻璃只在暗色模式可用，切回暗色会恢复已保存的材质偏好。',
       adminTitle: '后台模式',
       adminSidebar: '左侧菜单样式',
       adminSidebarCollapsed: '收起为窄栏',

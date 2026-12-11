@@ -31,6 +31,7 @@ export function DesktopCardStyleDemo() {
             { value: 'frosted', label: '毛玻璃' },
             { value: 'liquid', label: '液态玻璃', disabled: !dark },
             { value: 'clear', label: '通透玻璃', disabled: !dark },
+            { value: 'refractive', label: '折射玻璃' },
           ]}
           value={material}
           onChange={setCardStyle}
@@ -40,13 +41,13 @@ export function DesktopCardStyleDemo() {
         title="卡片外观预览"
         icon="sparkles"
         cardStyle={cardStyle}
-        meta={{ frosted: '毛玻璃', liquid: '液态玻璃', clear: '通透玻璃' }[material]}
+        meta={{ frosted: '毛玻璃', liquid: '液态玻璃', clear: '通透玻璃', refractive: '折射玻璃' }[material]}
       >
         <Text as="p" size="sm">
-          毛玻璃柔化壁纸，液态玻璃与通透玻璃可随鼠标轻微倾斜。
+          毛玻璃柔化壁纸，液态、通透与折射玻璃可随鼠标轻微倾斜；折射玻璃的边缘会弯折壁纸。
         </Text>
         <Text size="sm" tone="muted">
-          切到暗色主题后可选液态玻璃和通透玻璃，浅色主题使用毛玻璃。
+          折射玻璃亮暗都可用；液态玻璃和通透玻璃只在暗色主题可选，浅色主题使用毛玻璃。
         </Text>
         <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
           <Input aria-label="卡片输入" placeholder="输入文字" />
@@ -131,7 +132,11 @@ export function GlassSurfaceDemo() {
               今天 18:00 前完成
             </Text>
           </DesktopCard>
-          <section className="ds-glass-surface" aria-label="自定义布局" style={{ borderRadius: 'var(--ds-radius-xxl)', padding: 14 }}>
+          <section
+            className="ds-glass-surface"
+            aria-label="自定义布局"
+            style={{ borderRadius: 'var(--ds-radius-xxl)', padding: 14 }}
+          >
             <strong>自定义布局</strong>
             <div
               className="ds-glass-surface ds-glass-surface--inset"

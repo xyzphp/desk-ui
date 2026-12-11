@@ -1,4 +1,10 @@
 @layer ds {
+  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）；全屏遮罩下账号卡片没有玻璃。 */
+  .ds-lock-account { --ds-refraction-surface: none; }
+  :where(.ds-lock-screen[data-surface="card"]) .ds-lock-account {
+    --ds-refraction-surface: var(--ds-lock-account-backdrop, blur(20px) saturate(125%));
+    --ds-refraction-tint: var(--ds-lock-account-bg, color-mix(in srgb, var(--ds-glass-ink) 54%, transparent));
+  }
   .ds-lock-countdown {
     display: inline-flex;
     align-items: center;

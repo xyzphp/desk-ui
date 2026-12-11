@@ -1,0 +1,43 @@
+import { render, renderHook } from '@testing-library/react';
+import { createRef } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
+
+async function loadWith(supports: boolean, userAgent: string, brands?: string[]) {
+  vi.stubGlobal('CSS', { supports: () => supports });
+  vi.stubGlobal('navigator', {
+    userAgent,
+    ...(brands ? { userAgentData: { brands: brands.map((brand) => ({ brand })) } } : {}),
+  });
+  return import('./useGlassRefraction');
+}
+
+describe('glass refraction support', () => {
+  it('only treats Chromium as able to render SVG backdrop filters', async () => {
+    expect((await loadWith(true, 'Mozilla/5.0', ['Chromium', 'Google Chrome'])).supportsGlassRefraction()).toBe(true);
+    vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0 Chrome/140.0 Safari/537.36')).supportsGlassRefraction()).toBe(true);
+    vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0 (iPhone) CriOS/140.0 Safari/604.1')).supportsGlassRefraction()).toBe(
+      false,
+    );
+    vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0 Firefox/140.0', ['Firefox'])).supportsGlassRefraction()).toBe(false);
+    vi.resetModules();
+    expect((await loadWith(false, 'Mozilla/5.0 Chrome/140.0')).supportsGlassRefraction()).toBe(false);
+  });
+
+  it('leaves the CSS glass untouched where refraction cannot render', async () => {
+    const { useGlassRefraction, withRefraction } = await import('./useGlassRefraction');
+    const target = createRef<HTMLDivElement>();
+    render(<div ref={target} />);
+    const { result } = renderHook(() => useGlassRefraction(target, { enabled: true, pointer: true }));
+    expect(result.current).toMatchObject({ supported: false, active: false, style: undefined });
+    const style = { opacity: 0.5 };
+    expect(withRefraction(style, result.current)).toBe(style);
+  });
+});

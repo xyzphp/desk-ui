@@ -234,9 +234,10 @@ export function DocsDesktop() {
     { value: 'hidden', label: docs.appearance.dockVisibilityModes.hidden },
   ];
   const cardStyleOptions: { value: DesktopCardStyle; label: string; disabled?: boolean }[] = [
-    { value: 'frosted', label: docs.cardStyles.frosted },
-    { value: 'liquid', label: docs.cardStyles.liquid, disabled: !darkNow },
-    { value: 'clear', label: docs.cardStyles.clear, disabled: !darkNow },
+    { value: 'frosted', label: docs.cardStylesShort.frosted },
+    { value: 'liquid', label: docs.cardStylesShort.liquid, disabled: !darkNow },
+    { value: 'clear', label: docs.cardStylesShort.clear, disabled: !darkNow },
+    { value: 'refractive', label: docs.cardStylesShort.refractive },
   ];
 
   const startItems: StartMenuItem[] = [

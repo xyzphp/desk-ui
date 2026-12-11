@@ -80,6 +80,13 @@ export const enUS: typeof zhCN = {
       frosted: 'Frosted glass',
       liquid: 'Liquid glass',
       clear: 'Clear glass',
+      refractive: 'Refractive glass',
+    },
+    cardStylesShort: {
+      frosted: 'Frosted',
+      liquid: 'Liquid',
+      clear: 'Clear',
+      refractive: 'Refractive',
     },
     appearance: {
       title: 'Appearance Settings',
@@ -133,7 +140,7 @@ export const enUS: typeof zhCN = {
       wallpaperMotionHint:
         'Gradient wallpapers flow smoothly, and scene wallpapers (aquarium, forest, grassland, galaxy) animate with pointer interaction; stays still when reduced motion is enabled.',
       cardStyle: 'Glass effects',
-      cardStyleHint: 'Light mode uses frosted glass. Dark mode also supports liquid and clear glass and restores your saved material preference.',
+      cardStyleHint: 'Refractive glass works in both modes and bends the background at its edges in Chromium browsers such as Chrome and Edge; other browsers show frosted or liquid glass. Liquid and clear glass are dark-mode only, and dark mode restores your saved material preference.',
       adminTitle: 'Admin mode',
       adminSidebar: 'Sidebar style',
       adminSidebarCollapsed: 'Collapse sidebar',

@@ -14,6 +14,7 @@ import { AnchorPopover, type AnchorPopoverProps } from '../foundation/AnchorPopo
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
 import { menuItemsIn, useMenuKeyboard } from '../foundation/useMenuKeyboard';
+import { useGlassRefraction, withRefraction } from './useGlassRefraction';
 import { wallpaperPosterStyle, type WallpaperName, type WallpaperPoster } from './Desktop';
 
 interface ContextMenuLevel {
@@ -37,9 +38,11 @@ function ContextMenuPanel({
   onKeyDown,
   onClick,
   onMouseMove,
+  style,
   ...rest
 }: ContextMenuPanelProps) {
   const panel = useRef<HTMLDivElement>(null);
+  const refraction = useGlassRefraction(panel);
   // 打开前聚焦的元素：必须在首次渲染时读取，等 ref 回调时 AnchorPopover 已把焦点移进菜单。
   const [initialOpener] = useState<HTMLElement | null>(() => {
     const active = typeof document === 'undefined' ? null : document.activeElement;
@@ -59,6 +62,7 @@ function ContextMenuPanel({
     <AnchorPopover
       {...rest}
       ref={connect}
+      style={withRefraction(style, refraction)}
       open
       role="menu"
       className={cx('ds-context-menu', className)}

@@ -1,5 +1,21 @@
 /* 桌面卡片共用薄透底板、方向性边缘反光与按指针位置更新的局部高光。 */
 @layer ds {
+  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）；实色卡片与纸张便签没有玻璃，不折射。 */
+  .ds-desktop-card {
+    --ds-refraction-surface: var(--ds-card-surface-backdrop, none);
+    --ds-refraction-tint: var(--ds-card-background, var(--ds-card-surface-bg, var(--bg-glass)));
+  }
+  .ds-desktop-card-toolbar {
+    --ds-refraction-surface: var(--ds-card-surface-backdrop, blur(26px) saturate(155%));
+    --ds-refraction-tint: var(--ds-card-surface-bg, var(--bg-glass));
+  }
+  .ds-glass-surface {
+    --ds-refraction-surface: var(--ds-card-surface-backdrop, var(--ds-frosted-overlay-filter));
+    --ds-refraction-tint: var(--ds-card-surface-bg, var(--ds-frosted-overlay-bg));
+  }
+  .ds-desktop-card.is-solid,
+  .ds-desktop-note[data-placement="note"],
+  .ds-glass-surface--inset { --ds-refraction-surface: none; }
   /* Free-layout wallpaper panels share the desktop card material without its geometry. */
   .ds-glass-surface {
     --text: var(--ds-card-surface-text, var(--ds-frosted-overlay-text));

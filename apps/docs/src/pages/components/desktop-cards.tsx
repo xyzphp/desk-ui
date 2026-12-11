@@ -14,6 +14,8 @@ import { DesktopCardMotionDemo } from './DesktopCardMotionDemo';
 import motionSource from './DesktopCardMotionDemo.tsx?raw';
 import { DesktopCardStyleDemo, GlassSurfaceDemo } from './DesktopCardStyleDemo';
 import styleSource from './DesktopCardStyleDemo.tsx?raw';
+import { GlassRefractionDemo } from './GlassRefractionDemo';
+import refractionSource from './GlassRefractionDemo.tsx?raw';
 import { DesktopCardRailDemo } from './DesktopCardRailDemo';
 import railSource from './DesktopCardRailDemo.tsx?raw';
 
@@ -134,10 +136,10 @@ const cardProps: PropSpec[] = [
   { name: 'footer / children', type: 'ReactNode', description: '附加操作 / 状态与主体内容。' },
   {
     name: 'cardStyle',
-    type: "'frosted' | 'liquid' | 'clear'",
+    type: "'frosted' | 'liquid' | 'clear' | 'refractive'",
     default: '继承 Desktop（frosted）',
     description:
-      '材质偏好，浅色按最近主题边界回退毛玻璃，暗色可用液态与通透玻璃。variant="solid" 与纸张便签使用不透明底板。',
+      '材质偏好，浅色按最近主题边界回退毛玻璃，暗色可用液态与通透玻璃；折射玻璃亮暗都可用，在毛玻璃或液态玻璃上叠加边缘折射，鼠标移入时高光转向鼠标并出现彩虹光晕。variant="solid" 与纸张便签使用不透明底板，不折射。',
   },
   {
     name: 'variant',
@@ -172,6 +174,8 @@ export const desktopCardDoc: ComponentDoc = {
     'Desktop 的 wallpaperContrast="enhanced" 为浅色白字工作区采用 10% 壁纸蒙版、48% 深灰面板和 96% 白色次要文字。overlay 固定为轻毛玻璃；切换 Desktop 材质不会改变它。非卡片侧栏可使用公共 ds-frosted-overlay 类，共享底色、背景滤镜、文字和表单令牌，容器负责宽度、边框与圆角。',
     '默认毛玻璃（frosted）的卡片、时钟、卡片便签和工具条共用 overlay 的 10% 白色底色、20px 背景模糊、白色文字与渐隐边缘高光。显式指定 frosted 时在当前卡片边界重新应用材质。',
     '浅色主题统一使用毛玻璃，暗色支持 cardStyle="liquid" 与 cardStyle="clear"。液态玻璃采用薄透底色、10px 柔化与方向性边缘反光，通透玻璃采用 12% 深色底色与 6px 柔化。玻璃使用白色主文字、浅白次要文字与暗色字形阴影，实色控件与纸张使用主题前景。',
+    '折射玻璃（cardStyle="refractive"）亮暗都可用：底层在浅色为毛玻璃、暗色为液态玻璃，Chromium 内核浏览器再用 SVG 滤镜叠加边缘折射、红绿蓝色散与按法线计算的立体高光，中间模糊降到 4px，弹层与通知为 12px。卡片、登录与锁屏账号卡片、Dock 与任务栏在鼠标移入时高光转向鼠标，并显示跟随鼠标、色相随位置流转的彩虹光晕；菜单栏、开始菜单、弹层与通知只折射边缘。其他浏览器、强制颜色、增加对比度与减少透明度时只显示底层玻璃，减少动态效果时光晕不做淡入淡出。',
+    '自定义玻璃表面可用 useGlassRefraction(ref, { pointer })：表面 CSS 声明 --ds-refraction-surface（原有背景滤镜，none 表示不折射）、--ds-refraction-tint（单一底色）与可选的 --ds-refraction-blur，再把返回的 style 合并到元素上。宿主发给扩展应用的 appearance.cardStyle 使用 desktopGlassMaterial(preferred, dark)，折射玻璃按底层材质发送。',
     'Desktop、独立卡片和工具条读取最近的 data-theme 边界，显式指定的材质同样遵循浅色回退。宿主保存原偏好，使用 resolveDesktopCardStyle(preferred, dark) 和 useDesktop().dark 显示有效值，切回暗色恢复偏好。',
     '液态玻璃和通透玻璃卡片在精细鼠标悬停时按指针位置轻微 3D 倾斜，两个轴各限制为 2.5°。局部边缘光点跟随指针，移出后平滑回正。坐标更新共用一个动画帧和稳定的悬停区域。',
     'tilt 可为毛玻璃和 overlay 开启同一倾斜交互。独立侧栏可使用 useDesktopCardTilt(root, enabled, maxAngle)，并添加 ds-glass-tilt 类与 data-card-tilt 属性，maxAngle 范围为 0–2.5°。',
@@ -189,8 +193,16 @@ export const desktopCardDoc: ComponentDoc = {
     { title: '纯正文临时值', layout: 'stack', code: cardSource, render: () => <HeaderlessCardDemo /> },
     { title: '壁纸上的轻毛玻璃', layout: 'stage', code: cardSource, render: () => <OverlayCardDemo /> },
     { title: '待办卡片与折叠', layout: 'stage', code: cardSource, render: () => <DesktopCardDemo /> },
-    { title: '三种玻璃材质切换', layout: 'stage', code: styleSource, render: () => <DesktopCardStyleDemo /> },
+    { title: '玻璃材质切换', layout: 'stage', code: styleSource, render: () => <DesktopCardStyleDemo /> },
     { title: '卡片与自定义布局共用玻璃', layout: 'stack', code: styleSource, render: () => <GlassSurfaceDemo /> },
+    {
+      title: '折射玻璃（登录卡片）',
+      description:
+        '折射玻璃在毛玻璃（浅色）或液态玻璃（暗色）上叠加边缘折射、色散与立体高光，鼠标移入时高光转向鼠标并出现彩虹光晕。仅 Chromium 内核浏览器生效，其他浏览器显示底层玻璃。',
+      layout: 'stack',
+      code: refractionSource,
+      render: () => <GlassRefractionDemo />,
+    },
     {
       title: '应用中的不透明卡片',
       layout: 'stack',
@@ -226,6 +238,46 @@ export const desktopCardDoc: ComponentDoc = {
       ],
     },
     {
+      component: 'useGlassRefraction(ref, options?)',
+      props: [
+        {
+          name: 'ref',
+          type: 'RefObject<HTMLElement | null>',
+          description: '玻璃表面；元素晚于组件出现（弹层打开）或被替换时自动接上，卸下时移除滤镜。',
+        },
+        {
+          name: 'options.enabled',
+          type: 'boolean',
+          default: '所在 Desktop 为折射玻璃',
+          description: '是否启用。浏览器不支持、强制颜色、增加对比度或减少透明度时始终不启用。',
+        },
+        {
+          name: 'options.pointer',
+          type: 'boolean',
+          default: 'false',
+          description: '鼠标移入时高光转向鼠标，并显示跟随鼠标的彩虹光晕；只响应鼠标。',
+        },
+        {
+          name: 'options.materialKey',
+          type: 'string',
+          description: '材质在 Desktop 之外变化时（例如卡片自己的 cardStyle）换一个值，重新读取 CSS 变量。',
+        },
+        {
+          name: 'options.strength / bezel / dispersion / blur / highlight / glow',
+          type: 'number',
+          default: '48 / 64 / 6 / 令牌 / 0.6 / 0.3',
+          description:
+            '位移、边缘宽度、色散（px），中间模糊（px，缺省读 --ds-refraction-blur），高光与光晕强度（0–1）。边缘最多取短边的 40%，位移与色散同比缩小。',
+        },
+        {
+          name: '返回值',
+          type: '{ supported, reduced, active, style }',
+          description:
+            '把 style 合并进元素原有 style（可用 withRefraction）。supportsGlassRefraction() 单独判断浏览器能力。',
+        },
+      ],
+    },
+    {
       component: 'useVisualEffectsPreferences()',
       props: [
         {
@@ -250,9 +302,9 @@ export const desktopCardDoc: ComponentDoc = {
         },
         {
           name: 'cardStyle',
-          type: "'frosted' | 'liquid' | 'clear'",
+          type: "'frosted' | 'liquid' | 'clear' | 'refractive'",
           default: '继承 Desktop（frosted）',
-          description: '工具条材质偏好，未传时继承外层 Desktop，浅色回退毛玻璃。',
+          description: '工具条材质偏好，未传时继承外层 Desktop，浅色回退毛玻璃；折射玻璃只折射边缘，不跟随鼠标。',
         },
       ],
     },

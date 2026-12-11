@@ -441,6 +441,27 @@
     --dock-wrap-shadow: inset 0 1px 0 var(--ds-clear-glass-border), 0 -4px 16px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent);
     --dock-hover-bg: var(--ds-clear-glass-chip-bg);
   }
+  /* 折射玻璃（浅色时底层是毛玻璃）：菜单栏、Dock 与任务栏改用登录框和桌面卡片的薄毛玻璃（白字加字形阴影），
+   * 折射和光晕才透得出来；菜单、通知等文字密的面板仍用厚底色与主题前景（见下方菜单栏规则）。 */
+  .ds-desktop[data-card-refraction][data-card-style="frosted"] {
+    --ds-shell-glass-bg: var(--ds-frosted-overlay-bg);
+    --ds-shell-glass-text: var(--ds-frosted-overlay-text);
+    --ds-shell-glass-text-2: var(--ds-frosted-overlay-text-2);
+    --ds-shell-glass-text-shadow: var(--ds-frosted-overlay-text-shadow);
+    --dock-hover-bg: var(--ds-frosted-overlay-chip-bg);
+  }
+  .ds-desktop[data-card-refraction][data-card-style="frosted"]:not([data-dock-style="windows"]) {
+    --menubar-background: var(--ds-frosted-overlay-bg);
+    --menubar-backdrop: var(--ds-frosted-overlay-filter);
+    --menubar-shadow: inset 0 -1px 0 var(--ds-frosted-overlay-border);
+    --dock-background: var(--ds-frosted-overlay-bg);
+    --dock-backdrop: var(--ds-frosted-overlay-filter);
+  }
+  .ds-desktop[data-card-refraction][data-card-style="frosted"][data-dock-style="windows"] {
+    --dock-wrap-background: var(--ds-frosted-overlay-bg);
+    --dock-wrap-backdrop: var(--ds-frosted-overlay-filter);
+    --dock-wrap-shadow: inset 0 1px 0 var(--ds-frosted-overlay-border);
+  }
   /* 应用按钮组靠左：开始按钮是 Dock 的第一项，整组靠左，右侧仍给托盘留出空间。 */
   .ds-desktop[data-dock-style="windows"][data-dock-align="left"] { --dock-wrap-justify: flex-start; --dock-wrap-padding: 0 300px 0 8px; }
   @media (max-width: 1100px) {
@@ -455,11 +476,24 @@
     --text-2: var(--ds-shell-glass-text-2, var(--ds-theme-text-2));
     text-shadow: var(--ds-shell-glass-text-shadow, none);
   }
-  :where(.ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"]))
+  :where(.ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"], [data-card-refraction]))
     :where(.ds-dock-tip, .ds-start-menu, .ds-popover, .ds-context-menu, .ds-notification, .ds-dock-sort-panel, .ds-lock-countdown) {
     --ds-shell-glass-text: var(--ds-theme-text);
     --ds-shell-glass-text-2: var(--ds-theme-text);
     --ds-shell-glass-text-shadow: none;
+  }
+  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）：macOS 风格的玻璃在 Dock 上，Windows 风格在整条任务栏上。 */
+  .ds-menubar {
+    --ds-refraction-surface: var(--menubar-backdrop, blur(30px) saturate(180%));
+    --ds-refraction-tint: var(--ds-shell-glass-bg, var(--bg-glass));
+  }
+  .ds-dock {
+    --ds-refraction-surface: var(--dock-backdrop, blur(30px) saturate(180%));
+    --ds-refraction-tint: var(--ds-shell-glass-bg, var(--bg-glass));
+  }
+  .ds-dock-wrap {
+    --ds-refraction-surface: var(--dock-wrap-backdrop, none);
+    --ds-refraction-tint: var(--ds-shell-glass-bg, var(--bg-glass));
   }
   .ds-menubar { position: fixed; top: var(--menubar-top, 0); bottom: var(--menubar-bottom, auto); left: 0; right: 0; height: var(--system-bar-height, var(--menubar-h)); display: var(--menubar-display, grid); grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-content: space-between; align-items: center; padding: 0 10px; background: var(--menubar-background, var(--bg-glass)); color: var(--ds-shell-glass-text, var(--text)); backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); -webkit-backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); box-shadow: var(--menubar-shadow, none); z-index: 9000; font-size: 13px; pointer-events: var(--menubar-pointer-events, auto); }
   .ds-menubar-left, .ds-menubar-center, .ds-menubar-right { display: flex; align-items: center; min-width: 0; height: 100%; pointer-events: auto; }

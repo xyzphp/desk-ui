@@ -619,9 +619,10 @@ export const wallpaperPickerDoc: ComponentDoc = {
       props: [
         {
           name: 'Desktop.cardStyle',
-          type: "'frosted' | 'liquid' | 'clear'",
+          type: "'frosted' | 'liquid' | 'clear' | 'refractive'",
           default: "'frosted'",
-          description: '材质偏好。浅色统一毛玻璃，暗色支持液态与通透玻璃。按最近 data-theme 解析，宿主负责保存偏好。',
+          description:
+            '材质偏好。浅色统一毛玻璃，暗色支持液态与通透玻璃；折射玻璃亮暗都可用，底层在浅色为毛玻璃、暗色为液态玻璃，Chromium 内核浏览器再叠加边缘折射（卡片、菜单栏、Dock、开始菜单、弹层、通知与锁屏账号卡片）。按最近 data-theme 解析，宿主负责保存偏好。',
         },
         {
           name: 'Desktop.wallpaperContrast',

@@ -5,6 +5,7 @@ import { useBusyFocus } from '../foundation/useBusyFocus';
 import { Avatar, type AvatarProps } from '../primitives/Display';
 import { Button } from '../primitives/Button';
 import { PasswordInput } from '../primitives/PasswordInput';
+import { useGlassRefraction } from './useGlassRefraction';
 
 export interface LockScreenLabels {
   locked: string;
@@ -34,7 +35,8 @@ export interface LockScreenProps extends Omit<ComponentProps<'section'>, 'childr
 /** 壁纸上的锁屏界面；真实锁定、凭据验证及内容清理由宿主处理。 */
 export function LockScreen({ label, name, time, date, dateTime, avatar, requiresPassword, unlockFields, onUnlock, onSignOut,
   surface = 'card', busy, error, labels: overrides, className, ref, ...rest }: LockScreenProps) {
-  const root = useRef<HTMLElement>(null), id = useId();
+  const root = useRef<HTMLElement>(null), account = useRef<HTMLDivElement>(null), id = useId();
+  const refraction = useGlassRefraction(account, { pointer: true, materialKey: surface });
   const labels = useLabels('lockScreen', overrides);
   const description = [rest['aria-describedby'], `${id}-state`].filter(Boolean).join(' ');
   const fields = unlockFields ?? (requiresPassword ? <PasswordInput
@@ -48,7 +50,7 @@ export function LockScreen({ label, name, time, date, dateTime, avatar, requires
     <span id={`${id}-state`} className="ds-visually-hidden">{labels.locked}</span>
     <div className="ds-lock-panel">
       <header className="ds-lock-clock">{date && <p>{date}</p>}<time dateTime={dateTime}>{time}</time></header>
-      <div className="ds-lock-account">
+      <div ref={account} className="ds-lock-account" style={refraction.style}>
         <Avatar {...avatar} className="ds-lock-avatar" name={name} size={76} decorative />
         {name && <h2>{name}</h2>}
         <form aria-label={labels.unlock} aria-busy={busy || undefined} aria-describedby={error ? `${id}-error` : undefined}

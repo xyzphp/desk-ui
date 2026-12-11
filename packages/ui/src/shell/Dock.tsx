@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentProps, type Key
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { useDesktop } from './Desktop';
+import { useGlassRefraction, withRefraction } from './useGlassRefraction';
 
 export interface DockProps extends Omit<ComponentProps<'footer'>, 'children'> {
   /** 隐藏 Dock（macOS 风格下滑出屏幕；Windows 任务栏保持占位）。 */
@@ -41,6 +42,7 @@ export function Dock({
   children,
   onFocus,
   onBlur,
+  style,
   ...rest
 }: DockProps) {
   const labels = useLabels('dock');
@@ -67,6 +69,9 @@ export function Dock({
   const pointerOnDock = useRef(false);
   const pointerInteracting = useRef(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // macOS 风格的玻璃在 Dock 上，Windows 风格在整条任务栏上；没有玻璃的那个元素不会启用。
+  const wrapRefraction = useGlassRefraction(footerRef, { pointer: true });
+  const dockRefraction = useGlassRefraction(dock, { pointer: true });
   useEffect(() => {
     const clearPointer = () => {
       pointerInteracting.current = false;
@@ -229,6 +234,7 @@ export function Dock({
       <footer
         {...rest}
         ref={footerRef}
+        style={withRefraction(style, wrapRefraction)}
         className={cx('ds-dock-wrap', isVisuallyHidden && 'is-hidden', autoReveal && 'is-auto-hide', className)}
         aria-label={labels.label}
         inert={isVisuallyHidden || inert || undefined}
@@ -254,6 +260,7 @@ export function Dock({
       >
         <div
           ref={dock}
+          style={dockRefraction.style}
           className="ds-dock ds-scrollable"
           onMouseEnter={(event) => {
             if (autoReveal) {

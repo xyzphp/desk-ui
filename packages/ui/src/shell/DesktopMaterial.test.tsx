@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
-import { Desktop, resolveDesktopCardStyle, useDesktop, wallpaperScrim } from './Desktop';
+import { Desktop, desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, wallpaperScrim } from './Desktop';
 import { DesktopCard, DesktopCardToolbar } from './DesktopCard';
 
 function MaterialProbe() {
@@ -91,5 +91,32 @@ describe('Desktop material availability', () => {
     await waitFor(() => expect(card).toHaveAttribute('data-card-style', 'clear'));
     expect(boundary.current!.querySelector('.ds-desktop-card-toolbar')).toHaveAttribute('data-card-material', 'liquid');
     expect(resolveDesktopCardStyle('clear', false)).toBe('frosted');
+  });
+
+  it('offers refractive glass in both themes over the frosted or liquid CSS material', async () => {
+    const content = (theme: 'light' | 'dark') => (
+      <Desktop data-theme={theme} cardStyle="refractive">
+        <MaterialProbe />
+        <DesktopCard title="Glass" />
+      </Desktop>
+    );
+    const view = render(content('light'));
+    const root = view.container.querySelector('.ds-desktop')!;
+    const card = screen.getByRole('article');
+    expect(screen.getByTestId('material')).toHaveTextContent('refractive');
+    expect(root).toHaveAttribute('data-card-style', 'frosted');
+    expect(root).toHaveAttribute('data-card-refraction', 'true');
+    expect(card).toHaveAttribute('data-card-material', 'frosted');
+    expect(card).toHaveAttribute('data-card-tilt', 'true');
+    // jsdom 不渲染 backdrop-filter 里的 SVG 滤镜，不写内联折射样式，表面保持 CSS 玻璃。
+    expect(card.style.backdropFilter).toBe('');
+    view.rerender(content('dark'));
+    await waitFor(() => expect(root).toHaveAttribute('data-card-style', 'liquid'));
+    expect(card).toHaveAttribute('data-card-material', 'liquid');
+    expect(resolveDesktopCardStyle('refractive', false)).toBe('refractive');
+    expect(desktopGlassMaterial('refractive', false)).toBe('frosted');
+    expect(desktopGlassMaterial('refractive', true)).toBe('liquid');
+    expect(desktopGlassMaterial('clear', false)).toBe('frosted');
+    expect(desktopGlassMaterial('clear', true)).toBe('clear');
   });
 });

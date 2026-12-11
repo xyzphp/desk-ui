@@ -374,6 +374,7 @@ export {
   DesktopIcons,
   useDesktop,
   resolveDesktopCardStyle,
+  desktopGlassMaterial,
   wallpaperScrim,
   Wallpaper,
   wallpapers,
@@ -383,6 +384,7 @@ export {
   type DockStyle,
   type WindowPlatform,
   type DesktopCardStyle,
+  type DesktopGlassMaterial,
   type WallpaperName,
   type WallpaperPoster,
   type WallpaperProps,
@@ -391,6 +393,14 @@ export {
   type SceneWallpaperName,
 } from './shell/Desktop';
 export { useDesktopCardTilt } from './shell/useDesktopCardTilt';
+export {
+  useGlassRefraction,
+  useGlassRefractionWithin,
+  supportsGlassRefraction,
+  withRefraction,
+  type GlassRefraction,
+  type GlassRefractionOptions,
+} from './shell/useGlassRefraction';
 export {
   aquariumSpecies,
   defaultAquariumOptions,

@@ -143,7 +143,7 @@ function read(): Preferences {
       dockHidden: bool(raw.dockHidden, defaultPreferences.dockHidden),
       dockAutoHide: bool(raw.dockAutoHide, defaultPreferences.dockAutoHide),
       dockIconSize: oneOf(raw.dockIconSize, iconSizes, defaultPreferences.dockIconSize),
-      cardStyle: oneOf(raw.cardStyle, ['frosted', 'liquid', 'clear'], defaultPreferences.cardStyle),
+      cardStyle: oneOf(raw.cardStyle, ['frosted', 'liquid', 'clear', 'refractive'], defaultPreferences.cardStyle),
       wallpaper: oneOf(raw.wallpaper, wallpapers, defaultPreferences.wallpaper),
       wallpaperMotion: bool(raw.wallpaperMotion, defaultPreferences.wallpaperMotion),
       customWallpaper,

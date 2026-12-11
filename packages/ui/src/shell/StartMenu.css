@@ -1,6 +1,12 @@
 /* Windows 开始菜单：开始按钮（任务栏 Dock 的第一项）与参考 Windows 11 的开始菜单面板。
  * 面板用顶层 popover + 固定定位贴在任务栏上方，高度取自 Desktop 的 --dock-space。 */
 @layer ds {
+  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）。 */
+  .ds-start-menu {
+    --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(56px) saturate(190%)));
+    --ds-refraction-tint: var(--ds-shell-glass-bg-strong, color-mix(in srgb, var(--bg-win) 62%, transparent));
+    --ds-refraction-blur: var(--ds-refraction-blur-strong);
+  }
   .ds-start-button {
     display: grid;
     place-items: center;

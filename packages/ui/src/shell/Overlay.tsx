@@ -4,6 +4,7 @@ import { AnchorPopover } from '../foundation/AnchorPopover';
 import { useMenuKeyboard } from '../foundation/useMenuKeyboard';
 import { Icon, type IconName } from '../foundation/Icon';
 import { AppIcon, type AppIconGraphicProps } from './AppIcon';
+import { useGlassRefraction, withRefraction } from './useGlassRefraction';
 
 export interface PopoverProps extends Omit<ComponentProps<'div'>, 'role'> {
   open: boolean;
@@ -18,14 +19,15 @@ export interface PopoverProps extends Omit<ComponentProps<'div'>, 'role'> {
 
 /** 菜单栏弹层：系统菜单、控制中心、日历共用的毛玻璃面板。 */
 export function Popover({
-  open, anchor, align = 'left', initialFocus, variant = 'menu', onClose, className, children, onKeyDown, onClick, onMouseMove, ...rest
+  open, anchor, align = 'left', initialFocus, variant = 'menu', onClose, className, children, onKeyDown, onClick, onMouseMove, style, ...rest
 }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const refraction = useGlassRefraction(ref);
   const keyboard = useMenuKeyboard(ref, onClose, anchor);
   const menu = variant === 'menu' || variant === 'system';
   return (
     <AnchorPopover
-      {...rest} open={open} anchor={anchor} onClose={onClose}
+      {...rest} open={open} anchor={anchor} onClose={onClose} style={withRefraction(style, refraction)}
       placement={align === 'right' ? 'bottom-end' : 'bottom-start'} ref={ref} initialFocus={initialFocus} gap={variant === 'system' ? 4 : undefined}
       role={menu ? 'menu' : 'dialog'}
       className={cx('ds-popover', variant !== 'menu' && `ds-popover--${variant}`, className)}
@@ -81,8 +83,17 @@ export interface NotificationProps {
 
 /** 系统通知卡片：应用图标 + 标题 + 正文，点击可定位到来源。 */
 export function Notification({ title, message, app, onActivate, disabled, variant = 'toast' }: NotificationProps) {
+  const root = useRef<HTMLButtonElement>(null);
+  const refraction = useGlassRefraction(root);
   return (
-    <button type="button" className={cx('ds-notification', variant === 'inline' && 'ds-notification--inline')} disabled={disabled} onClick={onActivate}>
+    <button
+      ref={root}
+      type="button"
+      style={refraction.style}
+      className={cx('ds-notification', variant === 'inline' && 'ds-notification--inline')}
+      disabled={disabled}
+      onClick={onActivate}
+    >
       <AppIcon {...app} />
       <div className="ds-notification-copy">
         <h4>{title}</h4>

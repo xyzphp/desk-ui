@@ -101,6 +101,7 @@ export function AppearanceWindow({
     { value: 'frosted', label: docs.cardStyles.frosted },
     { value: 'liquid', label: docs.cardStyles.liquid, disabled: !desktop.dark },
     { value: 'clear', label: docs.cardStyles.clear, disabled: !desktop.dark },
+    { value: 'refractive', label: docs.cardStyles.refractive },
   ];
   const adminSidebarOptions: { value: AdminSidebarStyle; label: string }[] = [
     { value: 'rail', label: t.adminSidebars.rail },
@@ -345,7 +346,7 @@ export function AppearanceWindow({
                     {wallpaperError && <Notice tone="error">{wallpaperError}</Notice>}
                     <div
                       className="docs-wallpaper-preview"
-                      data-card-style={desktop.cardStyle}
+                      data-card-style={desktop.glassMaterial}
                       role="img"
                       aria-label={`${t.wallpaperPreview}: ${wallpaperLabel}`}
                     >
