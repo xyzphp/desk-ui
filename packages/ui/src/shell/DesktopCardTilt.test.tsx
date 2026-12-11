@@ -41,7 +41,10 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
     document.documentElement.dataset.theme = 'dark';
     frame = undefined;
     media = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
-    vi.stubGlobal('matchMedia', () => media);
+    const otherMedia = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    vi.stubGlobal('matchMedia', (query: string) =>
+      query.includes('prefers-reduced-motion: no-preference') ? media : otherMedia,
+    );
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
       frame = callback;
       return 1;
