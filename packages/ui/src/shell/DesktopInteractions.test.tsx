@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DesktopIconGrid } from './DesktopIconGrid';
@@ -172,6 +172,59 @@ describe('SelectionArea', () => {
   });
 });
 describe('DesktopIconGrid / WidgetLayout', () => {
+  it('小组件每帧取最新指针位置，取消清除位移，快速松手仍按最终位置提交', () => {
+    const change = vi.fn();
+    const { container } = render(
+      <DesktopIconGrid label="桌面" columns={4} rows={4} onLayoutChange={change}
+        items={[{ id: 'card', label: '卡片', kind: 'widget', width: 2, height: 2 }]} />,
+    );
+    const canvas = container.querySelector<HTMLElement>('.ds-grid-canvas')!;
+    const slot = container.querySelector<HTMLElement>('[data-widget-grid-item]')!;
+    Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 400 });
+    const frame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(12);
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    try {
+      pointer(slot, 'pointerdown', 0, 0);
+      pointer(document, 'pointermove', 20, 10);
+      pointer(document, 'pointermove', 40, 20);
+      expect(frame).toHaveBeenCalledOnce();
+      act(() => frame.mock.calls[0]![0](1));
+      expect(slot.style.transform).toBe('translate3d(40px, 20px, 0)');
+      pointer(document, 'pointercancel', 40, 20);
+      expect(slot.style.transform).toBe('');
+      expect(change).not.toHaveBeenCalled();
+      pointer(slot, 'pointerdown', 0, 0);
+      pointer(document, 'pointermove', 20, 10);
+      pointer(document, 'pointerup', 98, 118);
+      expect(cancel).toHaveBeenCalledWith(12);
+      expect(change).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ id: 'card', column: 1, row: 1 })]);
+    } finally {
+      frame.mockRestore();
+      cancel.mockRestore();
+    }
+  });
+
+  it('拖动松手产生的点击不触发内部按钮，下一次按下可以直接操作', () => {
+    const action = vi.fn();
+    const { container } = render(
+      <DesktopIconGrid label="桌面" columns={4} rows={3} items={[
+        { id: 'card', label: '卡片', kind: 'widget', width: 2, content: <button onClick={action}>添加</button> },
+      ]} />,
+    );
+    const canvas = container.querySelector<HTMLElement>('.ds-grid-canvas')!;
+    Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 400 });
+    const button = screen.getByRole('button', { name: '添加' });
+    pointer(button.closest('[data-widget-grid-item]')!, 'pointerdown', 10, 10);
+    pointer(document, 'pointermove', 110, 10);
+    pointer(document, 'pointerup', 110, 10);
+    fireEvent.click(button, { detail: 1 });
+    expect(action).not.toHaveBeenCalled();
+    pointer(button, 'pointerdown', 125, 20);
+    pointer(button, 'pointerup', 125, 20);
+    fireEvent.click(button, { detail: 1 });
+    expect(action).toHaveBeenCalledOnce();
+  });
+
   it('将鼠标与键盘菜单请求交给宿主，不冒泡到桌面背景', () => {
     const open = vi.fn();
     const backdrop = vi.fn();

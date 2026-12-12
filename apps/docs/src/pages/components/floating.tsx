@@ -196,6 +196,7 @@ export const toastDoc: ComponentDoc = {
   },
   usage: [
     '在桌面或工作区根部挂 ToastProvider，通过 useToast().notify 入队；OS.notify 的接入由宿主负责。',
+    '队列在桌面外层时，启用 desktopViewport，并在当前 Desktop 内放置一个 ToastViewport，让消息使用桌面卡片材质。',
     '默认同时显示 3 条，后续排队；队列最多 50 条，超出移除最早消息并回调 overflow。计时从显示后开始。',
     '默认 5 秒，duration=0 持续显示。悬停、内部焦点与标签页隐藏暂停；重要错误优先持续展示。',
     '锁屏 / 退出时调用 clear 或卸载 Provider。卸载不调用业务生命周期回调；未显示消息不触发 onOpen。',
@@ -205,6 +206,12 @@ export const toastDoc: ComponentDoc = {
     {
       component: 'ToastProvider / useToast',
       props: [
+        {
+          name: 'desktopViewport',
+          type: 'boolean',
+          default: 'false',
+          description: '改用桌面内的 ToastViewport 显示队列，跟随玻璃与折射设置。',
+        },
         {
           name: 'maxVisible / labels',
           type: 'number / Partial<ToastLabels>',

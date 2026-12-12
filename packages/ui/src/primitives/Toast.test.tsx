@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider, useToast } from './Toast';
+import { ToastProvider, ToastViewport, useToast } from './Toast';
+import { Desktop } from '../shell/Desktop';
 import type { ToastController } from './useToastQueue';
 
 afterEach(() => vi.useRealTimers());
@@ -16,6 +17,20 @@ const setup = () => {
 };
 
 describe('Toast 队列', () => {
+  it('keeps a single live toast in the desktop when material changes', () => {
+    let api!: ToastController;
+    const open = vi.fn();
+    const view = (cardStyle: 'frosted' | 'refractive') => <ToastProvider desktopViewport>
+      <Actions ready={(value) => { api = value; }} />
+      <Desktop cardStyle={cardStyle}><ToastViewport /></Desktop>
+    </ToastProvider>;
+    const { rerender } = render(view('frosted'));
+    fireEvent.click(screen.getByText('准备'));
+    act(() => { api.notify({ title: 'Saved', onOpen: open }); });
+    rerender(view('refractive'));
+    expect(screen.getByText('Saved').closest('.ds-glass-surface')?.closest('[data-card-refraction]')).toBeTruthy();
+    expect(open).toHaveBeenCalledOnce();
+  });
   it('同一事件连续入队，后续计时从显示时开始，回调只触发一次', () => {
     vi.useFakeTimers();
     const { api } = setup();

@@ -143,6 +143,10 @@ export function DesktopIconGrid({
                         ? undefined
                         : `Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown${onItemContextMenu ? ' Shift+F10' : ''}`
                     }
+                    onPointerDownCapture={(event) => {
+                      // Controls skip grid.pointerDown; their next press must end the previous drag's click suppression.
+                      if (event.button === 0 && event.isPrimary !== false) grid.clearDragClick();
+                    }}
                     onPointerDown={(event) => {
                       if (unavailable || event.button !== 0) return;
                       const target = event.target as Element | null;

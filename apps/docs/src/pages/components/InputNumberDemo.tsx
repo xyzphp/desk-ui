@@ -19,6 +19,7 @@ export function InputNumberDemo() {
       <p><Button type="submit">读取表单值</Button>{' '}<Button type="reset">重置端口</Button></p>
       <p role="status">表单值：{result}</p>
     </form>
+    <Field label="间隔"><InputNumber defaultValue={30} min={1} unit="秒" stepper="vertical" /></Field>
     <Field label="只读"><InputNumber value={8} readOnly /></Field>
     <Field label="禁用"><InputNumber value={8} disabled /></Field>
   </div>;

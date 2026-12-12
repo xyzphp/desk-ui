@@ -149,6 +149,7 @@ export { Tooltip, type TooltipProps, type TooltipTriggerProps } from './primitiv
 export {
   Toast,
   ToastProvider,
+  ToastViewport,
   useToast,
   type ToastProps,
   type ToastProviderProps,

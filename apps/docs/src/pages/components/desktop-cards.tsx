@@ -368,6 +368,11 @@ export const desktopNoteDoc: ComponentDoc = {
           description: '正文草稿，真实 input 变化才回调；非受控原生表单 reset 恢复初始草稿并回调。',
         },
         {
+          name: 'showColors',
+          type: 'boolean',
+          description: '默认显示颜色选择器；设为 false 时隐藏入口，保留已选纸张颜色。',
+        },
+        {
           name: 'color / defaultColor / onColorChange',
           type: 'DesktopNoteColor / DesktopNoteColor / (color) => void',
           default: "未提供 / 'yellow'",
@@ -403,7 +408,7 @@ export const desktopNoteDoc: ComponentDoc = {
   a11y: [
     '纯文本经原生 textarea 编辑，标签、错误和状态关联；保留输入法及原生撤销。',
     '颜色按钮带名称和 aria-pressed，勾选标记区分选中，不只靠色彩。',
-    '正文提供中性键盘焦点提示，整张便签不因输入而描边；失败与折叠不清空草稿。',
+    '正文聚焦时用底部细线提示编辑位置，强制颜色模式保留系统焦点框；失败与折叠不清空草稿。',
   ],
 };
 
@@ -418,6 +423,7 @@ export const clockCardDoc: ComponentDoc = {
     'now 必须由宿主注入 Date 或毫秒时间戳；组件不创建定时器。示例的秒级更新由示例自身管理，隐藏文档时暂停取新值，卸载清理计时器。',
     'timeZone 使用 IANA 时区名，Intl 负责夏令时；不根据时区名称手算小时偏移。无效日期、语言或时区显示 invalidLabel，不悄悄退回设备时区。',
     'analog 和 showSeconds 控制表盘及秒；折叠显示简短时间与日期，不自动播报每一秒。',
+    'headerless 模式在正文内保留标题和 UTC 偏移。传入 display 可让不同时区的卡片共用同一套显示格式。',
     hostBoundary,
   ],
   demos: [
@@ -446,6 +452,11 @@ export const clockCardDoc: ComponentDoc = {
           type: 'string',
           default: 'Asia/Shanghai / zh-CN',
           description: 'IANA 时区和 Intl 语言，不改变传入的 Date。',
+        },
+        {
+          name: 'display',
+          type: "Omit<MenuClockSettings, 'zone'>",
+          description: '时间制式、秒、日期和星期；显式 showSeconds 优先。时区始终取 timeZone。',
         },
         {
           name: 'showSeconds / analog / invalidLabel',

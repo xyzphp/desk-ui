@@ -528,8 +528,11 @@
   .ds-desktop-icons { position: absolute; top: 16px; right: 16px; bottom: var(--desktop-icons-bottom); left: 16px; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 6px; overflow-x: hidden; overflow-y: auto; }
   .ds-desktop-icon { display: flex; width: max(84px, calc(var(--desktop-icon-size, 56px) + 28px)); height: calc(var(--desktop-icon-size, 56px) + 48px); flex: 0 0 auto; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 1px solid transparent; border-radius: var(--ds-radius-md); background: transparent; font: inherit; text-align: center; cursor: default; transition: background .12s, border-color .12s, box-shadow .12s; }
   .ds-desktop-icon:where(:not([data-dragging])):hover { background: color-mix(in srgb, var(--ds-highlight) 10%, transparent); }
-  .ds-desktop-icon.is-selected:where(:not([data-dragging])) { border-color: color-mix(in srgb, var(--ds-highlight) 24%, transparent); background: color-mix(in srgb, var(--ds-highlight) 22%, transparent); box-shadow: 0 3px 12px color-mix(in srgb, var(--ds-shade) calc(18% * var(--ds-shadow-strength)), transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 14%, transparent); }
-  .ds-desktop-icon:where(:not([data-dragging])):focus-visible { outline: 2px solid color-mix(in srgb, var(--ds-highlight) 88%, transparent); outline-offset: 1px; }
+  .ds-desktop-icon.is-selected:where(:not([data-dragging])) { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+  .ds-desktop-icon:where(:not([data-dragging])):focus-visible { outline: 1px solid var(--focus-outline); outline-offset: -2px; }
+  @media (forced-colors: active) {
+    .ds-desktop-icon.is-selected { border-color: Highlight; }
+  }
   .ds-desktop-icon-art { display: grid; width: var(--desktop-icon-size, 56px); height: var(--desktop-icon-size, 56px); flex: 0 0 auto; place-items: center; pointer-events: none; filter: brightness(var(--ds-app-icon-brightness, 1)); }
   .ds-desktop-icon.has-app-unread > .ds-desktop-icon-art { position: relative; }
   .ds-app-icon-unread { position: absolute; top: -6px; right: -6px; display: flex; min-width: 22px; height: 22px; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 5px; border: 2px solid var(--bg-panel); border-radius: var(--ds-radius-lg); background: var(--ds-dialog-danger); color: var(--ds-on-accent); font-size: 12px; font-weight: 600; line-height: 18px; }

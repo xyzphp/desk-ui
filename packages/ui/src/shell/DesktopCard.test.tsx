@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ClockCard, DesktopCard, DesktopCardToolbar, DesktopNote } from './DesktopCard';
 import { Desktop } from './Desktop';
+import { defaultMenuClock } from './clockFormat';
 
 describe('桌面卡片', () => {
   it('keeps the overlay material independent from the desktop and preserves input when switching variants', () => {
@@ -230,6 +231,9 @@ describe('桌面卡片', () => {
     expect(change).toHaveBeenLastCalledWith('  未保存草稿\n');
     await user.click(screen.getByRole('button', { name: '浅蓝' }));
     expect(color).toHaveBeenCalledWith('blue');
+    rerender(<DesktopNote title="便签" placement="card" headerless showColors={false} />);
+    expect(screen.queryByRole('group', { name: '便签颜色' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox')).toBe(input);
     rerender(<DesktopNote title="便签" placement="card" error="保存失败" />);
     expect(screen.getByRole('textbox')).toBe(input);
     expect(input).toHaveValue('  未保存草稿\n');
@@ -275,6 +279,20 @@ describe('桌面卡片', () => {
     expect(now.getTime()).toBe(original);
     expect(timer).not.toHaveBeenCalled();
     timer.mockRestore();
+  });
+
+  it('keeps the local zone, UTC offset and day period in headerless clocks across DST', () => {
+    const clock = (now: string) => <ClockCard headerless title="New York" now={Date.parse(now)}
+      timeZone="America/New_York" locale="en-US"
+      display={{ ...defaultMenuClock, hourFormat: '12h', showSeconds: true, showDate: false, showWeekday: false }} />;
+    const { container, rerender } = render(clock('2026-01-15T19:30:45Z'));
+    expect(screen.getByText('UTC-5')).toBeInTheDocument();
+    expect(container.querySelector('time')).toHaveTextContent('02:30:45 PM');
+    expect(container.querySelector('.ds-clock-seconds')).toHaveTextContent(':45');
+    expect(container.querySelector('.ds-clock-date')).toBeNull();
+    rerender(clock('2026-07-15T19:30:45Z'));
+    expect(screen.getByText('UTC-4')).toBeInTheDocument();
+    expect(container.querySelector('time')).toHaveTextContent('03:30:45 PM');
   });
 
   it('无效时区与无效时刻使用明确回退，不显示伪造时间', () => {

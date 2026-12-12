@@ -28,6 +28,22 @@ export function IconPage() {
         )}
       />
 
+      <Demo
+        title="媒体播放"
+        description="上一首、播放、下一首与播放列表。"
+        code={`<Icon name="skip-back" /> <Icon name="volume-2" /> <Icon name="volume-x" />
+<Icon name="play" /> <Icon name="skip-forward" /> <Icon name="list-music" />`}
+        render={() => (
+          <>
+            <Icon name="skip-back" />
+            <Icon name="volume-2" />
+            <Icon name="volume-x" />
+            <Icon name="play" />
+            <Icon name="skip-forward" />
+            <Icon name="list-music" />
+          </>
+        )}
+      />
       <h2 className="docs-section-title">图库（{iconNames.length}）</h2>
       <Panel>
         <div className="docs-icons">

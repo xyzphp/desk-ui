@@ -26,6 +26,11 @@ const workshopReportIcons = [
   'hash',
   'pause',
   'play',
+  'skip-back',
+  'skip-forward',
+  'list-music',
+  'volume-2',
+  'volume-x',
   'user-plus',
   'workflow',
 ] as const satisfies readonly IconName[];

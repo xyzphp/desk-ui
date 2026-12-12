@@ -15,7 +15,7 @@ import { useControllable } from '../foundation/useControllable';
 import { useFormReset } from '../foundation/useFormReset';
 import { useElementDark } from '../foundation/useElementDark';
 import { usePointerGesture, type PointerPoint } from '../foundation/usePointerGesture';
-import { clockZoneInfo } from './clockFormat';
+import { clockZoneInfo, formatMenuClock, type MenuClockSettings } from './clockFormat';
 import { desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
 import { useGlassRefraction, withRefraction } from './useGlassRefraction';
@@ -280,6 +280,7 @@ export interface DesktopNoteProps extends Omit<DesktopCardProps, 'children' | 'f
   color?: DesktopNoteColor;
   defaultColor?: DesktopNoteColor;
   onColorChange?: (color: DesktopNoteColor) => void;
+  showColors?: boolean;
   placement?: 'note' | 'card';
   labels?: LabelOverrides<DesktopNoteLabels>;
   readOnly?: boolean;
@@ -299,7 +300,7 @@ const noteColors: DesktopNoteColor[] = ['yellow', 'blue', 'green', 'pink', 'whit
 
 /** 文字便签视图，共用卡片壳；草稿 / 颜色 / 折叠可受控，不自动保存或发送给 AI。 */
 export function DesktopNote({
-  value, defaultValue = '', onValueChange, color, defaultColor = 'yellow', onColorChange, placement = 'note',
+  value, defaultValue = '', onValueChange, color, defaultColor = 'yellow', onColorChange, showColors = true, placement = 'note',
   labels: overrides, readOnly, disabled, maxLength = 4000, imageCount = 0, children, tools, leadingTools, status, error,
   inputProps = {}, bodyProps, className, ...rest
 }: DesktopNoteProps) {
@@ -319,12 +320,12 @@ export function DesktopNote({
     bodyProps={{ ...bodyProps, className: cx('ds-scrollable-hidden', bodyProps?.className) }}
     summary={imageCount > 0 ? [draft, labels.images(imageCount)].filter(Boolean).join(' · ') : draft || labels.placeholder} footer={<>
       {leadingTools && <fieldset className="ds-note-leading-tools" disabled={disabled || readOnly}>{leadingTools}</fieldset>}
-      <div className="ds-note-colors" role="group" aria-label={labels.color}>
+      {showColors && <div className="ds-note-colors" role="group" aria-label={labels.color}>
         {noteColors.map((choice) => <button key={choice} type="button" className="ds-note-color" data-color={choice} aria-label={labels.colors[choice]}
           title={labels.colors[choice]} aria-pressed={paper === choice} disabled={disabled || readOnly} onClick={() => setPaper(choice)}>
           {paper === choice && <Icon name="check" />}
         </button>)}
-      </div>
+      </div>}
       {tools && <fieldset className="ds-note-tools" disabled={disabled || readOnly}>{tools}</fieldset>}
       {status && <p id={`${id}-status`} className="ds-note-status" role="status">{status}</p>}
       {error && <p id={`${id}-error`} className="ds-field-error" role="alert">{error}</p>}
@@ -340,6 +341,7 @@ export function DesktopNote({
 
 export interface ClockCardProps extends Omit<DesktopCardProps, 'children' | 'summary' | 'meta'> {
   now: Date | number;
+  display?: Omit<MenuClockSettings, 'zone'>;
   timeZone?: string;
   locale?: string;
   showSeconds?: boolean;
@@ -349,27 +351,37 @@ export interface ClockCardProps extends Omit<DesktopCardProps, 'children' | 'sum
 }
 /** 时钟卡片只格式化注入时刻，不创建定时器；宿主按可见性更新 now 并负责清理。 */
 export function ClockCard({
-  now, timeZone = 'Asia/Shanghai', locale = 'zh-CN', showSeconds = true, analog = true, compact, invalidLabel: customInvalid, ...rest
+  now, timeZone = 'Asia/Shanghai', locale = 'zh-CN', display, showSeconds = display?.showSeconds ?? true,
+  analog = true, compact, invalidLabel: customInvalid, ...rest
 }: ClockCardProps) {
   const labels = useLabels('clockCard');
   const invalidLabel = customInvalid ?? labels.invalid;
   const date = new Date(typeof now === 'number' ? now : now.getTime());
   let time = invalidLabel, day = '', hours = 0, minutes = 0, seconds = 0, valid = false;
   try {
-    const formatter = new Intl.DateTimeFormat(locale, {
-      timeZone, hour: '2-digit', minute: '2-digit', ...(showSeconds ? { second: '2-digit' as const } : {}), hourCycle: 'h23',
-    });
     const parts = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(date);
     const part = (name: string) => Number(parts.find((item) => item.type === name)?.value || 0);
     hours = part('hour'); minutes = part('minute'); seconds = part('second');
-    time = formatter.format(date);
-    day = new Intl.DateTimeFormat(locale, { timeZone, year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(date);
+    if (display) {
+      const formatted = formatMenuClock({ ...display, zone: timeZone, showSeconds }, date, locale);
+      time = formatted.time;
+      day = formatted.date;
+    } else {
+      time = new Intl.DateTimeFormat(locale, {
+        timeZone, hour: '2-digit', minute: '2-digit', ...(showSeconds ? { second: '2-digit' as const } : {}), hourCycle: 'h23',
+      }).format(date);
+      day = new Intl.DateTimeFormat(locale, { timeZone, year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(date);
+    }
     valid = true;
   } catch { /* 无效时区 / 时刻只展示调用方提供的回退，不切换到设备时区。 */ }
   let offset = '';
   try { offset = clockZoneInfo(timeZone, date).offset; } catch { /* 显示无效时区提示。 */ }
-  const secondsText = showSeconds && valid ? time.slice(-3) : '';
-  return <DesktopCard {...rest} data-compact={compact || undefined} className={cx('ds-clock-card', rest.className)} meta={offset} summary={<>{time} · {day}</>}>
+  const digits = valid && display ? /(\d{2}:\d{2})(:\d{2})?/.exec(time) : null;
+  const secondsText = showSeconds && valid ? (digits?.[2] ?? time.slice(-3)) : '';
+  const prefix = digits ? time.slice(0, digits.index) : '';
+  const suffix = digits ? time.slice(digits.index + digits[0].length) : '';
+  return <DesktopCard {...rest} data-compact={compact || undefined} className={cx('ds-clock-card', rest.className)}
+    meta={offset} summary={[time, day].filter(Boolean).join(' · ')}>
     <div className="ds-clock-body">
       {analog && valid && <svg className="ds-clock-face" viewBox="0 0 80 80" aria-hidden="true">
         <circle className="ds-clock-dial" cx="40" cy="40" r="37" />
@@ -382,9 +394,14 @@ export function ClockCard({
         {showSeconds && <line x1="40" x2="40" y1="46" y2="10" className="ds-clock-second" transform={`rotate(${seconds * 6} 40 40)`} />}
         <circle cx="40" cy="40" r="2.5" className="ds-clock-pivot" />
       </svg>}
-      <div className="ds-clock-info"><time className="ds-clock-time" dateTime={valid ? date.toISOString() : undefined}>
-        {secondsText ? time.slice(0, -3) : time}{secondsText && <span className="ds-clock-seconds">{secondsText}</span>}</time>
-        <p className="ds-clock-date">{day}</p>
+      <div className="ds-clock-info">
+        {rest.headerless && <div className="ds-clock-zone"><strong>{rest.title}</strong><span>{offset}</span></div>}
+        <time className="ds-clock-time" dateTime={valid ? date.toISOString() : undefined}>
+        {prefix && <span className="ds-clock-period">{prefix}</span>}
+        {digits ? digits[1] : secondsText ? time.slice(0, -3) : time}
+        {secondsText && <span className="ds-clock-seconds">{secondsText}</span>}
+        {suffix && <span className="ds-clock-period">{suffix}</span>}</time>
+        {day && <p className="ds-clock-date">{day}</p>}
       </div>
     </div>
   </DesktopCard>;

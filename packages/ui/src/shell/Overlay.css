@@ -102,7 +102,7 @@
   }
   .ds-segmented button[aria-pressed="true"] {
     border-color: var(--ds-segment-selected-border); background: var(--ds-segment-selected-bg);
-    color: var(--ds-segment-active, var(--ds-segment-selected-text)); font-weight: 600; text-shadow: none;
+    color: var(--ds-segment-active, var(--ds-segment-selected-text)); font-weight: 600; text-shadow: var(--ds-segment-text-shadow, none);
     box-shadow: inset 0 0 0 1px var(--ds-segment-selected-ring),
       var(--ds-segment-shadow, 0 1px 3px color-mix(in srgb, var(--ds-shade) calc(12% * var(--ds-shadow-strength)), transparent));
   }
@@ -126,10 +126,25 @@
   }
   .ds-segmented--overlay button {
     box-sizing: border-box; height: 20px; padding: 0 10px;
-    font-size: 13px; font-weight: 600; line-height: 18px;
+    font-size: 13px; font-weight: 600; line-height: 18px; text-shadow: var(--ds-segment-text-shadow, none);
   }
-  .ds-segmented--overlay button:where(:hover):not(:disabled):not([aria-pressed="true"]) { background: var(--hover); }
+  .ds-segmented--overlay button:where(:hover):not(:disabled):not([aria-pressed="true"]) { background: var(--ds-segment-hover, var(--hover)); }
   .ds-segmented--overlay button[aria-pressed="true"] { font-weight: 700; }
+  /* 透出所在栏的折射，避免嵌套滤镜再次模糊壁纸。 */
+  @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
+    :where(.ds-desktop[data-card-refraction]) .ds-segmented--overlay {
+      --text: var(--ds-frosted-overlay-text);
+      --ds-segment-text-shadow: var(--ds-frosted-overlay-text-shadow);
+      --ds-segment-hover: var(--ds-frosted-overlay-chip-bg);
+      --ds-segment-selected-text: var(--text);
+      --ds-segment-selected-bg: color-mix(in srgb, var(--text) 24%, transparent);
+      --ds-segment-selected-border: color-mix(in srgb, var(--text) 38%, transparent);
+      --ds-segment-selected-ring: transparent;
+      --focus-outline: var(--text);
+      border-color: var(--ds-frosted-overlay-chip-border);
+      background: color-mix(in srgb, var(--ds-glass-ink) 40%, transparent);
+    }
+  }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     .ds-segmented--overlay { background: var(--bg-panel); }
   }

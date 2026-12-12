@@ -1,4 +1,4 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
 import { cx } from '../foundation/cx';
 import { Icon } from '../foundation/Icon';
 import { useLabels } from '../foundation/ConfigProvider';
@@ -16,19 +16,24 @@ export interface InputNumberProps extends Omit<ComponentProps<'input'>, 'type' |
   /** 失焦和步进时舍入到 0–12 位，不在每次键入时重写草稿。 */
   precision?: number;
   controls?: boolean;
+  unit?: string;
+  stepper?: 'inline' | 'vertical';
   onValueChange?: (value: number | null) => void;
   labels?: Partial<InputNumberLabels>;
 }
 
 export function InputNumber({
   value, defaultValue, min, max, step = 1, precision, controls = true, onValueChange, labels: overrides,
-  ref, className, style, disabled, readOnly, onChange, onBlur, onKeyDown, onCompositionStart, onCompositionEnd, ...rest
+  ref, className, style, disabled, readOnly, onChange, onBlur, onKeyDown, onCompositionStart, onCompositionEnd,
+  unit, stepper = 'inline', ...rest
 }: InputNumberProps) {
   const labels = useLabels('inputNumber', overrides);
   const input = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
   const [limits, setLimits] = useState({ increase: false, decrease: false });
   const field = useFieldProps(rest);
+  const unitId = useId();
+  const vertical = stepper === 'vertical';
   const actualStep = step === 'any' || Number(step) > 0 && Number.isFinite(Number(step)) ? step : 1;
   useImperativeHandle(ref, () => input.current!, []);
   const sync = () => {
@@ -57,6 +62,7 @@ export function InputNumber({
   >
     <input
       {...rest} {...field} ref={input} className="ds-control-input ds-number-entry" type="number"
+      aria-describedby={[field['aria-describedby'] ?? rest['aria-describedby'], unit && unitId].filter(Boolean).join(' ') || undefined}
       value={value === undefined ? undefined : numberText(value)}
       defaultValue={value === undefined ? numberText(defaultValue) : undefined}
       min={Number.isFinite(min) ? min : undefined} max={Number.isFinite(max) ? max : undefined} step={actualStep}
@@ -87,15 +93,15 @@ export function InputNumber({
       onCompositionStart={(event) => { composing.current = true; onCompositionStart?.(event); }}
       onCompositionEnd={(event) => { composing.current = false; onCompositionEnd?.(event); }}
     />
-    {controls && <span className="ds-number-actions">
-      <button
-        type="button" aria-label={labels.decrease} className="ds-picker-tool" disabled={disabled || readOnly || limits.decrease}
-        onPointerDown={(event) => event.preventDefault()} onClick={() => increment(-1)}
-      ><Icon name="minus" /></button>
-      <button
-        type="button" aria-label={labels.increase} className="ds-picker-tool" disabled={disabled || readOnly || limits.increase}
-        onPointerDown={(event) => event.preventDefault()} onClick={() => increment(1)}
-      ><Icon name="plus" /></button>
+    {unit && <span id={unitId} className="ds-number-unit">{unit}</span>}
+    {controls && <span className={cx('ds-number-actions', vertical && 'is-vertical')}>
+      {(vertical ? [1, -1] as const : [-1, 1] as const).map((direction) => {
+        const action = direction === 1 ? 'increase' : 'decrease';
+        return <button key={action}
+          type="button" aria-label={labels[action]} className="ds-picker-tool" disabled={disabled || readOnly || limits[action]}
+          onPointerDown={(event) => event.preventDefault()} onClick={() => increment(direction)}
+        ><Icon name={vertical ? (direction === 1 ? 'chevron-up' : 'chevron-down') : (direction === 1 ? 'plus' : 'minus')} /></button>;
+      })}
     </span>}
   </div>;
 }

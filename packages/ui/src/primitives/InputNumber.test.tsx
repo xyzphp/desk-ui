@@ -6,6 +6,15 @@ import { InputNumber } from './InputNumber';
 import { Field } from './Field';
 
 describe('InputNumber', () => {
+  it('纵向步进保留描述、单位与原生数值提交', async () => {
+    const { container } = render(<form><Field label="间隔" hint="最多两秒">
+      <InputNumber name="delay" defaultValue={1} max={2} unit="秒" stepper="vertical" />
+    </Field></form>);
+    expect(screen.getByRole('spinbutton')).toHaveAccessibleDescription('最多两秒 秒');
+    await userEvent.click(screen.getByLabelText('增加数值'));
+    expect(new FormData(container.querySelector('form')!).get('delay')).toBe('2');
+    expect(screen.getByLabelText('增加数值')).toBeDisabled();
+  });
   it('真实 number 输入、ref、字段关联与边界步进', async () => {
     const ref = createRef<HTMLInputElement>();
     const change = vi.fn();

@@ -55,6 +55,7 @@ interface DragSession {
   scrollLeft: number;
   scrollTop: number;
   group?: DesktopIconGroup;
+  widget?: HTMLElement;
 }
 const dragThreshold = 4;
 /** 图标与卡片共用布局模型。拖动只修改预览，取消不触发宿主回调。 */
@@ -114,6 +115,23 @@ export function useGridLayout(
   const [preview, setPreview] = useState<GridPlacement | null>(null);
   const [drag, setDrag] = useState<{ ids: ReadonlySet<string>; offset: PointerPoint } | null>(null);
   const draggedId = useRef<string | undefined>(undefined);
+  const widgetDrag = useRef<{
+    node: HTMLElement;
+    zIndex: string;
+    point: PointerPoint;
+    frame?: number;
+    cell?: string;
+  } | null>(null);
+  const endWidgetDrag = () => {
+    const drag = widgetDrag.current;
+    if (!drag) return;
+    if (drag.frame !== undefined) cancelAnimationFrame(drag.frame);
+    drag.node.style.removeProperty('transform');
+    drag.node.style.zIndex = drag.zIndex;
+    delete drag.node.dataset.dragging;
+    widgetDrag.current = null;
+  };
+  useEffect(() => endWidgetDrag, []);
   const [message, setMessage] = useState('');
   const validSession = (session: DragSession) =>
     session.signature === signature &&
@@ -176,6 +194,39 @@ export function useGridLayout(
   };
   const gesture = usePointerGesture<DragSession>({
     move: (session, point) => {
+      if (session.widget && session.group && geometry) {
+        if (!moved(session, point)) return;
+        draggedId.current = session.id;
+        const group = session.group;
+        if (!widgetDrag.current) widgetDrag.current = { node: session.widget, zIndex: session.widget.style.zIndex, point };
+        const pending = widgetDrag.current;
+        pending.point = point;
+        if (pending.frame !== undefined) return;
+        pending.frame = requestAnimationFrame(() => {
+          pending.frame = undefined;
+          if (!validSession(session)) {
+            gesture.cancel();
+            return;
+          }
+          // Keep motion off the React render path. Only the snapped outline needs a layout update.
+          const offset = clampDesktopPoint(offsetOf(session, pending.point), group.limits);
+          const { x, y } = offset;
+          if (!pending.node.dataset.dragging) {
+            pending.node.dataset.dragging = 'true';
+            pending.node.style.zIndex = '10002';
+          }
+          pending.node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          const column = session.column + x / geometry.stepX;
+          const row = session.row + y / geometry.stepY;
+          const cell = autoArrange ? `${Math.floor(column)}:${Math.floor(row)}`
+            : geometry.mode === 'grid' ? `${Math.round(column)}:${Math.round(row)}` : `${x}:${y}`;
+          if (cell === pending.cell) return;
+          pending.cell = cell;
+          const next = candidate(session, offset)?.find((entry) => entry.id === session.id) ?? null;
+          setPreview((current) => current?.column === next?.column && current?.row === next?.row ? current : next);
+        });
+        return;
+      }
       if (!validSession(session)) {
         gesture.cancel();
         return;
@@ -202,6 +253,7 @@ export function useGridLayout(
       }
     },
     finish: (session, point) => {
+      endWidgetDrag();
       setPreview(null);
       setDrag(null);
       if (geometry && !moved(session, point)) return;
@@ -210,6 +262,7 @@ export function useGridLayout(
         commit(candidate(session, offsetOf(session, point)), session.title, session.id, session.group?.ids.size);
     },
     cancel: () => {
+      endWidgetDrag();
       setPreview(null);
       setDrag(null);
       setMessage(labels.cancelled);
@@ -246,6 +299,7 @@ export function useGridLayout(
         scrollLeft: element.scrollLeft,
         scrollTop: element.scrollTop,
         group: geometry && desktopIconGroup(entries, dragIds, geometry),
+        widget: event.currentTarget.hasAttribute('data-widget-grid-item') ? event.currentTarget : undefined,
       })
     ) {
       event.stopPropagation();
@@ -307,6 +361,7 @@ export function useGridLayout(
     preview,
     drag,
     wasDragged: (id: string) => draggedId.current === id,
+    clearDragClick: () => { draggedId.current = undefined; },
     message,
     pointerDown,
     keyDown,

@@ -344,7 +344,10 @@
     .ds-note-input { field-sizing: content; resize: none; }
   }
   .ds-note-input:focus { outline: none; box-shadow: none; }
-  .ds-note-input:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: 3px; }
+  .ds-note-input:focus-visible { box-shadow: 0 2px 0 color-mix(in srgb, currentColor 42%, transparent); }
+  @media (forced-colors: active) {
+    .ds-note-input:focus-visible { outline: 1px solid Highlight; outline-offset: 2px; }
+  }
   .ds-note-input::placeholder { color: var(--text-2); opacity: var(--ds-card-placeholder-opacity, .65); }
   .ds-note-input:disabled { opacity: .5; cursor: not-allowed; }
   .ds-note-colors { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
@@ -360,6 +363,9 @@
   .ds-clock-card > .ds-desktop-card-head { flex-wrap: nowrap; }
   .ds-clock-card > .ds-desktop-card-head > .ds-desktop-card-title { min-width: 0; }
   .ds-clock-card > .ds-desktop-card-head > .ds-desktop-card-meta { flex-shrink: 0; }
+  .ds-clock-zone { display: flex; align-items: baseline; gap: 10px; min-width: 0; max-width: 100%; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+  .ds-clock-zone strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ds-clock-zone span, .ds-clock-period { color: var(--text-2); font-size: 12px; letter-spacing: 0; }
   .ds-clock-body { display: flex; align-items: center; gap: 14px; }
   .ds-clock-face {
     flex: 0 0 64px; width: 64px; height: 64px;
@@ -375,12 +381,12 @@
     flex: 1; min-width: 0;
     contain: layout style;
   }
-  .ds-clock-time { color: var(--text); font-size: 36px; font-weight: 500; line-height: 1.2; letter-spacing: -.8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ds-clock-seconds { margin-left: 3px; color: var(--text-2); font-size: 16px; letter-spacing: 0; }
+  .ds-clock-time { color: var(--text); font-size: 36px; font-weight: 500; line-height: 1.2; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ds-clock-seconds { margin-left: 5px; color: var(--text-2); font-size: 16px; }
   .ds-clock-card[data-compact] { padding: 9px; border-radius: var(--ds-radius-lg); }
   .ds-clock-card[data-compact] .ds-clock-body { gap: 8px; }
   .ds-clock-card[data-compact] .ds-clock-face { flex-basis: 42px; width: 42px; height: 42px; }
-  .ds-clock-card[data-compact] .ds-clock-time { font-size: 24px; letter-spacing: -.5px; }
+  .ds-clock-card[data-compact] .ds-clock-time { font-size: 24px; }
   .ds-clock-card[data-compact] .ds-clock-seconds { font-size: 12px; }
   .ds-clock-date { margin: 6px 0 0; color: var(--text-2); font-size: 12px; }
   @media (prefers-reduced-motion: reduce) {

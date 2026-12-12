@@ -113,6 +113,8 @@ export const inputNumberDoc: ComponentDoc = {
           default: '— / true',
           description: '0–12 位舍入精度，是否显示步进按钮。',
         },
+        { name: 'unit', type: 'string', description: '输入框内的短单位，不参与表单提交。' },
+        { name: 'stepper', type: "'inline' | 'vertical'", default: 'inline', description: '横向加减或纵向上下箭头。' },
         {
           name: 'labels',
           type: 'Partial<InputNumberLabels>',
@@ -129,6 +131,7 @@ export const inputNumberDoc: ComponentDoc = {
   ],
   a11y: [
     '原生 spinbutton 与键盘编辑，步进按钮有名称，边界 / 禁用 / 只读时不可操作。',
+    '单位与字段提示一起关联到输入框的 aria-describedby。',
     '只保留外框一层细边框，内部无原生黑色描边。',
   ],
 };

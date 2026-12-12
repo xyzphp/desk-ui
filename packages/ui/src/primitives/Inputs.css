@@ -27,6 +27,12 @@
   .ds-number-entry { appearance: textfield; }
   .ds-number-entry::-webkit-inner-spin-button, .ds-number-entry::-webkit-outer-spin-button { appearance: none; margin: 0; }
   .ds-number-actions { display: flex; align-items: center; flex-shrink: 0; }
+  .ds-number-unit { flex: none; padding-inline-end: 8px; color: var(--text-2); font-size: 12px; }
+  .ds-number-actions.is-vertical {
+    flex-direction: column; align-self: stretch; border-inline-start: 1px solid var(--border);
+  }
+  .ds-number-actions.is-vertical > button { flex: 1; height: auto; min-height: 16px; margin: 0; }
+  .ds-number-actions.is-vertical .ds-icon { width: 14px; height: 14px; }
   .ds-number-input:has(input:user-invalid), .ds-password-input:has(input:user-invalid) { border-color: var(--ds-danger); }
   @media (forced-colors: active) {
     .ds-radio > input { appearance: auto; }
