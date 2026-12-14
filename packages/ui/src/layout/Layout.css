@@ -426,6 +426,47 @@
     margin-top: 10px;
     color: var(--text);
   }
+  .ds-disclosure--card {
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--ds-radius-md);
+    background: var(--bg-panel);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .ds-disclosure--card > .ds-disclosure-trigger {
+    width: 100%;
+    padding: var(--ds-space-md);
+    font-weight: 600;
+    border-radius: inherit;
+  }
+  .ds-disclosure--card > .ds-disclosure-trigger:is(:hover:enabled, [aria-expanded="true"]) {
+    color: var(--accent);
+    background: var(--ds-selection-bg);
+  }
+  .ds-disclosure--card > .ds-disclosure-content {
+    margin: 0;
+    padding: var(--ds-space-md);
+    overflow-wrap: anywhere;
+  }
+  .ds-disclosure--row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--ds-space-sm);
+    align-items: baseline;
+    padding: 0;
+    border: 0;
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .ds-disclosure--row > .ds-disclosure-trigger {
+    padding: 0;
+    color: var(--accent);
+    justify-self: end;
+  }
+  .ds-disclosure--row > .ds-disclosure-trigger:hover:enabled { text-decoration: underline; }
+  .ds-disclosure--row > .ds-disclosure-content { grid-column: 1 / -1; margin-top: var(--ds-space-xs); }
   .ds-disclosure-content[hidden] {
     display: none;
   }

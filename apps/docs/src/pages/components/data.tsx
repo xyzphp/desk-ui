@@ -290,6 +290,7 @@ export const tabsDoc: ComponentDoc = {
     {
       component: 'Tabs',
       props: [
+        { name: 'extra', type: 'ReactNode', description: '圆角页签右侧的辅助内容，窄容器自动换行，独立于键盘导航。' },
         { name: 'items', type: 'TabItem[]', description: '必填。value / label / content / disabled。' },
         { name: 'value / defaultValue', type: 'string', description: '受控 / 非受控当前页签。' },
         { name: 'onChange', type: '(value: string) => void', description: '切换回调。' },

@@ -576,3 +576,240 @@ describe('SelectionTree', () => {
     expect(onValueChange).toHaveBeenCalledWith(['locked', 'editable']);
   });
 });
+
+describe('permission cards', () => {
+  const catalog: PermissionTreeNode[] = [
+    {
+      id: 'app',
+      label: '服务',
+      groupOnly: true,
+      children: [
+        {
+          id: 'table',
+          label: '目录',
+          groupOnly: true,
+          children: [
+            {
+              id: 'rows',
+              label: '记录',
+              groupOnly: true,
+              children: [
+                { id: 'read', label: '读取', description: '查看记录内容' },
+                { id: 'write', label: '写入' },
+                { id: 'remove', label: '删除', disabled: true },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+  it('selects editable descendants without copying inherited or group ids and does not grant on help click', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    render(
+      <PermissionTree
+        layout="cards"
+        aria-label="授权"
+        labels={labels}
+        nodes={catalog}
+        value={[]}
+        inheritedValues={['read']}
+        onValueChange={update}
+        defaultExpanded={['app', 'table', 'rows']}
+      />,
+    );
+    await user.click(screen.getByRole('img', { name: '查看记录内容' }));
+    expect(update).not.toHaveBeenCalled();
+    expect(screen.getByRole('checkbox', { name: '全选记录' })).toBePartiallyChecked();
+    await user.click(screen.getByRole('checkbox', { name: '全选目录' }));
+    await user.click(screen.getByRole('checkbox', { name: '全选所有权限' }));
+    expect(update).toHaveBeenLastCalledWith(['write']);
+    await user.click(screen.getByRole('button', { name: '清空全部' }));
+    expect(update).toHaveBeenLastCalledWith([]);
+    expect(update).toHaveBeenCalledWith(['write']);
+  });
+  it('keeps the risk badge on high-risk actions only', async () => {
+    const user = userEvent.setup();
+    render(
+      <PermissionTree
+        layout="cards"
+        labels={labels}
+        aria-label="权限"
+        nodes={[
+          {
+            id: 'root',
+            label: '管理',
+            groupOnly: true,
+            children: [
+              { id: 'read', label: '查询' },
+              { id: 'delete', label: '删除', highRisk: true },
+            ],
+          },
+        ]}
+        value={[]}
+        defaultExpanded={['root']}
+        readOnly
+      />,
+    );
+    expect(screen.getByText('高风险')).toBeInTheDocument();
+    expect(screen.queryByText('常规')).not.toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox'), '查询');
+    expect(screen.getByRole('checkbox', { name: '查询' })).toBeDisabled();
+    expect(screen.queryByText('高风险')).not.toBeInTheDocument();
+  });
+  it('keeps a sibling grant outside the expanded app card', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    render(
+      <SelectionTree
+        layout="cards"
+        aria-label="范围"
+        labels={labels}
+        nodes={[
+          { id: 'editor', label: '编辑器', children: [{ id: 'save', label: '保存' }] },
+          { id: 'clock', label: '时钟' },
+        ]}
+        value={[]}
+        onValueChange={update}
+      />,
+    );
+    const editor = screen.getByRole('button', { name: '编辑器' }).closest('.ds-grant-card');
+    const clock = screen.getByRole('checkbox', { name: '时钟' });
+    expect(editor).toContainElement(screen.getByRole('checkbox', { name: '保存' }));
+    expect(editor?.parentElement).toBe(clock.closest('.ds-grant-card')?.parentElement);
+    const fold = screen.getByRole('button', { name: '收起编辑器' });
+    expect(fold).toHaveTextContent('收起');
+    await user.click(fold);
+    expect(fold).toHaveTextContent('展开');
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    expect(update).not.toHaveBeenCalled();
+    expect(screen.queryByRole('checkbox', { name: '保存' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: '全选编辑器' }));
+    expect(update).toHaveBeenCalledWith(['save']);
+    expect(clock).not.toBeChecked();
+  });
+  it('sorts root rows independently without changing grants or the original order', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    const tree = [
+      { id: 'b', label: 'B' },
+      { id: 'a', label: 'A' },
+      { id: 'c', label: 'C' },
+      { id: 'd', label: 'D', section: '扩展' },
+      { id: 'e', label: 'E', section: '扩展' },
+    ];
+    render(
+      <PermissionTree
+        layout="cards"
+        aria-label="范围"
+        labels={{ ...labels, defaultSection: '内置' }}
+        nodes={tree}
+        value={['e']}
+        onValueChange={update}
+      />,
+    );
+    const rows = () =>
+      screen.getAllByRole('checkbox', { name: /^[ABC]$/ }).map((box) => box.getAttribute('aria-label'));
+    expect(screen.getByRole('table', { name: '内置' }).querySelectorAll('tbody tr')).toHaveLength(1);
+    const [name] = screen.getAllByRole('button', { name: '名称' });
+    await user.click(name!);
+    expect(rows()).toEqual(['A', 'B', 'C']);
+    await user.click(name!);
+    expect(rows()).toEqual(['C', 'B', 'A']);
+    const count = screen.getAllByRole('button', { name: '已选数量' })[1]!;
+    await user.click(count);
+    await user.click(count);
+    expect(screen.getAllByRole('checkbox', { name: /^[DE]$/ })[0]).toHaveAccessibleName('E');
+    expect(rows()).toEqual(['C', 'B', 'A']);
+    await user.click(name!);
+    expect(rows()).toEqual(['B', 'A', 'C']);
+    expect(update).not.toHaveBeenCalled();
+  });
+  it('keeps section folding, local search and selection independent', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    render(
+      <PermissionTree
+        layout="cards"
+        aria-label="范围"
+        labels={{ ...labels, defaultSection: '内置' }}
+        nodes={[...catalog, { id: 'other', label: '日志', section: '扩展' }]}
+        value={['read']}
+        defaultExpanded={['app', 'table', 'rows']}
+        onValueChange={update}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: '收起目录' }));
+    await user.click(screen.getByRole('button', { name: '收起内置' }));
+    expect(screen.queryByRole('button', { name: '服务' })).not.toBeInTheDocument();
+    const search = screen.getByRole('searchbox', { name: '搜索本表 · 内置' });
+    await user.type(search, '无匹配');
+    expect(screen.getByRole('status')).toHaveTextContent('没有匹配的权限');
+    expect(screen.getByRole('checkbox', { name: '全选内置' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: '日志' })).toBeInTheDocument();
+    await user.clear(search);
+    await user.type(search, '读取');
+    expect(screen.getByRole('checkbox', { name: '读取' })).toBeChecked();
+    await user.clear(search);
+    await user.click(screen.getByRole('button', { name: '展开内置' }));
+    expect(screen.getByRole('button', { name: '展开目录' })).toBeInTheDocument();
+    expect(update).not.toHaveBeenCalled();
+  });
+  it('limits table selection to the matching section, preserving grants outside it', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    const tree = [
+      { id: 'base', label: '浏览' },
+      {
+        id: 'top',
+        label: '目录',
+        section: '扩展',
+        children: [
+          { id: 'view', label: '浏览' },
+          { id: 'nested', label: '子页', children: [{ id: 'add', label: '新增' }] },
+        ],
+      },
+    ];
+    render(
+      <SelectionTree
+        layout="cards"
+        aria-label="范围"
+        labels={{ ...labels, defaultSection: '内置' }}
+        nodes={tree}
+        value={['base']}
+        onValueChange={update}
+      />,
+    );
+    expect(screen.getAllByRole('table')).toHaveLength(2);
+    await user.click(screen.getByRole('checkbox', { name: '全选扩展' }));
+    expect(update).toHaveBeenLastCalledWith(['base', 'view', 'add']);
+    expect(screen.queryByRole('checkbox', { name: '新增' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '子页' }));
+    expect(screen.getByRole('checkbox', { name: '新增' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '子页' }));
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('checkbox', { name: '新增' })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: '搜索本表 · 扩展' }), '浏览');
+    await user.click(screen.getByRole('checkbox', { name: '全选扩展' }));
+    expect(update).toHaveBeenLastCalledWith(['base', 'view']);
+  });
+  it('selects matching leaves across collapsed levels, keeping existing choices', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    render(
+      <SelectionTree
+        layout="cards"
+        aria-label="范围"
+        labels={labels}
+        nodes={catalog}
+        defaultExpanded={[]}
+        value={['write']}
+        onValueChange={update}
+      />,
+    );
+    await user.type(screen.getByRole('searchbox'), '读取');
+    await user.click(screen.getByRole('checkbox', { name: '全选搜索结果' }));
+    expect(update).toHaveBeenCalledWith(['read', 'write']);
+  });
+});

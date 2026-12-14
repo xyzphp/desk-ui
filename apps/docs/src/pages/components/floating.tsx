@@ -1,3 +1,5 @@
+import { ReviewDemo } from './ReviewDemo';
+import reviewSource from './ReviewDemo.tsx?raw';
 import { Button, Tooltip } from '@xyzos/desk-ui';
 import type { ComponentDoc } from '../../blocks/types';
 import { AnchorPopoverDemo } from './AnchorPopoverDemo';
@@ -139,10 +141,20 @@ export const modalDoc: ComponentDoc = {
     'renderNative 提供 titleId、descriptionId 和 busy；调用方关联标题及可选描述，显式禁用表单和动作。原生打开 / 关闭、取消保护和焦点返回仍由 Modal 管理。',
   ],
   demos: [
+    { title: '分组预览与卡片选择', layout: 'stack', code: reviewSource, render: () => <ReviewDemo /> },
     { title: '多字段内容与底部操作', layout: 'stack', code: modalSource, render: () => <ModalDemo /> },
     { title: '保留原生表单结构', layout: 'stack', code: modalNativeSource, render: () => <ModalNativeDemo /> },
   ],
   api: [
+    {
+      component: 'ReviewDialog / ReviewHeader / ReviewSection',
+      props: [
+        { name: 'title / footer', type: 'string / ReactNode', description: '系统标题栏与固定操作区，正文独立滚动，宽 586px，内距 24px。' },
+        { name: 'graphic / name / identifier / status / description', type: 'ReactNode', description: '名称 20px，标识 12px，正文 13px。' },
+        { name: 'icon / title', type: 'IconName / string', description: '14px 分组标题，组内间隔 16px。' },
+        { name: 'RadioGroup / CheckboxGroup variant', type: 'plain | card', description: '短列表选 card，卡片间隔 8px，窄容器自动换行。' },
+      ],
+    },
     {
       component: 'Modal',
       props: [

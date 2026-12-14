@@ -241,6 +241,7 @@ export interface TabItem {
 
 export interface TabsProps {
   items: TabItem[];
+  extra?: ReactNode;
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
@@ -248,8 +249,8 @@ export interface TabsProps {
   className?: string;
 }
 
-/** 页签：方向键 / Home / End 切换，激活项带强调色下划线。支持受控与非受控。 */
-export function Tabs({ items, value, defaultValue, onChange, className, ...rest }: TabsProps) {
+/** 页签：方向键 / Home / End 切换，激活项使用圆角强调底色。支持受控与非受控。 */
+export function Tabs({ items, extra, value, defaultValue, onChange, className, ...rest }: TabsProps) {
   const base = useId();
   const [current, setCurrent] = useControllable(
     value,
@@ -273,33 +274,43 @@ export function Tabs({ items, value, defaultValue, onChange, className, ...rest 
   };
 
   const active = items.find((i) => i.value === current);
+  const list = (
+    <div className="ds-tabs" role="tablist" aria-label={rest['aria-label']} onKeyDown={onKeyDown}>
+      {items.map((item) => {
+        const selected = item.value === current;
+        return (
+          <button
+            key={item.value}
+            ref={(el) => {
+              if (el) refs.current.set(item.value, el);
+              else refs.current.delete(item.value);
+            }}
+            type="button"
+            role="tab"
+            id={`${base}-tab-${item.value}`}
+            aria-selected={selected}
+            aria-controls={`${base}-panel-${item.value}`}
+            tabIndex={selected ? 0 : -1}
+            disabled={item.disabled}
+            className="ds-tab"
+            onClick={() => setCurrent(item.value)}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
   return (
     <div className={className}>
-      <div className="ds-tabs" role="tablist" aria-label={rest['aria-label']} onKeyDown={onKeyDown}>
-        {items.map((item) => {
-          const selected = item.value === current;
-          return (
-            <button
-              key={item.value}
-              ref={(el) => {
-                if (el) refs.current.set(item.value, el);
-                else refs.current.delete(item.value);
-              }}
-              type="button"
-              role="tab"
-              id={`${base}-tab-${item.value}`}
-              aria-selected={selected}
-              aria-controls={`${base}-panel-${item.value}`}
-              tabIndex={selected ? 0 : -1}
-              disabled={item.disabled}
-              className="ds-tab"
-              onClick={() => setCurrent(item.value)}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+      {extra ? (
+        <div className="ds-tabs-row">
+          {list}
+          <div className="ds-tabs-extra">{extra}</div>
+        </div>
+      ) : (
+        list
+      )}
       {active?.content !== undefined && (
         <div
           className="ds-tab-panel"

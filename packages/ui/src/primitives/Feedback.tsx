@@ -122,15 +122,16 @@ export function CapsuleTag({ label, value, tone = 'neutral', color, icon, classN
 }
 
 export interface HelpTipProps {
+  openOnClick?: boolean;
   /** 提示内容，同时作为无障碍名称。 */
   text: string;
   className?: string;
 }
 
 /** 问号悬停提示。可聚焦，键盘聚焦时同样展示。必要提示统一用它，不堆叠说明小字。 */
-export function HelpTip({ text, className }: HelpTipProps) {
+export function HelpTip({ text, className, openOnClick }: HelpTipProps) {
   return (
-    <Tooltip text={text}>
+    <Tooltip text={text} openOnClick={openOnClick}>
       {(trigger) => (
         <span {...trigger} className={cx('ds-help-tip', className)} tabIndex={0} role="img" aria-label={text}>
           <Icon name="help-circle" />

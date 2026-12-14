@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type ComponentProps } from 'react';
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react';
+import { PermissionCards } from './PermissionCards';
 import { useLabels } from '../foundation/ConfigProvider';
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
@@ -10,6 +11,11 @@ export interface SelectionTreeNode {
   id: string;
   label: string;
   description?: string;
+  highRisk?: boolean;
+  /** Optional shorter visible text when label also includes a status for assistive technology. */
+  displayLabel?: string;
+  /** Root section heading for the cards layout. */
+  section?: string;
   icon?: IconName;
   disabled?: boolean;
   children?: readonly SelectionTreeNode[];
@@ -25,6 +31,9 @@ export interface PermissionTreeNode extends SelectionTreeNode {
 }
 
 export interface PermissionTreeLabels {
+  /** Short name for the group's own grant, distinct from selecting the entire subtree. */
+  selfLabel?: (depth: number) => string;
+  defaultSection?: string;
   expand: (label: string) => string;
   collapse: (label: string) => string;
   children: (label: string) => string;
@@ -46,6 +55,9 @@ export interface PermissionTreeProps extends Omit<
 > {
   'aria-label': string;
   nodes: readonly PermissionTreeNode[];
+  layout?: 'tree' | 'cards';
+  cardTools?: ReactNode;
+  defaultSectionsCollapsed?: boolean;
   /** 只包含直接授权；角色继承通过 inheritedValues 单独提供。 */
   value: readonly string[];
   onValueChange?: (value: string[]) => void;
@@ -127,6 +139,9 @@ function TreeView({
   labels,
   className,
   inlineLeaves,
+  layout,
+  cardTools,
+  defaultSectionsCollapsed,
   nativeStructure,
   childActions,
   leafAttribute,
@@ -157,9 +172,11 @@ function TreeView({
         .filter(
           (entry) =>
             entry.node.children?.length &&
-            (mode === 'leaves' ||
-              entry.node.required ||
-              descendants(entry).some((child) => effective.has(child.node.id))),
+            (layout === 'cards'
+              ? entry.ancestors.length === 0
+              : mode === 'leaves' ||
+                entry.node.required ||
+                descendants(entry).some((child) => effective.has(child.node.id))),
         )
         .map((entry) => entry.node.id),
     onExpandedChange,
@@ -172,6 +189,27 @@ function TreeView({
     !(mode === 'permissions' && (entry.node.required || inherited.has(entry.node.id))) &&
     !(mode === 'leaves' && entry.ancestors.some((ancestor) => ancestor.disabled));
 
+  if (layout === 'cards') {
+    return (
+      <PermissionCards
+        {...rest}
+        cardTools={cardTools}
+        defaultSectionsCollapsed={defaultSectionsCollapsed}
+        className={className}
+        nodes={nodes}
+        mode={mode}
+        labels={labels}
+        direct={direct}
+        inherited={inherited}
+        effective={effective}
+        readOnly={readOnly}
+        onValueChange={onValueChange}
+        open={open}
+        setOpen={setOpenIds}
+        leafAttribute={nativeLeafAttribute}
+      />
+    );
+  }
   const change = (entry: Entry) => {
     if (!editable(entry)) return;
     const next = new Set(direct);

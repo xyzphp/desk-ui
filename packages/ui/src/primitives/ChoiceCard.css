@@ -1,0 +1,58 @@
+@layer ds {
+  :is(.ds-radio-options, .ds-checkbox-options)[data-variant="card"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+    gap: var(--ds-space-sm);
+    align-items: stretch;
+  }
+  :is(.ds-radio-options, .ds-checkbox-options)[data-variant="card"][data-direction="vertical"] { grid-template-columns: minmax(0, 1fr); }
+  [data-variant="card"] > :is(.ds-radio, .ds-checkbox) {
+    --ds-checkbox-size: 16px;
+    min-width: 0;
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: var(--ds-space-sm) var(--ds-space-md);
+    gap: var(--ds-space-sm);
+    border: 1px solid var(--border);
+    border-radius: var(--ds-radius-md);
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  [data-variant="card"] > :is(.ds-radio, .ds-checkbox):hover:has(input:enabled) { border-color: var(--accent); }
+  [data-variant="card"] > :is(.ds-radio, .ds-checkbox):has(input:checked, input:indeterminate[type="checkbox"]) {
+    background: var(--ds-selection-bg);
+    border-color: var(--ds-selection-border);
+    color: var(--accent);
+  }
+  [data-variant="card"] > :is(.ds-radio, .ds-checkbox):has(input:focus-visible) { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; }
+  @media (forced-colors: none) {
+    :is(.ds-checkbox-options[data-variant="card"], .ds-permission-cards) .ds-checkbox > input {
+      appearance: none;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--text-2);
+      border-radius: var(--ds-radius-xs);
+    }
+    :is(.ds-checkbox-options[data-variant="card"], .ds-permission-cards) .ds-checkbox > input:is(:checked, :indeterminate) {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    :is(.ds-checkbox-options[data-variant="card"], .ds-permission-cards) input:checked::after {
+      content: '';
+      width: 4px;
+      height: 8px;
+      border: solid var(--ds-on-accent);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-1px) rotate(45deg);
+    }
+    :is(.ds-checkbox-options[data-variant="card"], .ds-permission-cards) input:indeterminate::after {
+      content: '';
+      width: 8px;
+      height: 2px;
+      border: 0;
+      transform: none;
+      background: var(--ds-on-accent);
+    }
+  }
+}

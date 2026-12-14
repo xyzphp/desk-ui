@@ -128,3 +128,17 @@ describe('Stepper', () => {
     expect(onSelect).toHaveBeenCalledWith('c');
   });
 });
+
+it('辅助内容在页签列表外，键盘切换跳过禁用项', async () => {
+  const user = userEvent.setup();
+  render(<Tabs aria-label="分类" extra="已同步" items={[
+    { value: 'one', label: '全部', content: '全部内容' },
+    { value: 'two', label: '归档', disabled: true },
+    { value: 'three', label: '收藏', content: '收藏内容' },
+  ]} />);
+  expect(screen.getByRole('tablist')).not.toContainElement(screen.getByText('已同步'));
+  await user.tab();
+  await user.keyboard('{ArrowRight}');
+  expect(screen.getByRole('tab', { name: '收藏' })).toHaveFocus();
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('收藏内容');
+});

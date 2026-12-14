@@ -47,8 +47,11 @@ export interface AppCardProps extends Omit<ComponentProps<'article'>, 'title'> {
   summary?: ReactNode;
   /** 图标外观，与 AppIcon 相同；没有可用图片或图形时显示名称首字。 */
   icon?: AppIconAppearance;
+  /** 顶部装饰插画，提供时替代图标。 */
+  illustration?: string;
   /** 淡雅浅色渐变底色方向；默认 auto（随页面随机分配柔和渐变）。 */
   tint?: AppCardTint;
+  surface?: 'tinted' | 'plain';
   /** tint="auto" 时用于随机选色的稳定标识种子（例如 slug）；默认使用 name。 */
   tintSeed?: string;
   /** 顶部右侧可选辅助操作（例如更多菜单按钮），独立于整卡点击区。 */
@@ -80,7 +83,9 @@ export function AppCard({
   name,
   summary,
   icon,
+  illustration,
   tint = 'auto',
+  surface = 'tinted',
   tintSeed,
   headerAction,
   tags,
@@ -96,30 +101,28 @@ export function AppCard({
   const titleId = useId();
   const Heading = `h${headingLevel}` as const;
   const interactive = href !== undefined || onOpen !== undefined;
+  const artwork = safeImage(illustration);
   const resolvedTint = tint === 'auto' ? resolveAutoTint(tintSeed ?? name) : tint;
   return (
     <article
       {...rest}
       aria-labelledby={titleId}
-      data-tint={resolvedTint}
+      data-tint={surface === 'plain' ? undefined : resolvedTint}
+      data-surface={surface}
       data-reveal-actions={revealActions ? '' : undefined}
       className={cx('ds-app-card', interactive && 'is-interactive', className)}
     >
+      {href !== undefined ? (
+        <a className="ds-app-card-open" href={href} aria-labelledby={titleId} />
+      ) : onOpen ? (
+        <button type="button" className="ds-app-card-open" onClick={onOpen} aria-labelledby={titleId} />
+      ) : null}
+      {artwork && <img className="ds-app-card-art" src={artwork} alt="" draggable={false} />}
       <div className="ds-app-card-head">
-        <AppIcon className="ds-app-card-icon" {...iconAppearance(name, icon)} size={44} />
+        {!artwork && <AppIcon className="ds-app-card-icon" {...iconAppearance(name, icon)} size={44} />}
         <div className="ds-app-card-heading">
           <Heading id={titleId} className="ds-app-card-title">
-            {href !== undefined ? (
-              <a className="ds-app-card-open" href={href}>
-                {name}
-              </a>
-            ) : onOpen ? (
-              <button type="button" className="ds-app-card-open" onClick={onOpen}>
-                {name}
-              </button>
-            ) : (
-              name
-            )}
+            {name}
           </Heading>
           {isRenderable(summary) && <p className="ds-app-card-summary">{summary}</p>}
         </div>

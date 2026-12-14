@@ -17,12 +17,13 @@ export interface CheckboxGroupProps extends Omit<ComponentProps<'fieldset'>, 'ch
   readOnly?: boolean;
   hint?: ReactNode;
   error?: ReactNode;
+  variant?: 'plain' | 'card';
   direction?: 'horizontal' | 'vertical';
   labels?: Partial<{ required: string; empty: string }>;
 }
 
 export function CheckboxGroup(props: CheckboxGroupProps) {
-  const { label, options, value, defaultValue, onValueChange, required, readOnly, hint, error, direction = 'horizontal',
+  const { label, options, value, defaultValue, onValueChange, required, readOnly, hint, error, variant = 'plain', direction = 'horizontal',
     labels: overrides, disabled, form, name, className, ref, onInvalid, ...rest } = props;
   const labels = useLabels('checkboxGroup', overrides);
   const { root, ...state } = useCheckboxGroup(props, labels.required);
@@ -39,7 +40,7 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
     }}>
     <legend className="ds-field-label">{label}{required && <span aria-hidden="true"> *</span>}</legend>
     {required && <span className="ds-visually-hidden" id={`${state.id}-required`}>{labels.required}</span>}
-    <div className="ds-checkbox-options" data-direction={direction}>
+    <div className="ds-checkbox-options" data-direction={direction} data-variant={variant}>
       {options.map((option) => <Checkbox key={option.value} data-checkbox-option="" value={option.value}
         name={name} form={form} checked={state.selected.includes(option.value)} disabled={disabled || option.disabled}
         indeterminate={option.indeterminate} aria-readonly={readOnly || undefined}

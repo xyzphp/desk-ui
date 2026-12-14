@@ -437,6 +437,7 @@ export const pickersDoc: ComponentDoc = {
     {
       component: 'SegmentedControl<T>',
       props: [
+        { name: 'variant / options[].icon', type: 'navigation / IconName', description: '导航模式使用独立圆角选中底，可搭配选项图标。' },
         {
           name: 'options',
           type: '{ value: T; label: string; description?: string; disabled?: boolean }[]',

@@ -99,6 +99,29 @@ export interface MarkdownViewLabels {
 
 /** 原站结构（nativeStructure）下权限树自带的可访问名称。 */
 export interface PermissionTreeNativeLabels {
+  expandSection: string;
+  collapseSection: string;
+  searchSection: string;
+  sortName: string;
+  sortCount: string;
+  sortDirection: (label: string, direction: 'ascending' | 'descending') => string;
+  currentGroup: string;
+  fold: string;
+  unfold: string;
+  all: string;
+  search: string;
+  matches: string;
+  selected: string;
+  empty: string;
+  clear: string;
+  risk: string;
+  operation: string;
+  description: string;
+  status: string;
+  regular: string;
+  disabled: string;
+  access: (path: string) => string;
+  scope: (total: number) => string;
   toggle: (open: boolean, label: string) => string;
   children: (label: string) => string;
   apiChildren: (label: string) => string;
@@ -507,6 +530,14 @@ export const zhCN: ComponentLabels = {
     resizeImage: '调整图片宽度',
   },
   permissionTree: {
+    expandSection: '展开', collapseSection: '收起', searchSection: '搜索本表',
+    sortName: '名称', sortCount: '已选数量',
+    sortDirection: (label, direction) => `${label} · ${direction === 'ascending' ? '升序' : '降序'}`,
+    currentGroup: '全选本页', fold: '全部折叠', unfold: '全部展开',
+    operation: '操作权限', description: '权限说明', status: '状态', regular: '常规', disabled: '不可用',
+    all: '全选所有权限', search: '搜索应用、资源或操作', matches: '全选搜索结果', selected: '仅看已选', empty: '没有匹配的权限',
+    clear: '清空全部', risk: '高风险',
+    access: (path) => '允许使用「'+path+'」。', scope: (total) => '此范围内可编辑的权限共 '+total+' 项。',
     toggle: (open, label) => `${open ? '收起' : '展开'}${label}子权限`,
     children: (label) => `${label}子权限`,
     apiChildren: (label) => `${label} API 权限`,

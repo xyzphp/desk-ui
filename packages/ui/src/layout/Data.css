@@ -25,11 +25,30 @@
   .ds-load-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; color: var(--text-2); font-size: 12px; }
   .ds-load-more > span { min-width: 0; overflow-wrap: anywhere; }
 
-  .ds-tabs { display: flex; flex: 0 0 auto; align-items: stretch; gap: 8px; min-width: 0; overflow: auto; border-bottom: 1px solid var(--border); }
-  .ds-tab { flex: 0 0 auto; min-height: 40px; padding: 9px 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
-  .ds-tab:hover { color: var(--accent); background: var(--hover); }
+  .ds-tabs-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-space-sm); }
+  .ds-tabs-row > .ds-tabs { max-width: 100%; }
+  .ds-tabs-extra { margin-inline-start: auto; min-width: 0; overflow-wrap: anywhere; }
+  .ds-tabs { display: flex; flex: 0 0 auto; align-items: center; gap: var(--ds-space-xs); min-width: 0; overflow: auto; }
+  .ds-tab {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: var(--ds-space-xs) var(--ds-space-md);
+    border: 0;
+    border-radius: var(--ds-radius-xl);
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ds-tab:where(:enabled:hover) { color: var(--accent); background: var(--hover); }
+  .ds-tab:disabled { opacity: .5; cursor: not-allowed; }
   .ds-tab:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: -2px; }
-  .ds-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 650; }
+  .ds-tab[aria-selected="true"] { background: var(--ds-selection-bg); color: var(--accent); font-weight: 600; }
+  @media (forced-colors: active) {
+    .ds-tab[aria-selected="true"] { outline: 1px solid Highlight; outline-offset: -1px; }
+  }
   .ds-tab-panel { min-width: 0; padding-top: 16px; }
 
   .ds-stepper { flex: 0 0 auto; padding: 18px 20px 16px; border-bottom: 1px solid var(--border); background: var(--bg-panel); }

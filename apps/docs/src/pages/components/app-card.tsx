@@ -11,6 +11,7 @@ export const appCardDoc: ComponentDoc = {
       'Compact 9:6 soft-gradient catalog card with icon, title, two-line summary, compact pill tags, footer meta/actions, and randomized pastel tinting.',
   },
   usage: [
+    '引导选择可通过 illustration 传入独立场景图地址，替换图标并居中显示名称与简介。右上角可用 headerAction 放置帮助。',
     '用于应用商店、已安装应用管理、插件市场等“浏览 → 打开详情 → 安装 / 管理”的目录页。普通内容分组仍用 Panel，桌面上的小组件用 DesktopCard，统计摘要用 StatCard。',
     '默认采用约 9:6 紧凑比例与轻透超淡渐变表面，tint="auto" 在每次页面加载时随机打乱蓝 / 紫 / 青绿 / 暖粉 / 暖杏五种同频柔光渐变色的映射，并通过 tintSeed（缺省取 name）保持筛选与跨栏显示稳定一致；需要素雅珍珠浅底时显式传入 tint="neutral"。',
     'tags 推荐放 2–3 个紧凑胶囊标签（可配合 Tag 的 shape="pill" dot 展示状态点，及分类 / 来源标签）；避免在卡片中部再堆叠多行说明框以免拉高卡片比例。',
@@ -41,6 +42,7 @@ export const appCardDoc: ComponentDoc = {
     {
       component: 'AppCard',
       props: [
+        { name: 'surface', type: 'plain | tinted', description: 'plain 使用主题面板底色和轻阴影，默认 tinted 使用渐变。' },
         { name: 'name', type: 'string', description: '必填，标题与打开动作的名称；也用于生成首字图标。' },
         { name: 'summary', type: 'ReactNode', description: '简介，超过两行截断。' },
         {

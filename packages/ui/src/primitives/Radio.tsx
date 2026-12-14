@@ -51,13 +51,14 @@ export interface RadioGroupProps extends Omit<ComponentProps<'fieldset'>, 'onCha
   required?: boolean;
   hint?: ReactNode;
   error?: ReactNode;
+  variant?: 'plain' | 'card';
   direction?: 'horizontal' | 'vertical';
 }
 
 /** 表单单选组，与视图切换用的 SegmentedControl 区分。 */
 export function RadioGroup({
   label, name, value, defaultValue = '', onValueChange, required, disabled, form, hint, error,
-  direction = 'horizontal', children, className, onKeyDown, ref, ...rest
+  variant = 'plain', direction = 'horizontal', children, className, onKeyDown, ref, ...rest
 }: RadioGroupProps) {
   const id = useId();
   const fieldset = useRef<HTMLFieldSetElement>(null);
@@ -84,7 +85,7 @@ export function RadioGroup({
       onKeyDown={keyDown}
     >
       <legend id={`${id}-label`} className="ds-field-label">{label}{required && <span aria-hidden="true"> *</span>}</legend>
-      <div className="ds-radio-options" data-direction={direction}>{children}</div>
+      <div className="ds-radio-options" data-direction={direction} data-variant={variant}>{children}</div>
       {note && <p id={`${id}-note`} className={error ? 'ds-field-error' : 'ds-field-hint'} role={error ? 'alert' : undefined}>{note}</p>}
     </fieldset>
   </RadioContext.Provider>;

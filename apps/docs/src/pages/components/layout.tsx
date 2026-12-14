@@ -610,11 +610,12 @@ function ControlledDisclosureDemo() {
       <Checkbox checked={open} onChange={(event) => setOpen(event.currentTarget.checked)}>
         显示连接参数
       </Checkbox>
-      <Disclosure title="连接参数" open={open} onOpenChange={setOpen}>
+      <Disclosure variant="card" title="连接参数" open={open} onOpenChange={setOpen}>
         <Field label="超时（毫秒）">
           <Input type="number" min={1000} defaultValue={30000} />
         </Field>
       </Disclosure>
+      <Disclosure rowLabel="report.pdf" title="查看摘要">季度报表</Disclosure>
       <Disclosure title="尚未开放" disabled>
         后续配置
       </Disclosure>
@@ -636,6 +637,7 @@ export const disclosureDoc: ComponentDoc = {
   },
   usage: [
     '用于连接参数、校验选项等次级操作；常规配置流程直接展开，不另开模态。标题只放文字或非交互节点。',
+    'rowLabel 放左侧名称，右侧按钮同排展开，下方内容与名称左对齐。',
     '默认折叠，defaultOpen 初始展开；open + onOpenChange 可由外部状态控制。',
     'disabled 只禁用展开按钮，不改变当前展开状态；内容里的控件需要调用方自行设置 disabled 或 readOnly。',
     '折叠不会卸载子组件，也不保存到存储。权限判断、锁屏 / 退出清理与草稿恢复仍由应用负责，不能把折叠当作内容隔离。',

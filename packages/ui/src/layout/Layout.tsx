@@ -255,7 +255,9 @@ export function SidebarAddButton({ label, onClick }: { label?: string; onClick?:
 }
 
 export interface DisclosureProps extends Omit<ComponentProps<'div'>, 'title' | 'children'> {
+  variant?: 'plain' | 'card';
   title: ReactNode;
+  rowLabel?: ReactNode;
   children: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
@@ -265,7 +267,9 @@ export interface DisclosureProps extends Omit<ComponentProps<'div'>, 'title' | '
 
 /** 就地展开次级配置，折叠只隐藏内容，不卸载草稿。对应 .ai-more / .workshop-cell-details。 */
 export function Disclosure({
+  variant = 'plain',
   title,
+  rowLabel,
   children,
   open,
   defaultOpen = false,
@@ -284,7 +288,8 @@ export function Disclosure({
   }, [expanded]);
 
   return (
-    <div className={cx('ds-disclosure', className)} {...rest}>
+    <div className={cx('ds-disclosure', rowLabel != null ? 'ds-disclosure--row' : variant === 'card' && 'ds-disclosure--card', className)} {...rest}>
+      {rowLabel != null && <span className="ds-disclosure-label">{rowLabel}</span>}
       <button
         ref={trigger}
         type="button"
@@ -295,8 +300,9 @@ export function Disclosure({
         disabled={disabled}
         onClick={() => setExpanded(!expanded)}
       >
-        <Icon name={expanded ? 'chevron-down' : 'chevron-right'} size={12} />
+        {rowLabel == null && <Icon name={expanded ? 'chevron-down' : 'chevron-right'} size={12} />}
         <span>{title}</span>
+        {rowLabel != null && <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={14} />}
       </button>
       <div
         ref={content}

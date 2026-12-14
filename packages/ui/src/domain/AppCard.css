@@ -49,7 +49,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: -1;
     pointer-events: none;
     background: var(--ds-app-card-sheen);
   }
@@ -58,17 +58,13 @@
     position: absolute;
     top: -36px;
     right: -36px;
-    z-index: 0;
+    z-index: -1;
     width: 112px;
     height: 112px;
     border-radius: 50%;
     pointer-events: none;
     background: var(--ds-app-card-glow);
     opacity: 0.85;
-  }
-  .ds-app-card > * {
-    position: relative;
-    z-index: 1;
   }
 
   /* 多种轻透超淡渐变与中性珍珠底色，统一按同频双色斜向过渡映射到同一表面模板。 */
@@ -100,6 +96,13 @@
     );
   }
 
+  .ds-app-card[data-surface='plain'] {
+    background: var(--bg-panel);
+    border-color: transparent;
+    min-height: 132px;
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--ds-shade) 5%, transparent);
+  }
+  .ds-app-card[data-surface='plain']::before, .ds-app-card[data-surface='plain']::after { content: none; }
   .ds-app-card.is-interactive:hover {
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--ds-card-tint) var(--ds-app-card-border-hover-mix), var(--border));
@@ -107,10 +110,29 @@
       0 14px 30px color-mix(in srgb, var(--ds-shade) calc(8% * var(--ds-shadow-strength)), transparent),
       var(--ds-app-card-inset);
   }
-  .ds-app-card[data-tint='neutral'].is-interactive:hover {
+  .ds-app-card:is([data-tint='neutral'], [data-surface='plain']).is-interactive:hover {
     border-color: var(--ds-input-border-hover);
   }
 
+  .ds-app-card-art {
+    width: 100%;
+    height: 138px;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .ds-app-card-art + .ds-app-card-head {
+    text-align: center;
+    padding-bottom: var(--ds-space-sm);
+  }
+  .ds-app-card-art + .ds-app-card-head .ds-app-card-title {
+    font-size: 16px;
+    margin-bottom: var(--ds-space-xs);
+  }
+  .ds-app-card-art + .ds-app-card-head .ds-app-card-head-action {
+    position: absolute;
+    top: var(--ds-space-md);
+    inset-inline-end: var(--ds-space-md);
+  }
   .ds-app-card-head {
     display: flex;
     align-items: flex-start;
@@ -142,26 +164,19 @@
     overflow-wrap: anywhere;
   }
   .ds-app-card-open {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  /* 标题动作的点击区铺满整卡；标签、头部动作与底栏操作提层，保持各自可点击。 */
-  .ds-app-card-open::after {
-    content: '';
     position: absolute;
     inset: 0;
-    border-radius: var(--ds-radius-xl);
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: pointer;
   }
   .ds-app-card-open:focus-visible {
-    outline: none;
-  }
-  .ds-app-card-open:focus-visible::after {
     outline: 2px solid var(--ds-focus-ring);
     outline-offset: -2px;
   }

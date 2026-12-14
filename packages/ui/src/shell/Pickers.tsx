@@ -1,7 +1,7 @@
 import { useState, type ComponentProps } from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
-import { Icon } from '../foundation/Icon';
+import { Icon, type IconName } from '../foundation/Icon';
 import { wallpaperImage, wallpaperPosterStyle, wallpapers, type WallpaperName, type WallpaperPoster } from './Desktop';
 
 // 图片壁纸缩略图上的深色渐变，让叠加的文字在亮图上也可读。
@@ -12,6 +12,7 @@ const IMAGE_SHADE =
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
+  icon?: IconName;
   description?: string;
   disabled?: boolean;
 }
@@ -23,7 +24,7 @@ export interface SegmentedControlProps<T extends string> {
   'aria-label': string;
   className?: string;
   disabled?: boolean;
-  variant?: 'default' | 'settings' | 'overlay';
+  variant?: 'default' | 'settings' | 'overlay' | 'navigation';
 }
 
 /** 分段控件（跟随系统 / Windows / macOS）。选项是切换按钮，当前项 aria-pressed。 */
@@ -52,6 +53,7 @@ export function SegmentedControl<T extends string>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
         >
+          {option.icon && <Icon name={option.icon} size={16} />}
           {option.label}
         </button>
       ))}

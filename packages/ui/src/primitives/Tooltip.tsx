@@ -22,6 +22,7 @@ export interface TooltipProps {
   delay?: number;
   disabled?: boolean;
   describedBy?: string;
+  openOnClick?: boolean;
 }
 
 /** 作为组件插槽传递 ref 回调，父组件渲染期不调用可能接触 DOM 引用的函数。 */
@@ -30,7 +31,7 @@ function TooltipTrigger({ render, trigger }: { render: TooltipProps['children'];
 }
 
 /** 纯文本说明；不抢焦点，不承载链接或按钮。 */
-export function Tooltip({ text, children, placement = 'top', delay = 300, disabled = false, describedBy }: TooltipProps) {
+export function Tooltip({ text, children, placement = 'top', delay = 300, disabled = false, openOnClick = false, describedBy }: TooltipProps) {
   const anchor = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [open, setOpen] = useState(false);
@@ -54,10 +55,10 @@ export function Tooltip({ text, children, placement = 'top', delay = 300, disabl
         if (anchor.current !== anchor.current?.ownerDocument.activeElement) timer.current = setTimeout(close, 120);
       },
       onPointerDown: close,
-      onClick: close,
+      onClick: openOnClick ? () => show(0) : close,
       onFocus: () => { clear(); if (!disabled && text) setOpen(true); },
       onBlur: close,
-      onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') close(); },
+      onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') { if (openOnClick) show(0); else close(); } },
     }} />
     <AnchorPopover
       open={visible} anchor={anchor} id={id} role="tooltip" className="ds-tooltip"

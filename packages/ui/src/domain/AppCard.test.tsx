@@ -3,6 +3,26 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppCard, AppCardGrid } from './AppCard';
 
 describe('AppCard / AppCardGrid', () => {
+  it('插画卡片的主操作直接覆盖卡片，帮助按钮独立响应', () => {
+    const open = vi.fn();
+    render(<AppCard name="本地" illustration="/scene.svg" onOpen={open} headerAction={<button>帮助</button>} />);
+    const action = screen.getByRole('button', { name: '本地' });
+    expect(action.parentElement).toBe(screen.getByRole('article', { name: '本地' }));
+    fireEvent.click(screen.getByRole('button', { name: '帮助' }));
+    expect(open).not.toHaveBeenCalled();
+    fireEvent.click(action);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('插画替代图标，地址无效时回退到图标', () => {
+    const { container, rerender } = render(<AppCard name="本地" illustration="/scene.svg" />);
+    expect(container.querySelector('.ds-app-card-art')).toHaveAttribute('src', '/scene.svg');
+    expect(container.querySelector('.ds-app-card-icon')).toBeNull();
+    rerender(<AppCard name="本地" illustration="javascript:void(0)" />);
+    expect(container.querySelector('.ds-app-card-art')).toBeNull();
+    expect(container.querySelector('.ds-app-card-icon')).not.toBeNull();
+  });
+
   it('网格保留列表语义，每张卡片是以名称命名的 article', () => {
     render(
       <AppCardGrid aria-label="应用">

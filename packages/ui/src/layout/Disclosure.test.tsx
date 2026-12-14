@@ -5,6 +5,25 @@ import { Disclosure } from './Layout';
 import { Field, Input } from '../primitives/Field';
 
 describe('Disclosure', () => {
+  it('卡片标题可通过键盘展开，折叠后保留内容', async () => {
+    const user = userEvent.setup();
+    render(<Disclosure variant="card" title="文档">正文</Disclosure>);
+    const trigger = screen.getByRole('button', { name: '文档' });
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('正文')).toBeVisible();
+    await user.keyboard(' ');
+    expect(screen.getByText('正文')).not.toBeVisible();
+  });
+  it('行内名称保持可见且可选取，只有右侧动作切换内容', async () => {
+    const user = userEvent.setup();
+    render(<Disclosure rowLabel="report.pdf" title="查看摘要">摘要内容</Disclosure>);
+    await user.click(screen.getByText('report.pdf'));
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '查看摘要' }));
+    expect(screen.getByRole('region', { name: '查看摘要' })).toHaveTextContent('摘要内容');
+    expect(screen.getByText('report.pdf')).toBeVisible();
+  });
   it('用 Enter / Space 就地展开与收起，并关联面板名称', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();

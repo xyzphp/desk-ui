@@ -22,6 +22,7 @@
 @import "../primitives/DateTime.css";
 @import "../primitives/Feedback.css";
 @import "../primitives/CheckboxGroup.css";
+@import "../primitives/ChoiceCard.css";
 @import "../primitives/FieldAddon.css";
 @import "../primitives/InputGroup.css";
 @import "../primitives/ColorPicker.css";
@@ -43,6 +44,7 @@
 @import "../layout/Nav.css";
 @import "../layout/DetailLayout.css";
 @import "../domain/PermissionTree.css";
+@import "../domain/PermissionCards.css";
 @import "../domain/UploadZone.css";
 @import "../domain/FileCollection.css";
 @import "../domain/ImagePreview.css";
@@ -68,6 +70,7 @@
 @import "../shell/Window.css";
 @import "../shell/Overlay.css";
 @import "../shell/Dialog.css";
+@import "../shell/ReviewDialog.css";
 @import "../shell/Drawer.css";
 @import '../shell/DesktopGrid.css';
 @import '../shell/DockWorkspace.css';

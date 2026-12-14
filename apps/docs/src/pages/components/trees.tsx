@@ -53,7 +53,29 @@ const permissionNodes: PermissionTreeNode[] = [
       },
     ],
   },
-  { id: 'extensions', label: '扩展能力', groupOnly: true, children: [{ id: 'calendar', label: '日历查看' }] },
+  {
+    id: 'extensions',
+    label: '扩展能力',
+    groupOnly: true,
+    children: [
+      {
+        id: 'calendar',
+        label: '日历',
+        groupOnly: true,
+        children: [
+          {
+            id: 'events',
+            label: '日程',
+            groupOnly: true,
+            children: [
+              { id: 'events-read', label: '查看', description: '查看日程时间与标题。' },
+              { id: 'events-write', label: '修改', description: '修改日程时间和参与人。' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 const selectionNodes: SelectionTreeNode[] = [
@@ -109,6 +131,7 @@ function PermissionDemo() {
         onExpandedChange={setExpanded}
         labels={treeLabels}
         readOnly={readOnly}
+        layout={nativeStructure ? 'tree' : 'cards'}
         nativeStructure={nativeStructure}
       />
       <output aria-label="直接授权">直接授权：{value.join(', ') || '无'}</output>
@@ -136,6 +159,7 @@ function SelectionDemo() {
         labels={treeLabels}
         readOnly={readOnly}
         inlineLeaves
+        layout={nativeStructure ? 'tree' : 'cards'}
         nativeStructure={nativeStructure}
         leafAttribute="data-token-scope"
       />
@@ -145,6 +169,18 @@ function SelectionDemo() {
 }
 
 const sharedProps = [
+  {
+    name: 'cardTools',
+    type: 'ReactNode',
+    description: '分表模式的就地操作，接在全局计数后。嵌入页签时直接放置权限选择器，避免重复标题、计数和面板。',
+  },
+  {
+    name: 'layout',
+    type: "'tree' | 'cards'",
+    default: "'tree'",
+    description:
+      'cards 按根节点 section 分表，未指定时使用 labels.defaultSection。各表支持独立搜索、勾选、折叠及按名称或数量排序。默认显示到二级。点击名称或「展开」「收起」切换子项。labels.selfLabel 命名的自身权限随同级项显示为卡片或树节点。有子项的一级卡片始终独占一行，其余卡片每行 1～5 张，末行均分宽度。三级起递归展示，问号靠右。',
+  },
   {
     name: 'value / onValueChange',
     type: 'readonly string[] / (value: string[]) => void',
@@ -206,7 +242,7 @@ const [nativeStructure, setNativeStructure] = useState(false);
 const [expanded, setExpanded] = useState<readonly string[]>(['records', 'preferences', 'extensions']);
 <PermissionTree aria-label="应用授权" nodes={permissionNodes} value={value} onValueChange={setValue}
   inheritedValues={inherited ? ['records-read'] : []} expanded={expanded} onExpandedChange={setExpanded} labels={treeLabels}
-  readOnly={readOnly} nativeStructure={nativeStructure} />`,
+  readOnly={readOnly} layout={nativeStructure ? 'tree' : 'cards'} nativeStructure={nativeStructure} />`,
       render: () => <PermissionDemo />,
       layout: 'stack',
     },
@@ -279,7 +315,7 @@ const [value, setValue] = useState<string[]>(['records-list']);
 const [readOnly, setReadOnly] = useState(false);
 const [nativeStructure, setNativeStructure] = useState(false);
 <SelectionTree aria-label="API 范围选择" nodes={selectionNodes} value={value} onValueChange={setValue} labels={treeLabels}
-  readOnly={readOnly} inlineLeaves nativeStructure={nativeStructure} leafAttribute="data-token-scope" />`,
+  readOnly={readOnly} inlineLeaves layout={nativeStructure ? 'tree' : 'cards'} nativeStructure={nativeStructure} leafAttribute="data-token-scope" />`,
       render: () => <SelectionDemo />,
       layout: 'stack',
     },
@@ -321,7 +357,7 @@ const [nativeStructure, setNativeStructure] = useState(false);
     },
   ],
   a11y: [
-    '分组原生复选框同步 indeterminate 与 aria-checked="mixed"，同时展示选中计数。',
+    '分组原生复选框同步 indeterminate 与 aria-checked="mixed"，同时展示选中计数。defaultSectionsCollapsed 可让具名权限表初始收起。工具栏右侧并排放置全选和清空操作。权限卡片仅用复选框表示勾选和半选，底色、边框和文字保持中性。',
     '禁用项不因批量操作改变；折叠内容退出可访问树和键盘顺序。',
   ],
 };

@@ -114,6 +114,30 @@
     font-weight: 600;
     box-shadow: inset 0 0 0 1px var(--ds-segment-selected-ring), var(--ds-segment-shadow, none);
   }
+  .ds-segmented--navigation {
+    --ds-segment-flex: 0 0 auto;
+    --ds-segment-height: 38px;
+    --ds-segment-padding: var(--ds-space-md);
+    --ds-segment-radius: var(--ds-radius-md);
+    --ds-segment-selected-bg: var(--ds-selection-bg);
+    --ds-segment-active: var(--accent);
+    --ds-segment-selected-ring: transparent;
+    --ds-segment-border: 0px;
+    --ds-segment-shadow: 0 0 transparent;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+  .ds-segmented--navigation button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-sm);
+    color: var(--text-2);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .ds-segmented--navigation button:where(:enabled:hover:not([aria-pressed="true"])) { background: var(--hover); }
   .ds-segmented button:disabled { opacity: .45; cursor: not-allowed; }
   .ds-segmented button:focus-visible, .ds-theme-picker button:focus-visible, .ds-accent-picker button:focus-visible, .ds-wallpaper-picker button:focus-visible { outline: 2px solid var(--focus-outline); outline-offset: 2px; }
   .ds-segmented--overlay {
