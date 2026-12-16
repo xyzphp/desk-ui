@@ -47,6 +47,8 @@
     overflow: visible; mix-blend-mode: screen; opacity: .22; transform-origin: center top;
     transition: opacity 1.4s; animation: ds-aq-rays 18s ease-in-out infinite alternate;
   }
+  .ds-aq-fish [data-fish]:not([transform]) { visibility: hidden; }
+  .ds-aquarium[data-night] .ds-aq-fish { filter: brightness(.86) saturate(1.06); }
   .ds-aquarium[data-night] .ds-aq-rays { opacity: .08; }
   .ds-aq-vignette { background: radial-gradient(ellipse 93% 93% at center, transparent 50%, rgba(0, 20, 41, .24) 100%); }
   .ds-aquarium[data-night] .ds-aq-vignette {

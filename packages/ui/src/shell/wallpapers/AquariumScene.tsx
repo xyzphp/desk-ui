@@ -1,40 +1,14 @@
-import { useEffect, useId, useRef, type RefObject } from 'react';
+import { useEffect, useId, useMemo, useRef, type RefObject } from 'react';
 import dayImage from './assets/aquarium-day.webp';
-import anthiasPink from './assets/aquarium-fish-anthias-pink.webp';
-import blueTang from './assets/aquarium-fish-blue-tang.webp';
-import butterflyfish from './assets/aquarium-fish-butterflyfish-redrawn.png';
-import cardinalfish from './assets/aquarium-fish-cardinalfish.webp';
-import chromis from './assets/aquarium-fish-chromis.webp';
-import clownfish from './assets/aquarium-fish-clownfish.webp';
-import damselfish from './assets/aquarium-fish-damselfish.webp';
-import wrasse from './assets/aquarium-fish-wrasse.webp';
-import yellowGoby from './assets/aquarium-fish-yellow-goby.webp';
-import yellowTang from './assets/aquarium-fish-yellow-tang.webp';
+import { FishDefinitions, ReefFish, bindFish } from './ReefFish';
 import nightImage from './assets/aquarium-night.webp';
 import { defaultAquariumOptions, type AquariumOptions, type AquariumSpecies as Species, type AquariumSprites } from './aquarium';
+import { breathBubble, breathDuration, bubbleOrigin, mouthPose } from './fishMotion';
 import { onWallpaperBlank } from './pointerScope';
 import { coverFit, lcg, sceneHeight as H, sceneWidth as W, useCoverFit, useSceneState } from './useSceneState';
 
-/*
- * 水族馆「深海秘境」：白天 / 深夜两张手绘海底画作，叠加水面透下的光柱与辉光，Canvas 上画 18 条逐帧摆尾的鱼
- * （远景小、近景大，按深度排序）、两侧上升的气泡与悬浮微粒；鱼会躲开指针，点击空白处惊散附近的鱼并冒出一串气泡。
- * 移植自参考壁纸 aquarium_wallpaper_v9_perspective.html（默认 18 条鱼、自然速度），去掉了工具栏与快捷键，
- * 昼夜跟随桌面主题；点击气泡是本组件新增的交互。
- */
-
-/** 每种鱼一张 10 帧摆尾的横向图集；旧图集单帧为 290 × 268。 */
-const atlas: Record<Species, string> = {
-  cardinalfish,
-  chromis,
-  anthias_pink: anthiasPink,
-  damselfish,
-  blue_tang: blueTang,
-  yellow_tang: yellowTang,
-  wrasse,
-  butterflyfish,
-  yellow_goby: yellowGoby,
-  clownfish,
-};
+// Vector fish share the motion model with host-provided sprite sheets.
+const noSprites: AquariumSprites = {};
 const frames = 10;
 const cellW = 290;
 const cellH = 268;
@@ -60,6 +34,9 @@ interface Fish {
   limitY: number;
   scared: number;
   pitch: number;
+  stroke: number;
+  breath: number;
+  puff: number;
 }
 
 interface Bubble {
@@ -73,9 +50,10 @@ interface Bubble {
   alpha: number;
 }
 
-/** 点击冒出的一次性气泡，升到 top 后淡出移除。 */
+/** 点击或呼吸产生的气泡，离开鱼嘴时还有一小段向前的速度。 */
 interface Burst extends Omit<Bubble, 'lane'> {
   top: number;
+  kick?: number;
 }
 
 interface Mote {
@@ -87,9 +65,8 @@ interface Mote {
 }
 
 interface World {
-  fish: Fish[];
   /** 绘制顺序：先远后近，同层先小后大。 */
-  order: Fish[];
+  fish: Fish[];
   bubbles: Bubble[];
   bursts: Burst[];
   motes: Mote[];
@@ -108,7 +85,7 @@ const random = (min: number, max: number) => min + Math.random() * (max - min);
 const bubbleLanes = [170, 285, 424, 1272, 1410, 1505];
 
 /** 初始布局用固定种子，静止画面每次相同；之后的游动目标才用 Math.random。 */
-function createWorld(options: AquariumOptions): World {
+function createSchool(species: readonly Species[], count: number) {
   const rnd = lcg(52091);
   const rand = (min: number, max: number) => min + rnd() * (max - min);
   const fish: Fish[] = [];
@@ -134,18 +111,32 @@ function createWorld(options: AquariumOptions): World {
       limitY,
       scared: 0,
       pitch: 0,
+      stroke: rnd(),
+      breath: -rand(0.35, 5.5),
+      puff: 0,
     });
   };
   // Species determine the depth and size, including a host selection containing one species.
-  for (let i = 0; i < options.fishCount; i++) {
-    const type = options.fishSpecies[i % options.fishSpecies.length]!;
+  const columns = Math.min(6, count);
+  for (let i = 0; i < count; i++) {
+    const type = species[i % species.length]!;
     const depth = type === 'clownfish' ? 2 : ['cardinalfish', 'chromis', 'anthias_pink', 'damselfish'].includes(type) ? 0 : 1;
-    const x = clamp(150 + (i % 6) * 240 + rand(-90, 90), 95, W - 95);
+    const x = W / 2 + ((i % columns) - (columns - 1) / 2) * 240 + rand(-90, 90);
     const y = depth === 0 ? rand(130, 420) : depth === 2 ? rand(480, 770) : rand(270, 620);
     const size = depth === 0 ? rand(0.22, 0.4) : depth === 2 ? rand(0.68, 0.96) : rand(0.4, 0.66);
     add(type, depth, size, x, y, rand(22, 40));
   }
-  const bubbles: Bubble[] = Array.from({ length: options.bubbleDensity }, (_, i) => {
+  fish.sort((a, b) => a.depth - b.depth || a.size - b.size);
+  // Give a prominent fish an early breath, even with just one fish selected.
+  const lead = fish.at(-1);
+  if (lead) lead.breath = -0.55;
+  return fish;
+}
+
+function createBubbles(count: number): Bubble[] {
+  const rnd = lcg(35971);
+  const rand = (min: number, max: number) => min + rnd() * (max - min);
+  return Array.from({ length: count }, (_, i) => {
     const lane = bubbleLanes[i % bubbleLanes.length]!;
     return {
       lane,
@@ -158,6 +149,11 @@ function createWorld(options: AquariumOptions): World {
       alpha: rand(0.2, 0.57),
     };
   });
+}
+
+function createWorld(): World {
+  const rnd = lcg(61283);
+  const rand = (min: number, max: number) => min + rnd() * (max - min);
   const motes: Mote[] = Array.from({ length: 72 }, () => ({
     x: rand(0, W),
     y: rand(0, H),
@@ -165,8 +161,7 @@ function createWorld(options: AquariumOptions): World {
     a: rand(0.08, 0.3),
     phase: rand(0, 7),
   }));
-  const order = [...fish].sort((a, b) => a.depth - b.depth || a.size - b.size);
-  return { fish, order, bubbles, bursts: [], motes, runtime: 0, selection: options.fishSpecies.join('|') };
+  return { fish: [], bubbles: [], bursts: [], motes, runtime: 0, selection: '' };
 }
 
 function newGoal(f: Fish, forced?: number) {
@@ -182,13 +177,36 @@ function newGoal(f: Fish, forced?: number) {
 /** 指针附近的避让半径：近景鱼更早察觉。 */
 const reach = (f: Fish) => (f.depth === 0 ? 120 : f.depth === 2 ? 185 : 155) + f.size * 90;
 
-function moveFish(f: Fish, dt: number, pointer: Pointer) {
+function moveFish(f: Fish, dt: number, pointer: Pointer, school: Fish[]) {
   const dx = f.goalX - f.x;
   const dy = f.goalY - f.y;
   const dist = Math.hypot(dx, dy) || 1;
   if (dist < 95) newGoal(f);
-  let wishX = (dx / dist) * f.moveSpeed;
-  let wishY = (dy / dist) * f.moveSpeed;
+  // A short propulsive stroke followed by a longer coast. Bend the route, not the sprite's height.
+  f.stroke = (f.stroke + dt * f.freq * (f.depth === 0 ? 0.47 : 0.32)) % 1;
+  const thrust = f.stroke < 0.38 ? Math.sin(f.stroke * Math.PI / 0.38) : 0;
+  const speed = f.moveSpeed * (0.61 + 1.55 * thrust + f.scared * 1.3);
+  f.phase += dt * f.freq * 0.63;
+  const bend = Math.sin(f.phase) * Math.min(0.38, dist / 720);
+  let wishX = (dx - dy * bend) / dist * speed;
+  let wishY = (dy + dx * bend) / dist * speed;
+  f.tailPhase = (f.tailPhase + dt * f.freq * (0.46 + thrust * 1.25 + f.scared * 1.6)) % 1;
+  // Steer around neighbours in the same depth plane. Distant shoals turn together.
+  for (const other of school) {
+    if (other === f || other.depth !== f.depth) continue;
+    const gapX = other.x - f.x;
+    const gapY = other.y - f.y;
+    if (Math.abs(gapX) > 200 || Math.abs(gapY) > 95) continue;
+    const clearance = (f.size + other.size) * 94;
+    const distance = Math.hypot(gapX, gapY * 1.6);
+    if (distance < clearance) {
+      const avoid = (1 - distance / clearance) * f.moveSpeed;
+      wishY -= Math.sign(gapY || gapX) * avoid;
+      wishX -= Math.sign(gapX) * avoid * 0.45;
+    } else if (f.depth === 0 && f.vx * other.vx > 0) {
+      wishY += (other.vy - wishY) * 0.12;
+    }
+  }
   if (pointer.inside) {
     const px = f.x - pointer.x;
     const py = f.y - pointer.y;
@@ -211,26 +229,25 @@ function moveFish(f: Fish, dt: number, pointer: Pointer) {
   if (f.x > W - 90 && f.vx > 0) f.vx -= (f.x - (W - 90)) * dt * 5;
   if (f.y < 105 && f.vy < 0) f.vy += (105 - f.y) * dt * 4;
   if (f.y > f.limitY && f.vy > 0) f.vy -= (f.y - f.limitY) * dt * 4;
-  const prevX = f.x;
-  const prevY = f.y;
-  f.x = clamp(f.x + f.vx * dt, 32, W - 32);
-  f.y = clamp(f.y + f.vy * dt, 50, H - 50);
+  const turning = f.vx * f.flip * facing(f.type) < 0;
+  f.x = clamp(f.x + (turning ? 0 : f.vx) * dt, 32, W - 32);
+  f.y = clamp(f.y + (f.vy + (turning ? Math.cos(f.phase) * 28 : 0)) * dt, 50, H - 50);
   if (f.x < 55 || f.x > W - 55 || f.y < 70 || f.y > f.limitY + 30) newGoal(f);
   // 只有横向速度真正反向时才翻转图集。
   let sign = Math.sign(f.vx);
   if (Math.abs(f.vx) < 6) sign = Math.sign(f.flip * facing(f.type)) || 1;
   const required = sign * facing(f.type);
-  f.flip += (required - f.flip) * Math.min(1, dt * 7.5);
-  // 掉头时原地转身，转完再游，不会倒着游。
-  if (Math.sign(f.flip) !== required && Math.abs(f.vx) > 6) {
-    f.x = prevX;
-    f.y = prevY;
-  }
-  // 抬头 / 低头跟随行进方向。
-  f.pitch = clamp(Math.atan2(f.vy, Math.abs(f.vx) + 10) * (sign === 1 ? 1 : -1), -0.24, 0.24);
+  f.flip += clamp(required - f.flip, -dt * 4.2, dt * 4.2);
+  const pitch = clamp(Math.atan2(f.vy, Math.abs(f.vx) + 12) * sign, -0.34, 0.34);
+  f.pitch += (pitch - f.pitch) * Math.min(1, dt * 4);
+  const previous = f.breath;
+  // Defer until the mouth faces out again without restarting the entire waiting period.
+  f.breath = turning || Math.abs(f.flip) < 1 ? Math.min(-0.12, previous + dt) : previous + dt;
+  f.puff = breathBubble(previous, f.breath, f.size);
+  if (f.breath >= breathDuration) f.breath = -random(3.8, 8.5);
 }
 
-/** Canvas 层：鱼、气泡与微粒，约 45 帧；不播放时画一帧静止画面。 */
+/** SVG 鱼群与 Canvas 气泡共用一条时间线，兼容宿主提供的鱼类图集。 */
 function useAquarium(
   root: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
@@ -239,6 +256,8 @@ function useAquarium(
   density: number,
   options: AquariumOptions,
   spriteSources: AquariumSprites,
+  vectors: RefObject<SVGSVGElement | null>,
+  school: readonly Fish[],
 ) {
   const worldRef = useRef<World | null>(null);
   const imagesRef = useRef(new Map<Species, HTMLImageElement>());
@@ -249,18 +268,18 @@ function useAquarium(
     const view = canvas?.ownerDocument.defaultView;
     const context = canvas?.getContext('2d', { alpha: true });
     if (!scene || !canvas || !view || !context || !density) return;
-    const world = (worldRef.current ??= createWorld(options));
+    const world = (worldRef.current ??= createWorld());
     const selection = options.fishSpecies.join('|');
     if (world.selection !== selection || world.fish.length !== options.fishCount) {
-      const replacement = createWorld(options);
-      world.fish = replacement.fish;
-      world.order = replacement.order;
+      world.fish = school.map((fish) => ({ ...fish }));
       world.selection = selection;
-    }
-    if (world.bubbles.length !== options.bubbleDensity) {
-      world.bubbles = createWorld(options).bubbles;
       world.bursts = [];
     }
+    if (world.bubbles.length !== options.bubbleDensity) {
+      world.bubbles = createBubbles(options.bubbleDensity);
+      world.bursts = [];
+    }
+    const layers = vectors.current ? Array.from(vectors.current.querySelectorAll<SVGGElement>('[data-fish]'), bindFish) : undefined;
     const images = imagesRef.current;
     for (const type of [...images.keys()]) {
       if (!spriteSources[type]) images.delete(type);
@@ -280,11 +299,25 @@ function useAquarium(
     let lastTime = 0;
     let lastRendered = 0;
 
-    const drawFish = (f: Fish) => {
+    const drawFish = (f: Fish, dt: number, index: number) => {
+      const vector = layers?.[index];
       const image = images.get(f.type);
-      if (!image?.complete || !image.naturalWidth) return;
-      const cell = Math.floor(((world.runtime * f.freq + f.tailPhase) % 1) * frames) % frames;
-      const bob = Math.sin(world.runtime * 1.8 + f.phase) * 2.2;
+      if (!vector && (!image?.complete || !image.naturalWidth)) return;
+      const mouth = mouthPose(f.type, play ? f.breath : 0, !!vector);
+      const heading = f.flip * facing(f.type);
+      if (dt && f.puff && options.bubbleDensity && world.bursts.length < 64) {
+        const origin = bubbleOrigin(vector ? { ...f, flip: heading } : f, mouth);
+        world.bursts.push({
+          ...origin, r: f.puff, v: random(68, 83) + f.puff * 2, phase: -world.runtime * 2.2,
+          kick: f.vx + heading * random(45, 65), drift: random(3, 8), alpha: 0.94, top: origin.y - random(170, 260),
+        });
+      }
+      if (vector) {
+        vector(f.x, f.y, f.size, f.pitch, heading, f.tailPhase, f.phase, mouth.open);
+        return;
+      }
+      if (!image) return;
+      const cell = Math.floor(f.tailPhase * frames) % frames;
       const isRedrawnButterflyfish = f.type === 'butterflyfish';
       const sourceCellW = isRedrawnButterflyfish ? image.naturalWidth / frames : cellW;
       // 新图集留有上下透明留白，按鱼体所在区域裁切，避免压扁主体。
@@ -293,24 +326,42 @@ function useAquarium(
       const drawW = isRedrawnButterflyfish ? 250 : cellW;
       const drawH = isRedrawnButterflyfish ? 210 : cellH;
       context.save();
-      context.translate(f.x, f.y + bob);
+      context.translate(f.x, f.y);
       context.rotate(f.pitch);
-      context.scale(f.size * f.flip, f.size);
+      const width = Math.sign(f.flip || 1) * (0.24 + 0.76 * Math.abs(f.flip));
+      context.scale(f.size * width, f.size);
       context.drawImage(image, cell * sourceCellW, sourceY, sourceCellW, sourceH, -drawW / 2, -drawH / 2, drawW, drawH);
+      if (f.breath > 0 && play) {
+        context.beginPath();
+        context.ellipse(mouth.x - facing(f.type) * 3, mouth.y, 5.2, 4.8 * mouth.open, 0, 0, Math.PI * 2);
+        context.fillStyle = 'rgba(48,21,37,.85)';
+        context.fill();
+        context.strokeStyle = 'rgba(255,225,177,.55)';
+        context.lineWidth = 1.2;
+        context.stroke();
+      }
       context.restore();
     };
-    const drawBubble = (x: number, y: number, r: number, alpha: number) => {
+    const drawBubble = (x: number, y: number, r: number, alpha: number, fromMouth = false) => {
       const gradient = context.createRadialGradient(x - r * 0.3, y - r * 0.3, 0.1, x, y, r * 1.12);
-      gradient.addColorStop(0, 'rgba(255,255,255,.48)');
-      gradient.addColorStop(0.55, night ? 'rgba(125,169,255,.08)' : 'rgba(193,246,255,.07)');
+      gradient.addColorStop(0, `rgba(255,255,255,${alpha * .86})`);
+      gradient.addColorStop(0.55, night ? `rgba(125,169,255,${alpha * .16})` : `rgba(193,246,255,${alpha * .14})`);
       gradient.addColorStop(0.9, night ? `rgba(153,199,255,${alpha * 0.7})` : `rgba(215,254,255,${alpha * 0.7})`);
       gradient.addColorStop(1, 'rgba(255,255,255,0)');
       context.fillStyle = gradient;
       context.beginPath();
       context.arc(x, y, r, 0, Math.PI * 2);
       context.fill();
-      context.strokeStyle = `rgba(243,255,255,${alpha * 0.52})`;
-      context.lineWidth = 0.9;
+      if (fromMouth) {
+        context.strokeStyle = `rgba(5,62,96,${alpha * .52})`;
+        context.lineWidth = 1.5;
+        context.stroke();
+        context.strokeStyle = `rgba(220,252,255,${alpha * .9})`;
+        context.lineWidth = .85;
+        context.stroke();
+      }
+      context.strokeStyle = `rgba(243,255,255,${alpha * (fromMouth ? 1 : .52)})`;
+      context.lineWidth = fromMouth ? 1.6 : .9;
       context.beginPath();
       context.arc(x - r * 0.2, y - r * 0.3, r * 0.5, 3.35, 5.0);
       context.stroke();
@@ -328,12 +379,16 @@ function useAquarium(
       for (let i = world.bursts.length - 1; i >= 0; i--) {
         const b = world.bursts[i]!;
         b.y -= b.v * dt;
+        if (b.kick !== undefined) {
+          b.x += b.kick * dt;
+          b.kick *= Math.exp(-3.4 * dt);
+        }
         const fade = clamp((b.y - b.top) / 70, 0, 1);
         if (!fade) {
           world.bursts.splice(i, 1);
           continue;
         }
-        drawBubble(b.x + Math.sin(t * 2.2 + b.phase) * b.drift, b.y, b.r * bubbleScale, b.alpha * fade);
+        drawBubble(b.x + Math.sin(t * 2.2 + b.phase) * b.drift, b.y, b.r * bubbleScale, b.alpha * fade, b.kick !== undefined);
       }
       for (const p of world.motes) {
         const x = p.x + Math.sin(t * 0.4 + p.phase) * 12;
@@ -347,11 +402,11 @@ function useAquarium(
       context.clearRect(0, 0, W, H);
       if (dt) {
         world.runtime += dt;
-        for (const f of world.fish) moveFish(f, dt, pointer);
+        for (const f of world.fish) moveFish(f, dt, pointer, world.fish);
       }
       // 夜里鱼略微压暗，与深夜画作的亮度一致。
       context.filter = night ? 'brightness(.88) saturate(1.06)' : 'none';
-      for (const f of world.order) drawFish(f);
+      for (let i = 0; i < world.fish.length; i++) drawFish(world.fish[i]!, dt, i);
       context.filter = 'none';
       drawAtmosphere(dt);
     };
@@ -433,13 +488,13 @@ function useAquarium(
       view.removeEventListener('pointerout', out);
       view.removeEventListener('blur', leave);
     };
-  }, [root, canvasRef, play, night, density, options, spriteSources]);
+  }, [root, canvasRef, play, night, density, options, spriteSources, vectors, school]);
 }
 
 export function AquariumScene({
   animated,
   options = defaultAquariumOptions,
-  spriteSources = atlas,
+  spriteSources,
   overlayOnly = false,
 }: {
   animated: boolean;
@@ -452,7 +507,10 @@ export function AquariumScene({
   const { night, play } = useSceneState(root, animated);
   const fit = useCoverFit(root);
   const id = `ds-aq-${useId().replace(/[^\w-]/g, '')}`;
-  useAquarium(root, canvas, play, night, fit.density, options, spriteSources);
+  const vectors = useRef<SVGSVGElement>(null);
+  const { fishSpecies, fishCount } = options;
+  const school = useMemo(() => createSchool(fishSpecies, fishCount), [fishSpecies, fishCount]);
+  useAquarium(root, canvas, play, night, fit.density, options, spriteSources ?? noSprites, vectors, school);
 
   return (
     <div
@@ -484,6 +542,12 @@ export function AquariumScene({
             <path d="M475,-30 516,-30 680,710 615,710Z" opacity=".18" />
           </g>
         </svg>
+        {!spriteSources && (
+          <svg ref={vectors} className="ds-aq-fish" viewBox={`0 0 ${W} ${H}`} focusable="false">
+            <FishDefinitions prefix={id} species={options.fishSpecies} />
+            {school.map((f, index) => <ReefFish key={index} type={f.type} prefix={id} />)}
+          </svg>
+        )}
         <canvas ref={canvas} className="ds-aq-canvas" />
         <div className="ds-aq-vignette" />
       </div>

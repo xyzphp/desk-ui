@@ -12,6 +12,7 @@ const HEX_ALLOWED = new Set([
   'primitives/ColorPicker.tsx',
   'domain/cropImage.ts',
   'shell/wallpapers/AquariumScene.tsx',
+  'shell/wallpapers/ReefFish.tsx',
   'shell/wallpapers/sceneData.ts',
   'shell/wallpapers/ForestScene.tsx',
   'shell/wallpapers/GrasslandScene.tsx',

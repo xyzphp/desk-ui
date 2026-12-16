@@ -16,9 +16,9 @@ const sprites = {
 export function AquariumWallpaperDemo() {
   const english = useLocale() === 'en-US';
   const labels = english
-    ? { fish: 'Fish species', count: 'Fish count', size: 'Bubble size', density: 'Bubble density', motion: 'Motion',
+    ? { fish: 'Fish species', count: 'Fish count', size: 'Bubble size', density: 'Bubble density (including mouth bubbles)', motion: 'Motion',
         blue_tang: 'Blue tang', yellow_tang: 'Yellow tang', clownfish: 'Clownfish' }
-    : { fish: '鱼的种类', count: '鱼的数量', size: '气泡大小', density: '气泡密度', motion: '动态效果',
+    : { fish: '鱼的种类', count: '鱼的数量', size: '气泡大小', density: '气泡密度（含鱼嘴气泡）', motion: '动态效果',
         blue_tang: '蓝倒吊', yellow_tang: '黄倒吊', clownfish: '小丑鱼' };
   const [theme, setTheme] = useState<ThemeChoice>('light');
   const [motion, setMotion] = useState(true);
@@ -27,7 +27,7 @@ export function AquariumWallpaperDemo() {
   });
   return (
     <Stack gap="sm" data-theme={theme === 'dark' ? 'dark' : 'light'}>
-      <Desktop wallpaperMedia={{ light, dark, effect: 'aquarium', aquarium: { ...options, sprites } }}
+      <Desktop wallpaperMedia={{ light, dark, effect: 'aquarium', aquarium: { ...options, sprites, vectorFish: true } }}
         wallpaperMotion={motion} style={{ height: 260 }} />
       <ThemePicker variant="settings" value={theme} onChange={setTheme} />
       <SettingsRow label={labels.motion}><Switch aria-label={labels.motion} checked={motion} onCheckedChange={setMotion} /></SettingsRow>

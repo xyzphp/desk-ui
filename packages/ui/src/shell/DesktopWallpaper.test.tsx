@@ -127,6 +127,7 @@ describe('wallpaper media routes', () => {
       }} wallpaperMotion />);
       expect(wallpaperOf(container)).toHaveClass('has-media');
       await waitFor(() => expect(container.querySelector('.ds-aq-canvas')).not.toBeNull());
+      expect(container.querySelector('.ds-aq-fish')).toBeNull();
       expect(container.querySelector('img')).toHaveAttribute('src', poster);
     } finally {
       context.mockRestore();
@@ -167,6 +168,10 @@ describe('Desktop 动态壁纸', () => {
         aquarium: { ...aquarium.aquarium, bubbleDensity: 0 } }} wallpaperMotion />);
       expect(container.querySelector('.ds-aq-canvas')).toBe(canvas);
       expect(container.querySelector('.ds-aq-backdrop')).toBeNull();
+      rerender(<Desktop wallpaperMedia={{ ...aquarium,
+        aquarium: { ...aquarium.aquarium, vectorFish: true, fishCount: 2 } }} wallpaperMotion />);
+      expect(container.querySelectorAll('.ds-aq-fish [data-fish="clownfish"]')).toHaveLength(2);
+      expect(container.querySelector('.ds-aq-fish')?.nextElementSibling).toBe(canvas);
       rerender(<Desktop />);
       expect(container.querySelector('.ds-aq-canvas')).toBeNull();
     } finally {
@@ -350,7 +355,7 @@ describe('Desktop 动态壁纸', () => {
     expect(flow.querySelectorAll('.ds-wf-ribbon')).toHaveLength(2);
   });
 
-  it('水族馆是画作场景：白天 / 深夜两张底图、光柱与一张 Canvas 鱼群层，关闭动态时静止', async () => {
+  it('水族馆使用昼夜底图、光柱、SVG 鱼群与一张 Canvas 气泡层，关闭动态时静止', async () => {
     const { container, rerender } = render(<Desktop wallpaper="aquarium" wallpaperMotion />);
     const scene = await waitFor(() => {
       const element = container.querySelector('.ds-aquarium');
@@ -361,6 +366,7 @@ describe('Desktop 动态壁纸', () => {
     expect(scene).toHaveAttribute('data-play');
     expect(scene.querySelectorAll('.ds-aq-backdrop')).toHaveLength(2);
     expect(scene.querySelectorAll('.ds-aq-rays path')).toHaveLength(3);
+    expect(scene.querySelectorAll('.ds-aq-fish [data-fish]')).toHaveLength(18);
     expect(scene.querySelectorAll('canvas.ds-aq-canvas')).toHaveLength(1);
     expect(container.querySelector('.ds-wallpaper-flow')).toBeNull();
     rerender(<Desktop wallpaper="aquarium" />);

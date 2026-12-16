@@ -11,7 +11,7 @@ export interface AquariumOptions {
   fishCount: number;
   /** Bubble radius as a percentage of the original size. */
   bubbleSize: number;
-  /** Number of ambient bubbles. Zero also disables click bubbles. */
+  /** Number of ambient bubbles. Zero also disables click and mouth bubbles. */
   bubbleDensity: number;
 }
 

@@ -70,7 +70,7 @@ export type WallpaperMedia =
       dark: MediaStill;
       effect: 'aquarium';
       nightTint?: boolean;
-      aquarium: AquariumOptions & { sprites: AquariumSprites };
+      aquarium: AquariumOptions & { sprites: AquariumSprites; vectorFish?: boolean };
       overlay?: never;
       rainEnabled?: never;
       rainDensity?: never;
@@ -114,6 +114,7 @@ export function validWallpaperMedia(media?: WallpaperMedia): media is WallpaperM
     const normalized = normalizeAquariumOptions(aquarium, species);
     return (
       species.length > 0 &&
+      (aquarium.vectorFish === undefined || typeof aquarium.vectorFish === 'boolean') &&
       Object.entries(aquarium.sprites).every(
         ([species, path]) =>
           aquariumSpecies.includes(species as (typeof aquariumSpecies)[number]) &&
@@ -121,6 +122,7 @@ export function validWallpaperMedia(media?: WallpaperMedia): media is WallpaperM
           isLocalMediaPath(path),
       ) &&
       Array.isArray(aquarium.fishSpecies) &&
+      new Set(aquarium.fishSpecies).size === normalized.fishSpecies.length &&
       aquarium.fishSpecies.length === normalized.fishSpecies.length &&
       aquarium.fishSpecies.every((species) => normalized.fishSpecies.includes(species)) &&
       aquarium.fishCount === normalized.fishCount &&
@@ -310,7 +312,7 @@ function AnimatedMediaWallpaper({
           <AquariumScene
             animated={play && themeReady}
             options={media.aquarium}
-            spriteSources={media.aquarium.sprites}
+            spriteSources={media.aquarium.vectorFish ? undefined : media.aquarium.sprites}
             overlayOnly
           />
         </Suspense>
