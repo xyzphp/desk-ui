@@ -1,7 +1,7 @@
 import type { AquariumSpecies as Species } from './aquarium';
 
 // The snout is at (108,0), the peduncle at (-67,0). Heights vary independently of length.
-const anatomy: Record<Species, [number, number, number, string, string, string, string]> = {
+export const anatomy: Record<Species, [number, number, number, string, string, string, string]> = {
   // half height, eye X/Y, dorsal, flank, belly, fin
   clownfish: [49, 79, -14, '#87331e', '#fa7021', '#ffbf6c', '#ed6a1d'],
   blue_tang: [59, 71, -20, '#152e66', '#236ade', '#70c0fa', '#ffda4c'],
@@ -15,6 +15,8 @@ const anatomy: Record<Species, [number, number, number, string, string, string, 
   anthias_pink: [37, 80, -10, '#ac3049', '#fb6886', '#ffcea5', '#fc894f'],
 };
 
+export const gillColor = '#082736';
+export const jawColor = '#331727';
 const round = 'M-70 -9 C-34 -14 -25 -49 25 -50 Q81 -53 104 -7 L108 0 Q101 16 71 31 C23 62 -16 34 -42 16 L-70 9Z';
 const disk = 'M-70 -8 C-35 -13 -38 -55 14 -59 Q57 -65 81 -25 Q93 -4 108 0 Q107 6 95 7 C63 18 46 59 6 48 C-38 39 -34 12 -70 8Z';
 const spindle = 'M-70 -10 C-33 -13 31 -71 89 -24 Q102 -15 108 0 Q100 9 86 20 C30 63 -38 12 -70 9Z';
@@ -149,9 +151,9 @@ export function ReefFish({ prefix, type }: { prefix: string; type: Species }) {
     <g data-side="">
       <use data-tail="" href={`#${id}-tail`} transform="translate(-67 0)" />
       <use href={`#${id}-body`} />
-      <path data-gill="" d={`M59 ${-h * .3} Q43 1 64 ${h * .56}`} stroke="#082736" strokeOpacity=".45" strokeWidth="2" fill="none" />
+      <path data-gill="" d={`M59 ${-h * .3} Q43 1 64 ${h * .56}`} stroke={gillColor} strokeOpacity=".45" strokeWidth="2" fill="none" />
       <use data-fin="" href={`#${id}-fin`} transform="translate(46 3)" />
-      <path data-jaw="" fill="#331727" stroke={anatomy[type][5]} strokeWidth="1.3" />
+      <path data-jaw="" fill={jawColor} stroke={anatomy[type][5]} strokeWidth="1.3" />
     </g>
     <use data-front="" href={`#${id}-front`} display="none" />
   </g>;

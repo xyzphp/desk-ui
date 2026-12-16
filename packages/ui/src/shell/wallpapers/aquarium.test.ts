@@ -11,6 +11,11 @@ describe('aquarium options', () => {
       .toEqual({ fishSpecies: aquariumSpecies, fishCount: 1, bubbleSize: 200, bubbleDensity: 0 });
   });
 
+  it('keeps explicit playback modes and ignores unknown modes in older media', () => {
+    expect(normalizeAquariumOptions({ performanceMode: 'eco' }).performanceMode).toBe('eco');
+    expect(normalizeAquariumOptions({ performanceMode: 'invalid' }).performanceMode).toBeUndefined();
+  });
+
   it('rejects foreign sprite sources, repeated species and invalid density', () => {
     const aquarium = { fishSpecies: ['clownfish'] as const, fishCount: 18, bubbleSize: 100, bubbleDensity: 55,
       sprites: { clownfish: '/media/fish.webp' } };

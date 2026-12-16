@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  CheckboxGroup, Desktop, Inline, Range, SettingsRow, Stack, Switch, ThemePicker, useLocale,
+  CheckboxGroup, Desktop, Inline, Range, SegmentedControl, SettingsRow, Stack, Switch, ThemePicker, useLocale,
   type AquariumOptions, type AquariumSpecies, type ThemeChoice,
 } from '@xyzos/desk-ui';
 
@@ -31,6 +31,13 @@ export function AquariumWallpaperDemo() {
         wallpaperMotion={motion} style={{ height: 260 }} />
       <ThemePicker variant="settings" value={theme} onChange={setTheme} />
       <SettingsRow label={labels.motion}><Switch aria-label={labels.motion} checked={motion} onCheckedChange={setMotion} /></SettingsRow>
+      <SettingsRow label={english ? 'Performance' : '性能'}>
+        <SegmentedControl variant="settings" aria-label={english ? 'Performance' : '性能'} disabled={!motion}
+          value={options.performanceMode ?? 'balanced'}
+          options={(['eco', 'balanced', 'smooth'] as const).map((value, i) => ({ value,
+            label: (english ? ['Eco', 'Balanced', 'Smooth'] : ['节能', '均衡', '流畅'])[i]!,
+          }))} onChange={(performanceMode) => setOptions({ ...options, performanceMode })} />
+      </SettingsRow>
       <CheckboxGroup label={labels.fish} value={options.fishSpecies}
         options={(['blue_tang', 'yellow_tang', 'clownfish'] as const).map((species) => ({
           value: species, label: labels[species], disabled: options.fishSpecies.length === 1 && options.fishSpecies.includes(species),

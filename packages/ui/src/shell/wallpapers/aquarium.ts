@@ -9,6 +9,7 @@ export type AquariumSprites = Partial<Record<AquariumSpecies, string>>;
 export interface AquariumOptions {
   fishSpecies: readonly AquariumSpecies[];
   fishCount: number;
+  performanceMode?: 'eco' | 'balanced' | 'smooth';
   /** Bubble radius as a percentage of the original size. */
   bubbleSize: number;
   /** Number of ambient bubbles. Zero also disables click and mouth bubbles. */
@@ -28,6 +29,8 @@ export function normalizeAquariumOptions(value: unknown, available: readonly Aqu
   const bounded = (value: unknown, min: number, max: number, fallback: number) =>
     typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max ? value : fallback;
   return {
+    ...(raw.performanceMode === 'eco' || raw.performanceMode === 'smooth' || raw.performanceMode === 'balanced'
+      ? { performanceMode: raw.performanceMode } : {}),
     fishSpecies: species.length ? species : available,
     fishCount: bounded(raw.fishCount, 1, 48, 18),
     bubbleSize: bounded(raw.bubbleSize, 50, 200, 100),

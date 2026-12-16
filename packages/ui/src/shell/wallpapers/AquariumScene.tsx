@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, type RefObject } from 'react';
+import { prepareFishAtlas, type FishPainter } from './fishAtlas';
 import dayImage from './assets/aquarium-day.webp';
 import { FishDefinitions, ReefFish, bindFish } from './ReefFish';
 import nightImage from './assets/aquarium-night.webp';
@@ -260,6 +261,7 @@ function useAquarium(
   school: readonly Fish[],
 ) {
   const worldRef = useRef<World | null>(null);
+  const atlasRef = useRef<{ key: string; draw: FishPainter } | null>(null);
   const imagesRef = useRef(new Map<Species, HTMLImageElement>());
 
   useEffect(() => {
@@ -279,6 +281,10 @@ function useAquarium(
       world.bubbles = createBubbles(options.bubbleDensity);
       world.bursts = [];
     }
+    const svg = vectors.current;
+    const atlasKey = selection + night;
+    let atlas = svg && atlasRef.current?.key === atlasKey ? atlasRef.current.draw : undefined;
+    const planes = [0, 1, 2].map(depth => world.fish.filter(f => f.depth === depth));
     const layers = vectors.current ? Array.from(vectors.current.querySelectorAll<SVGGElement>('[data-fish]'), bindFish) : undefined;
     const images = imagesRef.current;
     for (const type of [...images.keys()]) {
@@ -297,7 +303,12 @@ function useAquarium(
     canvas.height = Math.round(H * density);
     let frame = 0;
     let lastTime = 0;
-    let lastRendered = 0;
+    const target = options.performanceMode === 'eco' ? 20 : options.performanceMode === 'smooth' ? 45 : 30;
+    let fps = target;
+    let nextFrame = 0;
+    let slow = 0;
+    let stable = 0;
+    let distantTime = 0;
 
     const drawFish = (f: Fish, dt: number, index: number) => {
       const vector = layers?.[index];
@@ -313,6 +324,15 @@ function useAquarium(
         });
       }
       if (vector) {
+        if (atlas) {
+          context.save();
+          context.translate(f.x, f.y);
+          context.rotate(f.pitch);
+          context.scale(f.size, f.size);
+          atlas(context, f.type, heading, f.tailPhase, f.phase, mouth.open);
+          context.restore();
+          return;
+        }
         vector(f.x, f.y, f.size, f.pitch, heading, f.tailPhase, f.phase, mouth.open);
         return;
       }
@@ -342,7 +362,7 @@ function useAquarium(
       }
       context.restore();
     };
-    const drawBubble = (x: number, y: number, r: number, alpha: number, fromMouth = false) => {
+    const renderBubble = (context: CanvasRenderingContext2D, x: number, y: number, r: number, alpha: number, fromMouth: boolean) => {
       const gradient = context.createRadialGradient(x - r * 0.3, y - r * 0.3, 0.1, x, y, r * 1.12);
       gradient.addColorStop(0, `rgba(255,255,255,${alpha * .86})`);
       gradient.addColorStop(0.55, night ? `rgba(125,169,255,${alpha * .16})` : `rgba(193,246,255,${alpha * .14})`);
@@ -365,6 +385,26 @@ function useAquarium(
       context.beginPath();
       context.arc(x - r * 0.2, y - r * 0.3, r * 0.5, 3.35, 5.0);
       context.stroke();
+    };
+    // Quantize the radius only for the cached highlight and rim, not for placement or fade.
+    const bubbleTiles = new Map<number, HTMLCanvasElement>();
+    const drawBubble = (x: number, y: number, r: number, alpha: number, fromMouth = false) => {
+      const radius = Math.max(1, Math.round(r));
+      const key = fromMouth ? -radius : radius;
+      let tile = bubbleTiles.get(key);
+      if (!tile) {
+        tile = scene.ownerDocument.createElement('canvas');
+        tile.width = tile.height = (radius + 2) * 4;
+        const brush = tile.getContext('2d');
+        if (!brush) return renderBubble(context, x, y, r, alpha, fromMouth);
+        brush.scale(2, 2);
+        renderBubble(brush, radius + 2, radius + 2, radius, 1, fromMouth);
+        bubbleTiles.set(key, tile);
+      }
+      const half = r * (radius + 2) / radius;
+      context.globalAlpha = alpha;
+      context.drawImage(tile, x - half, y - half, half * 2, half * 2);
+      context.globalAlpha = 1;
     };
     const drawAtmosphere = (dt: number) => {
       const t = world.runtime;
@@ -402,21 +442,46 @@ function useAquarium(
       context.clearRect(0, 0, W, H);
       if (dt) {
         world.runtime += dt;
-        for (const f of world.fish) moveFish(f, dt, pointer, world.fish);
+        distantTime += dt;
+        const updateDistant = distantTime >= 1 / 16 || pointer.inside;
+        for (const f of world.fish) {
+          if (!f.depth && !updateDistant) {
+            f.puff = 0;
+            continue;
+          }
+          moveFish(f, f.depth ? dt : distantTime, pointer, planes[f.depth]!);
+        }
+        if (updateDistant) distantTime = 0;
       }
       // 夜里鱼略微压暗，与深夜画作的亮度一致。
-      context.filter = night ? 'brightness(.88) saturate(1.06)' : 'none';
+      context.filter = night && !atlas ? 'brightness(.88) saturate(1.06)' : 'none';
       for (let i = 0; i < world.fish.length; i++) drawFish(world.fish[i]!, dt, i);
       context.filter = 'none';
       drawAtmosphere(dt);
     };
     const step = (now: number) => {
       frame = view.requestAnimationFrame(step);
-      if (now - lastRendered < 1000 / 45) return;
-      const dt = Math.min(0.05, (now - (lastTime || now)) / 1000);
+      if (now + .5 < nextFrame) return;
+      const interval = 1000 / fps;
+      const elapsed = lastTime ? now - lastTime : 0;
       lastTime = now;
-      lastRendered = now;
-      paint(dt);
+      nextFrame = nextFrame && now - nextFrame < interval ? nextFrame + interval : now + interval;
+      const started = view.performance.now();
+      paint(Math.min(.1, elapsed / 1000));
+      // Require sustained pressure and recover slowly to avoid oscillation.
+      if (elapsed > interval * 1.65 || view.performance.now() - started > interval * .6) {
+        stable = 0;
+        if (++slow >= 5) {
+          fps = fps > 30 ? 30 : fps > 20 ? 20 : 15;
+          slow = 0;
+        }
+      } else {
+        slow = Math.max(0, slow - 1);
+        if (++stable >= fps * 5) {
+          fps = Math.min(target, fps < 20 ? 20 : fps < 30 ? 30 : 45);
+          stable = 0;
+        }
+      }
     };
 
     // 图集加载完成前先画出气泡与微粒；静止时每张图集到位后补画一帧。
@@ -424,6 +489,13 @@ function useAquarium(
       if (!play) paint(0);
     };
     for (const image of images.values()) image.addEventListener('load', loaded);
+    if (svg) svg.style.display = atlas ? 'none' : '';
+    const cancelAtlas = svg && !atlas && play ? prepareFishAtlas(svg, options.fishSpecies, night, draw => {
+      atlasRef.current = { key: atlasKey, draw };
+      atlas = draw;
+      svg.style.display = 'none';
+      paint(0);
+    }) : undefined;
     paint(0);
 
     const toStage = (event: PointerEvent) => {
@@ -481,6 +553,7 @@ function useAquarium(
       view.addEventListener('blur', leave);
     }
     return () => {
+      cancelAtlas?.();
       if (frame) view.cancelAnimationFrame(frame);
       for (const image of images.values()) image.removeEventListener('load', loaded);
       view.removeEventListener('pointermove', move);
@@ -510,7 +583,8 @@ export function AquariumScene({
   const vectors = useRef<SVGSVGElement>(null);
   const { fishSpecies, fishCount } = options;
   const school = useMemo(() => createSchool(fishSpecies, fishCount), [fishSpecies, fishCount]);
-  useAquarium(root, canvas, play, night, fit.density, options, spriteSources ?? noSprites, vectors, school);
+  const density = Math.min(fit.density, options.performanceMode === 'eco' ? .75 : options.performanceMode === 'smooth' ? 2 : 1.25);
+  useAquarium(root, canvas, play, night, density, options, spriteSources ?? noSprites, vectors, school);
 
   return (
     <div
