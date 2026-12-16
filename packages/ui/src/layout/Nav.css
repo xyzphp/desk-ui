@@ -21,6 +21,7 @@
     min-height: 0;
   }
   .ds-nav {
+    position: relative;
     width: var(--ds-sidebar-width);
     flex-shrink: 0;
     padding: 16px 8px;
@@ -28,8 +29,28 @@
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border);
   }
+  .ds-nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: var(--ds-radius-sm);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    opacity: 0;
+    will-change: transform, height;
+  }
+  .ds-nav-indicator.is-animated {
+    transition:
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.16s ease;
+  }
   .ds-nav-title,
   .ds-nav-label {
+    position: relative;
+    z-index: 1;
     margin: 10px 8px 6px;
     padding: 0 2px;
     color: var(--text-2);
@@ -41,6 +62,8 @@
     margin-top: 20px;
   }
   .ds-nav-item {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -56,7 +79,9 @@
     font-size: 13px;
     text-align: left;
     cursor: pointer;
-    transition: background 0.12s;
+    transition:
+      background-color 0.14s ease,
+      color 0.16s ease;
   }
   .ds-nav-item:hover:not([aria-current='page']) {
     background: color-mix(in srgb, var(--text) 6%, transparent);
@@ -70,6 +95,10 @@
     color: var(--accent);
     font-weight: 600;
   }
+  .ds-nav.has-indicator:not(.has-footer) .ds-nav-item[aria-current='page'],
+  .ds-nav.has-indicator .ds-nav-body .ds-nav-item[aria-current='page'] {
+    background: transparent;
+  }
   .ds-nav-glyph {
     --ds-nav-icon-size: 16px;
     display: inline-grid;
@@ -80,6 +109,7 @@
     border-radius: var(--ds-radius-sm);
     background: color-mix(in srgb, var(--accent) 9%, transparent);
     color: var(--text-2);
+    transition: color 0.16s ease;
   }
   .ds-nav-glyph .ds-icon {
     width: var(--ds-nav-icon-size);
@@ -97,6 +127,7 @@
     flex: 0 0 auto;
   }
   .ds-nav.has-footer .ds-nav-body {
+    position: relative;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -107,6 +138,13 @@
     flex: 0 0 auto;
     padding: 12px 0 0;
     border-top: 1px solid var(--border);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-nav-indicator.is-animated,
+    .ds-nav-item,
+    .ds-nav-glyph {
+      transition: none;
+    }
   }
 
   .ds-settings-row {

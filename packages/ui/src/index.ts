@@ -311,6 +311,7 @@ export {
   NavGroupLabel,
   NavItem,
   SettingsRow,
+  type AppMainProps,
   type NavSidebarProps,
   type NavItemProps,
   type SettingsRowProps,

@@ -39,8 +39,29 @@ export function useToastQueue() {
     item.onClose?.(reason);
   }, []);
   const notify = useCallback((options: ToastOptions) => {
+    if (!mounted.current) return `${prefix}-${++sequence.current}`;
+    const tone = options.tone ?? 'info';
+    const message = options.message ?? '';
+    const isFailure = (value: ToastTone) => value === 'error' || value === 'warning';
+    const existingIndex = queue.current.findIndex(
+      (entry) =>
+        entry.title === options.title &&
+        (entry.message ?? '') === message &&
+        !entry.onActivate &&
+        !options.onActivate &&
+        ((entry.tone ?? 'info') === tone || (isFailure(entry.tone ?? 'info') && isFailure(tone))),
+    );
+    if (existingIndex >= 0) {
+      const existing = queue.current[existingIndex]!;
+      if (existing.tone === 'warning' && tone === 'error') {
+        const next = queue.current.slice();
+        next[existingIndex] = { ...existing, tone: 'error' };
+        queue.current = next;
+        setEntries(next);
+      }
+      return existing.id;
+    }
     const id = `${prefix}-${++sequence.current}`;
-    if (!mounted.current) return id;
     const next = [...queue.current, { ...options, id }];
     const removed = next.length > 50 ? next.shift() : undefined;
     queue.current = next;

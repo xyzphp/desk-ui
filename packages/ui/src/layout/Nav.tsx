@@ -1,6 +1,8 @@
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
+import { useSlidingIndicator } from '../foundation/useSlidingIndicator';
+import type { WorkspaceSurface } from '../foundation/Workspace';
 import { HelpTip } from '../primitives/Feedback';
 
 /** 应用窗口内的"左侧导航 + 右侧内容"外框，对应系统设置的 .ui.settings-app。 */
@@ -8,9 +10,14 @@ export function AppLayout({ className, ...rest }: ComponentProps<'div'>) {
   return <div className={cx('ds-app', 'ds-scrollable', className)} {...rest} />;
 }
 
+export interface AppMainProps extends ComponentProps<'div'> {
+  /** 内容区背景表面：default 为标准面板底色，ambient 为带顶部柔和微光的浅雾工作台画布。 */
+  surface?: WorkspaceSurface;
+}
+
 /** 右侧内容列，提供容器查询上下文。 */
-export function AppMain({ className, ...rest }: ComponentProps<'div'>) {
-  return <div className={cx('ds-app-main', className)} {...rest} />;
+export function AppMain({ surface = 'default', className, ...rest }: AppMainProps) {
+  return <div className={cx('ds-app-main', surface === 'ambient' && 'ds-app-main--ambient', className)} {...rest} />;
 }
 
 export interface SettingsRowProps extends Omit<ComponentProps<'div'>, 'role' | 'aria-labelledby'> {
@@ -68,18 +75,52 @@ export interface NavSidebarProps extends Omit<ComponentProps<'nav'>, 'title'> {
   footer?: ReactNode;
 }
 
-/** 应用左侧导航栏：标题、分组标签与导航项。 */
-export function NavSidebar({ as: Element = 'nav', title, className, children, footer, ...rest }: NavSidebarProps) {
+/** 应用左侧导航栏：标题、分组标签、导航项与平滑滑动的当前项指示滑块。 */
+export function NavSidebar({
+  as: Element = 'nav',
+  title,
+  className,
+  children,
+  footer,
+  ref,
+  ...rest
+}: NavSidebarProps) {
+  const navRef = useRef<HTMLElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const { indicatorRef, hasIndicator } = useSlidingIndicator(footer != null ? bodyRef : navRef, {
+    selector: '.ds-nav-item[aria-current="page"]',
+    axis: 'both',
+    deps: [children, footer != null],
+  });
+
+  const assignNavRef = (node: HTMLElement | null) => {
+    navRef.current = node;
+    if (typeof ref === 'function') ref(node as never);
+    else if (ref && 'current' in ref) ref.current = node as never;
+  };
+
+  const indicatorEl = <span ref={indicatorRef} className="ds-nav-indicator" aria-hidden="true" />;
+
   return (
-    <Element className={cx('ds-nav', footer != null && 'has-footer', className)} {...rest}>
+    <Element
+      ref={assignNavRef as never}
+      className={cx('ds-nav', footer != null && 'has-footer', hasIndicator && 'has-indicator', className)}
+      {...rest}
+    >
       {title && <h5 className="ds-nav-title">{title}</h5>}
       {footer != null ? (
         <>
-          <div className="ds-nav-body">{children}</div>
+          <div ref={bodyRef} className="ds-nav-body">
+            {indicatorEl}
+            {children}
+          </div>
           <div className="ds-nav-footer">{footer}</div>
         </>
       ) : (
-        children
+        <>
+          {indicatorEl}
+          {children}
+        </>
       )}
     </Element>
   );

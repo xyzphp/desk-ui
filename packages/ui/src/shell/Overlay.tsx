@@ -13,16 +13,18 @@ export interface PopoverProps extends Omit<ComponentProps<'div'>, 'role'> {
   align?: 'left' | 'right';
   initialFocus?: 'first' | 'last';
   variant?: 'menu' | 'system' | 'control' | 'calendar';
+  /** 复用桌面卡片玻璃材质（.ds-glass-surface）与指针折射高光；仅用于悬浮在壁纸上的桌面壳弹层。 */
+  glass?: boolean;
   /** 外部点击、焦点离开、Esc 或选择动作时回调。 */
   onClose?: () => void;
 }
 
-/** 菜单栏弹层：系统菜单、控制中心、日历共用的毛玻璃面板。 */
+/** 菜单栏弹层：系统菜单、控制中心、日历共用的面板；桌面壳层可传 glass 跟随桌面卡片玻璃特效。 */
 export function Popover({
-  open, anchor, align = 'left', initialFocus, variant = 'menu', onClose, className, children, onKeyDown, onClick, onMouseMove, style, ...rest
+  open, anchor, align = 'left', initialFocus, variant = 'menu', glass = false, onClose, className, children, onKeyDown, onClick, onMouseMove, style, ...rest
 }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const refraction = useGlassRefraction(ref);
+  const refraction = useGlassRefraction(ref, { pointer: glass });
   const keyboard = useMenuKeyboard(ref, onClose, anchor);
   const menu = variant === 'menu' || variant === 'system';
   return (
@@ -30,7 +32,7 @@ export function Popover({
       {...rest} open={open} anchor={anchor} onClose={onClose} style={withRefraction(style, refraction)}
       placement={align === 'right' ? 'bottom-end' : 'bottom-start'} ref={ref} initialFocus={initialFocus} gap={variant === 'system' ? 4 : undefined}
       role={menu ? 'menu' : 'dialog'}
-      className={cx('ds-popover', variant !== 'menu' && `ds-popover--${variant}`, className)}
+      className={cx('ds-popover', variant !== 'menu' && `ds-popover--${variant}`, glass && 'ds-glass-surface', className)}
       onKeyDown={(event) => { onKeyDown?.(event); if (menu) keyboard.onKeyDown(event); }}
       onMouseMove={(event) => { onMouseMove?.(event); if (menu) keyboard.onMouseMove(event); }}
       onClick={(event) => {

@@ -96,13 +96,14 @@ describe('开始菜单', () => {
     expect(screen.getByRole('button', { name: '开始菜单' })).toHaveFocus();
   });
 
-  it('置于液态玻璃 Desktop 内时保留开始菜单与搜索结构', () => {
+  it('置于液态玻璃 Desktop 内时复用桌面卡片玻璃材质并保留搜索结构', () => {
     render(
       <Desktop data-theme="dark" cardStyle="liquid" dockStyle="windows">
         <Harness initialOpen />
       </Desktop>,
     );
     const dialog = screen.getByRole('dialog', { name: '开始菜单' });
+    expect(dialog).toHaveClass('ds-start-menu', 'ds-glass-surface');
     expect(dialog.closest('.ds-desktop')).toHaveAttribute('data-card-style', 'liquid');
     expect(screen.getByRole('searchbox', { name: '搜索应用' })).toBeInTheDocument();
   });

@@ -470,14 +470,14 @@
   }
 
   /* 菜单栏 */
-  :where(.ds-menubar, .ds-dock-wrap, .ds-dock-tip, .ds-start-menu, .ds-popover, .ds-context-menu, .ds-notification,
+  :where(.ds-menubar, .ds-dock-wrap, .ds-dock-tip, .ds-popover:not(.ds-glass-surface), .ds-context-menu, .ds-notification,
     .ds-dock-sort-panel, .ds-lock-countdown) {
     --text: var(--ds-shell-glass-text, var(--ds-theme-text));
     --text-2: var(--ds-shell-glass-text-2, var(--ds-theme-text-2));
     text-shadow: var(--ds-shell-glass-text-shadow, none);
   }
   :where(.ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"], [data-card-refraction]))
-    :where(.ds-dock-tip, .ds-start-menu, .ds-popover, .ds-context-menu, .ds-notification, .ds-dock-sort-panel, .ds-lock-countdown) {
+    :where(.ds-dock-tip, .ds-popover:not(.ds-glass-surface), .ds-context-menu, .ds-notification, .ds-dock-sort-panel, .ds-lock-countdown) {
     --ds-shell-glass-text: var(--ds-theme-text);
     --ds-shell-glass-text-2: var(--ds-theme-text);
     --ds-shell-glass-text-shadow: none;

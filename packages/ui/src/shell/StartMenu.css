@@ -1,12 +1,6 @@
-/* Windows 开始菜单：开始按钮（任务栏 Dock 的第一项）与参考 Windows 11 的开始菜单面板。
- * 面板用顶层 popover + 固定定位贴在任务栏上方，高度取自 Desktop 的 --dock-space。 */
+/* Windows 开始菜单：开始按钮（任务栏 Dock 的第一项）与与桌面卡片材质统一的玻璃开始菜单面板。
+ * 面板用顶层 popover + 固定定位贴在任务栏上方，高度取自 Desktop 的 --dock-space；玻璃表面复用 .ds-glass-surface。 */
 @layer ds {
-  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）。 */
-  .ds-start-menu {
-    --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(56px) saturate(190%)));
-    --ds-refraction-tint: var(--ds-shell-glass-bg-strong, color-mix(in srgb, var(--bg-win) 62%, transparent));
-    --ds-refraction-blur: var(--ds-refraction-blur-strong);
-  }
   .ds-start-button {
     display: grid;
     place-items: center;
@@ -33,59 +27,23 @@
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
-  /* 参考 Windows 11：按任务栏高度固定在任务栏上方 12px，居中时在屏幕水平中部，靠左时贴左侧 12px；亚克力毛玻璃底。 */
-  .ds-start-menu {
+  /* 按任务栏高度固定在任务栏上方 12px，居中时在屏幕水平中部，靠左时贴左侧 12px；材质与桌面卡片 (.ds-glass-surface) 保持一致。 */
+  .ds-start-menu.ds-glass-surface {
     position: fixed;
     inset: auto 0 calc(var(--dock-space, 56px) + 12px) 0;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    width: min(720px, calc(100vw - 24px));
-    /* 高度随内容自适应，超过上限后应用列表出现滚动条，避免应用少时大片留白。 */
+    width: min(780px, calc(100vw - 24px));
+    /* 高度随内容自适应，铺满可用视口空间前不出滚动条；超出视口时由列表区内部滚动。 */
     height: auto;
-    max-height: min(560px, calc(100vh - var(--dock-space, 56px) - 36px));
+    max-height: calc(100vh - var(--dock-space, 56px) - 24px);
     margin: 0 auto;
-    padding: 28px 28px 0;
-    border: 1px solid var(--ds-shell-glass-border, color-mix(in srgb, var(--text) 14%, transparent));
-    border-radius: var(--ds-shell-panel-radius, var(--ds-radius-sm));
-    background: var(--ds-shell-glass-bg-strong, color-mix(in srgb, var(--bg-win) 62%, transparent));
-    color: var(--ds-shell-glass-text, var(--text));
+    padding: 24px 24px 0;
+    border-radius: var(--ds-radius-xxl);
     font-size: 13px;
-    backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(56px) saturate(190%)));
-    -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(56px) saturate(190%)));
-    background-image: var(--ds-shell-glass-sheen, none);
-    box-shadow: var(
-      --ds-shell-glass-shadow,
-      0 24px 64px color-mix(in srgb, var(--ds-shade) calc(32% * var(--ds-shadow-strength)), transparent),
-      0 2px 8px color-mix(in srgb, var(--ds-shade) calc(14% * var(--ds-shadow-strength)), transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 22%, transparent)
-    );
     overflow: hidden;
     animation: var(--ds-start-menu-motion, ds-start-in 0.16s ease-out);
-  }
-  .ds-start-menu::before {
-    content: var(--ds-shell-glass-rim-content, none);
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--ds-shell-glass-rim, none);
-    background-size: 220% 220%;
-    background-position: 0% 0%;
-    transition: background-position 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: ds-start-rim-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    -webkit-mask:
-      var(--ds-liquid-glass-rim-mask) content-box,
-      var(--ds-liquid-glass-rim-mask);
-    -webkit-mask-composite: xor;
-    mask:
-      var(--ds-liquid-glass-rim-mask) content-box,
-      var(--ds-liquid-glass-rim-mask);
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-  .ds-start-menu:where(:hover, :focus-within)::before {
-    background-position: 100% 100%;
   }
   .ds-start-menu[data-align='left'] {
     inset-inline: 12px auto;
@@ -103,28 +61,22 @@
       transform: translateY(14px) scale(0.98);
     }
   }
-  @keyframes ds-start-rim-sweep {
-    0% {
-      background-position: 0% 0%;
-    }
-    55% {
-      background-position: 100% 100%;
-    }
-    100% {
-      background-position: 0% 0%;
-    }
-  }
   .ds-start-search {
     flex: 0 0 auto;
     width: 100%;
   }
-  .ds-start-menu .ds-start-search {
-    border-color: var(--ds-shell-glass-border, var(--border));
-    background: var(--ds-shell-glass-chip-bg, color-mix(in srgb, var(--bg-panel) 70%, transparent));
-    box-shadow: var(--ds-shell-glass-shadow-sm, none);
+  .ds-start-menu.ds-glass-surface .ds-start-search {
+    --text: var(--ds-card-surface-text, var(--ds-frosted-overlay-text));
+    --text-2: var(--ds-card-surface-text-2, var(--ds-frosted-overlay-text-2));
+    border-color: var(--ds-glass-chip-border);
+    background: var(--ds-glass-chip-bg);
+    box-shadow: none;
+    text-shadow: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
   }
-  .ds-start-menu .ds-start-search:focus-within {
-    border-color: var(--ds-input-border-focus);
+  .ds-start-menu.ds-glass-surface .ds-start-search:focus-within {
+    border-color: var(--ds-card-surface-border-hover, var(--ds-glass-border));
+    background: color-mix(in srgb, var(--ds-glass-chip-bg) 75%, var(--ds-highlight) 12%);
   }
   .ds-start-body {
     display: flex;
@@ -152,8 +104,8 @@
     list-style: none;
   }
   .ds-start-grid[data-view='list'] {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-    gap: 2px 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
+    gap: 4px 6px;
   }
   .ds-start-grid[data-view='grid'] .ds-start-app {
     --ds-app-icon-size: 48px;
@@ -174,7 +126,7 @@
     min-height: 96px;
     padding: 14px 4px 8px;
     border: 0;
-    border-radius: var(--ds-radius-sm);
+    border-radius: var(--ds-radius-md);
     background: transparent;
     color: var(--text);
     font: inherit;
@@ -182,13 +134,14 @@
     line-height: 1.3;
     text-align: center;
     cursor: default;
+    transition: background 0.14s ease;
   }
   .ds-start-grid[data-view='list'] .ds-start-app {
     flex-direction: row;
-    gap: 14px;
-    min-height: 44px;
-    padding: 8px 12px;
-    font-size: 14px;
+    gap: 10px;
+    min-height: 42px;
+    padding: 7px 10px;
+    font-size: 13px;
     text-align: left;
   }
   .ds-start-app > span {
@@ -200,11 +153,11 @@
     overflow-wrap: anywhere;
   }
   .ds-start-app:hover {
-    background: var(--ds-shell-item-hover, color-mix(in srgb, var(--text) 8%, transparent));
+    background: var(--ds-glass-chip-bg, var(--hover));
   }
   .ds-start-empty {
     margin: 24px 0;
-    color: var(--ds-shell-glass-text-2, var(--text-2));
+    color: var(--text-2);
     font-size: 13px;
     text-align: center;
   }
@@ -214,10 +167,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin: 0 -28px;
-    padding: 12px 28px;
-    border-top: 1px solid var(--ds-shell-glass-border, color-mix(in srgb, var(--text) 10%, transparent));
-    background: var(--ds-shell-glass-bg-soft, color-mix(in srgb, var(--bg-win) 55%, transparent));
+    margin: 0 -24px;
+    padding: 12px 24px;
+    border-top: 1px solid var(--ds-glass-chip-border, var(--border));
+    background: color-mix(in srgb, var(--ds-glass-chip-bg, transparent) 55%, transparent);
   }
   .ds-start-user {
     display: inline-flex;
@@ -238,13 +191,19 @@
     align-items: center;
     gap: 2px;
   }
+  .ds-start-power .ds-button--quiet {
+    color: var(--text);
+  }
+  .ds-start-power .ds-button--quiet:hover:not(:disabled) {
+    background: var(--ds-glass-chip-bg, var(--hover));
+  }
   @media (prefers-reduced-motion: reduce) {
     .ds-start-button,
-    .ds-start-menu::before {
+    .ds-start-app,
+    .ds-start-menu.ds-glass-surface .ds-start-search {
       transition: none;
     }
-    .ds-start-menu,
-    .ds-start-menu::before {
+    .ds-start-menu.ds-glass-surface {
       animation: none;
     }
   }
@@ -253,16 +212,9 @@
     .ds-start-app:hover {
       outline: 1px solid Highlight;
     }
-    .ds-start-menu,
-    .ds-start-menu .ds-start-search,
+    .ds-start-menu.ds-glass-surface .ds-start-search,
     .ds-start-footer {
       background: Canvas;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      box-shadow: none;
-    }
-    .ds-start-menu::before {
-      display: none;
     }
   }
 }

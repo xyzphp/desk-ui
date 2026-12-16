@@ -1,7 +1,8 @@
-import { useState, type ComponentProps } from 'react';
+import { useRef, useState, type ComponentProps } from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
+import { useSlidingIndicator } from '../foundation/useSlidingIndicator';
 import { wallpaperImage, wallpaperPosterStyle, wallpapers, type WallpaperName, type WallpaperPoster } from './Desktop';
 
 // 图片壁纸缩略图上的深色渐变，让叠加的文字在亮图上也可读。
@@ -37,12 +38,25 @@ export function SegmentedControl<T extends string>({
   disabled,
   ...rest
 }: SegmentedControlProps<T>) {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const { indicatorRef, hasIndicator } = useSlidingIndicator(groupRef, {
+    selector: 'button[aria-pressed="true"]',
+    axis: 'both',
+    deps: [value, options.length, variant],
+  });
   return (
     <div
-      className={cx('ds-segmented', variant && variant !== 'default' && `ds-segmented--${variant}`, className)}
+      ref={groupRef}
+      className={cx(
+        'ds-segmented',
+        variant && variant !== 'default' && `ds-segmented--${variant}`,
+        hasIndicator && 'has-indicator',
+        className,
+      )}
       role="group"
       aria-label={rest['aria-label']}
     >
+      <span ref={indicatorRef} className="ds-segmented-indicator" aria-hidden="true" />
       {options.map((option) => (
         <button
           key={option.value}

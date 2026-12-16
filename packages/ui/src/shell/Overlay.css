@@ -1,28 +1,34 @@
 /* 弹层、菜单、右键菜单、通知、系统弹窗、外观选择器、日历。 */
 @layer ds {
-  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）；弹层文字密集，中间多模糊一些。 */
-  .ds-popover, .ds-context-menu, .ds-notification {
+  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）；非玻璃卡片弹层文字密集，中间多模糊一些。 */
+  .ds-popover:not(.ds-glass-surface), .ds-context-menu, .ds-notification {
     --ds-refraction-blur: var(--ds-refraction-blur-strong);
     --ds-refraction-tint: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong));
   }
-  .ds-popover { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); }
+  .ds-popover:not(.ds-glass-surface) { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); }
   .ds-context-menu { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(24px) saturate(150%))); }
   .ds-notification { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px))); }
   .ds-notification--inline { --ds-refraction-surface: none; }
-  .ds-popover { min-width: min(220px, calc(100vw - 16px)); padding: 6px; border: 1px solid var(--ds-shell-glass-border, transparent); border-radius: var(--ds-shell-panel-radius, var(--radius)); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); color: var(--ds-shell-glass-text, var(--text)); backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); box-shadow: var(--ds-shell-glass-shadow, var(--shadow)); animation: var(--ds-shell-glass-motion, ds-pop .16s ease-out); }
+  .ds-popover { min-width: min(220px, calc(100vw - 16px)); padding: 6px; border-radius: var(--ds-shell-panel-radius, var(--radius)); animation: var(--ds-shell-glass-motion, ds-pop .16s ease-out); }
+  .ds-popover:not(.ds-glass-surface) { border: 1px solid var(--ds-shell-glass-border, transparent); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); color: var(--ds-shell-glass-text, var(--text)); backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); box-shadow: var(--ds-shell-glass-shadow, var(--shadow)); }
+  .ds-popover.ds-glass-surface { position: fixed; border-radius: var(--ds-radius-xxl); }
   .ds-popover--control { width: 300px; padding: 14px; }
   .ds-popover--calendar { width: 260px; padding: 14px; }
   .ds-popover--system { --ds-menu-active-bg: var(--accent); --ds-menu-active-color: var(--ds-on-accent); }
   @keyframes ds-pop { from { opacity: 0; } }
   @keyframes ds-liquid-pop { from { opacity: 0; transform: translateY(-4px) scale(.965); } }
   .ds-popover-title { margin: 6px 0 8px; color: var(--ds-shell-glass-text-2, var(--text-2)); font-size: 12px; font-weight: 600; }
+  .ds-popover.ds-glass-surface .ds-popover-title { color: var(--text-2); }
   .ds-popover-title:first-child { margin-top: 0; }
 
   .ds-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 10px; border: 0; border-radius: var(--ds-radius-xs); background: transparent; color: var(--ds-shell-glass-text, var(--text)); font: inherit; text-align: left; cursor: pointer; transition: background-color .16s ease, color .16s ease; }
+  .ds-popover.ds-glass-surface .ds-menu-item { border-radius: var(--ds-radius-sm); color: var(--text); }
   .ds-menu-item .ds-icon { width: 15px; height: 15px; }
   .ds-menu-item:focus-visible { outline: 2px solid var(--focus-outline); outline-offset: -2px; }
   .ds-menu-item:where(:hover, :focus-visible):not(:disabled) { background: var(--ds-menu-active-bg, var(--ds-selection-bg)); color: var(--ds-menu-active-color, var(--accent)); }
+  .ds-popover.ds-glass-surface .ds-menu-item:where(:hover, :focus-visible):not(:disabled) { background: var(--ds-menu-active-bg, var(--ds-glass-chip-bg)); color: var(--ds-menu-active-color, var(--text)); }
   .ds-menu-separator { height: 1px; margin: 5px 8px; background: var(--border); }
+  .ds-popover.ds-glass-surface .ds-menu-separator { background: var(--ds-glass-chip-border); }
 
   .ds-context-menu {
     display: flex; min-width: min(220px, calc(100vw - 16px)); max-width: min(292px, calc(100vw - 16px));
@@ -61,8 +67,23 @@
     border: 1px solid var(--ds-shell-glass-border, var(--border)); border-radius: var(--ds-radius-md); background: var(--ds-shell-glass-chip-bg, var(--bg-panel));
     backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--ds-shell-glass-shadow-sm, none); animation: none;
   }
-  .ds-popover, .ds-context-menu, .ds-notification:where(:not(.ds-notification--inline)) {
+  .ds-popover:not(.ds-glass-surface), .ds-context-menu, .ds-notification:where(:not(.ds-notification--inline)) {
     background-image: var(--ds-shell-glass-sheen, none);
+  }
+  .ds-popover.ds-glass-surface .ds-notification--inline {
+    border-color: var(--ds-glass-chip-border);
+    background: var(--ds-glass-chip-bg);
+    color: var(--text);
+    box-shadow: none;
+  }
+  .ds-popover.ds-glass-surface .ds-notification--inline p {
+    color: var(--text-2);
+  }
+  .ds-popover.ds-glass-surface .ds-button--quiet {
+    color: var(--text);
+  }
+  .ds-popover.ds-glass-surface .ds-button--quiet:hover:not(:disabled) {
+    background: var(--ds-glass-chip-bg);
   }
   @media (forced-colors: active) {
     .ds-popover, .ds-context-menu, .ds-notification {
@@ -78,14 +99,32 @@
   @keyframes ds-slide-in { from { opacity: 0; transform: translateX(110%); } }
 
   /* 外观选择：分段控件、主题卡片、强调色、壁纸缩略图（控制中心） */
-  .ds-segmented { display: flex; gap: 4px; margin: 0 0 8px; padding: 3px; border-radius: var(--ds-radius-md); background: var(--hover); }
+  .ds-segmented { position: relative; display: flex; gap: 4px; margin: 0 0 8px; padding: 3px; border-radius: var(--ds-radius-md); background: var(--hover); }
   .ds-popover .ds-segmented { border: 1px solid var(--ds-shell-glass-border, transparent); background: var(--ds-shell-glass-track-bg, var(--hover)); }
+  .ds-popover.ds-glass-surface .ds-segmented { border-color: var(--ds-glass-chip-border); background: var(--ds-glass-chip-bg); }
   .ds-segmented--settings {
     --ds-segment-flex: 0 0 auto; --ds-segment-height: 24px; --ds-segment-padding: 12px; --ds-segment-border: 0px;
     --ds-segment-radius: var(--ds-radius-xs); --ds-segment-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent);
     display: inline-flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 2px; border-radius: var(--ds-radius-sm);
   }
+  .ds-segmented-indicator {
+    position: absolute; top: 0; left: 0; z-index: 0; box-sizing: border-box; pointer-events: none;
+    border: var(--ds-segment-border, 1px) solid var(--ds-segment-selected-border);
+    border-radius: var(--ds-segment-radius, var(--ds-radius-sm));
+    background: var(--ds-segment-selected-bg);
+    box-shadow: inset 0 0 0 1px var(--ds-segment-selected-ring),
+      var(--ds-segment-shadow, 0 1px 3px color-mix(in srgb, var(--ds-shade) calc(12% * var(--ds-shadow-strength)), transparent));
+    opacity: 0; will-change: transform, width;
+  }
+  .ds-popover .ds-segmented-indicator {
+    box-shadow: inset 0 0 0 1px var(--ds-segment-selected-ring), var(--ds-segment-shadow, none);
+  }
+  .ds-segmented-indicator.is-animated {
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1), width .22s cubic-bezier(.22, 1, .36, 1), height .22s cubic-bezier(.22, 1, .36, 1), opacity .16s ease;
+  }
+  .ds-segmented:has(> button[aria-pressed="true"]:disabled) > .ds-segmented-indicator { opacity: .55; }
   .ds-segmented button {
+    position: relative; z-index: 1;
     flex: var(--ds-segment-flex, 1); min-width: 0; min-height: var(--ds-segment-height, 30px); padding: 4px var(--ds-segment-padding, 5px);
     border: var(--ds-segment-border, 1px) solid transparent; border-radius: var(--ds-segment-radius, var(--ds-radius-sm)); background: transparent;
     color: var(--text); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer;
@@ -96,9 +135,16 @@
     color: var(--ds-shell-glass-text-2, var(--text));
     font-weight: 500;
   }
+  .ds-popover.ds-glass-surface .ds-segmented button {
+    color: var(--text-2);
+  }
   .ds-popover .ds-segmented button:where(:hover):not(:disabled):not([aria-pressed="true"]) {
     background: var(--ds-shell-glass-chip-bg, transparent);
     color: var(--ds-shell-glass-text, var(--text));
+  }
+  .ds-popover.ds-glass-surface .ds-segmented button:where(:hover):not(:disabled):not([aria-pressed="true"]) {
+    background: color-mix(in srgb, var(--ds-glass-chip-bg) 75%, var(--ds-highlight) 12%);
+    color: var(--text);
   }
   .ds-segmented button[aria-pressed="true"] {
     border-color: var(--ds-segment-selected-border); background: var(--ds-segment-selected-bg);
@@ -114,30 +160,44 @@
     font-weight: 600;
     box-shadow: inset 0 0 0 1px var(--ds-segment-selected-ring), var(--ds-segment-shadow, none);
   }
+  .ds-segmented.has-indicator > button[aria-pressed="true"] {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-segmented-indicator.is-animated,
+    .ds-segmented button { transition: none; }
+  }
   .ds-segmented--navigation {
     --ds-segment-flex: 0 0 auto;
-    --ds-segment-height: 38px;
+    --ds-segment-height: 32px;
     --ds-segment-padding: var(--ds-space-md);
-    --ds-segment-radius: var(--ds-radius-md);
-    --ds-segment-selected-bg: var(--ds-selection-bg);
-    --ds-segment-active: var(--accent);
-    --ds-segment-selected-ring: transparent;
-    --ds-segment-border: 0px;
-    --ds-segment-shadow: 0 0 transparent;
+    --ds-segment-radius: var(--ds-radius-sm);
+    --ds-segment-border: 1px;
+    --ds-segment-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent);
+    display: inline-flex;
     flex-wrap: wrap;
+    max-width: 100%;
+    gap: 2px;
     margin: 0;
-    padding: 0;
-    background: transparent;
+    padding: 3px;
+    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    border-radius: var(--ds-radius-md);
+    background: var(--bg-win);
   }
   .ds-segmented--navigation button {
     display: inline-flex;
     align-items: center;
     gap: var(--ds-space-sm);
     color: var(--text-2);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
   }
-  .ds-segmented--navigation button:where(:enabled:hover:not([aria-pressed="true"])) { background: var(--hover); }
+  .ds-segmented--navigation button:where(:enabled:hover:not([aria-pressed="true"])) {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
   .ds-segmented button:disabled { opacity: .45; cursor: not-allowed; }
   .ds-segmented button:focus-visible, .ds-theme-picker button:focus-visible, .ds-accent-picker button:focus-visible, .ds-wallpaper-picker button:focus-visible { outline: 2px solid var(--focus-outline); outline-offset: 2px; }
   .ds-segmented--overlay {
@@ -186,6 +246,10 @@
   .ds-popover .ds-theme-picker button:where(:hover):not(:disabled):not([aria-pressed="true"]) { background: var(--ds-shell-glass-active-bg, var(--hover)); color: var(--ds-shell-glass-active-text, var(--text)); text-shadow: none; }
   .ds-theme-picker button[aria-pressed="true"] { border-color: var(--accent); }
   .ds-popover .ds-theme-picker button[aria-pressed="true"] { background: var(--ds-shell-glass-active-bg, var(--hover)); color: var(--ds-shell-glass-active-text, var(--text)); text-shadow: none; font-weight: 600; box-shadow: var(--ds-shell-glass-active-shadow, none); }
+  .ds-popover.ds-glass-surface .ds-theme-picker button { color: var(--text-2); }
+  .ds-popover.ds-glass-surface .ds-theme-picker button:not([aria-pressed="true"]) { border-color: var(--ds-glass-chip-border); background: var(--ds-glass-chip-bg); }
+  .ds-popover.ds-glass-surface .ds-theme-picker button:where(:hover):not(:disabled):not([aria-pressed="true"]) { background: color-mix(in srgb, var(--ds-glass-chip-bg) 70%, var(--ds-highlight) 14%); color: var(--text); }
+  .ds-popover.ds-glass-surface .ds-theme-picker button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--ds-glass-chip-bg)); color: var(--text); box-shadow: none; }
   .ds-swatch { width: 44px; height: 30px; border-radius: var(--ds-radius-sm); box-shadow: 0 0 0 .5px var(--border); }
   .ds-swatch--light { background: var(--ds-theme-swatch-light); }
   .ds-swatch--dark { background: var(--ds-theme-swatch-dark); }
@@ -244,11 +308,13 @@
 
   .ds-calendar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; }
   .ds-calendar-head button { box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--ds-shell-glass-border, transparent); border-radius: var(--ds-radius-sm); background: var(--ds-shell-glass-chip-bg, var(--hover)); color: var(--ds-shell-glass-text, var(--text)); cursor: pointer; transition: background-color .16s ease, transform .14s cubic-bezier(.22, 1, .36, 1); }
+  .ds-popover.ds-glass-surface .ds-calendar-head button { border-color: var(--ds-glass-chip-border); background: var(--ds-glass-chip-bg); color: var(--text); }
   .ds-calendar-head button:where(:active):not(:disabled) { transform: scale(.92); }
   .ds-calendar-head button:focus-visible { outline: 2px solid var(--focus-outline); outline-offset: 2px; }
   .ds-calendar-head .ds-icon { width: 15px; height: 15px; }
   .ds-calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 2px; }
   .ds-calendar-weekday { padding: 4px 0; color: var(--ds-shell-glass-text-2, var(--text-2)); font-size: 12px; }
+  .ds-popover.ds-glass-surface .ds-calendar-weekday { color: var(--text-2); }
   .ds-calendar-day { padding: 6px 0; border-radius: 50%; font-size: 12px; }
   .ds-calendar-day.is-today { background: var(--accent); color: var(--ds-on-accent); font-weight: 700; }
   .ds-calendar-day.is-muted { opacity: .4; }

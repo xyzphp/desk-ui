@@ -140,7 +140,7 @@ export interface ListItemProps {
   leading?: ReactNode;
   selected?: boolean;
   disabled?: boolean;
-  /** 是否在选中时显示勾选标记，默认显示。 */
+  /** 是否在选中时显示勾选标记，默认不显示。 */
   showSelectionMark?: boolean;
   /** 右侧附加内容，如状态标签。 */
   trailing?: ReactNode;
@@ -149,7 +149,7 @@ export interface ListItemProps {
   onSelect?: () => void;
 }
 
-/** 列表项。选中态：浅色强调背景 + 强调色标题 + 勾选标记，与项目管理页一致。 */
+/** 列表项。选中态：浅色强调背景 + 强调色标题，默认不显示右侧勾选标记。 */
 export function ListItem({
   title,
   subtitle,
@@ -157,7 +157,7 @@ export function ListItem({
   leading,
   selected,
   disabled,
-  showSelectionMark = true,
+  showSelectionMark = false,
   trailing,
   actions,
   onSelect,

@@ -5,15 +5,17 @@ import { List, ListItem } from './Layout';
 import { Stepper, Table, Tabs } from './Data';
 
 describe('ListItem', () => {
-  it('选中态通过 aria-pressed 表达并显示勾选标记', () => {
+  it('选中态通过 aria-pressed 表达，默认不显示右侧勾选标记，可按需开启', () => {
     render(
       <List>
         <ListItem title="令牌 A" selected />
         <ListItem title="令牌 B" />
+        <ListItem title="令牌 C" selected showSelectionMark />
       </List>,
     );
     expect(screen.getByRole('button', { name: /令牌 A/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: /令牌 B/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /令牌 C/ })).toHaveAttribute('aria-pressed', 'true');
     expect(document.querySelectorAll('.ds-list-trailing')).toHaveLength(1);
   });
 

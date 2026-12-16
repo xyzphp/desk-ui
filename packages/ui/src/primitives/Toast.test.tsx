@@ -85,4 +85,26 @@ describe('Toast 队列', () => {
     api.clear();
     expect(close).toHaveBeenCalledTimes(2);
   });
+
+  it('队列中存在相同文案的错误或警告消息时不重复入队，关闭后可再次提示', () => {
+    let api!: ToastController;
+    render(
+      <ToastProvider maxVisible={3}>
+        <Actions ready={(value) => { api = value; }} />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByText('准备'));
+    let firstId = '';
+    let secondId = '';
+    act(() => {
+      firstId = api.notify({ title: '服务暂时不可用', tone: 'warning', duration: 0 });
+      secondId = api.notify({ title: '服务暂时不可用', tone: 'error', duration: 0 });
+    });
+    expect(secondId).toBe(firstId);
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    act(() => api.dismiss(firstId));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    act(() => { api.notify({ title: '服务暂时不可用', tone: 'error', duration: 0 }); });
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+  });
 });

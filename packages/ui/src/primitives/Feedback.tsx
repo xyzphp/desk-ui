@@ -147,14 +147,24 @@ export interface NoticeProps extends Omit<ComponentProps<'div'>, 'role'> {
   tone?: NoticeTone;
 }
 
+const noticeIcons: Record<NoticeTone, IconName> = {
+  success: 'circle-check',
+  error: 'circle-alert',
+  info: 'info',
+  warning: 'triangle-alert',
+};
+
 /** 内联提示条。错误使用 role="alert"，其余为 role="status"。对应 .account-message。 */
-export function Notice({ tone = 'success', className, ...rest }: NoticeProps) {
+export function Notice({ tone = 'success', className, children, ...rest }: NoticeProps) {
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       className={cx('ds-notice', tone !== 'success' && `ds-notice--${tone}`, className)}
       {...rest}
-    />
+    >
+      <Icon name={noticeIcons[tone]} className="ds-notice-icon" />
+      <div className="ds-notice-body">{children}</div>
+    </div>
   );
 }
 

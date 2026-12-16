@@ -23,10 +23,21 @@
   .ds-modal--solid { background: var(--bg-win); }
   .ds-modal.is-draggable > .ds-window-titlebar { cursor: grab; }
   .ds-modal.has-window-titlebar { overflow: hidden; }
-  .ds-modal.has-window-titlebar > .ds-modal-content { padding-top: var(--ds-space-lg); }
+  .ds-modal.has-window-titlebar > .ds-window-titlebar {
+    background: transparent;
+    border-bottom: 0;
+  }
+  .ds-modal.has-window-titlebar > .ds-modal-content { padding-top: var(--ds-space-md); }
   .has-window-titlebar .ds-modal-fields > .ds-stepper:first-child,
   .has-window-titlebar .ds-modal-fields > .ds-stack:first-child > .ds-stepper:first-child {
-    margin: calc(-1 * var(--ds-space-lg)) -20px 0;
+    margin: calc(-1 * var(--ds-space-md)) -20px 0;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  }
+  .has-window-titlebar .ds-stepper li:not(.is-complete) > .ds-step:not([aria-current='step']) > .ds-step-indicator {
+    border-color: color-mix(in srgb, var(--text) 16%, transparent);
   }
   .ds-modal-head { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; padding: 16px 20px; }
   .ds-modal-head > h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; overflow-wrap: anywhere; }

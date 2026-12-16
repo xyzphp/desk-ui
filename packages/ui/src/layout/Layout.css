@@ -319,19 +319,30 @@
     padding: 24px 28px 28px;
     overflow: auto;
   }
-  :is(.ds-workspace--ambient, .ds-document--ambient) {
+  :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient) {
     background:
       radial-gradient(circle at top left, color-mix(in srgb, var(--ds-accent-blue) 10%, transparent), transparent 36%),
       radial-gradient(circle at top right, color-mix(in srgb, var(--ds-accent-cyan) 10%, transparent), transparent 30%),
       var(--bg-win);
   }
-  .ds-workspace--ambient > .ds-toolbar {
+  .ds-app-main--ambient .ds-workspace:not(.ds-workspace--ambient) {
+    background: transparent;
+  }
+  :is(.ds-app-main--ambient, .ds-workspace--ambient) > .ds-toolbar,
+  .ds-app-main--ambient .ds-workspace > .ds-toolbar {
     border-bottom-color: color-mix(in srgb, var(--ds-accent-blue) 12%, var(--border));
     background: transparent;
   }
-  :is(.ds-workspace--ambient, .ds-document--ambient) .ds-panel {
+  :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient) .ds-panel {
     border-color: color-mix(in srgb, var(--ds-accent-blue) 10%, var(--border));
     box-shadow: 0 6px 20px color-mix(in srgb, var(--ds-shade) calc(3.5% * var(--ds-shadow-strength)), transparent);
+  }
+  :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient) .ds-settings-row:not(.ds-settings-row--grouped) {
+    border-color: color-mix(in srgb, var(--ds-accent-blue) 10%, var(--border));
+    background: var(--bg-panel);
+  }
+  .ds-app-main--ambient .ds-sidebar {
+    background: color-mix(in srgb, var(--bg-panel) 55%, transparent);
   }
   .ds-title {
     margin: 0;

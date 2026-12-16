@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { CapsuleTag, Switch, Tag } from './Feedback';
+import { CapsuleTag, Notice, Switch, Tag } from './Feedback';
 
 describe('Switch', () => {
   it('点击标签与 Space 都切换原生状态并通知调用方', async () => {
@@ -105,5 +105,25 @@ describe('Tag 装饰色与胶囊标签', () => {
     expect(capsule).toHaveClass('ds-tag-capsule', 'ds-tag--info');
     expect(capsule.querySelector('.ds-tag-capsule-label')).toHaveTextContent('版本');
     expect(capsule.querySelector('.ds-tag-capsule-value')).toHaveTextContent('1.2.0');
+  });
+});
+
+describe('Notice', () => {
+  it('按语气设置语义角色、类名与左侧图标', () => {
+    render(
+      <>
+        <Notice>已保存</Notice>
+        <Notice tone="error">保存失败</Notice>
+      </>,
+    );
+    const status = screen.getByRole('status');
+    expect(status).toHaveClass('ds-notice');
+    expect(status).toHaveTextContent('已保存');
+    expect(status.querySelector('.ds-notice-icon')).toBeTruthy();
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveClass('ds-notice', 'ds-notice--error');
+    expect(alert).toHaveTextContent('保存失败');
+    expect(alert.querySelector('.ds-notice-icon')).toBeTruthy();
   });
 });

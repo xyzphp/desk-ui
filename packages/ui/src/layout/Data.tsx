@@ -1,6 +1,7 @@
 import { useId, useRef, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { cx } from '../foundation/cx';
 import { Icon } from '../foundation/Icon';
+import { useSlidingIndicator } from '../foundation/useSlidingIndicator';
 import { useControllable } from '../foundation/useControllable';
 import { Button } from '../primitives/Button';
 import { Select } from '../primitives/Field';
@@ -273,9 +274,22 @@ export function Tabs({ items, extra, value, defaultValue, onChange, className, .
     refs.current.get(target.value)?.focus();
   };
 
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const { indicatorRef, hasIndicator } = useSlidingIndicator(tabsRef, {
+    selector: '.ds-tab[aria-selected="true"]',
+    axis: 'x',
+    deps: [current, items.length],
+  });
+
   const active = items.find((i) => i.value === current);
   const list = (
-    <div className="ds-tabs" role="tablist" aria-label={rest['aria-label']} onKeyDown={onKeyDown}>
+    <div
+      ref={tabsRef}
+      className={cx('ds-tabs', hasIndicator && 'has-indicator')}
+      role="tablist"
+      aria-label={rest['aria-label']}
+      onKeyDown={onKeyDown}
+    >
       {items.map((item) => {
         const selected = item.value === current;
         return (
@@ -299,6 +313,7 @@ export function Tabs({ items, extra, value, defaultValue, onChange, className, .
           </button>
         );
       })}
+      <span ref={indicatorRef} className="ds-tabs-indicator" aria-hidden="true" />
     </div>
   );
   return (

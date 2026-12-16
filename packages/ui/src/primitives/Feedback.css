@@ -245,29 +245,39 @@
   }
 
   .ds-notice {
+    --ds-notice-tone: var(--ds-success);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     margin: 0;
-    padding: 10px 13px;
-    border: 1px solid color-mix(in srgb, var(--ds-success) 36%, var(--border));
-    border-radius: var(--ds-radius-lg);
-    background: color-mix(in srgb, var(--ds-success) 10%, var(--bg-win));
-    color: var(--ds-success);
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--ds-notice-tone) 20%, var(--border));
+    border-radius: var(--ds-radius-md);
+    background: color-mix(in srgb, var(--ds-notice-tone) 6%, var(--bg-win));
+    color: var(--text);
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.55;
   }
   .ds-notice--error {
-    border-color: color-mix(in srgb, var(--ds-danger) 34%, var(--border));
-    background: color-mix(in srgb, var(--ds-danger) 9%, var(--bg-win));
-    color: var(--ds-danger);
+    --ds-notice-tone: var(--ds-danger);
   }
   .ds-notice--info {
-    border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
-    background: color-mix(in srgb, var(--accent) 9%, var(--bg-win));
-    color: var(--accent);
+    --ds-notice-tone: var(--accent);
   }
   .ds-notice--warning {
-    border-color: color-mix(in srgb, var(--ds-warning) 34%, var(--border));
-    background: color-mix(in srgb, var(--ds-warning) 9%, var(--bg-win));
-    color: var(--ds-warning);
+    --ds-notice-tone: var(--ds-warning);
+  }
+  .ds-notice-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--ds-notice-tone);
+  }
+  .ds-notice-body {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .ds-empty {

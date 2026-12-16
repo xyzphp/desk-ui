@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Scrollable, Workspace } from '../foundation/Workspace';
 import { List, ListItem, SearchField, Sidebar, SidebarAddButton, SplitLayout, DocumentPane } from './Layout';
-import { SettingsRow } from './Nav';
+import { AppMain, NavItem, NavSidebar, SettingsRow } from './Nav';
 
 describe('SettingsRow required', () => {
   it('marks a required field while preserving its control name and native validation', () => {
@@ -158,6 +158,29 @@ describe('DocumentPane', () => {
     expect(container.firstElementChild).not.toHaveClass('ds-document--ambient');
     rerender(<DocumentPane surface="ambient">内容</DocumentPane>);
     expect(container.firstElementChild).toHaveClass('ds-document', 'ds-document--ambient');
+  });
+});
+
+describe('AppMain', () => {
+  it('默认不附加 ambient 背景类，设置 surface="ambient" 后为应用主内容区启用浅雾微光背景', () => {
+    const { container, rerender } = render(<AppMain>内容</AppMain>);
+    expect(container.firstElementChild).toHaveClass('ds-app-main');
+    expect(container.firstElementChild).not.toHaveClass('ds-app-main--ambient');
+    rerender(<AppMain surface="ambient">内容</AppMain>);
+    expect(container.firstElementChild).toHaveClass('ds-app-main', 'ds-app-main--ambient');
+  });
+});
+
+describe('NavSidebar', () => {
+  it('渲染隐藏的当前项滑块指示器并保持导航项选中语义', () => {
+    const { container } = render(
+      <NavSidebar aria-label="系统设置">
+        <NavItem current>外观设置</NavItem>
+        <NavItem>沙箱设置</NavItem>
+      </NavSidebar>,
+    );
+    expect(container.querySelector('.ds-nav-indicator')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('button', { name: '外观设置' })).toHaveAttribute('aria-current', 'page');
   });
 });
 

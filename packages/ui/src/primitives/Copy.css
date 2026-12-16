@@ -1,9 +1,21 @@
 @layer ds {
   .ds-code-summary { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
-  .ds-copy-action { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; }
+  .ds-copy-action { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; }
   .ds-copy-feedback { color: var(--text-2); font-size: 12px; line-height: 1.5; }
-  .ds-copy-feedback:empty { height: 0; overflow: hidden; }
-  .ds-copy-action:has(.ds-copy-feedback:empty) { gap: 0; }
+  .ds-copy-feedback:empty,
+  .ds-copy-feedback[role="status"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .ds-copy-action:has(.ds-copy-feedback:empty),
+  .ds-copy-action:has(.ds-copy-feedback[role="status"]) { gap: 0; }
   .ds-copy-feedback[role="alert"] { color: var(--ds-danger); }
   .ds-copy-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; min-width: 0; }
   .ds-copy-field > .ds-field { flex: 1 1 160px; width: 0; }

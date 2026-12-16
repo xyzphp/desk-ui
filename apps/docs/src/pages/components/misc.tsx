@@ -159,7 +159,7 @@ export const appLayoutDoc: ComponentDoc = {
   },
   usage: [
     '以 AppLayout 包住导航侧栏与 AppMain，主区按剩余宽度伸展。',
-    'AppMain 提供容器查询上下文，内容区滚动与内边距由内部组件负责；需要浅雾工作台背景（如应用卡片目录与详情）时为 DocumentPane 设置 surface="ambient"。',
+    'AppMain 提供容器查询上下文，内容区滚动与内边距由内部组件负责；需要浅雾工作台背景时可为 AppMain、Workspace 或 DocumentPane 设置 surface="ambient"。',
     '当前导航项与内容由调用方维护，布局本身不负责路由。',
   ],
   demos: [
@@ -201,6 +201,12 @@ export const appLayoutDoc: ComponentDoc = {
     {
       component: 'AppMain',
       props: [
+        {
+          name: 'surface',
+          type: "'default' | 'ambient'",
+          default: "'default'",
+          description: 'default 沿用外层底色；ambient 为主内容区启用柔和顶部微光与浅雾画布，并透出内层工作区。',
+        },
         { name: '…div 属性', type: "ComponentProps<'div'>", description: '可伸展的内容列，提供容器查询上下文。' },
       ],
     },

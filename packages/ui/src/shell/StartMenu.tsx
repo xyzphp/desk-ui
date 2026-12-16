@@ -97,7 +97,7 @@ export function StartMenu({
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const refraction = useGlassRefraction(menu);
+  const refraction = useGlassRefraction(menu, { pointer: true });
   const [query, setQuery] = useState('');
   const keyword = query.trim().toLocaleLowerCase();
   const locale = useLocale();
@@ -187,7 +187,7 @@ export function StartMenu({
           popover="manual"
           role="dialog"
           aria-label={labels.button}
-          className="ds-start-menu"
+          className="ds-start-menu ds-glass-surface"
           style={refraction.style}
           data-align={align}
           tabIndex={-1}

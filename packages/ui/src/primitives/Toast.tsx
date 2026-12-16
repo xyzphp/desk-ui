@@ -8,7 +8,7 @@ import { useToastQueue, type ToastController, type ToastEntry, type ToastCloseRe
 export interface ToastLabels { close: string; region: string }
 const ToastContext = createContext<ToastController | null>(null);
 const ViewportContext = createContext<ReactNode>(null);
-const icons = { info: 'info', success: 'circle-check', warning: 'triangle-alert', error: 'x' } as const;
+const icons = { info: 'info', success: 'circle-check', warning: 'triangle-alert', error: 'circle-alert' } as const;
 
 export interface ToastProps {
   item: ToastEntry;

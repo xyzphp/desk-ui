@@ -55,8 +55,8 @@ describe('Popover', () => {
     const { rerender } = render(<Popover anchor={anchor} open aria-label="系统菜单"><PopoverTitle>标题</PopoverTitle><MenuItem>关于</MenuItem></Popover>);
     expect(screen.getByRole('menu', { name: '系统菜单' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: '关于' })).toBeInTheDocument();
-    rerender(<Popover anchor={anchor} open variant="control" aria-label="控制中心">内容</Popover>);
-    expect(screen.getByRole('dialog', { name: '控制中心' })).toHaveClass('ds-popover--control');
+    rerender(<Popover anchor={anchor} open variant="control" glass aria-label="控制中心">内容</Popover>);
+    expect(screen.getByRole('dialog', { name: '控制中心' })).toHaveClass('ds-popover--control', 'ds-glass-surface');
   });
 });
 
