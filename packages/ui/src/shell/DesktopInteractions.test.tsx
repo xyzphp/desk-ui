@@ -254,7 +254,6 @@ describe('DesktopIconGrid / WidgetLayout', () => {
       expect.objectContaining({ id: 'c', column: 0, row: 2 }),
     ]);
   });
-
   it('自动排列时桌面小组件保持原位，不参与自动排列，图标绕开小组件排布', () => {
     const change = vi.fn();
     const { container } = render(
@@ -293,6 +292,78 @@ describe('DesktopIconGrid / WidgetLayout', () => {
       expect.objectContaining({ id: 'b', column: 0, row: 1 }),
       expect.objectContaining({ id: 'w1', column: 2, row: 0 }),
     ]);
+  });
+
+  it('小组件支持点选加选与成组拖动，拖动任一已选小组件时图标与小组件整组跟随', () => {
+    const change = vi.fn();
+    const select = vi.fn();
+    const action = vi.fn();
+    const { container } = render(
+      <DesktopIconGrid
+        label="桌面组件成组拖动"
+        columns={6}
+        rows={4}
+        items={[
+          { id: 'icon-a', label: '目录' },
+          { id: 'w1', label: '监控', kind: 'widget', width: 2, height: 1, content: <button onClick={action}>刷新</button> },
+          { id: 'w2', label: '时钟', kind: 'widget', width: 2, height: 1 },
+        ]}
+        defaultLayout={[
+          { id: 'icon-a', column: 0, row: 0 },
+          { id: 'w1', column: 1, row: 0, width: 2, height: 1 },
+          { id: 'w2', column: 3, row: 0, width: 2, height: 1 },
+        ]}
+        onLayoutChange={change}
+        onSelectionChange={select}
+      />,
+    );
+    const canvas = container.querySelector<HTMLElement>('.ds-grid-canvas')!;
+    Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 700 });
+    const iconSlot = container.querySelector<HTMLElement>('[data-selection-id="icon-a"]')!;
+    const w1 = container.querySelector<HTMLElement>('[data-selection-id="w1"]')!;
+    const w2 = container.querySelector<HTMLElement>('[data-selection-id="w2"]')!;
+
+    fireEvent.click(screen.getByRole('button', { name: '刷新' }));
+    expect(action).toHaveBeenCalledOnce();
+    expect(select).not.toHaveBeenCalled();
+
+    fireEvent.click(w1);
+    expect(w1).toHaveClass('is-selected');
+    fireEvent.click(w2, { ctrlKey: true });
+    fireEvent.click(screen.getByRole('button', { name: '目录' }), { ctrlKey: true });
+    expect(w2).toHaveClass('is-selected');
+    expect(select).toHaveBeenLastCalledWith(['w1', 'w2', 'icon-a']);
+
+    const frame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(21);
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    try {
+      pointer(w1, 'pointerdown', 120, 10);
+      pointer(document, 'pointermove', 140, 30);
+      expect(frame).toHaveBeenCalledOnce();
+      act(() => frame.mock.calls[0]![0](1));
+      expect(w1.style.transform).toBe('translate3d(20px, 20px, 0)');
+      expect(w2.style.transform).toBe('translate3d(20px, 20px, 0)');
+      expect(iconSlot.style.transform).toBe('translate3d(20px, 20px, 0)');
+      expect(change).not.toHaveBeenCalled();
+
+      pointer(document, 'pointercancel', 140, 30);
+      expect(w1.style.transform).toBe('');
+      expect(w2.style.transform).toBe('');
+      expect(iconSlot.style.transform).toBe('');
+      expect(change).not.toHaveBeenCalled();
+
+      pointer(w1, 'pointerdown', 120, 10);
+      pointer(document, 'pointermove', 140, 128);
+      pointer(document, 'pointerup', 120, 128);
+      expect(change).toHaveBeenCalledExactlyOnceWith([
+        expect.objectContaining({ id: 'icon-a', column: 0, row: 1 }),
+        expect.objectContaining({ id: 'w1', column: 1, row: 1 }),
+        expect.objectContaining({ id: 'w2', column: 3, row: 1 }),
+      ]);
+    } finally {
+      frame.mockRestore();
+      cancel.mockRestore();
+    }
   });
   it('拖动任一已选图标，整组选中项跟随，取消不写入且松手一次提交', () => {
     const change = vi.fn();

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 export interface SlidingIndicatorOptions {
   /** 查找当前激活项的 CSS 选择器。 */
@@ -18,12 +18,11 @@ export function useSlidingIndicator(
   const readyRef = useRef(false);
   const [hasIndicator, setHasIndicator] = useState(false);
 
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    const indicator = indicatorRef.current;
-    if (!container || !indicator) return;
-
-    const update = (animate: boolean) => {
+  const update = useCallback(
+    (animate: boolean) => {
+      const container = containerRef.current;
+      const indicator = indicatorRef.current;
+      if (!container || !indicator) return;
       const active = container.querySelector<HTMLElement>(selector);
       if (!active) {
         indicator.style.opacity = '0';
@@ -70,9 +69,14 @@ export function useSlidingIndicator(
       if (!readyRef.current) {
         readyRef.current = true;
       }
-    };
+    },
+    [axis, containerRef, selector],
+  );
 
-    update(true);
+  // 仅在容器或选择器变化时绑定观察器，避免每次切换激活项重建 ResizeObserver 触发首次回调打断过渡动画。
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
 
     const mutationObserver =
       typeof MutationObserver !== 'undefined' ? new MutationObserver(() => update(true)) : null;
@@ -83,15 +87,31 @@ export function useSlidingIndicator(
       subtree: true,
     });
 
-    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => update(false)) : null;
+    let lastWidth = container.clientWidth;
+    let lastHeight = container.clientHeight;
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            const nextWidth = container.clientWidth;
+            const nextHeight = container.clientHeight;
+            if (nextWidth === lastWidth && nextHeight === lastHeight) return;
+            lastWidth = nextWidth;
+            lastHeight = nextHeight;
+            update(false);
+          })
+        : null;
     resizeObserver?.observe(container);
 
     return () => {
       mutationObserver?.disconnect();
       resizeObserver?.disconnect();
     };
+  }, [containerRef, update]);
+
+  useLayoutEffect(() => {
+    update(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [axis, containerRef, selector, ...deps]);
+  }, [update, ...deps]);
 
   return { indicatorRef, hasIndicator };
 }

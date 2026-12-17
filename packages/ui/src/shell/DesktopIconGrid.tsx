@@ -8,6 +8,9 @@ import { useGridLayout, type GridLayoutOptions, type GridLayoutLabels } from './
 import { desktopIconPixels, type DesktopIconPlacementMode } from './desktopIconPlacement';
 import { useDesktopIconWidth } from './useDesktopIconWidth';
 
+const widgetInteractiveSelector =
+  'button, input, select, textarea, a, audio, video, iframe, [contenteditable], [data-widget-interactive]';
+
 export interface DesktopIconGridItem {
   id: string;
   label: string;
@@ -150,17 +153,20 @@ export function DesktopIconGrid({
                     onPointerDown={(event) => {
                       if (unavailable || event.button !== 0) return;
                       const target = event.target as Element | null;
-                      const interactive = target?.closest(
-                        'button, input, select, textarea, a, audio, video, iframe, [contenteditable], [data-widget-interactive]',
-                      );
-                      if (interactive) return;
-                      grid.pointerDown(event, item.id, item.label, []);
+                      if (target?.closest(widgetInteractiveSelector)) return;
+                      grid.pointerDown(event, item.id, item.label, selected);
                     }}
                     onClickCapture={(event) => {
                       if (event.detail > 0 && grid.wasDragged(item.id)) {
                         event.preventDefault();
                         event.stopPropagation();
                       }
+                    }}
+                    onClick={(event) => {
+                      if (unavailable || event.defaultPrevented) return;
+                      const target = event.target as Element | null;
+                      if (target?.closest(widgetInteractiveSelector)) return;
+                      select(item, event.ctrlKey || event.metaKey || event.shiftKey);
                     }}
                     onContextMenu={(event) => {
                       if (unavailable || !onItemContextMenu || event.defaultPrevented) return;
@@ -185,6 +191,10 @@ export function DesktopIconGrid({
                         return;
                       }
                       grid.keyDown(event, item.id, item.label);
+                      if (event.target === event.currentTarget && event.key === ' ' && !event.repeat) {
+                        event.preventDefault();
+                        select(item, event.ctrlKey || event.metaKey || event.shiftKey);
+                      }
                     }}
                   >
                     {item.content}

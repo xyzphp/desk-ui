@@ -143,13 +143,22 @@
     --ds-shell-glass-chip-bg: var(--ds-frosted-overlay-chip-bg);
     --ds-shell-glass-bg-soft: var(--ds-frosted-overlay-chip-bg);
     --ds-shell-glass-field-bg: var(--ds-frosted-overlay-field-bg);
-    --ds-shell-glass-field-text: var(--ds-theme-text);
-    --ds-shell-glass-field-text-2: var(--ds-theme-text-2);
+    --ds-shell-glass-field-bg-hover: var(--ds-frosted-overlay-field-bg-hover);
+    --ds-shell-glass-field-bg-focus: var(--ds-frosted-overlay-field-bg-focus);
+    --ds-shell-glass-field-border: var(--ds-frosted-overlay-field-border);
+    --ds-shell-glass-field-border-hover: var(--ds-frosted-overlay-field-border-hover);
+    --ds-shell-glass-field-border-focus: var(--ds-frosted-overlay-field-border-focus);
+    --ds-shell-glass-field-shadow: var(--ds-frosted-overlay-field-shadow);
+    --ds-shell-glass-field-focus-shadow: var(--ds-frosted-overlay-field-focus-shadow);
+    --ds-shell-glass-field-text: var(--ds-frosted-overlay-field-text);
+    --ds-shell-glass-field-text-2: var(--ds-frosted-overlay-field-text-2);
+    --ds-shell-glass-field-text-shadow: var(--ds-frosted-overlay-field-text-shadow);
     --ds-shell-glass-text: var(--ds-frosted-overlay-text);
     --ds-shell-glass-text-2: var(--ds-frosted-overlay-text-2);
     --ds-shell-glass-text-shadow: var(--ds-frosted-overlay-text-shadow);
-    --ds-shell-glass-active-bg: var(--ds-selection-bg);
-    --ds-shell-glass-active-text: var(--ds-theme-text);
+    --ds-shell-glass-active-bg: var(--ds-frosted-overlay-active-bg);
+    --ds-shell-glass-active-text: var(--ds-frosted-overlay-active-text);
+    --ds-shell-glass-active-shadow: var(--ds-frosted-overlay-active-shadow);
   }
   .ds-frosted-overlay {
     position: relative;

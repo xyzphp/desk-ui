@@ -28,6 +28,30 @@ describe('Pagination', () => {
     expect(onPageChange.mock.calls).toEqual([[2], [3], [2]]);
   });
 
+  it('显示多页码与省略号，可直接点击目标页码并标注当前页', async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    const { rerender } = render(
+      <Pagination aria-label="记录分页" total={6280} pageSize={20} page={3} labels={labels} onPageChange={onPageChange} />,
+    );
+    expect(screen.getByRole('button', { name: '3' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: '5' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '314' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '3' }));
+    expect(onPageChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: '5' }));
+    expect(onPageChange).toHaveBeenCalledWith(5);
+
+    rerender(
+      <Pagination aria-label="记录分页" total={6280} pageSize={20} page={50} labels={labels} onPageChange={onPageChange} />,
+    );
+    expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '49' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '50' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: '51' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '314' })).toBeInTheDocument();
+  });
+
   it('受控页码等待调用方更新，不主动请求新的页码', async () => {
     const user = userEvent.setup();
     const onPageChange = vi.fn();

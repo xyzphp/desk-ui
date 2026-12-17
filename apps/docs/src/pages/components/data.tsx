@@ -340,12 +340,13 @@ export const stepperDoc: ComponentDoc = {
 export const paginationDoc: ComponentDoc = {
   name: { 'zh-CN': '分页', 'en-US': 'Pagination' },
   summary: {
-    'zh-CN': '沿用日志与生成应用的总数、条数选择、上一页 / 下一页布局。复用 Button、Select 和 ToolbarActions，数据处理留给调用方。',
-    'en-US': 'Follows the total-count, page-size, and previous / next layout from logs and generated apps, reusing Button, Select, and ToolbarActions; data handling stays with the caller.',
+    'zh-CN': '沿用日志与数据表页面的总数、条数选择、多页码直达与上一页 / 下一页布局。复用 Button、Select 和 ToolbarActions，数据处理留给调用方。',
+    'en-US': 'Total count, page-size selector, clickable page numbers with ellipsis, and previous / next controls, reusing Button, Select, and ToolbarActions; data handling stays with the caller.',
   },
   usage: [
     '页码从 1 开始。page + onPageChange 受控；defaultPage 可提供非受控初始页码。表格切片、请求、错误反馈由调用方处理。',
-    '总数为 0 时显示 1 / 1，首尾页分别禁用上一页 / 下一页；加载期间可传 disabled 防止重复操作。',
+    '总页数不超过 7 页时展示全部页码，超过 7 页时自动折叠省略号并保留首尾页与当前页邻近页；窄容器（520px 以下）自动切换为紧凑的“当前页 / 总页数”文本。',
+    '总数为 0 时显示第 1 页，首尾页分别禁用上一页 / 下一页；加载期间可传 disabled 防止重复操作。',
     'pageSize 始终受控。条数选择只触发 onPageSizeChange，调用方应同时更新 pageSize 和 page，避免两次独立回调导致重复请求。',
     'pageSizeOptions 不传或为空时隐藏选择器；提供选项但不传 onPageSizeChange 时选择器禁用。当前条数会保留为选项，重复或非正整数选项被过滤。',
     '所有文案由 labels 与 aria-label 传入，组件库不包含业务语言。总数减少时只收敛显示页码，不自动回调；调用方仍需同步查询状态。非有限总数按 0、非正或非有限条数按 1 处理。',

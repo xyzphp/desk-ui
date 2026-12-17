@@ -174,6 +174,15 @@ function positiveInteger(value: number): number {
   return Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1;
 }
 
+type PaginationSlot = number | 'ellipsis-start' | 'ellipsis-end';
+
+function paginationItems(current: number, total: number): PaginationSlot[] {
+  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+  if (current <= 4) return [1, 2, 3, 4, 5, 'ellipsis-end', total];
+  if (current >= total - 3) return [1, 'ellipsis-start', total - 4, total - 3, total - 2, total - 1, total];
+  return [1, 'ellipsis-start', current - 1, current, current + 1, 'ellipsis-end', total];
+}
+
 /** 日志与生成应用的分页栏。组件只管理页码显示与回调，不排序、切片或请求数据。 */
 export function Pagination({
   total,
@@ -193,6 +202,7 @@ export function Pagination({
   const size = positiveInteger(pageSize);
   const pageCount = Math.max(1, Math.ceil(totalItems / size));
   const activePage = Math.min(pageCount, positiveInteger(current));
+  const pages = paginationItems(activePage, pageCount);
   const sizes = pageSizeOptions?.length
     ? [...new Set([size, ...pageSizeOptions.filter((value) => Number.isSafeInteger(value) && value > 0)])].sort(
         (a, b) => a - b,
@@ -222,6 +232,28 @@ export function Pagination({
         <Button disabled={disabled || activePage <= 1} onClick={() => setCurrent(activePage - 1)}>
           {labels.previous}
         </Button>
+        <div className="ds-pagination-pages">
+          {pages.map((item) =>
+            typeof item === 'number' ? (
+              <button
+                key={item}
+                type="button"
+                className="ds-pagination-page"
+                disabled={disabled}
+                aria-current={item === activePage ? 'page' : undefined}
+                onClick={() => {
+                  if (item !== activePage) setCurrent(item);
+                }}
+              >
+                {item}
+              </button>
+            ) : (
+              <span key={item} className="ds-pagination-ellipsis" aria-hidden="true">
+                …
+              </span>
+            ),
+          )}
+        </div>
         <span className="ds-pagination-position" role="status" aria-live="polite" aria-atomic="true">
           {labels.page(activePage, pageCount)}
         </span>

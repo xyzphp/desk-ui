@@ -121,19 +121,20 @@ export function useGridLayout(
   const [drag, setDrag] = useState<{ ids: ReadonlySet<string>; offset: PointerPoint } | null>(null);
   const draggedId = useRef<string | undefined>(undefined);
   const widgetDrag = useRef<{
-    node: HTMLElement;
-    zIndex: string;
+    nodes: { node: HTMLElement; zIndex: string }[];
     point: PointerPoint;
     frame?: number;
     cell?: string;
   } | null>(null);
   const endWidgetDrag = () => {
-    const drag = widgetDrag.current;
-    if (!drag) return;
-    if (drag.frame !== undefined) cancelAnimationFrame(drag.frame);
-    drag.node.style.removeProperty('transform');
-    drag.node.style.zIndex = drag.zIndex;
-    delete drag.node.dataset.dragging;
+    const active = widgetDrag.current;
+    if (!active) return;
+    if (active.frame !== undefined) cancelAnimationFrame(active.frame);
+    for (const item of active.nodes) {
+      item.node.style.removeProperty('transform');
+      item.node.style.zIndex = item.zIndex;
+      delete item.node.dataset.dragging;
+    }
     widgetDrag.current = null;
   };
   useEffect(() => endWidgetDrag, []);
@@ -211,9 +212,24 @@ export function useGridLayout(
     move: (session, point) => {
       if (session.widget && session.group && geometry) {
         if (!moved(session, point)) return;
+        if (draggedId.current !== session.id) root.current?.ownerDocument.getSelection()?.removeAllRanges();
         draggedId.current = session.id;
         const group = session.group;
-        if (!widgetDrag.current) widgetDrag.current = { node: session.widget, zIndex: session.widget.style.zIndex, point };
+        if (!widgetDrag.current) {
+          const targets =
+            group.ids.size > 1 && root.current
+              ? Array.from(root.current.querySelectorAll<HTMLElement>('[data-selection-id]')).filter(
+                  (node) => node.parentElement === root.current && group.ids.has(node.dataset.selectionId!),
+                )
+              : [session.widget];
+          widgetDrag.current = {
+            nodes: (targets.length ? targets : [session.widget]).map((node) => ({
+              node,
+              zIndex: node.style.zIndex,
+            })),
+            point,
+          };
+        }
         const pending = widgetDrag.current;
         pending.point = point;
         if (pending.frame !== undefined) return;
@@ -226,11 +242,17 @@ export function useGridLayout(
           // Keep motion off the React render path. Only the snapped outline needs a layout update.
           const offset = clampDesktopPoint(offsetOf(session, pending.point), group.limits);
           const { x, y } = offset;
-          if (!pending.node.dataset.dragging) {
-            pending.node.dataset.dragging = 'true';
-            pending.node.style.zIndex = '10002';
+          for (const item of pending.nodes) {
+            if (!item.node.dataset.dragging) {
+              item.node.dataset.dragging = 'true';
+              item.node.style.zIndex = '10002';
+            }
+            item.node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
           }
-          pending.node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          if (group.ids.size > 1) {
+            setPreview(null);
+            return;
+          }
           const column = session.column + x / geometry.stepX;
           const row = session.row + y / geometry.stepY;
           const cell =
@@ -249,6 +271,7 @@ export function useGridLayout(
       if (geometry && !moved(session, point)) return;
       const offset = offsetOf(session, point);
       if (session.group) {
+        if (draggedId.current !== session.id) root.current?.ownerDocument.getSelection()?.removeAllRanges();
         draggedId.current = session.id;
         const clamped = clampDesktopPoint(offset, session.group.limits);
         setDrag({
@@ -298,9 +321,13 @@ export function useGridLayout(
     const isWidget = widgetIds.has(id);
     const additive = event.ctrlKey || event.metaKey || event.shiftKey;
     const requested = new Set(
-      !isWidget && (additive || selected.includes(id))
-        ? [...selected.filter((itemId) => !widgetIds.has(itemId)), id]
-        : [id],
+      autoArrange
+        ? !isWidget && (additive || selected.includes(id))
+          ? [...selected.filter((itemId) => !widgetIds.has(itemId)), id]
+          : [id]
+        : additive || selected.includes(id)
+          ? [...selected, id]
+          : [id],
     );
     const dragIds = new Set(
       entries.filter((item) => requested.has(item.id) && !locked.has(item.id)).map((item) => item.id),

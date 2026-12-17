@@ -1,7 +1,10 @@
 @layer ds {
   .ds-selection-area { position: relative; min-width: 0; outline: none; }
   .ds-selection-area:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; }
-  .ds-selection-area.is-selecting { user-select: none; touch-action: none; }
+  .ds-selection-area.is-selecting,
+  .ds-selection-area.is-selecting * { user-select: none; -webkit-user-select: none; }
+  .ds-selection-area.is-selecting { touch-action: none; }
+  .ds-selection-area.is-selecting iframe { pointer-events: none; }
   .ds-selection-box, .ds-grid-ghost {
     position: absolute; pointer-events: none; box-sizing: border-box; z-index: 10001; border-radius: var(--ds-radius-sm);
   }
@@ -35,15 +38,56 @@
     outline: none;
     cursor: grab;
     border-radius: var(--ds-radius-xxl);
+    user-select: none;
+    -webkit-user-select: none;
+    transition: box-shadow .16s ease;
+  }
+  .ds-grid-desktop-widget-slot .ds-desktop-card-body {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ds-grid-desktop-widget-slot :where(input, textarea, [contenteditable]) {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .ds-grid-desktop-widget-slot.is-selected {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+  .ds-grid-desktop-widget-slot.is-selected::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    pointer-events: none;
+    z-index: 9;
   }
   .ds-grid-desktop-widget-slot[data-dragging] {
     will-change: transform;
     cursor: grabbing;
     user-select: none;
+    -webkit-user-select: none;
+  }
+  .ds-grid-desktop-widget-slot[data-dragging] * {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ds-grid-desktop-widget-slot[data-dragging] iframe {
+    pointer-events: none;
   }
   .ds-grid-desktop-widget-slot:focus-visible {
     outline: 2px solid var(--ds-focus-ring);
     outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .ds-grid-desktop-widget-slot.is-selected {
+      box-shadow: none;
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    .ds-grid-desktop-widget-slot.is-selected::after { display: none; }
   }
   .ds-grid-desktop-widget-slot > * {
     flex: 1 1 auto;

@@ -158,6 +158,7 @@ export function SelectionArea({
           retained: selected.filter((id) => !entries.some((entry) => entry.id === id)),
         };
         if (gesture.start(event, session)) {
+          element.ownerDocument.getSelection()?.removeAllRanges();
           element.focus({ preventScroll: true });
           setPreview(selectionPreview(session, { x: event.clientX, y: event.clientY }));
         }

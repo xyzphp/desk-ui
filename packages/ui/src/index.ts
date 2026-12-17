@@ -12,6 +12,7 @@ export {
 } from './domain/Chart';
 
 export { cx } from './foundation/cx';
+export { useSlidingIndicator, type SlidingIndicatorOptions } from './foundation/useSlidingIndicator';
 export { useVisualEffectsPreferences, type VisualEffectsPreferences } from './foundation/useVisualEffectsPreferences';
 export { dateFormatForYear, formatCivilDate, type DateDisplayFormat } from './foundation/dateFormat';
 export { matchesSearch } from './foundation/search';
