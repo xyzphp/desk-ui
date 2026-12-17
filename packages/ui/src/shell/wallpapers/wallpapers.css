@@ -3,6 +3,16 @@
  * 昼夜由根元素的 data-night 决定（跟随桌面深色主题），动画只在 data-play（开启动态壁纸、未减弱动态效果、页面可见）时播放，
  * 否则停在负延迟对应的那一帧：画面完整但静止。 */
 @layer ds {
+  /* ---------- 内置默认壁纸底图与缩略图（加载前由 tokens.css 中的配套渐变托底） ---------- */
+  .ds-wp-sequoia { background: url("./assets/preset-sequoia.webp") center / cover no-repeat, var(--ds-wallpaper-sequoia) center / cover no-repeat; }
+  .ds-wp-sonoma { background: url("./assets/preset-sonoma.webp") center / cover no-repeat, var(--ds-wallpaper-sonoma) center / cover no-repeat; }
+  .ds-wp-aurora { background: url("./assets/preset-aurora.webp") center / cover no-repeat, var(--ds-wallpaper-aurora) center / cover no-repeat; }
+  .ds-wp-dusk { background: url("./assets/preset-dusk.webp") center / cover no-repeat, var(--ds-wallpaper-dusk) center / cover no-repeat; }
+  .ds-wallpaper-picker > .ds-wp-sequoia, .ds-context-wallpaper.ds-wp-sequoia { background: url("./assets/thumb-sequoia.jpg") center / cover no-repeat, var(--ds-wallpaper-sequoia) center / cover no-repeat; }
+  .ds-wallpaper-picker > .ds-wp-sonoma, .ds-context-wallpaper.ds-wp-sonoma { background: url("./assets/thumb-sonoma.jpg") center / cover no-repeat, var(--ds-wallpaper-sonoma) center / cover no-repeat; }
+  .ds-wallpaper-picker > .ds-wp-aurora, .ds-context-wallpaper.ds-wp-aurora { background: url("./assets/thumb-aurora.jpg") center / cover no-repeat, var(--ds-wallpaper-aurora) center / cover no-repeat; }
+  .ds-wallpaper-picker > .ds-wp-dusk, .ds-context-wallpaper.ds-wp-dusk { background: url("./assets/thumb-dusk.jpg") center / cover no-repeat, var(--ds-wallpaper-dusk) center / cover no-repeat; }
+
   /* ---------- 壁纸底图与缩略图：场景代码加载前、以及资料卡等只用类名的地方直接显示画作 ---------- */
   .ds-wp-aquarium { background: #055069 url("./assets/aquarium-day.webp") center / cover no-repeat; }
   .ds-wp-forest { background: #305a49 url("./assets/forest.webp") center / cover no-repeat; }

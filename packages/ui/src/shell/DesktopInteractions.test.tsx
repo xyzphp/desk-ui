@@ -254,6 +254,46 @@ describe('DesktopIconGrid / WidgetLayout', () => {
       expect.objectContaining({ id: 'c', column: 0, row: 2 }),
     ]);
   });
+
+  it('自动排列时桌面小组件保持原位，不参与自动排列，图标绕开小组件排布', () => {
+    const change = vi.fn();
+    const { container } = render(
+      <DesktopIconGrid
+        label="自动排列含小组件"
+        columns={4}
+        rows={3}
+        autoArrange
+        layout={[
+          { id: 'w1', column: 0, row: 1, width: 2, height: 2 },
+          { id: 'a', column: 3, row: 2 },
+          { id: 'b', column: 2, row: 2 },
+        ]}
+        items={[
+          { id: 'a', label: '目录' },
+          { id: 'b', label: '文档' },
+          { id: 'w1', label: '时钟', kind: 'widget', width: 2, height: 2 },
+        ]}
+        onLayoutChange={change}
+      />,
+    );
+    const canvas = container.querySelector<HTMLElement>('.ds-grid-canvas')!;
+    Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 400 });
+    const widget = container.querySelector<HTMLElement>('[data-widget-grid-item]')!;
+    // 小组件保留在 (0, 1)，没有被排回 (0, 0)
+    expect(widget).toHaveStyle({ left: '0px', top: '118px' });
+    // 图标绕开小组件占用的 (0,1)-(1,2)：a 落 (0,0)，b 落 (1,0)
+    expect(screen.getByRole('button', { name: '目录' }).closest('[data-selection-id]')).toHaveStyle({ left: '0px', top: '0px' });
+    expect(screen.getByRole('button', { name: '文档' }).closest('[data-selection-id]')).toHaveStyle({ left: '98px', top: '0px' });
+    // 拖动小组件到 (2, 0) 后，小组件固定在新位置，图标自动回到第 0 列紧凑排列
+    pointer(widget, 'pointerdown', 10, 128);
+    pointer(document, 'pointermove', 206, 10);
+    pointer(document, 'pointerup', 206, 10);
+    expect(change).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ id: 'a', column: 0, row: 0 }),
+      expect.objectContaining({ id: 'b', column: 0, row: 1 }),
+      expect.objectContaining({ id: 'w1', column: 2, row: 0 }),
+    ]);
+  });
   it('拖动任一已选图标，整组选中项跟随，取消不写入且松手一次提交', () => {
     const change = vi.fn();
     const { container } = render(

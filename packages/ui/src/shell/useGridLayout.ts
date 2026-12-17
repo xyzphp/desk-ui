@@ -15,8 +15,10 @@ import {
   desktopGridGeometry,
   desktopIconRect,
   moveDesktopIcon,
+  moveWidgetWithAutoArrangedIcons,
+  normalizeAutoArrangedDesktop,
   normalizeDesktopIcons,
-  reorderDesktopIcons,
+  reorderDesktopIconsAroundWidgets,
   type DesktopIconLayoutOptions,
 } from './desktopIconPlacement';
 import { desktopIconGroup, moveDesktopIconGroup, type DesktopIconGroup } from './desktopIconGroup';
@@ -60,7 +62,7 @@ interface DragSession {
 const dragThreshold = 4;
 /** 图标与卡片共用布局模型。拖动只修改预览，取消不触发宿主回调。 */
 export function useGridLayout(
-  items: readonly { id: string; disabled?: boolean; width?: number; height?: number }[],
+  items: readonly { id: string; disabled?: boolean; width?: number; height?: number; kind?: 'icon' | 'widget' }[],
   options: GridLayoutOptions,
   root: RefObject<HTMLElement | null>,
   overlap: boolean,
@@ -75,6 +77,10 @@ export function useGridLayout(
   const canvasWidth = desktop?.canvasWidth;
   const minCanvasHeight = desktop?.minCanvasHeight;
   const locked = new Set(items.filter((item) => item.disabled).map((item) => item.id));
+  const widgetIds = useMemo(
+    () => new Set(items.filter((item) => item.kind === 'widget').map((item) => item.id)),
+    [items],
+  );
   const geometry = useMemo(
     () =>
       placementMode &&
@@ -101,15 +107,14 @@ export function useGridLayout(
       }
     });
     if (geometry && autoArrange) {
-      const allowed = new Set(ids);
-      const ordered = [...new Set(source.map((entry) => entry.id).filter((id) => allowed.has(id)))];
-      ids.forEach((id) => { if (!ordered.includes(id)) ordered.push(id); });
-      return normalizeDesktopIcons(ordered, [], geometry, sizeMap);
+      const iconIds = ids.filter((id) => !widgetIds.has(id));
+      const widgets = ids.filter((id) => widgetIds.has(id));
+      return normalizeAutoArrangedDesktop(iconIds, widgets, source, geometry, sizeMap);
     }
     return geometry
       ? normalizeDesktopIcons(ids, source, geometry, sizeMap)
       : normalizeLayout(ids, source, bounds, overlap);
-  }, [items, source, geometry, bounds, overlap, autoArrange]);
+  }, [items, source, geometry, bounds, overlap, autoArrange, widgetIds]);
   const layoutKey = JSON.stringify(entries);
   const signature = JSON.stringify([entries, [...locked], geometry]);
   const [preview, setPreview] = useState<GridPlacement | null>(null);
@@ -162,11 +167,21 @@ export function useGridLayout(
       ? moveDesktopIcon(entries, id, column, row, geometry)
       : movePlacement(entries, id, Math.round(column), Math.round(row), bounds, overlap);
   const candidate = (session: DragSession, offset: PointerPoint) => {
+    if (geometry && autoArrange && widgetIds.has(session.id)) {
+      return moveWidgetWithAutoArrangedIcons(
+        entries,
+        session.id,
+        widgetIds,
+        session.column + offset.x / session.cellWidth,
+        session.row + offset.y / rowHeight,
+        geometry,
+      );
+    }
     if (geometry && autoArrange && session.group) {
       const moving = entries.filter((entry) => session.group!.ids.has(entry.id));
       const x = Math.min(...moving.map((entry) => entry.column)) + offset.x / geometry.stepX;
       const y = Math.min(...moving.map((entry) => entry.row)) + offset.y / geometry.stepY;
-      return reorderDesktopIcons(entries, session.group.ids, x, y, geometry.rows);
+      return reorderDesktopIconsAroundWidgets(entries, session.group.ids, widgetIds, x, y, geometry);
     }
     if (geometry && session.group && session.group.ids.size > 1)
       return moveDesktopIconGroup(entries, session.group, offset, geometry);
@@ -218,8 +233,8 @@ export function useGridLayout(
           pending.node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
           const column = session.column + x / geometry.stepX;
           const row = session.row + y / geometry.stepY;
-          const cell = autoArrange ? `${Math.floor(column)}:${Math.floor(row)}`
-            : geometry.mode === 'grid' ? `${Math.round(column)}:${Math.round(row)}` : `${x}:${y}`;
+          const cell =
+            geometry.mode === 'grid' ? `${Math.round(column)}:${Math.round(row)}` : `${x}:${y}`;
           if (cell === pending.cell) return;
           pending.cell = cell;
           const next = candidate(session, offset)?.find((entry) => entry.id === session.id) ?? null;
@@ -280,8 +295,13 @@ export function useGridLayout(
     if (canvasWidth <= 0) return;
     const cellWidth = geometry?.stepX ?? canvasWidth / bounds.columns;
     const rect = element.getBoundingClientRect();
+    const isWidget = widgetIds.has(id);
     const additive = event.ctrlKey || event.metaKey || event.shiftKey;
-    const requested = new Set(additive || selected.includes(id) ? [...selected, id] : [id]);
+    const requested = new Set(
+      !isWidget && (additive || selected.includes(id))
+        ? [...selected.filter((itemId) => !widgetIds.has(itemId)), id]
+        : [id],
+    );
     const dragIds = new Set(
       entries.filter((item) => requested.has(item.id) && !locked.has(item.id)).map((item) => item.id),
     );
@@ -330,9 +350,30 @@ export function useGridLayout(
     event.preventDefault();
     event.stopPropagation();
     gesture.cancel();
-    commit(geometry && autoArrange
-      ? reorderDesktopIcons(entries, new Set([id]), entry.column + delta[0], entry.row + delta[1], geometry.rows)
-      : moveTo(id, entry.column + delta[0], entry.row + delta[1]), title, id);
+    commit(
+      geometry && autoArrange
+        ? widgetIds.has(id)
+          ? moveWidgetWithAutoArrangedIcons(
+              entries,
+              id,
+              widgetIds,
+              entry.column + delta[0],
+              entry.row + delta[1],
+              geometry,
+            )
+          : reorderDesktopIconsAroundWidgets(
+              entries,
+              new Set([id]),
+              widgetIds,
+              entry.column + delta[0],
+              entry.row + delta[1],
+              geometry,
+              delta[0] < 0 || delta[1] < 0,
+            )
+        : moveTo(id, entry.column + delta[0], entry.row + delta[1]),
+      title,
+      id,
+    );
   }
   function bringToFront(id: string) {
     if (disabled || locked.has(id) || !entries.some((entry) => entry.id === id)) return;

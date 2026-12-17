@@ -44,7 +44,7 @@ export interface WallpaperPoster {
 
 /**
  * 内置壁纸名称；显示名称来自 ConfigProvider 的 wallpaperPicker 文案。
- * 前四个是渐变预设；aquarium / forest / grassland / galaxy 是按需加载的手绘画作动态场景。
+ * 前四个是内置抽象层次渐变预设（配同色系托底渐变与柔和动态光层）；aquarium / forest / grassland / galaxy 是按需加载的手绘画作动态场景。
  */
 export const wallpapers: readonly WallpaperName[] = ['sequoia', 'sonoma', 'aurora', 'dusk', ...sceneWallpaperNames];
 
@@ -115,7 +115,7 @@ export interface DesktopProps extends ComponentProps<'div'> {
   /** 当前主题封面完成加载或失败时回调。渐变与内置场景传 undefined。 */
   onWallpaperReady?: (source?: string) => void;
   /**
-   * 动态壁纸：渐变预设叠加变形光斑与摆动色带，图片壁纸缓慢推移；水族馆、森林、草原、星空是手绘画作上的动画层
+   * 动态壁纸：内置默认预设叠加柔光漂移与轻薄光带，图片壁纸缓慢推移；水族馆、森林、草原、星空是手绘画作上的动画层
    * （摆尾的鱼群与气泡、雾、水波、草浪、牛羊、星星与流星）。水族馆的鱼躲开指针，点击桌面空白处惊散鱼群、冒出气泡；
    * 森林随指针视差、散出光点，划过湖面泛起涟漪。
    * 关闭时场景壁纸仍显示完整画面但静止；系统要求减弱动态效果时一律静止。
@@ -188,7 +188,7 @@ export interface WallpaperProps extends Omit<ComponentProps<'div'>, 'children'> 
 }
 
 /**
- * 壁纸层：预设渐变、画作场景或宿主图片。Desktop 内部使用，也可单独铺在登录页等全屏背景里；
+ * 壁纸层：内置默认底图、画作场景或宿主图片。Desktop 内部使用，也可单独铺在登录页等全屏背景里；
  * 指针交互只在 .ds-desktop 或带 data-wallpaper-scope 的祖先范围内生效。
  */
 export function Wallpaper({ name = 'sequoia', url, media, motion, onReady, className, style, ...rest }: WallpaperProps) {

@@ -142,12 +142,24 @@ const colors: Swatch[] = [
   { token: '--ds-theme-swatch-auto', label: 'Auto theme preview', note: 'Static preview split between light and dark' },
   {
     token: '--ds-wallpaper-sequoia',
-    label: 'Default wallpaper',
-    note: 'Keeps the original gradient asset, maintained centrally',
+    label: 'Sequoia fallback',
+    note: 'Matched fallback gradient behind the default layered abstract Sequoia wallpaper',
   },
-  { token: '--ds-wallpaper-sonoma', label: 'Warm wallpaper', note: 'Desktop background asset' },
-  { token: '--ds-wallpaper-aurora', label: 'Aurora wallpaper', note: 'Desktop background asset' },
-  { token: '--ds-wallpaper-dusk', label: 'Dusk wallpaper', note: 'Desktop background asset' },
+  {
+    token: '--ds-wallpaper-sonoma',
+    label: 'Sonoma fallback',
+    note: 'Matched fallback gradient behind the layered abstract Sonoma wallpaper',
+  },
+  {
+    token: '--ds-wallpaper-aurora',
+    label: 'Aurora fallback',
+    note: 'Matched fallback gradient behind the layered abstract Aurora wallpaper',
+  },
+  {
+    token: '--ds-wallpaper-dusk',
+    label: 'Dusk fallback',
+    note: 'Matched fallback gradient behind the layered abstract Dusk wallpaper',
+  },
   { token: '--accent', label: 'Accent', note: 'Primary actions, selection, focus' },
   {
     token: '--ds-accent-blue',
