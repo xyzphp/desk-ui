@@ -18,8 +18,25 @@
     color: var(--text);
     font-size: 13px;
     overflow-wrap: anywhere;
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      box-shadow 0.2s ease,
+      transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  [data-variant="card"] > :is(.ds-radio, .ds-checkbox):hover:has(input:enabled) { border-color: var(--accent); }
+  [data-variant="card"] > :is(.ds-radio, .ds-checkbox):hover:has(input:enabled) {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--ds-shade) calc(6% * var(--ds-shadow-strength)), transparent);
+  }
+  [data-variant="card"] > :is(.ds-radio, .ds-checkbox):active:has(input:enabled) {
+    transform: scale(0.985);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-variant="card"] > :is(.ds-radio, .ds-checkbox) { transition: none; }
+    [data-variant="card"] > :is(.ds-radio, .ds-checkbox):hover:has(input:enabled),
+    [data-variant="card"] > :is(.ds-radio, .ds-checkbox):active:has(input:enabled) { transform: none; }
+  }
   [data-variant="card"] > :is(.ds-radio, .ds-checkbox):has(input:checked, input:indeterminate[type="checkbox"]) {
     background: var(--ds-selection-bg);
     border-color: var(--ds-selection-border);

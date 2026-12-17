@@ -349,6 +349,13 @@
     .ds-glass-tilt:where([data-card-tilt]:hover:not(.ds-drag-ghost):not([data-placement="note"])) {
       transform: perspective(1000px) rotateX(var(--ds-card-tilt-x, 0deg)) rotateY(var(--ds-card-tilt-y, 0deg));
     }
+    .ds-glass-tilt:where([data-card-tilt]) :is(.ds-desktop-card-symbol, .ds-widget-frame-symbol) {
+      transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+    }
+    .ds-glass-tilt:where([data-card-tilt]:hover:not(.ds-drag-ghost):not([data-placement="note"]))
+      :is(.ds-desktop-card-symbol, .ds-widget-frame-symbol) {
+      transform: translate3d(var(--ds-card-parallax-x, 0px), var(--ds-card-parallax-y, 0px), 0);
+    }
     .ds-glass-tilt:where([data-card-tilt]:active) { transform: none; transition-duration: 0s; }
   }
   .ds-desktop-card-head { display: flex; flex: 0 0 auto; flex-wrap: var(--ds-card-head-wrap, wrap); align-items: center; gap: var(--ds-card-head-gap, 8px); min-width: 0; min-height: var(--ds-card-head-height, 30px); margin-bottom: var(--ds-card-head-margin, 10px); padding: var(--ds-card-head-padding, 0); border-bottom: var(--ds-card-head-border, 0); user-select: none; }

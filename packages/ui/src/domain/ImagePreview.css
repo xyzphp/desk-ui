@@ -7,7 +7,8 @@
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
   }
-  .ds-image-preview[open] { display: flex; flex-direction: column; }
+  .ds-image-preview[open] { display: flex; flex-direction: column; animation: ds-preview-fade .18s ease-out; }
+  @keyframes ds-preview-fade { from { opacity: 0; } }
   .ds-image-preview::backdrop { background: transparent; }
   .ds-image-preview-toolbar {
     display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; flex-wrap: wrap;
@@ -28,9 +29,23 @@
   .ds-image-preview-stage { position: relative; display: grid; flex: 1; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; padding: 18px; }
   .ds-image-preview-stage[data-zoomable='true'] { overflow: hidden; cursor: grab; touch-action: none; }
   .ds-image-preview-stage[data-zoomable='true']:active { cursor: grabbing; }
-  .ds-image-preview-canvas { display: grid; max-width: 92vw; max-height: calc(100vh - 120px); place-items: center; transform-origin: center; transition: transform 80ms ease-out; }
+  .ds-image-preview-canvas {
+    display: grid; max-width: 92vw; max-height: calc(100vh - 120px); place-items: center; transform-origin: center;
+    transition: transform 80ms ease-out;
+    animation: ds-preview-zoom .24s cubic-bezier(.16, 1, .3, 1);
+  }
+  @keyframes ds-preview-zoom { from { opacity: 0; transform: scale(.93); } }
+  @keyframes ds-preview-slide-next { from { opacity: 0; transform: translate3d(28px, 0, 0) scale(.98); } }
+  @keyframes ds-preview-slide-prev { from { opacity: 0; transform: translate3d(-28px, 0, 0) scale(.98); } }
   .ds-image-preview-media { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+  .ds-image-preview-media[data-slide-dir='next']:not([hidden]) { animation: ds-preview-slide-next .24s cubic-bezier(.16, 1, .3, 1); }
+  .ds-image-preview-media[data-slide-dir='prev']:not([hidden]) { animation: ds-preview-slide-prev .24s cubic-bezier(.16, 1, .3, 1); }
   .ds-image-preview-media[hidden] { display: none; }
   .ds-image-preview-status { text-align: center; font-size: 14px; }
   .ds-image-preview-status > p { margin: 0 0 12px; }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-image-preview[open],
+    .ds-image-preview-canvas,
+    .ds-image-preview-media[data-slide-dir] { animation: none; }
+  }
 }

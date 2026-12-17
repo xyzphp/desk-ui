@@ -1,7 +1,16 @@
-import { Children, isValidElement, useId, type ComponentProps, type ReactNode } from 'react';
+import {
+  Children,
+  isValidElement,
+  useId,
+  useImperativeHandle,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import { cx } from '../foundation/cx';
 import { isRenderable } from '../foundation/renderable';
 import { safeImage } from '../foundation/safeImage';
+import { usePointerSpotlight } from '../foundation/usePointerSpotlight';
 import { AppIcon, type AppIconAppearance } from '../shell/AppIcon';
 
 /** 卡片淡雅渐变方向；auto 会按页面加载生成的随机轮换顺序混合多种柔和彩色渐变。 */
@@ -99,13 +108,17 @@ export function AppCard({
   ...rest
 }: AppCardProps) {
   const titleId = useId();
+  const root = useRef<HTMLElement>(null);
+  useImperativeHandle(rest.ref, () => root.current!, []);
   const Heading = `h${headingLevel}` as const;
   const interactive = href !== undefined || onOpen !== undefined;
+  usePointerSpotlight(root, interactive);
   const artwork = safeImage(illustration);
   const resolvedTint = tint === 'auto' ? resolveAutoTint(tintSeed ?? name) : tint;
   return (
     <article
       {...rest}
+      ref={root}
       aria-labelledby={titleId}
       data-tint={surface === 'plain' ? undefined : resolvedTint}
       data-surface={surface}

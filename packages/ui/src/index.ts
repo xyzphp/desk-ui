@@ -1,5 +1,11 @@
 import './styles/index.css';
 export { CountdownProgress, type CountdownProgressProps } from './primitives/CountdownProgress';
+export {
+  RollingNumber,
+  useValueReel,
+  type RollingNumberProps,
+  type ValueReelOptions,
+} from './primitives/RollingNumber';
 export { ExpiringValue, type ExpiringValueProps, type ExpiringValueLabels } from './primitives/ExpiringValue';
 export { MessageThread, type MessageThreadProps, type MessageThreadItem } from './domain/MessageThread';
 export {
@@ -12,6 +18,7 @@ export {
 } from './domain/Chart';
 
 export { cx } from './foundation/cx';
+export { usePointerSpotlight } from './foundation/usePointerSpotlight';
 export { useSlidingIndicator, type SlidingIndicatorOptions } from './foundation/useSlidingIndicator';
 export { useVisualEffectsPreferences, type VisualEffectsPreferences } from './foundation/useVisualEffectsPreferences';
 export { dateFormatForYear, formatCivilDate, type DateDisplayFormat } from './foundation/dateFormat';
@@ -183,7 +190,13 @@ export {
 export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem, type BreadcrumbLabels } from './layout/Breadcrumb';
 
 export {
-  Button, IconButton, BackButton, type ButtonProps, type ButtonVariant, type IconButtonProps, type BackButtonProps,
+  Button,
+  IconButton,
+  BackButton,
+  type ButtonProps,
+  type ButtonVariant,
+  type IconButtonProps,
+  type BackButtonProps,
 } from './primitives/Button';
 export {
   Text,
@@ -479,6 +492,7 @@ export {
   type WindowTitlebarProps,
   type WindowControlsProps,
   type WindowAction,
+  type WindowMotionOrigin,
 } from './shell/Window';
 export {
   Popover,
@@ -546,5 +560,12 @@ export type { GridPlacement } from './shell/gridPlacement';
 export type { GridLayoutOptions, GridLayoutLabels } from './shell/useGridLayout';
 
 export { landscapeAssetKeys, type LandscapeMedia } from './shell/LandscapeWallpaper';
-export { ReviewDialog, ReviewHeader, ReviewSection, type ReviewDialogProps, type ReviewHeaderProps, type ReviewSectionProps } from './shell/ReviewDialog';
+export {
+  ReviewDialog,
+  ReviewHeader,
+  ReviewSection,
+  type ReviewDialogProps,
+  type ReviewHeaderProps,
+  type ReviewSectionProps,
+} from './shell/ReviewDialog';
 export { ReviewOptions, type ReviewOptionsProps } from './shell/ReviewDialog';

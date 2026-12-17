@@ -1,9 +1,10 @@
-import type { ComponentProps } from 'react';
+import { useRef, type ComponentProps } from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { useControllable } from '../foundation/useControllable';
 import { Button, IconButton } from './Button';
 import { CountdownProgress } from './CountdownProgress';
+import { useValueReel } from './RollingNumber';
 import { useCopyFeedback, type CopyHandler } from './useCopyFeedback';
 
 export interface ExpiringValueLabels {
@@ -56,6 +57,8 @@ export function ExpiringValue({
     ? `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
     : labels.updating;
   const displayed = !seconds ? labels.updating : concealed ? displayValue.replace(/\S/g, '•') : displayValue;
+  const digitsRef = useRef<HTMLSpanElement>(null);
+  useValueReel(digitsRef, displayed, { blur: !concealed && seconds > 0, duration: 220 });
   return (
     <div {...rest} className={cx('ds-expiring-value', className)}>
       <div className="ds-expiring-value-digits">
@@ -66,7 +69,9 @@ export function ExpiringValue({
           aria-label={labels.copy(label)}
           onClick={() => void copy()}
         >
-          <span className="ds-expiring-value-text">{displayed}</span>
+          <span ref={digitsRef} className="ds-expiring-value-text">
+            {displayed}
+          </span>
         </Button>
         <div className="ds-expiring-value-actions">
           <IconButton

@@ -131,8 +131,10 @@ function WindowDemo() {
 export const menubarDoc: ComponentDoc = {
   name: { 'zh-CN': '菜单栏', 'en-US': 'Menu bar' },
   summary: {
-    'zh-CN': '顶部菜单栏：左侧标志与当前应用名，中间模式切换，右侧图标按钮与时钟。Windows 风格下整条栏移到底部，与 Dock 合并为任务栏。',
-    'en-US': 'Top menu bar: logo and current app name on the left, mode switch in the middle, icon buttons and clock on the right; in Windows style the whole bar moves to the bottom and merges with the Dock into the taskbar.',
+    'zh-CN':
+      '顶部菜单栏：左侧标志与当前应用名，中间模式切换，右侧图标按钮与时钟。Windows 风格下整条栏移到底部，与 Dock 合并为任务栏。',
+    'en-US':
+      'Top menu bar: logo and current app name on the left, mode switch in the middle, icon buttons and clock on the right; in Windows style the whole bar moves to the bottom and merges with the Dock into the taskbar.',
   },
   usage: [
     '必须放在 Desktop 内；位置、高度和是否上下排列由 Desktop 的 dockStyle 变量决定，页面不单独设置。',
@@ -195,8 +197,10 @@ export const menubarDoc: ComponentDoc = {
 export const dockDoc: ComponentDoc = {
   name: { 'zh-CN': '程序坞', 'en-US': 'Dock' },
   summary: {
-    'zh-CN': 'macOS 风格的底部悬浮程序坞，显示应用图标、运行指示点与悬停提示，指针经过时放大邻近图标，新打开的应用会跳动。',
-    'en-US': 'macOS-style floating bottom dock with app icons, running indicators, and hover tooltips; nearby icons magnify as the pointer passes and newly opened apps bounce.',
+    'zh-CN':
+      'macOS 风格的底部悬浮程序坞，显示应用图标、运行指示点与悬停提示，指针经过时放大邻近图标，新打开的应用会跳动。',
+    'en-US':
+      'macOS-style floating bottom dock with app icons, running indicators, and hover tooltips; nearby icons magnify as the pointer passes and newly opened apps bounce.',
   },
   usage: [
     '放在 dockStyle="macos" 的 Desktop 中，窗口与系统菜单仍由各自组件负责。',
@@ -260,7 +264,8 @@ export const taskbarDoc: ComponentDoc = {
   name: { 'zh-CN': '任务栏', 'en-US': 'Taskbar' },
   summary: {
     'zh-CN': 'Windows 风格的底部任务栏。应用区域仍由 Dock 渲染，系统菜单与时钟通过 MenuBar 放入左右区域。',
-    'en-US': 'Windows-style bottom taskbar; the app area is still rendered by Dock, with the system menu and clock placed in the left and right areas via MenuBar.',
+    'en-US':
+      'Windows-style bottom taskbar; the app area is still rendered by Dock, with the system menu and clock placed in the left and right areas via MenuBar.',
   },
   usage: [
     '使用 Desktop 的 dockStyle="windows"，复用现有 Dock 与 MenuBar，不创建另一套任务栏组件。',
@@ -298,7 +303,8 @@ export const appIconDoc: ComponentDoc = {
   name: { 'zh-CN': '应用图标', 'en-US': 'App icon' },
   summary: {
     'zh-CN': '统一的应用与桌面图标，通过显示模式提供纯图形或带名称的桌面入口，共用亮度、外框、内部图形尺寸与笔画配置。',
-    'en-US': 'Unified app and desktop icon; display modes provide a pure graphic or a named desktop entry, sharing brightness, frame, inner glyph sizing, and stroke configuration.',
+    'en-US':
+      'Unified app and desktop icon; display modes provide a pure graphic or a named desktop entry, sharing brightness, frame, inner glyph sizing, and stroke configuration.',
   },
   usage: [
     '统一使用 AppIcon。variant="graphic" 是默认装饰图形，用于程序坞、通知等；variant="desktop" 增加名称、选中和打开行为，必须提供 label。',
@@ -425,8 +431,10 @@ export const appIconDoc: ComponentDoc = {
 export const windowDoc: ComponentDoc = {
   name: { 'zh-CN': '窗口', 'en-US': 'Window' },
   summary: {
-    'zh-CN': '桌面窗口：标题栏（拖动、双击最大化）、内容区和三向缩放。标题栏控件按平台切换——macOS 为左侧红黄绿圆点，Windows 为右侧矩形按钮。',
-    'en-US': 'Desktop window: title bar (drag, double-click to maximize), content area, and three-side resizing; title-bar controls switch by platform, with macOS traffic lights on the left and Windows rectangles on the right.',
+    'zh-CN':
+      '桌面窗口：标题栏（拖动、双击最大化）、内容区和三向缩放。标题栏控件按平台切换——macOS 为左侧红黄绿圆点，Windows 为右侧矩形按钮。',
+    'en-US':
+      'Desktop window: title bar (drag, double-click to maximize), content area, and three-side resizing; title-bar controls switch by platform, with macOS traffic lights on the left and Windows rectangles on the right.',
   },
   usage: [
     '放在 DesktopArea 内；位置、尺寸、层级和最大化 / 最小化状态由调用方保存，Window 只回调 onGeometryChange。',
@@ -484,6 +492,11 @@ export const windowDoc: ComponentDoc = {
         { name: 'onGeometryChange', type: '(next) => void', description: '拖动 / 缩放回调。' },
         { name: 'active / maximized / minimized', type: 'boolean', description: '焦点、最大化、最小化状态。' },
         {
+          name: 'origin / minimizeTarget',
+          type: 'WindowMotionOrigin',
+          description: '打开原位展开与最小化收起的视口锚点（中心点与可选尺寸），响应减弱动效设置。',
+        },
+        {
           name: 'embedded',
           type: 'boolean',
           default: 'false',
@@ -532,7 +545,8 @@ export const windowTitlebarDoc: ComponentDoc = {
   name: { 'zh-CN': '窗口标题栏', 'en-US': 'Window titlebar' },
   summary: {
     'zh-CN': '窗口与独立示例共用的完整标题栏，可按需显示关闭、最小化和最大化按钮。',
-    'en-US': 'Complete title bar shared by windows and standalone examples, with close, minimize, and maximize buttons shown as needed.',
+    'en-US':
+      'Complete title bar shared by windows and standalone examples, with close, minimize, and maximize buttons shown as needed.',
   },
   usage: [
     'macOS 按钮在左侧、标题居中；Windows 标题在左侧、按钮在右侧。',
@@ -617,7 +631,8 @@ export const windowTitlebarDoc: ComponentDoc = {
 export const popoverDoc: ComponentDoc = {
   name: { 'zh-CN': '弹出层', 'en-US': 'Popover' },
   summary: {
-    'zh-CN': '系统菜单、控制中心和日历共用的玻璃面板，基于公共锚点层管理位置与焦点，并随所在 Desktop 的 cardStyle 切换毛玻璃、液态玻璃或通透玻璃材质。',
+    'zh-CN':
+      '系统菜单、控制中心和日历共用的玻璃面板，基于公共锚点层管理位置与焦点，并随所在 Desktop 的 cardStyle 切换毛玻璃、液态玻璃或通透玻璃材质。',
     'en-US':
       'Glass panel shared by the system menu, control center, and calendar, positioned and focused through the shared anchor layer and switching between frosted, liquid, and clear finishes via the enclosing Desktop cardStyle.',
   },
@@ -706,7 +721,10 @@ export const menuItemDoc: ComponentDoc = {
 
 export const contextMenuDoc: ComponentDoc = {
   name: { 'zh-CN': '右键菜单', 'en-US': 'Context menu' },
-  summary: { 'zh-CN': '支持多级子菜单、勾选和快捷键提示的桌面右键菜单。', 'en-US': 'Desktop context menu with nested submenus, checks, and shortcut hints.' },
+  summary: {
+    'zh-CN': '支持多级子菜单、勾选和快捷键提示的桌面右键菜单。',
+    'en-US': 'Desktop context menu with nested submenus, checks, and shortcut hints.',
+  },
   usage: [
     '迁移桌面和文档桌面共用原站的半透明菜单底板、中性悬停和右侧勾选；位于 cardStyle="liquid" 的 Desktop 内时切换为高透液态玻璃底板与高光悬停。',
     'x / y 直接使用右键事件 clientX / clientY；无需相减桌面坐标或自行估算菜单尺寸。',
@@ -750,7 +768,8 @@ export const contextMenuDoc: ComponentDoc = {
         {
           name: 'wallpaper',
           type: 'WallpaperName | WallpaperPoster',
-          description: '在名称旁显示 36×24 缩略图。可传预设名或 { light, dark? } 图片地址，深色主题使用可选的 dark 封面。',
+          description:
+            '在名称旁显示 36×24 缩略图。可传预设名或 { light, dark? } 图片地址，深色主题使用可选的 dark 封面。',
         },
         {
           name: 'checked / checkRole',
@@ -771,7 +790,8 @@ export const notificationDoc: ComponentDoc = {
   name: { 'zh-CN': '通知', 'en-US': 'Notification' },
   summary: {
     'zh-CN': '系统通知卡片，固定在右上角堆叠，显示来源应用图标、标题和正文，点击可定位到来源。',
-    'en-US': 'System notification card stacked at the top-right, showing the source app icon, title, and body; clicking locates the source.',
+    'en-US':
+      'System notification card stacked at the top-right, showing the source app icon, title, and body; clicking locates the source.',
   },
   usage: [
     '来源应用用 app 属性传入 AppIcon 的参数。',

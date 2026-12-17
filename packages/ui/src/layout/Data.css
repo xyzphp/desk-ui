@@ -108,6 +108,7 @@
     height: 2px;
     border-radius: 999px;
     background: var(--accent);
+    box-shadow: 0 1px 6px color-mix(in srgb, var(--accent) 34%, transparent);
     pointer-events: none;
     opacity: 0;
     will-change: transform, width;
@@ -163,27 +164,62 @@
     .ds-tabs-indicator.is-animated,
     .ds-tab,
     .ds-tab::after { transition: none; }
+    .ds-tab-panel { animation: none; }
   }
   @media (forced-colors: active) {
     .ds-tabs,
     .ds-tabs-row { border-bottom-color: CanvasText; }
     .ds-tab[aria-selected="true"] { color: Highlight; }
     .ds-tab[aria-selected="true"]::after,
-    .ds-tabs-indicator { background: Highlight; }
+    .ds-tabs-indicator { background: Highlight; box-shadow: none; }
   }
-  .ds-tab-panel { min-width: 0; padding-top: 16px; }
+  .ds-tab-panel { min-width: 0; padding-top: 16px; animation: ds-tab-panel-in 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes ds-tab-panel-in { from { opacity: 0; transform: translateY(4px); } }
 
   .ds-stepper { flex: 0 0 auto; padding: 18px 20px 16px; border-bottom: 1px solid var(--border); background: var(--bg-panel); }
   .ds-stepper ol { display: grid; grid-template-columns: repeat(var(--ds-steps, 4), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
   .ds-stepper li { position: relative; min-width: 0; }
-  .ds-stepper li:not(:first-child)::before { position: absolute; top: 15px; left: calc(-50% + 20px); width: calc(100% - 40px); height: 2px; background: var(--border); content: ""; }
-  .ds-stepper li.is-complete + li::before { background: var(--accent); }
-  .ds-step { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; gap: 9px; padding: 0 5px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; text-align: center; white-space: normal; cursor: pointer; }
+  .ds-stepper li:not(:first-child)::before,
+  .ds-stepper li:not(:first-child)::after {
+    position: absolute; top: 15px; left: calc(-50% + 20px); width: calc(100% - 40px); height: 2px; border-radius: 999px; content: "";
+  }
+  .ds-stepper li:not(:first-child)::before { background: var(--border); }
+  .ds-stepper li:not(:first-child)::after {
+    background: var(--accent); transform: scaleX(0); transform-origin: left center;
+    transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ds-stepper li.is-complete + li::after { transform: scaleX(1); }
+  .ds-step {
+    position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; gap: 9px; padding: 0 5px;
+    border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; text-align: center; white-space: normal; cursor: pointer;
+    transition: color 0.18s ease;
+  }
   .ds-step:hover:not(:disabled) { color: var(--accent); }
   .ds-step:disabled { opacity: .45; cursor: default; }
   .ds-step:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; border-radius: var(--ds-radius-sm); }
   .ds-step[aria-current="step"] { color: var(--accent); font-weight: 650; }
-  .ds-step-indicator { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 50%; background: var(--bg-panel); color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .ds-stepper :is(.is-complete, [aria-current="step"]) .ds-step-indicator { border-color: var(--accent); background: var(--accent); color: var(--ds-on-accent); }
+  .ds-step-indicator {
+    display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 50%;
+    background: var(--bg-panel); color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums;
+    transition:
+      transform 0.26s cubic-bezier(0.34, 1.45, 0.64, 1),
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      color 0.22s ease,
+      box-shadow 0.24s ease;
+  }
+  .ds-stepper :is(.is-complete, [aria-current="step"]) .ds-step-indicator {
+    border-color: var(--accent); background: var(--accent); color: var(--ds-on-accent);
+  }
+  .ds-step[aria-current="step"] .ds-step-indicator {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
   .ds-step small { display: block; margin-top: 3px; color: var(--text-2); font-size: 12px; font-weight: 400; }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-stepper li:not(:first-child)::after,
+    .ds-step,
+    .ds-step-indicator { transition: none; }
+    .ds-step[aria-current="step"] .ds-step-indicator { transform: none; }
+  }
 }

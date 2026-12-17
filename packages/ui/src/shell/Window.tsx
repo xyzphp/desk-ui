@@ -1,10 +1,27 @@
-import { useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
 import { useDesktop, type WindowPlatform } from './Desktop';
 
 export type WindowAction = 'close' | 'minimize' | 'maximize';
+
+/** 窗口原位展开 / 最小化收起的视口坐标系锚点（中心点与可选尺寸）。 */
+export interface WindowMotionOrigin {
+  x: number;
+  y: number;
+  width?: number;
+  height?: number;
+}
 
 function maximizeIcon(platform: WindowPlatform, maximized: boolean): IconName {
   if (platform === 'macos') return maximized ? 'minimize-2' : 'maximize-2';
@@ -176,10 +193,29 @@ export interface WindowProps {
    *（边距由 --ds-window-embedded-inset 控制）。与普通模式切换时内容不会重新挂载。
    */
   embedded?: boolean;
+  /** 窗口打开时的视口锚点（如被点击的桌面图标或 Dock 图标），用于原位 FLIP 展开。 */
+  origin?: WindowMotionOrigin;
+  /** 窗口最小化与恢复时的视口目标锚点（通常是对应 Dock 图标）。 */
+  minimizeTarget?: WindowMotionOrigin;
   children: ReactNode;
 }
 
 type Gesture = 'move' | 'e' | 's' | 'w' | 'se';
+
+const FLIP_OPEN_MS = 280;
+const MAXIMIZE_TRANSITION_MS = 260;
+
+function computeOriginDelta(el: HTMLElement, anchor: WindowMotionOrigin) {
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  const winCenterX = rect.left + rect.width / 2;
+  const winCenterY = rect.top + rect.height / 2;
+  const dx = anchor.x - winCenterX;
+  const dy = anchor.y - winCenterY;
+  const sx = Math.max(0.14, Math.min(0.55, (anchor.width ?? 56) / rect.width));
+  const sy = Math.max(0.14, Math.min(0.55, (anchor.height ?? 56) / rect.height));
+  return { dx, dy, sx, sy };
+}
 
 /** 桌面窗口：标题栏（拖动 / 双击最大化）、内容区、三向缩放。必须放在 DesktopArea 内；embedded 时作为铺满容器的页面区域。 */
 export function Window({
@@ -203,12 +239,108 @@ export function Window({
   className,
   scrollable = true,
   embedded = false,
+  origin,
+  minimizeTarget,
   children,
 }: WindowProps) {
   const { windowPlatform } = useDesktop();
   const labels = useLabels('window');
   const [dragging, setDragging] = useState(false);
+  const [geometryAnimating, setGeometryAnimating] = useState(false);
+  const windowRef = useRef<HTMLElement>(null);
+  const mountedRef = useRef(false);
+  const prevMinimizedRef = useRef(minimized);
+  const prevMaximizedRef = useRef(maximized);
+  const flipAnimRef = useRef<Animation | null>(null);
   const gesture = useRef<{ mode: Gesture; startX: number; startY: number; origin: WindowGeometry } | null>(null);
+
+  // 最大化 / 还原时平滑过渡窗口尺寸与位置，拖拽与缩放期间关闭过渡保持跟手。
+  useEffect(() => {
+    if (embedded || dragging || prevMaximizedRef.current === maximized) {
+      prevMaximizedRef.current = maximized;
+      return;
+    }
+    prevMaximizedRef.current = maximized;
+    setGeometryAnimating(true);
+    const timer = window.setTimeout(() => setGeometryAnimating(false), MAXIMIZE_TRANSITION_MS);
+    return () => window.clearTimeout(timer);
+  }, [dragging, embedded, maximized]);
+
+  // 窗口首次打开与从最小化恢复时执行原位 FLIP 展开，最小化时朝向对应 Dock 图标收起。
+  useLayoutEffect(() => {
+    const el = windowRef.current;
+    if (!el || embedded) {
+      mountedRef.current = true;
+      prevMinimizedRef.current = minimized;
+      return;
+    }
+    const view = el.ownerDocument?.defaultView;
+    const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    const isInitialMount = !mountedRef.current;
+    const wasMinimized = prevMinimizedRef.current;
+    mountedRef.current = true;
+    prevMinimizedRef.current = minimized;
+
+    if (minimized) {
+      flipAnimRef.current?.cancel();
+      flipAnimRef.current = null;
+      const target = minimizeTarget ?? origin;
+      if (target) {
+        const delta = computeOriginDelta(el, target);
+        if (delta) {
+          el.style.setProperty('--ds-win-min-x', `${Math.round(delta.dx)}px`);
+          el.style.setProperty('--ds-win-min-y', `${Math.round(delta.dy)}px`);
+        }
+      } else {
+        el.style.removeProperty('--ds-win-min-x');
+        el.style.removeProperty('--ds-win-min-y');
+      }
+      return;
+    }
+
+    el.style.removeProperty('--ds-win-min-x');
+    el.style.removeProperty('--ds-win-min-y');
+
+    const shouldFlipOpen = isInitialMount || wasMinimized;
+    if (!shouldFlipOpen || reduced || typeof el.animate !== 'function') return;
+    const anchor = wasMinimized ? (minimizeTarget ?? origin) : origin;
+    if (!anchor) return;
+    const delta = computeOriginDelta(el, anchor);
+    if (!delta) return;
+
+    flipAnimRef.current?.cancel();
+    const anim = el.animate(
+      [
+        {
+          opacity: 0,
+          transform: `translate3d(${delta.dx}px, ${delta.dy}px, 0) scale(${delta.sx}, ${delta.sy})`,
+        },
+        {
+          opacity: 1,
+          transform: 'translate3d(0, 0, 0) scale(1, 1)',
+        },
+      ],
+      {
+        duration: FLIP_OPEN_MS,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    );
+    flipAnimRef.current = anim;
+    anim.onfinish = () => {
+      if (flipAnimRef.current === anim) flipAnimRef.current = null;
+    };
+    anim.oncancel = () => {
+      if (flipAnimRef.current === anim) flipAnimRef.current = null;
+    };
+  }, [embedded, minimizeTarget, minimized, origin]);
+
+  useEffect(
+    () => () => {
+      flipAnimRef.current?.cancel();
+      flipAnimRef.current = null;
+    },
+    [],
+  );
 
   const begin = (e: PointerEvent<HTMLElement>, mode: Gesture) => {
     if (e.button !== 0 || maximized) return;
@@ -265,6 +397,7 @@ export function Window({
 
   return (
     <section
+      ref={windowRef}
       role={embedded ? 'region' : role}
       aria-label={embedded || role === 'dialog' ? title : undefined}
       aria-hidden={(minimized && !embedded) || undefined}
@@ -275,6 +408,8 @@ export function Window({
         maximized && !embedded && 'is-maximized',
         minimized && !embedded && 'is-minimized',
         dragging && !embedded && 'is-dragging',
+        geometryAnimating && !dragging && !embedded && 'is-geometry-animating',
+        origin && !embedded && 'has-flip-origin',
         className,
       )}
       data-platform={windowPlatform}

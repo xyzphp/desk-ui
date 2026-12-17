@@ -38,7 +38,7 @@ export function DesktopWidgetFrame({
   disableRefraction = false,
   actions = [],
   cardStyle,
-  tilt = false,
+  tilt,
   className,
   children,
   ...rest
@@ -50,7 +50,7 @@ export function DesktopWidgetFrame({
   const preferred = cardStyle ?? desktop.cardStyle;
   const refractive = !disableRefraction && resolveDesktopCardStyle(preferred, dark) === 'refractive';
   const material = desktopGlassMaterial(preferred, dark);
-  const tiltEnabled = !disableRefraction && tilt;
+  const tiltEnabled = !disableRefraction && (tilt ?? (refractive || material === 'liquid' || material === 'clear'));
   useDesktopCardTilt(root, tiltEnabled);
   const refraction = useGlassRefraction(root, {
     enabled: refractive,

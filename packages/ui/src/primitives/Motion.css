@@ -1,0 +1,155 @@
+/* 语义边缘流光（Border Beam）：仅用于 AI 生成中、Agent 运行中等活跃状态，不作静止装饰。 */
+@property --ds-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer ds {
+  @keyframes ds-beam-spin {
+    from {
+      --ds-beam-angle: 0deg;
+    }
+    to {
+      --ds-beam-angle: 360deg;
+    }
+  }
+
+  :is(
+    .ds-border-beam[data-beam='active'],
+    .ds-border-beam.is-beaming,
+    .ds-message-composer[aria-busy='true'] > .ds-message-composer-surface,
+    .ds-ai-toolbar[aria-busy='true'] .ds-ai-composer,
+    .ds-input-group:has(> .ds-button[aria-busy='true'])
+  ) {
+    position: relative;
+  }
+
+  :is(
+    .ds-border-beam[data-beam='active'],
+    .ds-border-beam.is-beaming,
+    .ds-message-composer[aria-busy='true'] > .ds-message-composer-surface,
+    .ds-ai-toolbar[aria-busy='true'] .ds-ai-composer,
+    .ds-input-group:has(> .ds-button[aria-busy='true'])
+  )::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--ds-beam-angle),
+      transparent 0deg,
+      transparent 272deg,
+      color-mix(in srgb, var(--accent) 42%, transparent) 308deg,
+      var(--accent) 338deg,
+      color-mix(in srgb, var(--ds-accent-cyan) 82%, var(--ds-highlight)) 354deg,
+      transparent 360deg
+    );
+    -webkit-mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
+    -webkit-mask-composite: xor;
+    mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: ds-beam-spin 2.2s linear infinite;
+  }
+
+  /* 按位滚轮数字翻牌（RollingNumber）与单节点翻牌容器。 */
+  .ds-rolling-number {
+    display: inline-flex;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-rolling-slot {
+    display: inline-flex;
+    overflow: hidden;
+    line-height: 1.15;
+    vertical-align: bottom;
+  }
+  .ds-rolling-digit {
+    display: inline-block;
+  }
+  .ds-rolling-digit.is-rolling {
+    animation: ds-reel-up 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ds-rolling-char {
+    display: inline-block;
+  }
+  .ds-clock-digits,
+  .ds-clock-seconds,
+  .ds-expiring-value-text,
+  .ds-statistic-value > strong {
+    display: inline-block;
+  }
+  .ds-clock-time,
+  .ds-statistic-value {
+    overflow: hidden;
+  }
+  @keyframes ds-reel-up {
+    from {
+      opacity: 0.2;
+      transform: translate3d(0, 62%, 0);
+    }
+  }
+
+  /* 敏感文本微解晰与轻量模糊定格。 */
+  @keyframes ds-unblur-in {
+    from {
+      opacity: 0.45;
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0px);
+    }
+  }
+  @keyframes ds-settle-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 5px, 0);
+      filter: blur(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      filter: blur(0px);
+    }
+  }
+  .ds-unblur-reveal {
+    animation: ds-unblur-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ds-settle-enter {
+    animation: ds-settle-in 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-rolling-digit.is-rolling,
+    .ds-unblur-reveal,
+    .ds-settle-enter {
+      animation: none;
+    }
+    :is(
+      .ds-border-beam[data-beam='active'],
+      .ds-border-beam.is-beaming,
+      .ds-message-composer[aria-busy='true'] > .ds-message-composer-surface,
+      .ds-ai-toolbar[aria-busy='true'] .ds-ai-composer,
+      .ds-input-group:has(> .ds-button[aria-busy='true'])
+    )::after {
+      background: color-mix(in srgb, var(--accent) 56%, transparent);
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :is(
+      .ds-border-beam[data-beam='active'],
+      .ds-border-beam.is-beaming,
+      .ds-message-composer[aria-busy='true'] > .ds-message-composer-surface,
+      .ds-ai-toolbar[aria-busy='true'] .ds-ai-composer,
+      .ds-input-group:has(> .ds-button[aria-busy='true'])
+    )::after {
+      content: none;
+    }
+  }
+}

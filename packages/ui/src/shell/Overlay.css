@@ -9,14 +9,19 @@
   .ds-context-menu { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(24px) saturate(150%))); }
   .ds-notification { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px))); }
   .ds-notification--inline { --ds-refraction-surface: none; }
-  .ds-popover { min-width: min(220px, calc(100vw - 16px)); padding: 6px; border-radius: var(--ds-shell-panel-radius, var(--radius)); animation: var(--ds-shell-glass-motion, ds-pop .16s ease-out); }
+  .ds-popover {
+    min-width: min(220px, calc(100vw - 16px)); padding: 6px;
+    border-radius: var(--ds-shell-panel-radius, var(--radius));
+    transform-origin: var(--ds-popover-origin, top center);
+    animation: var(--ds-shell-glass-motion, ds-pop .2s cubic-bezier(.16, 1, .3, 1));
+  }
   .ds-popover:not(.ds-glass-surface) { border: 1px solid var(--ds-shell-glass-border, transparent); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); color: var(--ds-shell-glass-text, var(--text)); backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); box-shadow: var(--ds-shell-glass-shadow, var(--shadow)); }
   .ds-popover.ds-glass-surface { position: fixed; border-radius: var(--ds-radius-xxl); }
-  .ds-popover--control { width: 300px; padding: 14px; }
-  .ds-popover--calendar { width: 260px; padding: 14px; }
-  .ds-popover--system { --ds-menu-active-bg: var(--accent); --ds-menu-active-color: var(--ds-on-accent); }
-  @keyframes ds-pop { from { opacity: 0; } }
-  @keyframes ds-liquid-pop { from { opacity: 0; transform: translateY(-4px) scale(.965); } }
+  .ds-popover--control { width: 300px; padding: 14px; --ds-popover-origin: top right; }
+  .ds-popover--calendar { width: 260px; padding: 14px; --ds-popover-origin: top right; }
+  .ds-popover--system { --ds-menu-active-bg: var(--accent); --ds-menu-active-color: var(--ds-on-accent); --ds-popover-origin: top left; }
+  @keyframes ds-pop { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+  @keyframes ds-liquid-pop { from { opacity: 0; transform: translateY(-6px) scale(.95); } }
   .ds-popover-title { margin: 6px 0 8px; color: var(--ds-shell-glass-text-2, var(--text-2)); font-size: 12px; font-weight: 600; }
   .ds-popover.ds-glass-surface .ds-popover-title { color: var(--text-2); }
   .ds-popover-title:first-child { margin-top: 0; }
@@ -112,12 +117,17 @@
     border: var(--ds-segment-border, 1px) solid var(--ds-segment-selected-border);
     border-radius: var(--ds-segment-radius, var(--ds-radius-sm));
     background: var(--ds-segment-selected-bg);
-    box-shadow: inset 0 0 0 1px var(--ds-segment-selected-ring),
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 58%, transparent),
+      inset 0 0 0 1px var(--ds-segment-selected-ring),
       var(--ds-segment-shadow, 0 1px 3px color-mix(in srgb, var(--ds-shade) calc(12% * var(--ds-shadow-strength)), transparent));
     opacity: 0; will-change: transform, width;
   }
   .ds-popover .ds-segmented-indicator {
-    box-shadow: inset 0 0 0 1px var(--ds-segment-selected-ring), var(--ds-segment-shadow, none);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 68%, transparent),
+      inset 0 0 0 1px var(--ds-segment-selected-ring),
+      var(--ds-segment-shadow, 0 2px 8px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent));
   }
   .ds-segmented-indicator.is-animated {
     transition: transform .24s cubic-bezier(.22, 1, .36, 1), width .22s cubic-bezier(.22, 1, .36, 1), height .22s cubic-bezier(.22, 1, .36, 1), opacity .16s ease;
@@ -202,14 +212,21 @@
   .ds-segmented button:focus-visible, .ds-theme-picker button:focus-visible, .ds-accent-picker button:focus-visible, .ds-wallpaper-picker button:focus-visible { outline: 2px solid var(--focus-outline); outline-offset: 2px; }
   .ds-segmented--overlay {
     --text: var(--ds-theme-text); --text-2: var(--ds-theme-text-2); --ds-segment-flex: 0 0 auto;
-    --ds-segment-height: 20px; --ds-segment-radius: var(--ds-radius-xs);
+    --ds-segment-height: 20px; --ds-segment-radius: 999px;
+    --ds-segment-shadow: 0 1px 4px color-mix(in srgb, var(--ds-shade) calc(16% * var(--ds-shadow-strength)), transparent);
     display: inline-flex; flex: 0 0 auto; align-items: center; gap: 2px;
     box-sizing: border-box; height: 26px; margin: 0; padding: 2px;
-    border: 1px solid var(--border); border-radius: var(--ds-radius-sm);
+    border: 1px solid var(--border); border-radius: 999px;
     background: var(--bg-glass-strong); color: var(--text); text-shadow: none;
   }
+  .ds-segmented--overlay > .ds-segmented-indicator {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 68%, transparent),
+      inset 0 0 0 1px var(--ds-segment-selected-ring),
+      var(--ds-segment-shadow);
+  }
   .ds-segmented--overlay button {
-    box-sizing: border-box; height: 20px; padding: 0 10px;
+    box-sizing: border-box; height: 20px; padding: 0 11px;
     font-size: 13px; font-weight: 600; line-height: 18px; text-shadow: var(--ds-segment-text-shadow, none);
   }
   .ds-segmented--overlay button:where(:hover):not(:disabled):not([aria-pressed="true"]) { background: var(--ds-segment-hover, var(--hover)); }

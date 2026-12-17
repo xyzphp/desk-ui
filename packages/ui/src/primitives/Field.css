@@ -156,6 +156,24 @@
     border-radius: 50%;
     background: var(--bg-panel);
     box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 18%, transparent);
+    transition:
+      transform 0.2s cubic-bezier(0.34, 1.45, 0.64, 1),
+      border-color 0.16s ease,
+      box-shadow 0.2s ease,
+      background-color 0.16s ease;
+  }
+  .ds-range-input:where(:hover):not(:disabled)::-webkit-slider-thumb {
+    transform: scale(1.1);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+  .ds-range-input:where(:active):not(:disabled)::-webkit-slider-thumb {
+    transform: scale(1.22);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--bg-panel) 84%, var(--ds-highlight));
+    box-shadow:
+      0 3px 12px color-mix(in srgb, var(--accent) 34%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 70%, transparent);
   }
   .ds-range-input::-moz-range-thumb {
     width: 16px;
@@ -163,6 +181,20 @@
     border: 1px solid var(--border);
     border-radius: 50%;
     background: var(--bg-panel);
+    transition:
+      transform 0.2s cubic-bezier(0.34, 1.45, 0.64, 1),
+      border-color 0.16s ease,
+      box-shadow 0.2s ease;
+  }
+  .ds-range-input:where(:hover):not(:disabled)::-moz-range-thumb {
+    transform: scale(1.1);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+  .ds-range-input:where(:active):not(:disabled)::-moz-range-thumb {
+    transform: scale(1.22);
+    border-color: var(--accent);
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 34%, transparent);
   }
   .ds-range:has(> input:focus-visible) {
     outline: 1px solid var(--ds-input-border-focus);
@@ -187,8 +219,14 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ds-field {
+    .ds-field,
+    .ds-range-input::-webkit-slider-thumb,
+    .ds-range-input::-moz-range-thumb {
       transition: none;
+    }
+    .ds-range-input:where(:hover, :active):not(:disabled)::-webkit-slider-thumb,
+    .ds-range-input:where(:hover, :active):not(:disabled)::-moz-range-thumb {
+      transform: none;
     }
   }
 }

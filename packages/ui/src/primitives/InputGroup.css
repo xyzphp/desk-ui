@@ -3,10 +3,12 @@
   .ds-input-group {
     --ds-input-group-height: var(--ds-field-height);
     --ds-input-group-radius: var(--ds-radius-sm);
+    position: relative;
     display: flex;
     align-items: stretch;
     width: 100%;
     min-width: 0;
+    border-radius: var(--ds-input-group-radius);
   }
 
   .ds-input-group.is-inline {

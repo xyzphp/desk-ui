@@ -8,8 +8,12 @@
   .ds-radio > input {
     appearance: none; flex-shrink: 0; display: grid; place-items: center; width: 16px; height: 16px; margin: 0;
     border: 1px solid var(--ds-input-border-hover); border-radius: 50%; background: var(--bg-panel); cursor: inherit;
+    transition: border-color .18s ease, background-color .18s ease;
   }
-  .ds-radio > input::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); transform: scale(0); }
+  .ds-radio > input::after {
+    content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    transform: scale(0); transition: transform .24s cubic-bezier(.34, 1.56, .64, 1);
+  }
   .ds-radio > input:checked { border-color: var(--accent); background: var(--ds-selection-bg); }
   .ds-radio > input:checked::after { transform: scale(1); }
   .ds-radio > input:checked + span { color: var(--accent); }

@@ -102,7 +102,28 @@
     min-height: 132px;
     box-shadow: 0 2px 4px color-mix(in srgb, var(--ds-shade) 5%, transparent);
   }
-  .ds-app-card[data-surface='plain']::before, .ds-app-card[data-surface='plain']::after { content: none; }
+  .ds-app-card[data-surface='plain']::after { content: none; }
+  .ds-app-card[data-surface='plain']::before {
+    background: radial-gradient(
+      240px circle at var(--ds-spot-x, 50%) var(--ds-spot-y, 50%),
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .ds-app-card[data-surface='plain'].is-interactive[data-spotlight-active='true']::before {
+    opacity: 1;
+  }
+  .ds-app-card:not([data-surface='plain']).is-interactive[data-spotlight-active='true']::before {
+    background:
+      radial-gradient(
+        260px circle at var(--ds-spot-x, 50%) var(--ds-spot-y, 50%),
+        color-mix(in srgb, var(--ds-card-tint) 16%, transparent),
+        transparent 68%
+      ),
+      var(--ds-app-card-sheen);
+  }
   .ds-app-card.is-interactive:hover {
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--ds-card-tint) var(--ds-app-card-border-hover-mix), var(--border));
@@ -110,8 +131,17 @@
       0 14px 30px color-mix(in srgb, var(--ds-shade) calc(8% * var(--ds-shadow-strength)), transparent),
       var(--ds-app-card-inset);
   }
+  .ds-app-card.is-interactive:active {
+    transform: translateY(-1px) scale(0.992);
+  }
   .ds-app-card:is([data-tint='neutral'], [data-surface='plain']).is-interactive:hover {
     border-color: var(--ds-input-border-hover);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-app-card,
+    .ds-app-card::before { transition: none; }
+    .ds-app-card.is-interactive:hover,
+    .ds-app-card.is-interactive:active { transform: none; }
   }
 
   .ds-app-card-art {

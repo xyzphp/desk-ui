@@ -1,15 +1,37 @@
 @layer ds {
   .ds-command-palette { display: grid; gap: var(--ds-space-md); min-width: 0; }
-  .ds-command-results { display: grid; gap: var(--ds-space-xs); max-height: 320px; min-width: 0; overflow: auto; }
+  .ds-command-results { position: relative; display: grid; gap: var(--ds-space-xs); max-height: 320px; min-width: 0; overflow: auto; }
+  .ds-command-indicator {
+    position: absolute; top: 0; left: 0; z-index: 0; box-sizing: border-box; pointer-events: none;
+    border: 1px solid var(--ds-selection-border); border-radius: var(--ds-radius-sm);
+    background: var(--ds-selection-bg); opacity: 0; will-change: transform, height;
+  }
+  .ds-command-indicator.ds-glass-surface--inset {
+    border-color: var(--ds-glass-chip-border); background: var(--ds-glass-chip-bg);
+  }
+  .ds-command-indicator.is-animated {
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1), width .2s cubic-bezier(.22, 1, .36, 1), height .2s cubic-bezier(.22, 1, .36, 1), opacity .14s ease;
+  }
   .ds-command-option {
+    position: relative; z-index: 1;
     display: flex; align-items: center; gap: var(--ds-space-md); box-sizing: border-box; width: 100%; min-width: 0;
     min-height: 44px; padding: var(--ds-space-sm) var(--ds-space-md); border: 1px solid transparent;
     border-radius: var(--ds-radius-sm); background: transparent; color: var(--text); font: 13px var(--font); text-align: left; cursor: pointer;
+    transition: background-color .14s ease, color .16s ease, transform .14s cubic-bezier(.22, 1, .36, 1);
   }
+  .ds-command-option:where(:active):not(:disabled) { transform: scale(.99); }
   .ds-command-option:where(:hover):not(:disabled, [aria-selected="true"]) { background: var(--hover); }
   .ds-command-option[aria-selected="true"]:where(:not(.ds-glass-surface)) {
     --text-2: var(--ds-theme-text-2);
     border-color: var(--ds-selection-border); background: var(--ds-selection-bg); color: var(--accent); text-shadow: none;
+  }
+  .ds-command-results.has-indicator > .ds-command-option[aria-selected="true"] {
+    border-color: transparent; background: transparent; box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-command-indicator.is-animated,
+    .ds-command-option { transition: none; }
+    .ds-command-option:where(:active):not(:disabled) { transform: none; }
   }
   .ds-command-option:focus-visible { outline: 1px solid var(--ds-input-border-focus); outline-offset: -1px; }
   .ds-command-option:disabled { opacity: .45; cursor: default; }

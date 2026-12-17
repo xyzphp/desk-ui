@@ -10,14 +10,21 @@
     margin: 0; padding: 12px; border: 0; box-sizing: border-box; overflow: auto;
     background: var(--ds-dialog-overlay); color: var(--text); font: 13px var(--font);
   }
-  .ds-dialog-layer[open] { display: grid; place-items: center; }
+  .ds-dialog-layer[open] {
+    display: grid;
+    place-items: center;
+    animation: ds-backdrop-in .18s ease-out;
+  }
+  @keyframes ds-backdrop-in { from { opacity: 0; } }
   .ds-dialog-layer::backdrop { background: transparent; }
   .ds-dialog-layer--window { padding: 0; overflow: hidden; --ds-maximize-inset: 0px; }
   .ds-modal {
     display: flex; flex-direction: column; width: 520px; max-width: 100%; max-height: calc(100dvh - 24px);
     box-sizing: border-box; border: 1px solid var(--border); border-radius: var(--radius);
     background: var(--bg-glass-strong); box-shadow: var(--shadow); color: var(--text); user-select: text;
+    animation: ds-modal-in .22s cubic-bezier(.16, 1, .3, 1);
   }
+  @keyframes ds-modal-in { from { opacity: 0; transform: translateY(10px) scale(.965); } }
   .ds-modal--sm { width: 360px; }
   .ds-modal--lg { width: 760px; }
   .ds-modal--solid { background: var(--bg-win); }
@@ -84,5 +91,9 @@
   .ds-dialog-actions > button.is-primary { background: var(--accent); color: var(--ds-dialog-on-action); }
   .ds-dialog-actions > button.is-danger { background: var(--ds-dialog-danger); color: var(--ds-dialog-on-action); }
   .ds-dialog-actions > button:disabled { opacity: .5; cursor: not-allowed; }
-  @media (prefers-reduced-motion: reduce) { .ds-dialog { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-dialog,
+    .ds-modal,
+    .ds-dialog-layer[open] { animation: none; }
+  }
 }

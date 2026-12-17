@@ -1,6 +1,29 @@
 @layer ds {
   .ds-code-summary { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
   .ds-copy-action { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; }
+  .ds-copy-action.is-copied > .ds-button:not(.ds-button--primary):not(.ds-button--danger) {
+    border-color: color-mix(in srgb, var(--ds-success) 42%, var(--border));
+    color: var(--ds-success);
+  }
+  .ds-copy-action.is-copied > .ds-button--primary {
+    border-color: var(--ds-success);
+    background: var(--ds-success);
+    color: var(--ds-on-accent);
+  }
+  .ds-copy-action.is-copied > .ds-button--primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ds-success) 88%, var(--ds-shade));
+    color: var(--ds-on-accent);
+  }
+  .ds-copy-action.is-copied > .ds-button > .ds-icon {
+    animation: ds-copy-check-pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes ds-copy-check-pop {
+    from { opacity: 0.2; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-copy-action.is-copied > .ds-button > .ds-icon { animation: none; }
+  }
   .ds-copy-feedback { color: var(--text-2); font-size: 12px; line-height: 1.5; }
   .ds-copy-feedback:empty,
   .ds-copy-feedback[role="status"] {

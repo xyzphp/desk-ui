@@ -19,6 +19,7 @@ import { clockZoneInfo, formatMenuClock, type MenuClockSettings } from './clockF
 import { desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
 import { useGlassRefraction, withRefraction } from './useGlassRefraction';
+import { useValueReel } from '../primitives/RollingNumber';
 
 export type DesktopCardDrag =
   { phase: 'move' | 'drop'; start: PointerPoint; point: PointerPoint } | { phase: 'cancel' };
@@ -135,7 +136,11 @@ export function DesktopCard({
   const material = variant === 'overlay' ? 'frosted' : desktopGlassMaterial(preferred, dark);
   const tiltEnabled = variant !== 'solid' && (tilt ?? (refractive || material === 'liquid' || material === 'clear'));
   useDesktopCardTilt(root, tiltEnabled);
-  const refraction = useGlassRefraction(root, { enabled: refractive, pointer: true, materialKey: `${variant}|${material}` });
+  const refraction = useGlassRefraction(root, {
+    enabled: refractive,
+    pointer: true,
+    materialKey: `${variant}|${material}`,
+  });
   const [folded, setFolded] = useControllable(collapsed, defaultCollapsed, onCollapsedChange);
   const id = useId();
   const gesture = usePointerGesture<PointerPoint>(
@@ -274,7 +279,10 @@ export interface DesktopNoteLabels extends DesktopCardLabels {
   placeholder: string;
   images: (count: number) => string;
 }
-export interface DesktopNoteProps extends Omit<DesktopCardProps, 'children' | 'footer' | 'summary' | 'variant' | 'onChange' | 'defaultValue'> {
+export interface DesktopNoteProps extends Omit<
+  DesktopCardProps,
+  'children' | 'footer' | 'summary' | 'variant' | 'onChange' | 'defaultValue'
+> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -295,15 +303,37 @@ export interface DesktopNoteProps extends Omit<DesktopCardProps, 'children' | 'f
   leadingTools?: ReactNode;
   status?: ReactNode;
   error?: ReactNode;
-  inputProps?: Omit<ComponentProps<'textarea'>, 'children' | 'value' | 'defaultValue' | 'onChange' | 'aria-label' | 'disabled' | 'readOnly' | 'maxLength'>;
+  inputProps?: Omit<
+    ComponentProps<'textarea'>,
+    'children' | 'value' | 'defaultValue' | 'onChange' | 'aria-label' | 'disabled' | 'readOnly' | 'maxLength'
+  >;
 }
 const noteColors: DesktopNoteColor[] = ['yellow', 'blue', 'green', 'pink', 'white'];
 
 /** 文字便签视图，共用卡片壳；草稿 / 颜色 / 折叠可受控，不自动保存或发送给 AI。 */
 export function DesktopNote({
-  value, defaultValue = '', onValueChange, color, defaultColor = 'yellow', onColorChange, showColors = true, placement = 'note',
-  labels: overrides, readOnly, disabled, maxLength = 4000, imageCount = 0, children, tools, leadingTools, status, error,
-  inputProps = {}, bodyProps, className, ...rest
+  value,
+  defaultValue = '',
+  onValueChange,
+  color,
+  defaultColor = 'yellow',
+  onColorChange,
+  showColors = true,
+  placement = 'note',
+  labels: overrides,
+  readOnly,
+  disabled,
+  maxLength = 4000,
+  imageCount = 0,
+  children,
+  tools,
+  leadingTools,
+  status,
+  error,
+  inputProps = {},
+  bodyProps,
+  className,
+  ...rest
 }: DesktopNoteProps) {
   const labels = useLabels('desktopNote', overrides);
   const [draft, setDraft] = useControllable(value, defaultValue, onValueChange);
@@ -311,33 +341,93 @@ export function DesktopNote({
   const textarea = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(inputProps.ref, () => textarea.current!, []);
   const id = useId();
-  useFormReset(textarea, () => {
-    if (value === undefined) setDraft(defaultValue);
-    else if (textarea.current) textarea.current.value = draft;
-  }, inputProps.form);
-  const description = [inputProps['aria-describedby'], status ? `${id}-status` : undefined, error ? `${id}-error` : undefined]
-    .filter(Boolean).join(' ') || undefined;
-  return <DesktopCard {...rest} labels={labels} className={cx('ds-desktop-note', className)} data-color={paper} data-placement={placement}
-    bodyProps={{ ...bodyProps, className: cx('ds-scrollable-hidden', bodyProps?.className) }}
-    summary={imageCount > 0 ? [draft, labels.images(imageCount)].filter(Boolean).join(' · ') : draft || labels.placeholder} footer={<>
-      {leadingTools && <fieldset className="ds-note-leading-tools" disabled={disabled || readOnly}>{leadingTools}</fieldset>}
-      {showColors && <div className="ds-note-colors" role="group" aria-label={labels.color}>
-        {noteColors.map((choice) => <button key={choice} type="button" className="ds-note-color" data-color={choice} aria-label={labels.colors[choice]}
-          title={labels.colors[choice]} aria-pressed={paper === choice} disabled={disabled || readOnly} onClick={() => setPaper(choice)}>
-          {paper === choice && <Icon name="check" />}
-        </button>)}
-      </div>}
-      {tools && <fieldset className="ds-note-tools" disabled={disabled || readOnly}>{tools}</fieldset>}
-      {status && <p id={`${id}-status`} className="ds-note-status" role="status">{status}</p>}
-      {error && <p id={`${id}-error`} className="ds-field-error" role="alert">{error}</p>}
-    </>}>
-    <textarea {...inputProps} ref={textarea} className={cx('ds-control-input ds-note-input ds-scrollable-hidden', inputProps.className)}
-      aria-label={labels.input} aria-describedby={description} aria-invalid={Boolean(error) || inputProps['aria-invalid']}
-      value={draft} disabled={disabled} readOnly={readOnly} maxLength={Number.isFinite(maxLength) && maxLength >= 0 ? Math.floor(maxLength) : undefined}
-      placeholder={inputProps.placeholder ?? labels.placeholder} rows={inputProps.rows ?? 3}
-      onChange={(event) => { if (!disabled && !readOnly) setDraft(event.currentTarget.value); }} />
-    {children}
-  </DesktopCard>;
+  useFormReset(
+    textarea,
+    () => {
+      if (value === undefined) setDraft(defaultValue);
+      else if (textarea.current) textarea.current.value = draft;
+    },
+    inputProps.form,
+  );
+  const description =
+    [inputProps['aria-describedby'], status ? `${id}-status` : undefined, error ? `${id}-error` : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined;
+  return (
+    <DesktopCard
+      {...rest}
+      labels={labels}
+      className={cx('ds-desktop-note', className)}
+      data-color={paper}
+      data-placement={placement}
+      bodyProps={{ ...bodyProps, className: cx('ds-scrollable-hidden', bodyProps?.className) }}
+      summary={
+        imageCount > 0 ? [draft, labels.images(imageCount)].filter(Boolean).join(' · ') : draft || labels.placeholder
+      }
+      footer={
+        <>
+          {leadingTools && (
+            <fieldset className="ds-note-leading-tools" disabled={disabled || readOnly}>
+              {leadingTools}
+            </fieldset>
+          )}
+          {showColors && (
+            <div className="ds-note-colors" role="group" aria-label={labels.color}>
+              {noteColors.map((choice) => (
+                <button
+                  key={choice}
+                  type="button"
+                  className="ds-note-color"
+                  data-color={choice}
+                  aria-label={labels.colors[choice]}
+                  title={labels.colors[choice]}
+                  aria-pressed={paper === choice}
+                  disabled={disabled || readOnly}
+                  onClick={() => setPaper(choice)}
+                >
+                  {paper === choice && <Icon name="check" />}
+                </button>
+              ))}
+            </div>
+          )}
+          {tools && (
+            <fieldset className="ds-note-tools" disabled={disabled || readOnly}>
+              {tools}
+            </fieldset>
+          )}
+          {status && (
+            <p id={`${id}-status`} className="ds-note-status" role="status">
+              {status}
+            </p>
+          )}
+          {error && (
+            <p id={`${id}-error`} className="ds-field-error" role="alert">
+              {error}
+            </p>
+          )}
+        </>
+      }
+    >
+      <textarea
+        {...inputProps}
+        ref={textarea}
+        className={cx('ds-control-input ds-note-input ds-scrollable-hidden', inputProps.className)}
+        aria-label={labels.input}
+        aria-describedby={description}
+        aria-invalid={Boolean(error) || inputProps['aria-invalid']}
+        value={draft}
+        disabled={disabled}
+        readOnly={readOnly}
+        maxLength={Number.isFinite(maxLength) && maxLength >= 0 ? Math.floor(maxLength) : undefined}
+        placeholder={inputProps.placeholder ?? labels.placeholder}
+        rows={inputProps.rows ?? 3}
+        onChange={(event) => {
+          if (!disabled && !readOnly) setDraft(event.currentTarget.value);
+        }}
+      />
+      {children}
+    </DesktopCard>
+  );
 }
 
 export interface ClockCardProps extends Omit<DesktopCardProps, 'children' | 'summary' | 'meta'> {
@@ -352,58 +442,150 @@ export interface ClockCardProps extends Omit<DesktopCardProps, 'children' | 'sum
 }
 /** 时钟卡片只格式化注入时刻，不创建定时器；宿主按可见性更新 now 并负责清理。 */
 export function ClockCard({
-  now, timeZone = 'Asia/Shanghai', locale = 'zh-CN', display, showSeconds = display?.showSeconds ?? true,
-  analog = true, compact, invalidLabel: customInvalid, ...rest
+  now,
+  timeZone = 'Asia/Shanghai',
+  locale = 'zh-CN',
+  display,
+  showSeconds = display?.showSeconds ?? true,
+  analog = true,
+  compact,
+  invalidLabel: customInvalid,
+  ...rest
 }: ClockCardProps) {
   const labels = useLabels('clockCard');
   const invalidLabel = customInvalid ?? labels.invalid;
   const date = new Date(typeof now === 'number' ? now : now.getTime());
-  let time = invalidLabel, day = '', hours = 0, minutes = 0, seconds = 0, valid = false;
+  let time = invalidLabel,
+    day = '',
+    hours = 0,
+    minutes = 0,
+    seconds = 0,
+    valid = false;
   try {
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(date);
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date);
     const part = (name: string) => Number(parts.find((item) => item.type === name)?.value || 0);
-    hours = part('hour'); minutes = part('minute'); seconds = part('second');
+    hours = part('hour');
+    minutes = part('minute');
+    seconds = part('second');
     if (display) {
       const formatted = formatMenuClock({ ...display, zone: timeZone, showSeconds }, date, locale);
       time = formatted.time;
       day = formatted.date;
     } else {
       time = new Intl.DateTimeFormat(locale, {
-        timeZone, hour: '2-digit', minute: '2-digit', ...(showSeconds ? { second: '2-digit' as const } : {}), hourCycle: 'h23',
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        ...(showSeconds ? { second: '2-digit' as const } : {}),
+        hourCycle: 'h23',
       }).format(date);
-      day = new Intl.DateTimeFormat(locale, { timeZone, year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(date);
+      day = new Intl.DateTimeFormat(locale, {
+        timeZone,
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long',
+      }).format(date);
     }
     valid = true;
-  } catch { /* 无效时区 / 时刻只展示调用方提供的回退，不切换到设备时区。 */ }
+  } catch {
+    /* 无效时区 / 时刻只展示调用方提供的回退，不切换到设备时区。 */
+  }
   let offset = '';
-  try { offset = clockZoneInfo(timeZone, date).offset; } catch { /* 显示无效时区提示。 */ }
+  try {
+    offset = clockZoneInfo(timeZone, date).offset;
+  } catch {
+    /* 显示无效时区提示。 */
+  }
   const digits = valid && display ? /(\d{2}:\d{2})(:\d{2})?/.exec(time) : null;
   const secondsText = showSeconds && valid ? (digits?.[2] ?? time.slice(-3)) : '';
+  const mainTime = digits ? digits[1] : secondsText ? time.slice(0, -3) : time;
   const prefix = digits ? time.slice(0, digits.index) : '';
   const suffix = digits ? time.slice(digits.index + digits[0].length) : '';
-  return <DesktopCard {...rest} data-compact={compact || undefined} className={cx('ds-clock-card', rest.className)}
-    meta={offset} summary={[time, day].filter(Boolean).join(' · ')}>
-    <div className="ds-clock-body">
-      {analog && valid && <svg className="ds-clock-face" viewBox="0 0 80 80" aria-hidden="true">
-        <circle className="ds-clock-dial" cx="40" cy="40" r="37" />
-        {Array.from({ length: 12 }, (_, index) => <line
-          key={index} x1="40" x2="40" y1="7" y2={index % 3 === 0 ? 13 : 10}
-          transform={`rotate(${index * 30} 40 40)`} className="ds-clock-tick"
-        />)}
-        <line x1="40" x2="40" y1="42" y2="23" className="ds-clock-hour" transform={`rotate(${hours % 12 * 30 + minutes / 2} 40 40)`} />
-        <line x1="40" x2="40" y1="43" y2="14" className="ds-clock-minute" transform={`rotate(${minutes * 6 + seconds / 10} 40 40)`} />
-        {showSeconds && <line x1="40" x2="40" y1="46" y2="10" className="ds-clock-second" transform={`rotate(${seconds * 6} 40 40)`} />}
-        <circle cx="40" cy="40" r="2.5" className="ds-clock-pivot" />
-      </svg>}
-      <div className="ds-clock-info">
-        {rest.headerless && <div className="ds-clock-zone"><strong>{rest.title}</strong><span>{offset}</span></div>}
-        <time className="ds-clock-time" dateTime={valid ? date.toISOString() : undefined}>
-        {prefix && <span className="ds-clock-period">{prefix}</span>}
-        {digits ? digits[1] : secondsText ? time.slice(0, -3) : time}
-        {secondsText && <span className="ds-clock-seconds">{secondsText}</span>}
-        {suffix && <span className="ds-clock-period">{suffix}</span>}</time>
-        {day && <p className="ds-clock-date">{day}</p>}
+  const mainTimeRef = useRef<HTMLSpanElement>(null);
+  const secondsRef = useRef<HTMLSpanElement>(null);
+  useValueReel(mainTimeRef, valid ? mainTime : undefined, { duration: 240 });
+  useValueReel(secondsRef, valid ? secondsText : undefined, { duration: 200 });
+  return (
+    <DesktopCard
+      {...rest}
+      data-compact={compact || undefined}
+      className={cx('ds-clock-card', rest.className)}
+      meta={offset}
+      summary={[time, day].filter(Boolean).join(' · ')}
+    >
+      <div className="ds-clock-body">
+        {analog && valid && (
+          <svg className="ds-clock-face" viewBox="0 0 80 80" aria-hidden="true">
+            <circle className="ds-clock-dial" cx="40" cy="40" r="37" />
+            {Array.from({ length: 12 }, (_, index) => (
+              <line
+                key={index}
+                x1="40"
+                x2="40"
+                y1="7"
+                y2={index % 3 === 0 ? 13 : 10}
+                transform={`rotate(${index * 30} 40 40)`}
+                className="ds-clock-tick"
+              />
+            ))}
+            <line
+              x1="40"
+              x2="40"
+              y1="42"
+              y2="23"
+              className="ds-clock-hour"
+              transform={`rotate(${(hours % 12) * 30 + minutes / 2} 40 40)`}
+            />
+            <line
+              x1="40"
+              x2="40"
+              y1="43"
+              y2="14"
+              className="ds-clock-minute"
+              transform={`rotate(${minutes * 6 + seconds / 10} 40 40)`}
+            />
+            {showSeconds && (
+              <line
+                x1="40"
+                x2="40"
+                y1="46"
+                y2="10"
+                className="ds-clock-second"
+                transform={`rotate(${seconds * 6} 40 40)`}
+              />
+            )}
+            <circle cx="40" cy="40" r="2.5" className="ds-clock-pivot" />
+          </svg>
+        )}
+        <div className="ds-clock-info">
+          {rest.headerless && (
+            <div className="ds-clock-zone">
+              <strong>{rest.title}</strong>
+              <span>{offset}</span>
+            </div>
+          )}
+          <time className="ds-clock-time" dateTime={valid ? date.toISOString() : undefined}>
+            {prefix && <span className="ds-clock-period">{prefix}</span>}
+            <span ref={mainTimeRef} className="ds-clock-digits">
+              {mainTime}
+            </span>
+            {secondsText && (
+              <span ref={secondsRef} className="ds-clock-seconds">
+                {secondsText}
+              </span>
+            )}
+            {suffix && <span className="ds-clock-period">{suffix}</span>}
+          </time>
+          {day && <p className="ds-clock-date">{day}</p>}
+        </div>
       </div>
-    </div>
-  </DesktopCard>;
+    </DesktopCard>
+  );
 }

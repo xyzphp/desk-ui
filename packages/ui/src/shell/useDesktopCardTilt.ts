@@ -22,6 +22,8 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
       element.style.removeProperty('--ds-card-tilt-y');
       element.style.removeProperty('--ds-card-light-x');
       element.style.removeProperty('--ds-card-light-y');
+      element.style.removeProperty('--ds-card-parallax-x');
+      element.style.removeProperty('--ds-card-parallax-y');
     };
     const paint = () => {
       frame = 0;
@@ -32,6 +34,8 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
       element.style.setProperty('--ds-card-tilt-y', `${(x * angle).toFixed(2)}deg`);
       element.style.setProperty('--ds-card-light-x', `${((x + 1) * 50).toFixed(2)}%`);
       element.style.setProperty('--ds-card-light-y', `${((y + 1) * 50).toFixed(2)}%`);
+      element.style.setProperty('--ds-card-parallax-x', `${(-x * 3.5).toFixed(2)}px`);
+      element.style.setProperty('--ds-card-parallax-y', `${(-y * 3.5).toFixed(2)}px`);
     };
     const move = (event: PointerEvent) => {
       if (

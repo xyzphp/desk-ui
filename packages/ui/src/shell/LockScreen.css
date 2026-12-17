@@ -45,7 +45,11 @@
   }
   .ds-lock-screen:focus-visible { outline: 2px solid var(--ds-lock-focus); outline-offset: -2px; }
   .ds-lock-panel { display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 400px); min-height: min(560px, 100%); }
-  .ds-lock-clock { margin-top: clamp(8px, 6vh, 72px); text-shadow: 0 1px 4px color-mix(in srgb, var(--ds-shade) 42%, transparent), 0 2px 20px color-mix(in srgb, var(--ds-shade) 18%, transparent); }
+  .ds-lock-clock {
+    margin-top: clamp(8px, 6vh, 72px);
+    text-shadow: 0 1px 4px color-mix(in srgb, var(--ds-shade) 42%, transparent), 0 2px 20px color-mix(in srgb, var(--ds-shade) 18%, transparent);
+    animation: ds-settle-in .32s cubic-bezier(.16, 1, .3, 1);
+  }
   .ds-lock-clock > p { margin: 0; font-size: clamp(15px, 2.4cqw, 19px); font-weight: 550; }
   .ds-lock-clock > time {
     display: block; margin-top: 4px; font-size: clamp(68px, 14cqw, 108px); font-weight: 600; line-height: 1.08;
@@ -125,6 +129,7 @@
     outline: 2px solid var(--ds-lock-focus); outline-offset: 3px;
   }
   @media (prefers-reduced-motion: reduce) {
+    .ds-lock-clock { animation: none; }
     .ds-lock-password, .ds-lock-unlock { transition: none; }
     .ds-lock-unlock:where(:active:not(:disabled)) { transform: none; }
   }
