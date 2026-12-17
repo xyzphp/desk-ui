@@ -281,6 +281,59 @@
   ):not(.is-solid):not([data-placement="note"]):not([data-card-style="frosted"]):where(:hover, :focus-within)::before {
     opacity: 1;
   }
+  /* 不支持 SVG backdrop-filter 的浏览器（如 Safari / Firefox）在折射玻璃模式下保留动态反光边框与悬停彩虹光晕。 */
+  .ds-desktop-card[data-card-refraction-fallback]:not(.is-solid):not([data-placement="note"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background:
+      radial-gradient(
+        ellipse at var(--ds-card-light-x, 50%) var(--ds-card-light-y, 0%),
+        var(--ds-refractive-fallback-light),
+        transparent 62%
+      ),
+      var(--ds-refractive-fallback-rim);
+    opacity: .8;
+    transition: opacity .22s ease;
+    -webkit-mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
+    -webkit-mask-composite: xor;
+    mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .ds-desktop-card[data-card-refraction-fallback]:not(.is-solid):not([data-placement="note"]):where(:hover, :focus-within)::before {
+    opacity: 1;
+  }
+  .ds-desktop-card[data-card-refraction-fallback]:not(.is-solid):not([data-placement="note"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        220px circle at var(--ds-card-light-x, 50%) var(--ds-card-light-y, 50%),
+        var(--ds-refractive-fallback-glow-a) 0%,
+        var(--ds-refractive-fallback-glow-b) 32%,
+        var(--ds-refractive-fallback-glow-c) 60%,
+        transparent 78%
+      ),
+      radial-gradient(
+        180px circle at calc(var(--ds-card-light-x, 50%) + 36px) calc(var(--ds-card-light-y, 50%) - 24px),
+        var(--ds-refractive-fallback-glow-d) 0%,
+        transparent 72%
+      );
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity .32s ease;
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ds-desktop-card[data-card-refraction-fallback]:not(.is-solid):not([data-placement="note"]):hover::after {
+      opacity: 1;
+    }
+  }
   .ds-desktop-card.is-solid {
     background: var(--bg-panel);
     backdrop-filter: none;
@@ -399,7 +452,7 @@
   .ds-clock-card[data-compact] .ds-clock-seconds { font-size: 12px; }
   .ds-clock-date { margin: 6px 0 0; color: var(--text-2); font-size: 12px; }
   @media (prefers-reduced-motion: reduce) {
-    .ds-desktop-card, .ds-desktop-card-toolbar, .ds-desktop-card::before, .ds-desktop-card-toolbar::before, .ds-desktop-card-action { transition: none; }
+    .ds-desktop-card, .ds-desktop-card-toolbar, .ds-desktop-card::before, .ds-desktop-card::after, .ds-desktop-card-toolbar::before, .ds-desktop-card-action { transition: none; }
     .ds-desktop-card-action:where(:active):not(:disabled) { transform: none; }
   }
   @media (forced-colors: active) {
@@ -409,7 +462,7 @@
     .ds-desktop-card, .ds-desktop-card-toolbar {
       border-color: CanvasText; background: Canvas; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
     }
-    .ds-desktop-card::before, .ds-desktop-card-toolbar::before { content: none; }
+    .ds-desktop-card::before, .ds-desktop-card::after, .ds-desktop-card-toolbar::before { content: none; }
     .ds-note-color[aria-pressed="true"] { border: 2px solid Highlight; }
   }
 }

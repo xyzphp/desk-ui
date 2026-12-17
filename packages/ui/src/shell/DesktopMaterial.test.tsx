@@ -107,12 +107,14 @@ describe('Desktop material availability', () => {
     expect(root).toHaveAttribute('data-card-style', 'frosted');
     expect(root).toHaveAttribute('data-card-refraction', 'true');
     expect(card).toHaveAttribute('data-card-material', 'frosted');
+    expect(card).toHaveAttribute('data-card-refraction-fallback', 'true');
     expect(card).toHaveAttribute('data-card-tilt', 'true');
-    // jsdom 不渲染 backdrop-filter 里的 SVG 滤镜，不写内联折射样式，表面保持 CSS 玻璃。
+    // jsdom 不渲染 backdrop-filter 里的 SVG 滤镜，不写内联折射样式，表面保持 CSS 玻璃与回退高光。
     expect(card.style.backdropFilter).toBe('');
     view.rerender(content('dark'));
     await waitFor(() => expect(root).toHaveAttribute('data-card-style', 'liquid'));
     expect(card).toHaveAttribute('data-card-material', 'liquid');
+    expect(card).toHaveAttribute('data-card-refraction-fallback', 'true');
     expect(resolveDesktopCardStyle('refractive', false)).toBe('refractive');
     expect(desktopGlassMaterial('refractive', false)).toBe('frosted');
     expect(desktopGlassMaterial('refractive', true)).toBe('liquid');

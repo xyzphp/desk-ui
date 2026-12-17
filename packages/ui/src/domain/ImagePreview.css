@@ -5,6 +5,7 @@
     margin: 0; padding: 0; border: 0; overflow: hidden; box-sizing: border-box;
     background: var(--ds-preview-bg); color: var(--ds-preview-text); font: 13px var(--font);
     backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
   }
   .ds-image-preview[open] { display: flex; flex-direction: column; }
   .ds-image-preview::backdrop { background: transparent; }

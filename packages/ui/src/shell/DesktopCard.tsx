@@ -179,6 +179,7 @@ export function DesktopCard({
       )}
       data-card-style={variant === 'glass' && cardStyle ? material : undefined}
       data-card-material={variant === 'solid' ? undefined : material}
+      data-card-refraction-fallback={refractive && !refraction.active && !refraction.reduced ? 'true' : undefined}
       data-card-tilt={tiltEnabled || undefined}
       data-movable={headerless && onHeaderDrag ? true : undefined}
       aria-labelledby={headerless ? rest['aria-labelledby'] : `${id}-title`}

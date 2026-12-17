@@ -7,8 +7,12 @@ afterEach(() => {
   vi.resetModules();
 });
 
-async function loadWith(supports: boolean, userAgent: string, brands?: string[]) {
-  vi.stubGlobal('CSS', { supports: () => supports });
+async function loadWith(
+  supports: boolean | ((property: string, value: string) => boolean),
+  userAgent: string,
+  brands?: string[],
+) {
+  vi.stubGlobal('CSS', { supports: typeof supports === 'function' ? supports : () => supports });
   vi.stubGlobal('navigator', {
     userAgent,
     ...(brands ? { userAgentData: { brands: brands.map((brand) => ({ brand })) } } : {}),
@@ -17,16 +21,47 @@ async function loadWith(supports: boolean, userAgent: string, brands?: string[])
 }
 
 describe('glass refraction support', () => {
-  it('only treats Chromium as able to render SVG backdrop filters', async () => {
+  it('only treats Chromium engines as able to render SVG backdrop filters', async () => {
     expect((await loadWith(true, 'Mozilla/5.0', ['Chromium', 'Google Chrome'])).supportsGlassRefraction()).toBe(true);
     vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0', ['Microsoft Edge'])).supportsGlassRefraction()).toBe(true);
+    vi.resetModules();
     expect((await loadWith(true, 'Mozilla/5.0 Chrome/140.0 Safari/537.36')).supportsGlassRefraction()).toBe(true);
+    vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0 Chrome/140.0 Safari/537.36', [])).supportsGlassRefraction()).toBe(true);
+    vi.resetModules();
+    expect(
+      (await loadWith(true, 'Mozilla/5.0 Chrome/140.0 Safari/537.36', ['Not-A.Brand'])).supportsGlassRefraction(),
+    ).toBe(true);
+    vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0 HeadlessChrome/140.0 Safari/537.36')).supportsGlassRefraction()).toBe(
+      true,
+    );
+    vi.resetModules();
+    expect(
+      (
+        await loadWith(
+          (property) => property === '-webkit-backdrop-filter',
+          'Mozilla/5.0 Chrome/140.0 Safari/537.36',
+        )
+      ).supportsGlassRefraction(),
+    ).toBe(true);
+    vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0 Version/18.0 Safari/605.1.15')).supportsGlassRefraction()).toBe(false);
     vi.resetModules();
     expect((await loadWith(true, 'Mozilla/5.0 (iPhone) CriOS/140.0 Safari/604.1')).supportsGlassRefraction()).toBe(
       false,
     );
     vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0 (iPhone) EdgiOS/140.0 Safari/604.1')).supportsGlassRefraction()).toBe(
+      false,
+    );
+    vi.resetModules();
     expect((await loadWith(true, 'Mozilla/5.0 Firefox/140.0', ['Firefox'])).supportsGlassRefraction()).toBe(false);
+    vi.resetModules();
+    expect((await loadWith(true, 'Mozilla/5.0 Chrome/70.0 Safari/537.36 Edge/18.18362')).supportsGlassRefraction()).toBe(
+      false,
+    );
     vi.resetModules();
     expect((await loadWith(false, 'Mozilla/5.0 Chrome/140.0')).supportsGlassRefraction()).toBe(false);
   });

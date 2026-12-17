@@ -74,6 +74,7 @@ export function DesktopWidgetFrame({
       )}
       data-card-style={cardStyle ? material : undefined}
       data-card-material={material}
+      data-card-refraction-fallback={refractive && !refraction.active && !refraction.reduced ? 'true' : undefined}
       data-card-tilt={tiltEnabled || undefined}
     >
       {!frameless && (

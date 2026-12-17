@@ -269,6 +269,20 @@
   --ds-refractive-light-contrast-bg: rgba(28, 32, 38, 0.48);
   --ds-refractive-light-contrast-text-2: rgba(255, 255, 255, 0.96);
   --ds-refractive-light-contrast-chip-bg: rgba(16, 22, 30, 0.12);
+  /* 非 Chromium 浏览器（Safari / Firefox）不支持 SVG backdrop-filter 时的 CSS 高光与彩虹光晕回退。 */
+  --ds-refractive-fallback-light: rgba(255, 255, 255, 0.72);
+  --ds-refractive-fallback-rim: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(255, 255, 255, 0.34) 76%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+  --ds-refractive-fallback-glow-a: rgba(255, 138, 180, 0.2);
+  --ds-refractive-fallback-glow-b: rgba(120, 210, 255, 0.18);
+  --ds-refractive-fallback-glow-c: rgba(182, 146, 255, 0.16);
+  --ds-refractive-fallback-glow-d: rgba(124, 240, 198, 0.14);
   /* 折射玻璃中间的模糊；菜单、弹层这类文字密集的表面用 strong。 */
   --ds-refraction-blur: 4px;
   --ds-refraction-blur-strong: 12px;
@@ -666,6 +680,25 @@
     --ds-frosted-overlay-active-shadow: none;
     --ds-frosted-overlay-chip-bg: var(--bg-win);
     --ds-frosted-overlay-chip-border: var(--border);
+    --ds-refractive-light-bg: var(--bg-panel);
+    --ds-refractive-light-filter: none;
+    --ds-refractive-light-text: var(--ds-theme-text);
+    --ds-refractive-light-text-2: var(--ds-theme-text-2);
+    --ds-refractive-light-text-shadow: none;
+    --ds-refractive-light-border: var(--border);
+    --ds-refractive-light-rim: none;
+    --ds-refractive-light-shadow: none;
+    --ds-refractive-light-chip-bg: var(--bg-win);
+    --ds-refractive-light-chip-border: var(--border);
+    --ds-refractive-light-contrast-bg: var(--bg-panel);
+    --ds-refractive-light-contrast-text-2: var(--ds-theme-text-2);
+    --ds-refractive-light-contrast-chip-bg: var(--bg-win);
+    --ds-refractive-fallback-light: transparent;
+    --ds-refractive-fallback-rim: none;
+    --ds-refractive-fallback-glow-a: transparent;
+    --ds-refractive-fallback-glow-b: transparent;
+    --ds-refractive-fallback-glow-c: transparent;
+    --ds-refractive-fallback-glow-d: transparent;
     --ds-refractive-light-field-bg: var(--bg-panel);
     --ds-refractive-light-field-bg-hover: var(--bg-panel);
     --ds-refractive-light-field-bg-focus: var(--bg-panel);
@@ -779,6 +812,25 @@
     --ds-frosted-overlay-active-shadow: none;
     --ds-frosted-overlay-chip-bg: var(--bg-win);
     --ds-frosted-overlay-chip-border: var(--ds-theme-text-2);
+    --ds-refractive-light-bg: var(--bg-panel);
+    --ds-refractive-light-filter: none;
+    --ds-refractive-light-text: var(--ds-theme-text);
+    --ds-refractive-light-text-2: var(--ds-theme-text);
+    --ds-refractive-light-text-shadow: none;
+    --ds-refractive-light-border: var(--ds-theme-text-2);
+    --ds-refractive-light-rim: none;
+    --ds-refractive-light-shadow: none;
+    --ds-refractive-light-chip-bg: var(--bg-win);
+    --ds-refractive-light-chip-border: var(--ds-theme-text-2);
+    --ds-refractive-light-contrast-bg: var(--bg-panel);
+    --ds-refractive-light-contrast-text-2: var(--ds-theme-text);
+    --ds-refractive-light-contrast-chip-bg: var(--bg-win);
+    --ds-refractive-fallback-light: transparent;
+    --ds-refractive-fallback-rim: none;
+    --ds-refractive-fallback-glow-a: transparent;
+    --ds-refractive-fallback-glow-b: transparent;
+    --ds-refractive-fallback-glow-c: transparent;
+    --ds-refractive-fallback-glow-d: transparent;
     --ds-refractive-light-field-bg: var(--bg-panel);
     --ds-refractive-light-field-bg-hover: var(--bg-panel);
     --ds-refractive-light-field-bg-focus: var(--bg-panel);
@@ -898,6 +950,25 @@
     --ds-frosted-overlay-active-shadow: none;
     --ds-frosted-overlay-chip-bg: Canvas;
     --ds-frosted-overlay-chip-border: CanvasText;
+    --ds-refractive-light-bg: Canvas;
+    --ds-refractive-light-filter: none;
+    --ds-refractive-light-text: CanvasText;
+    --ds-refractive-light-text-2: CanvasText;
+    --ds-refractive-light-text-shadow: none;
+    --ds-refractive-light-border: CanvasText;
+    --ds-refractive-light-rim: none;
+    --ds-refractive-light-shadow: none;
+    --ds-refractive-light-chip-bg: Canvas;
+    --ds-refractive-light-chip-border: CanvasText;
+    --ds-refractive-light-contrast-bg: Canvas;
+    --ds-refractive-light-contrast-text-2: CanvasText;
+    --ds-refractive-light-contrast-chip-bg: Canvas;
+    --ds-refractive-fallback-light: transparent;
+    --ds-refractive-fallback-rim: none;
+    --ds-refractive-fallback-glow-a: transparent;
+    --ds-refractive-fallback-glow-b: transparent;
+    --ds-refractive-fallback-glow-c: transparent;
+    --ds-refractive-fallback-glow-d: transparent;
     --ds-refractive-light-field-bg: Canvas;
     --ds-refractive-light-field-bg-hover: Canvas;
     --ds-refractive-light-field-bg-focus: Canvas;
