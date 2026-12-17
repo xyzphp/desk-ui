@@ -11,20 +11,20 @@ function SegmentedSample({ value }: { value: 'a' | 'b' }) {
     deps: [value],
   });
   return (
-    <div ref={containerRef}>
+    <div ref={containerRef} data-box="container">
       <span ref={indicatorRef} data-testid="indicator" />
-      <button type="button" aria-pressed={value === 'a'}>
+      <button type="button" data-box="a" aria-pressed={value === 'a'}>
         A
       </button>
-      <button type="button" aria-pressed={value === 'b'}>
+      <button type="button" data-box="b" aria-pressed={value === 'b'}>
         B
       </button>
     </div>
   );
 }
 
-function mockBox(el: HTMLElement, left: number, width: number) {
-  vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+function rect(left: number, width: number): DOMRect {
+  return {
     left,
     top: 2,
     width,
@@ -34,7 +34,7 @@ function mockBox(el: HTMLElement, left: number, width: number) {
     x: left,
     y: 2,
     toJSON: () => ({}),
-  });
+  } as DOMRect;
 }
 
 describe('useSlidingIndicator', () => {
@@ -44,6 +44,13 @@ describe('useSlidingIndicator', () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }));
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const box = this.dataset.box;
+      if (box === 'container') return rect(0, 120);
+      if (box === 'a') return rect(2, 48);
+      if (box === 'b') return rect(54, 64);
+      return rect(0, 0);
+    });
   });
 
   afterEach(() => {
@@ -58,13 +65,7 @@ describe('useSlidingIndicator', () => {
     const { rerender } = render(<SegmentedSample value="a" />);
     const indicator = screen.getByTestId('indicator');
     indicator.animate = animate;
-    const [btnA, btnB] = screen.getAllByRole('button');
-    mockBox(indicator.parentElement!, 0, 120);
-    mockBox(btnA!, 2, 48);
-    mockBox(btnB!, 54, 64);
 
-    // Trigger initial measurement then switch to B.
-    rerender(<SegmentedSample value="a" />);
     rerender(<SegmentedSample value="b" />);
 
     expect(animate).toHaveBeenCalledTimes(1);
