@@ -24,16 +24,16 @@ function SegmentedSample({ value, initialSelector }: { value: 'a' | 'b'; initial
   );
 }
 
-function rect(left: number, width: number): DOMRect {
+function rect(left: number, width: number, top = 2): DOMRect {
   return {
     left,
-    top: 2,
+    top,
     width,
     height: 20,
     right: left + width,
-    bottom: 22,
+    bottom: top + 20,
     x: left,
-    y: 2,
+    y: top,
     toJSON: () => ({}),
   } as DOMRect;
 }
@@ -47,10 +47,10 @@ describe('useSlidingIndicator', () => {
     }));
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       const box = this.dataset.box;
-      if (box === 'container') return rect(0, 120);
+      if (box === 'container') return rect(0, 120, 0);
       if (box === 'a') return rect(2, 48);
       if (box === 'b') return rect(54, 64);
-      return rect(0, 0);
+      return rect(0, 0, 0);
     });
   });
 

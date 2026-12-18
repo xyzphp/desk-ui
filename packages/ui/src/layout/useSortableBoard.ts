@@ -137,6 +137,7 @@ function createBoardController(
   let press: Press | null = null;
   let drag: Drag | null = null;
   let refocus: { type: Kind; id: string; focus: string | null } | null = null;
+  let clearClickSuppress: (() => void) | null = null;
   let listening = false;
 
   const options = () => latest.current.options;
@@ -523,12 +524,20 @@ function createBoardController(
   };
 
   const suppressClick = () => {
+    clearClickSuppress?.();
     const handler = (event: MouseEvent) => {
       event.preventDefault();
       event.stopPropagation();
+      clear();
     };
+    const timer = view.setTimeout(() => clear(), 0);
+    const clear = () => {
+      view.clearTimeout(timer);
+      view.removeEventListener('click', handler, { capture: true });
+      if (clearClickSuppress === clear) clearClickSuppress = null;
+    };
+    clearClickSuppress = clear;
     view.addEventListener('click', handler, { capture: true, once: true });
-    view.setTimeout(() => view.removeEventListener('click', handler, { capture: true }), 0);
   };
 
   function onPointerDown(event: PointerEvent) {
@@ -731,6 +740,7 @@ function createBoardController(
       root.removeEventListener('pointerdown', onPointerDown);
       root.removeEventListener('keydown', onKeyDown);
       root.removeEventListener('dragstart', onDragStart);
+      clearClickSuppress?.();
       press = null;
       if (drag) cleanup(drag);
       unlisten();
