@@ -5,6 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppIcon, appGradients } from './AppIcon';
 
 describe('统一应用图标', () => {
+  it('切换图片时按当前配置显示和移除类型角标', () => {
+    const { rerender } = render(<AppIcon image="/a.svg" cornerMark={{ icon: 'layers', label: 'Mixed' }} />);
+    expect(screen.getByTitle('Mixed').querySelector('svg')).not.toBeNull();
+    rerender(<AppIcon image="/b.svg" />);
+    expect(screen.queryByTitle('Mixed')).toBeNull();
+  });
+
   it('外框、内部图形、笔画与亮度分别生效，两种模式共用配置', () => {
     const { container, rerender } = render(<AppIcon icon="book-open" size={72} iconSize={24} strokeWidth={1.2} brightness={0.6} />);
     let graphic = container.firstElementChild as HTMLElement;

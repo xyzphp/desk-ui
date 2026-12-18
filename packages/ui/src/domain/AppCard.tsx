@@ -126,9 +126,9 @@ export function AppCard({
       className={cx('ds-app-card', interactive && 'is-interactive', className)}
     >
       {href !== undefined ? (
-        <a className="ds-app-card-open" href={href} aria-labelledby={titleId} />
+        <a title={icon?.cornerMark?.label} className="ds-app-card-open" href={href} aria-labelledby={titleId} />
       ) : onOpen ? (
-        <button type="button" className="ds-app-card-open" onClick={onOpen} aria-labelledby={titleId} />
+        <button type="button" title={icon?.cornerMark?.label} className="ds-app-card-open" onClick={onOpen} aria-labelledby={titleId} />
       ) : null}
       {artwork && <img className="ds-app-card-art" src={artwork} alt="" draggable={false} />}
       <div className="ds-app-card-head">

@@ -74,6 +74,7 @@ export function AppIconDemo() {
       <Stack gap="sm" align="start"><AppIcon {...artwork} brightness={brightness / 100} /><span>自定义 {brightness}%</span></Stack>
       <Stack gap="sm" align="start"><AppIcon {...artwork} brightness={1} /><span>原色 100%</span></Stack>
     </Inline>}
+    <AppIcon icon="package" cornerMark={{ icon: 'layers', label: '混合', color: 'purple' }} />
     {opened && <p role="status" style={{ margin: 0 }}>{opened}</p>}
   </Stack>;
 }

@@ -28,6 +28,8 @@ export interface AppIconAppearance {
   glyph?: string;
   /** 图片图标地址，默认透明衬底并按容器圆角裁切。 */
   image?: string;
+  /** 右下角的辅助图形，含提示名称和可选渐变色。 */
+  cornerMark?: { icon: IconName; label: string; color?: keyof typeof appGradients };
   /** 渐变或纯色背景，仅用于 icon / glyph。 */
   color?: string;
   /** 透明背景的独立图标，去掉底板与圆角裁切。 */
@@ -105,6 +107,7 @@ export function AppIcon({
   icon,
   glyph,
   image,
+  cornerMark,
   color = appGradients.slate,
   transparent,
   size,
@@ -148,6 +151,7 @@ export function AppIcon({
     shadow === 'tinted' ? (tint ?? (image ? undefined : color.match(/#[\da-f]{3,8}\b/gi)?.at(-1))) : undefined;
   const artworkClass = cx(
     'ds-app-icon',
+    cornerMark && 'ds-app-icon--marked',
     shadowColor && 'ds-app-icon--tinted',
     image && 'ds-app-icon--image',
     image && transparent && 'ds-app-icon--transparent',
@@ -163,6 +167,11 @@ export function AppIcon({
   ) : (
     (glyph ?? '▢')
   );
+  const mark = cornerMark && (
+    <span className="ds-app-icon-mark" title={cornerMark.label} style={{ background: appGradients[cornerMark.color ?? 'slate'] }}>
+      <Icon name={cornerMark.icon} strokeWidth={2.4} />
+    </span>
+  );
   if (variant === 'graphic') {
     return (
       <div
@@ -175,6 +184,7 @@ export function AppIcon({
         onKeyDown={onKeyDown}
       >
         {children ?? content}
+        {mark}
       </div>
     );
   }
@@ -217,6 +227,7 @@ export function AppIcon({
             {content}
           </div>
         )}
+        {mark}
         {unread > 0 && (
           <b className="ds-app-icon-unread" aria-hidden="true">
             {unread > 99 ? '99+' : unread}
