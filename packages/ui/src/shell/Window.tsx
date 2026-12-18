@@ -203,7 +203,21 @@ export interface WindowProps {
 type Gesture = 'move' | 'e' | 's' | 'w' | 'se';
 
 const FLIP_OPEN_MS = 280;
+const EMBEDDED_FLIP_MS = 280;
 const MAXIMIZE_TRANSITION_MS = 260;
+
+interface WindowBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+function readWindowBox(el: HTMLElement): WindowBox | null {
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+}
 
 function computeOriginDelta(el: HTMLElement, anchor: WindowMotionOrigin) {
   const rect = el.getBoundingClientRect();
@@ -247,10 +261,16 @@ export function Window({
   const labels = useLabels('window');
   const [dragging, setDragging] = useState(false);
   const [geometryAnimating, setGeometryAnimating] = useState(false);
+  const [suppressOpenAnim, setSuppressOpenAnim] = useState(embedded);
+  if (embedded && !suppressOpenAnim) {
+    setSuppressOpenAnim(true);
+  }
   const windowRef = useRef<HTMLElement>(null);
   const mountedRef = useRef(false);
   const prevMinimizedRef = useRef(minimized);
   const prevMaximizedRef = useRef(maximized);
+  const prevEmbeddedRef = useRef(embedded);
+  const lastBoxRef = useRef<WindowBox | null>(null);
   const flipAnimRef = useRef<Animation | null>(null);
   const gesture = useRef<{ mode: Gesture; startX: number; startY: number; origin: WindowGeometry } | null>(null);
 
@@ -334,6 +354,116 @@ export function Window({
     };
   }, [embedded, minimizeTarget, minimized, origin]);
 
+  // 追踪窗口当前可见几何，以便悬浮窗口与嵌入后台模式互切时做无变形 FLIP 过渡。
+  useEffect(() => {
+    const el = windowRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (flipAnimRef.current) return;
+      lastBoxRef.current = minimized && !embedded ? null : readWindowBox(el);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [embedded, minimized]);
+
+  useLayoutEffect(() => {
+    const el = windowRef.current;
+    if (!el) return;
+    const wasEmbedded = prevEmbeddedRef.current;
+    prevEmbeddedRef.current = embedded;
+    const prevBox = lastBoxRef.current;
+    const nextBox = minimized && !embedded ? null : readWindowBox(el);
+
+    if (wasEmbedded === embedded) {
+      if (!flipAnimRef.current) lastBoxRef.current = nextBox;
+      return;
+    }
+
+    lastBoxRef.current = nextBox;
+    const view = el.ownerDocument?.defaultView;
+    const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    if (!nextBox || reduced || typeof el.animate !== 'function') return;
+
+    let keyframes: Keyframe[];
+    if (embedded) {
+      // 悬浮窗口 -> 嵌入后台：用 GPU 裁切由原窗口矩形展开到内容区，避免挤压内部文字。
+      if (prevBox) {
+        const top = Math.max(0, prevBox.top - nextBox.top);
+        const left = Math.max(0, prevBox.left - nextBox.left);
+        const right = Math.max(0, nextBox.left + nextBox.width - (prevBox.left + prevBox.width));
+        const bottom = Math.max(0, nextBox.top + nextBox.height - (prevBox.top + prevBox.height));
+        const visibleW = nextBox.width - left - right;
+        const visibleH = nextBox.height - top - bottom;
+        const hasInset = top > 2 || right > 2 || bottom > 2 || left > 2;
+        keyframes =
+          hasInset && visibleW >= 48 && visibleH >= 48
+            ? [
+                {
+                  clipPath: `inset(${Math.round(top)}px ${Math.round(right)}px ${Math.round(bottom)}px ${Math.round(left)}px round 12px)`,
+                  opacity: 0.92,
+                },
+                {
+                  clipPath: 'inset(0px 0px 0px 0px round 0px)',
+                  opacity: 1,
+                },
+              ]
+            : [
+                { opacity: 0.86, transform: 'scale(0.986)' },
+                { opacity: 1, transform: 'scale(1)' },
+              ];
+      } else {
+        keyframes = [
+          { opacity: 0, transform: 'scale(0.982)' },
+          { opacity: 1, transform: 'scale(1)' },
+        ];
+      }
+    } else if (prevBox) {
+      // 嵌入后台 -> 悬浮窗口：等比缩放 + 阻尼中心偏移，避免文字拉伸变形。
+      const rawScale = Math.min(prevBox.width / nextBox.width, prevBox.height / nextBox.height);
+      const startScale = Math.max(1.03, Math.min(1.16, rawScale));
+      const prevCx = prevBox.left + prevBox.width / 2;
+      const prevCy = prevBox.top + prevBox.height / 2;
+      const nextCx = nextBox.left + nextBox.width / 2;
+      const nextCy = nextBox.top + nextBox.height / 2;
+      const dx = Math.max(-160, Math.min(160, (prevCx - nextCx) * 0.35));
+      const dy = Math.max(-120, Math.min(120, (prevCy - nextCy) * 0.35));
+      keyframes = [
+        {
+          transform: `translate3d(${Math.round(dx)}px, ${Math.round(dy)}px, 0) scale(${startScale.toFixed(3)})`,
+          ...(maximized ? {} : { borderRadius: '0px' }),
+          opacity: 0.94,
+        },
+        {
+          transform: 'translate3d(0, 0, 0) scale(1)',
+          ...(maximized ? {} : { borderRadius: 'var(--radius)' }),
+          opacity: 1,
+        },
+      ];
+    } else {
+      // 后台期间隐藏的其余桌面窗口：柔和浮现回位。
+      keyframes = [
+        { opacity: 0, transform: 'scale(0.965)' },
+        { opacity: 1, transform: 'scale(1)' },
+      ];
+    }
+
+    flipAnimRef.current?.cancel();
+    const anim = el.animate(keyframes, {
+      duration: EMBEDDED_FLIP_MS,
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    });
+    flipAnimRef.current = anim;
+    anim.onfinish = () => {
+      if (flipAnimRef.current === anim) {
+        flipAnimRef.current = null;
+        lastBoxRef.current = minimized && !embedded ? null : readWindowBox(el);
+      }
+    };
+    anim.oncancel = () => {
+      if (flipAnimRef.current === anim) flipAnimRef.current = null;
+    };
+  }, [active, embedded, geometry.height, geometry.width, geometry.x, geometry.y, maximized, minimized]);
+
   useEffect(
     () => () => {
       flipAnimRef.current?.cancel();
@@ -350,6 +480,8 @@ export function Window({
       e.preventDefault();
       e.stopPropagation();
     }
+    flipAnimRef.current?.cancel();
+    flipAnimRef.current = null;
     gesture.current = { mode, startX: e.clientX, startY: e.clientY, origin: geometry };
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
@@ -410,6 +542,7 @@ export function Window({
         dragging && !embedded && 'is-dragging',
         geometryAnimating && !dragging && !embedded && 'is-geometry-animating',
         origin && !embedded && 'has-flip-origin',
+        !embedded && suppressOpenAnim && 'is-mode-transitioned',
         className,
       )}
       data-platform={windowPlatform}

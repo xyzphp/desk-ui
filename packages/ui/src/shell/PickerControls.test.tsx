@@ -103,6 +103,24 @@ describe('SegmentedControl', () => {
     expect(option).toHaveTextContent('低');
     expect(option).toHaveAttribute('title', '低（误差宽松）');
   });
+
+  it('为每个选项标记 data-segment-value，传入 initialValue 不影响当前选中态与切换回调', async () => {
+    const onChange = vi.fn();
+    render(
+      <SegmentedControl
+        aria-label="窗口风格"
+        options={options}
+        value="windows"
+        initialValue="auto"
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByRole('button', { name: '跟随系统' })).toHaveAttribute('data-segment-value', 'auto');
+    expect(screen.getByRole('button', { name: 'Windows' })).toHaveAttribute('data-segment-value', 'windows');
+    expect(screen.getByRole('button', { name: 'Windows' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'macOS' }));
+    expect(onChange).toHaveBeenCalledWith('macos');
+  });
 });
 
 describe('ThemePicker', () => {

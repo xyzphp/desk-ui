@@ -11,7 +11,8 @@
       box-shadow .2s ease,
       border-radius .22s ease;
   }
-  .ds-window.has-flip-origin { animation: none; }
+  .ds-window.has-flip-origin,
+  .ds-window.is-mode-transitioned { animation: none; }
   .ds-window.is-geometry-animating {
     transition:
       left .24s cubic-bezier(.16, 1, .3, 1),

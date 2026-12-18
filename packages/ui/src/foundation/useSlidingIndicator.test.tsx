@@ -3,20 +3,21 @@ import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSlidingIndicator } from './useSlidingIndicator';
 
-function SegmentedSample({ value }: { value: 'a' | 'b' }) {
+function SegmentedSample({ value, initialSelector }: { value: 'a' | 'b'; initialSelector?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { indicatorRef } = useSlidingIndicator(containerRef, {
     selector: 'button[aria-pressed="true"]',
+    initialSelector,
     axis: 'both',
     deps: [value],
   });
   return (
     <div ref={containerRef} data-box="container">
       <span ref={indicatorRef} data-testid="indicator" />
-      <button type="button" data-box="a" aria-pressed={value === 'a'}>
+      <button type="button" data-box="a" data-item="a" aria-pressed={value === 'a'}>
         A
       </button>
-      <button type="button" data-box="b" aria-pressed={value === 'b'}>
+      <button type="button" data-box="b" data-item="b" aria-pressed={value === 'b'}>
         B
       </button>
     </div>
@@ -72,5 +73,37 @@ describe('useSlidingIndicator', () => {
     // Allow MutationObserver microtask for the aria-pressed mutation to drain.
     await Promise.resolve();
     expect(cancel).not.toHaveBeenCalled();
+  });
+
+  it('plays elastic WAAPI animation on initial mount when initialSelector matches a different item', () => {
+    const animate = vi.fn(() => ({ cancel: vi.fn(), onfinish: null, oncancel: null }) as unknown as Animation);
+    const originalAnimate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate = animate;
+    try {
+      render(<SegmentedSample value="b" initialSelector='button[data-item="a"]' />);
+      expect(animate).toHaveBeenCalledTimes(1);
+      const frames = (animate.mock.calls[0] as unknown as [Keyframe[]])[0];
+      expect(frames[0]?.transform).toBe('translate3d(2px, 2px, 0)');
+      expect(frames[frames.length - 1]?.transform).toBe('translate3d(54px, 2px, 0)');
+    } finally {
+      HTMLElement.prototype.animate = originalAnimate;
+    }
+  });
+
+  it('skips initialSelector animation when prefers-reduced-motion is enabled', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const animate = vi.fn(() => ({ cancel: vi.fn(), onfinish: null, oncancel: null }) as unknown as Animation);
+    const originalAnimate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate = animate;
+    try {
+      render(<SegmentedSample value="b" initialSelector='button[data-item="a"]' />);
+      expect(animate).not.toHaveBeenCalled();
+    } finally {
+      HTMLElement.prototype.animate = originalAnimate;
+    }
   });
 });

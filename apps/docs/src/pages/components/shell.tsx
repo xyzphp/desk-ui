@@ -500,7 +500,7 @@ export const windowDoc: ComponentDoc = {
           name: 'embedded',
           type: 'boolean',
           default: 'false',
-          description: '嵌入模式：无标题栏与缩放手柄，铺满定位容器；用于管理后台外框，切换时内容不重挂。',
+          description: '嵌入模式：无标题栏与缩放手柄，铺满定位容器；与悬浮模式互切时内容不重挂并执行无变形 FLIP 过渡，遵循减少动态效果设置。',
         },
         {
           name: 'titlebarControls / titlebarActions',

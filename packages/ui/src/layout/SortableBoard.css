@@ -1,0 +1,45 @@
+@layer ds {
+  /* 看板拖动（useSortableBoard）：原位条目隐藏，由同尺寸的占位顶上；影子轻微放大、倾斜，松手后弹回。 */
+  [data-board-source] {
+    display: none;
+  }
+  [data-board-dragging] {
+    cursor: grabbing;
+    user-select: none;
+  }
+  /* 自动滚动逐帧改滚动位置，平滑滚动会把它变成迟滞的追赶。 */
+  [data-board-dragging],
+  [data-board-dragging] * {
+    scroll-behavior: auto;
+  }
+  .ds-board-placeholder {
+    flex: none;
+    box-sizing: border-box;
+    border: 1px dashed var(--ds-selection-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-selection-bg);
+  }
+  .ds-board-placeholder--column {
+    border-radius: var(--ds-radius-lg);
+  }
+  .ds-board-ghost {
+    --ds-drag-ghost-opacity: 1;
+    rotate: 2deg;
+    scale: 1.02;
+  }
+  .ds-board-ghost--column {
+    rotate: 1deg;
+    scale: 1.01;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-board-ghost {
+      rotate: none;
+      scale: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .ds-board-placeholder {
+      border-color: Highlight;
+    }
+  }
+}

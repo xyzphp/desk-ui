@@ -39,6 +39,12 @@ export const adminShellDoc: ComponentDoc = {
       props: [
         { name: 'sidebar', type: 'ReactNode', description: '必填，左侧菜单。' },
         { name: 'header', type: 'ReactNode', description: '内容区顶部，通常是 AdminHeader 与 PageTabs。' },
+        {
+          name: 'entering',
+          type: 'boolean',
+          default: 'false',
+          description: '从其他工作模式切入时为 true，触发背景、侧栏、标题与页签的错峰入场过渡，遵循减少动态效果设置。',
+        },
       ],
     },
     {

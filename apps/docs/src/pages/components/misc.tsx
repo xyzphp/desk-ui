@@ -3,6 +3,8 @@ import {
   AccentPicker,
   AppLayout,
   AppMain,
+  BootAnimationMark,
+  BootAnimationPicker,
   Calendar,
   Desktop,
   DocumentPane,
@@ -19,6 +21,7 @@ import {
   ThemePicker,
   Title,
   WallpaperPicker,
+  type BootAnimationName,
   type ThemeChoice,
   type WallpaperName,
 } from '@xyzos/desk-ui';
@@ -130,6 +133,27 @@ function ThemeDemo({ settings }: { settings?: boolean }) {
 function AccentDemo() {
   const [accent, setAccent] = useState('#0a84ff');
   return <AccentPicker variant="settings" colors={accents} value={accent} onChange={setAccent} />;
+}
+
+function BootAnimationDemo() {
+  const [animation, setAnimation] = useState<BootAnimationName>('aurora');
+  return (
+    <Stack gap="md">
+      <div
+        className="ds-boot-surface"
+        style={{
+          display: 'grid',
+          placeItems: 'center',
+          height: 150,
+          borderRadius: 'var(--ds-radius-lg)',
+          border: '1px solid var(--border)',
+        }}
+      >
+        <BootAnimationMark variant={animation} />
+      </div>
+      <BootAnimationPicker value={animation} onChange={setAnimation} />
+    </Stack>
+  );
 }
 
 function WallpaperDemo() {
@@ -450,6 +474,11 @@ export const pickersDoc: ComponentDoc = {
           description: '必填。description 提供提示与无障碍名称，disabled 使用原生按钮禁用单项。',
         },
         { name: 'value / onChange', type: 'T / (v: T) => void', description: '必填。' },
+        {
+          name: 'initialValue',
+          type: 'T',
+          description: '可选，首次挂载时的起始值；跨视图重新挂载控件时让弹性滑块从上一选项滑入当前值，遵循减少动态效果设置。',
+        },
         { name: 'aria-label', type: 'string', description: '必填，分组名称。' },
         { name: 'disabled', type: 'boolean', default: 'false', description: '禁用整组按钮，与单项 disabled 合并。' },
         {
@@ -540,6 +569,55 @@ const accents = [
     },
   ],
   a11y: ['每个颜色按钮有 aria-label 与 title，选中通过 aria-pressed 表达；名称不依赖色彩识别。'],
+};
+
+export const bootAnimationPickerDoc: ComponentDoc = {
+  name: { 'zh-CN': '启动加载动画', 'en-US': 'Boot animation' },
+  summary: {
+    'zh-CN': '浅 / 深色自适应的七种纯 CSS 启动加载特效与缩略预览选择器。',
+    'en-US': 'Seven light/dark adaptive CSS boot loading animations with a live thumbnail picker.',
+  },
+  usage: [
+    'BootAnimationMark 与 BootAnimationPicker 共用七种内置特效（windows / orbital / aurora / prism / ripple / cube / cube3），全部颜色来自当前浅 / 深色与强调色令牌。',
+    '搭配 .ds-boot-surface 使用明亮通透的浅 / 深色主题底板；不依赖外部图片，切换阶段时不重挂外层节点。',
+    '系统开启减少动态效果时保持静态图形，强制颜色模式下回退系统高亮与画布色。',
+  ],
+  demos: [
+    {
+      title: '启动动画与缩略选择',
+      layout: 'stack',
+      code: `const [animation, setAnimation] = useState<BootAnimationName>('aurora');
+<div className="ds-boot-surface">
+  <BootAnimationMark variant={animation} />
+</div>
+<BootAnimationPicker value={animation} onChange={setAnimation} />`,
+      render: () => <BootAnimationDemo />,
+    },
+  ],
+  api: [
+    {
+      component: 'BootAnimationMark',
+      props: [
+        {
+          name: 'variant',
+          type: "'windows' | 'orbital' | 'aurora' | 'prism' | 'ripple' | 'cube' | 'cube3'",
+          default: "'aurora'",
+          description: '加载特效样式。',
+        },
+        { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'md 用于全屏启动页，sm 用于缩略卡片。' },
+      ],
+    },
+    {
+      component: 'BootAnimationPicker',
+      props: [
+        { name: 'value / onChange', type: 'BootAnimationName / (v: BootAnimationName) => void', description: '必填，当前选择与回调。' },
+        { name: 'presets', type: 'readonly BootAnimationName[]', description: '可选，限定展示的预设顺序或子集。' },
+        { name: 'disabled', type: 'boolean', default: 'false', description: '禁用整组按钮。' },
+        { name: 'labels', type: 'Partial<BootAnimationPickerLabels>', description: '覆盖组名与各预设文案。' },
+      ],
+    },
+  ],
+  a11y: ['分组使用 role="group"，每个选项为原生按钮并以 aria-pressed 表达当前选择，支持键盘 Tab、Enter 与空格。'],
 };
 
 export const wallpaperPickerDoc: ComponentDoc = {

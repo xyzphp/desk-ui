@@ -18,9 +18,15 @@ export interface SegmentedOption<T extends string> {
   disabled?: boolean;
 }
 
+function escapeAttrValue(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
 export interface SegmentedControlProps<T extends string> {
   options: SegmentedOption<T>[];
   value: T;
+  /** 首次挂载时的起始值；跨视图重新挂载控件时，让滑块从上一个选项无缝滑入当前值。 */
+  initialValue?: T;
   onChange: (value: T) => void;
   'aria-label': string;
   className?: string;
@@ -32,6 +38,7 @@ export interface SegmentedControlProps<T extends string> {
 export function SegmentedControl<T extends string>({
   options,
   value,
+  initialValue,
   onChange,
   className,
   variant,
@@ -39,8 +46,13 @@ export function SegmentedControl<T extends string>({
   ...rest
 }: SegmentedControlProps<T>) {
   const groupRef = useRef<HTMLDivElement>(null);
+  const initialSelector =
+    initialValue !== undefined && initialValue !== value
+      ? `button[data-segment-value="${escapeAttrValue(initialValue)}"]`
+      : undefined;
   const { indicatorRef, hasIndicator } = useSlidingIndicator(groupRef, {
     selector: 'button[aria-pressed="true"]',
+    initialSelector,
     axis: 'both',
     deps: [value, options.length, variant],
   });
@@ -61,6 +73,7 @@ export function SegmentedControl<T extends string>({
         <button
           key={option.value}
           type="button"
+          data-segment-value={option.value}
           disabled={disabled || option.disabled}
           aria-label={option.description}
           title={option.description}

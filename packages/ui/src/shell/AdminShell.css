@@ -546,7 +546,86 @@
     height: 12px;
   }
 
+  /* 从其他工作模式切入管理后台时的错峰入场：保持顶栏中间区域不闪烁，背景、侧栏、标题与页签依次落位。 */
+  @keyframes ds-admin-backdrop-in {
+    from {
+      background-color: transparent;
+    }
+    to {
+      background-color: var(--bg-win);
+    }
+  }
+  @keyframes ds-admin-header-bg-in {
+    from {
+      background-color: transparent;
+      border-bottom-color: transparent;
+    }
+    to {
+      background-color: var(--bg-win);
+      border-bottom-color: var(--border);
+    }
+  }
+  @keyframes ds-admin-sidebar-in {
+    from {
+      opacity: 0;
+      transform: translate3d(-28px, 0, 0);
+    }
+  }
+  @keyframes ds-admin-title-in {
+    from {
+      opacity: 0;
+      transform: translate3d(-10px, 0, 0);
+    }
+  }
+  @keyframes ds-admin-end-in {
+    from {
+      opacity: 0;
+      transform: translate3d(10px, 0, 0);
+    }
+  }
+  @keyframes ds-admin-tabs-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+  @keyframes ds-admin-content-in {
+    from {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+  }
+  .ds-admin[data-entering] {
+    animation: ds-admin-backdrop-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ds-admin[data-entering] > .ds-admin-sidebar {
+    animation: ds-admin-sidebar-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .ds-admin[data-entering] > .ds-admin-main > .ds-admin-header {
+    animation: ds-admin-header-bg-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ds-admin[data-entering] > .ds-admin-main > .ds-admin-header > :not(.ds-admin-header-center, .ds-admin-header-end) {
+    animation: ds-admin-title-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.025s both;
+  }
+  .ds-admin[data-entering] > .ds-admin-main > .ds-admin-header > .ds-admin-header-end {
+    animation: ds-admin-end-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.025s both;
+  }
+  .ds-admin[data-entering] > .ds-admin-main > .ds-page-tabs {
+    animation: ds-admin-tabs-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+  }
+  .ds-admin[data-entering] > .ds-admin-main > .ds-admin-content {
+    animation: ds-admin-content-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.03s both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .ds-admin[data-entering],
+    .ds-admin[data-entering] > .ds-admin-sidebar,
+    .ds-admin[data-entering] > .ds-admin-main > .ds-admin-header,
+    .ds-admin[data-entering] > .ds-admin-main > .ds-admin-header > :not(.ds-admin-header-center),
+    .ds-admin[data-entering] > .ds-admin-main > .ds-page-tabs,
+    .ds-admin[data-entering] > .ds-admin-main > .ds-admin-content {
+      animation: none;
+    }
     .ds-admin-sidebar,
     .ds-admin-sidebar[data-collapsed] .ds-admin-sidebar-brand,
     .ds-admin-sidebar[data-collapsed] .ds-admin-sidebar-actions {

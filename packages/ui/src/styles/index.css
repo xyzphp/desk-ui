@@ -41,6 +41,7 @@
 @import "../layout/Breadcrumb.css";
 @import "../layout/Tree.css";
 @import "../layout/SortableList.css";
+@import "../layout/SortableBoard.css";
 @import "../layout/Data.css";
 @import "../layout/Nav.css";
 @import "../layout/DetailLayout.css";
@@ -78,3 +79,4 @@
 @import '../shell/AdminShell.css';
 @import '../shell/StartMenu.css';
 @import '../shell/LanguageSwitcher.css';
+@import '../shell/BootAnimation.css';

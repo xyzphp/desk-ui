@@ -23,12 +23,14 @@ export interface AdminLayoutProps extends ComponentProps<'div'> {
   sidebar: ReactNode;
   /** 内容区顶部，通常是 AdminHeader 与 PageTabs。 */
   header?: ReactNode;
+  /** 从其他工作模式切入时为 true，触发布局错峰入场过渡；首次加载页面时保持 false。 */
+  entering?: boolean;
 }
 
 /** 管理后台外框：左侧菜单 + 右侧（页签栏 + 内容区）。铺满所在的定位容器。 */
-export function AdminLayout({ sidebar, header, className, children, ...rest }: AdminLayoutProps) {
+export function AdminLayout({ sidebar, header, entering, className, children, ...rest }: AdminLayoutProps) {
   return (
-    <div {...rest} className={cx('ds-admin', className)}>
+    <div {...rest} className={cx('ds-admin', className)} data-entering={entering || undefined}>
       {sidebar}
       <div className="ds-admin-main">
         {header}

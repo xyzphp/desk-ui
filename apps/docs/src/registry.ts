@@ -13,6 +13,7 @@ import docs11 from './pages/components/tree?metadata';
 import docs12 from './pages/components/action-overlays?metadata';
 import docs13 from './pages/components/editor-media?metadata';
 import docs14 from './pages/components/sortable?metadata';
+import docs48 from './pages/components/sortable-board?metadata';
 import docs15 from './pages/components/form-extras?metadata';
 import docs16 from './pages/components/display-extras?metadata';
 import docs17 from './pages/components/input-extras?metadata';
@@ -265,6 +266,9 @@ export const pages: DocPage[] = [
   component('sortable-list', 'layout', 'grip-vertical', docs14.sortableListDoc!, () =>
     import('./pages/components/sortable').then((module) => module.sortableListDoc),
   ),
+  component('sortable-board', 'layout', 'columns-3', docs48.sortableBoardDoc!, () =>
+    import('./pages/components/sortable-board').then((module) => module.sortableBoardDoc),
+  ),
   component('combobox', 'forms', 'search', docs10.comboboxDoc!, () =>
     import('./pages/components/search-select').then((module) => module.comboboxDoc),
   ),
@@ -461,6 +465,9 @@ export const pages: DocPage[] = [
   ),
   component('accent-picker', 'shell', 'palette', docs26.accentPickerDoc!, () =>
     import('./pages/components/misc').then((module) => module.accentPickerDoc),
+  ),
+  component('boot-animation-picker', 'shell', 'sparkles', docs26.bootAnimationPickerDoc!, () =>
+    import('./pages/components/misc').then((module) => module.bootAnimationPickerDoc),
   ),
   component('wallpaper-picker', 'shell', 'monitor', docs26.wallpaperPickerDoc!, () =>
     import('./pages/components/misc').then((module) => module.wallpaperPickerDoc),

@@ -3,6 +3,8 @@ import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from '
 export interface SlidingIndicatorOptions {
   /** 查找当前激活项的 CSS 选择器。 */
   selector: string;
+  /** 首次挂载时的起始项 CSS 选择器；匹配到不同元素时，从该位置弹性滑入当前激活项。 */
+  initialSelector?: string;
   /** 'x' 仅同步横向位移与宽度（如 Tabs 下划线），'both' 完整同步位置与宽高（如分段滑块、侧栏滑块）。 */
   axis?: 'both' | 'x';
   /** 外部依赖变化时重新测量。 */
@@ -37,6 +39,28 @@ function readVisualRect(container: HTMLElement, indicator: HTMLElement): Indicat
     width: iRect.width,
     height: iRect.height,
   };
+}
+
+function measureItemRect(container: HTMLElement, item: HTMLElement): IndicatorRect | null {
+  let left: number;
+  let top: number;
+  let width: number;
+  let height: number;
+  if (item.offsetParent === container) {
+    left = item.offsetLeft;
+    top = item.offsetTop;
+    width = item.offsetWidth;
+    height = item.offsetHeight;
+  } else {
+    const cRect = container.getBoundingClientRect();
+    const aRect = item.getBoundingClientRect();
+    left = aRect.left - cRect.left - container.clientLeft + container.scrollLeft;
+    top = aRect.top - cRect.top - container.clientTop + container.scrollTop;
+    width = aRect.width;
+    height = aRect.height;
+  }
+  if (width <= 0 || height <= 0) return null;
+  return { left, top, width, height };
 }
 
 function buildElasticKeyframes(from: IndicatorRect, to: IndicatorRect, axis: 'both' | 'x'): Keyframe[] {
@@ -135,16 +159,21 @@ function buildElasticKeyframes(from: IndicatorRect, to: IndicatorRect, axis: 'bo
   ];
 }
 
-/** 跟踪容器内当前激活项的位置与尺寸，驱动背景滑块或下划线以液态弹性平滑过渡；首次测量不播放位移动画。 */
+/** 跟踪容器内当前激活项的位置与尺寸，驱动背景滑块或下划线以液态弹性平滑过渡；首次测量默认不播放位移动画，提供 initialSelector 时从该项滑入。 */
 export function useSlidingIndicator(
   containerRef: RefObject<HTMLElement | null>,
-  { selector, axis = 'both', deps = [] }: SlidingIndicatorOptions,
+  { selector, initialSelector, axis = 'both', deps = [] }: SlidingIndicatorOptions,
 ) {
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const readyRef = useRef(false);
+  const initialSelectorRef = useRef(initialSelector);
   const prevRectRef = useRef<IndicatorRect | null>(null);
   const animRef = useRef<Animation | null>(null);
   const [hasIndicator, setHasIndicator] = useState(false);
+
+  useLayoutEffect(() => {
+    initialSelectorRef.current = initialSelector;
+  }, [initialSelector]);
 
   const update = useCallback(
     (animate: boolean) => {
@@ -160,24 +189,8 @@ export function useSlidingIndicator(
         setHasIndicator(false);
         return;
       }
-      let left: number;
-      let top: number;
-      let width: number;
-      let height: number;
-      if (active.offsetParent === container) {
-        left = active.offsetLeft;
-        top = active.offsetTop;
-        width = active.offsetWidth;
-        height = active.offsetHeight;
-      } else {
-        const cRect = container.getBoundingClientRect();
-        const aRect = active.getBoundingClientRect();
-        left = aRect.left - cRect.left - container.clientLeft + container.scrollLeft;
-        top = aRect.top - cRect.top - container.clientTop + container.scrollTop;
-        width = aRect.width;
-        height = aRect.height;
-      }
-      if (width <= 0 || height <= 0) {
+      const nextRect = measureItemRect(container, active);
+      if (!nextRect) {
         animRef.current?.cancel();
         animRef.current = null;
         prevRectRef.current = null;
@@ -186,12 +199,20 @@ export function useSlidingIndicator(
         return;
       }
 
-      const nextRect: IndicatorRect = { left, top, width, height };
+      const { left, top, width, height } = nextRect;
       // 目标几何未变化时（如本次渲染后紧随的 MutationObserver 微任务）保留正在播放的弹性动画。
       if (animate && readyRef.current && sameRect(prevRectRef.current, nextRect)) {
         return;
       }
-      const prevRect = animRef.current ? readVisualRect(container, indicator) : prevRectRef.current;
+      const isInitial = !readyRef.current;
+      let prevRect = animRef.current ? readVisualRect(container, indicator) : prevRectRef.current;
+      if (isInitial && initialSelectorRef.current) {
+        const initialTarget = container.querySelector<HTMLElement>(initialSelectorRef.current);
+        if (initialTarget && initialTarget !== active) {
+          const initialRect = measureItemRect(container, initialTarget);
+          if (initialRect) prevRect = initialRect;
+        }
+      }
       const view = container.ownerDocument?.defaultView;
       const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
       const moved =
@@ -200,12 +221,13 @@ export function useSlidingIndicator(
           Math.abs(nextRect.top - prevRect.top) > 1 ||
           Math.abs(nextRect.width - prevRect.width) > 1 ||
           Math.abs(nextRect.height - prevRect.height) > 1);
-      const canElastic = animate && readyRef.current && !reduced && moved && typeof indicator.animate === 'function';
+      const canElastic =
+        animate && (!isInitial || prevRect !== null) && !reduced && moved && typeof indicator.animate === 'function';
 
       animRef.current?.cancel();
       animRef.current = null;
 
-      if (!animate || !readyRef.current || canElastic) {
+      if (!animate || isInitial || canElastic) {
         indicator.classList.remove('is-animated');
       } else {
         indicator.classList.add('is-animated');
@@ -236,7 +258,7 @@ export function useSlidingIndicator(
 
       prevRectRef.current = nextRect;
       setHasIndicator(true);
-      if (!readyRef.current) {
+      if (isInitial) {
         readyRef.current = true;
       }
     },

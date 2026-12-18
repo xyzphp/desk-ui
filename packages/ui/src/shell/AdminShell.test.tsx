@@ -228,6 +228,18 @@ describe('AdminHeader 与图标栏形态', () => {
     expect(within(header).getByText('文章')).toHaveClass('ds-admin-header-title');
     expect(within(header).getByRole('button', { name: '账号' })).toBeInTheDocument();
   });
+
+  it('AdminLayout 的 entering 属性控制入场标记 data-entering', () => {
+    const { container, rerender } = render(<AdminLayout sidebar={<AdminSidebar>菜单</AdminSidebar>}>内容</AdminLayout>);
+    const root = container.querySelector('.ds-admin')!;
+    expect(root).not.toHaveAttribute('data-entering');
+    rerender(
+      <AdminLayout entering sidebar={<AdminSidebar>菜单</AdminSidebar>}>
+        内容
+      </AdminLayout>,
+    );
+    expect(root).toHaveAttribute('data-entering', 'true');
+  });
 });
 
 describe('Window embedded', () => {
@@ -260,5 +272,72 @@ describe('Window embedded', () => {
     expect(region.querySelector('.ds-resizer')).toBeNull();
     expect(screen.getByLabelText('草稿', { selector: 'input' })).toHaveValue('保留');
     expect(mounted).toHaveBeenCalledTimes(1);
+  });
+
+  it('悬浮与嵌入模式互切时播放无变形 FLIP 过渡，并遵循减弱动效偏好', () => {
+    let reduced = false;
+    vi.stubGlobal('matchMedia', () => ({
+      matches: reduced,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    let isEmbeddedBox = false;
+    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => {
+      const box = isEmbeddedBox
+        ? { left: 76, top: 86, width: 1200, height: 800 }
+        : { left: 200, top: 140, width: 520, height: 360 };
+      return {
+        ...box,
+        right: box.left + box.width,
+        bottom: box.top + box.height,
+        x: box.left,
+        y: box.top,
+        toJSON: () => ({}),
+      } as DOMRect;
+    });
+    const animate = vi.fn(() => ({ cancel: vi.fn(), onfinish: null, oncancel: null }) as unknown as Animation);
+
+    try {
+      const { rerender } = render(
+        <Window title="设置" geometry={geometry}>
+          内容
+        </Window>,
+      );
+      const dialog = screen.getByRole('dialog', { name: '设置' });
+      dialog.animate = animate;
+
+      isEmbeddedBox = true;
+      rerender(
+        <Window title="设置" geometry={geometry} embedded>
+          内容
+        </Window>,
+      );
+      expect(animate).toHaveBeenCalledTimes(1);
+      const toEmbeddedFrames = (animate.mock.calls[0] as unknown as [Keyframe[]])[0];
+      expect(String(toEmbeddedFrames[0]?.clipPath ?? '')).toContain('inset(');
+
+      isEmbeddedBox = false;
+      rerender(
+        <Window title="设置" geometry={geometry}>
+          内容
+        </Window>,
+      );
+      expect(animate).toHaveBeenCalledTimes(2);
+      const toFloatingFrames = (animate.mock.calls[1] as unknown as [Keyframe[]])[0];
+      expect(String(toFloatingFrames[0]?.transform ?? '')).toContain('scale(');
+      expect(screen.getByRole('dialog', { name: '设置' })).toHaveClass('is-mode-transitioned');
+
+      reduced = true;
+      isEmbeddedBox = true;
+      rerender(
+        <Window title="设置" geometry={geometry} embedded>
+          内容
+        </Window>,
+      );
+      expect(animate).toHaveBeenCalledTimes(2);
+    } finally {
+      rectSpy.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -447,6 +447,14 @@
     0 4px 10px rgb(0 0 0 / calc(0.05 * var(--ds-shadow-strength))), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --bg-win: #f5f5f7;
   --bg-panel: #ffffff;
+  --ds-boot-bg: #f3f6fb;
+  --ds-boot-bg-end: #e9eef7;
+  --ds-boot-surface: #ffffff;
+  --ds-boot-text: #1d2433;
+  --ds-boot-edge: #cbd5e1;
+  --ds-boot-accent-mix: 14%;
+  --ds-boot-highlight-mix: 52%;
+  --ds-boot-shadow-mix: 26%;
   --ds-app-card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent 36%);
   --ds-app-card-glow: radial-gradient(circle, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0));
   --ds-app-card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.72);
@@ -629,6 +637,14 @@
     0 4px 10px rgb(0 0 0 / calc(0.16 * var(--ds-shadow-strength))), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --bg-win: #1e1e20;
   --bg-panel: #2a2a2d;
+  --ds-boot-bg: #1e2433;
+  --ds-boot-bg-end: #161b27;
+  --ds-boot-surface: #283044;
+  --ds-boot-text: #f3f6fc;
+  --ds-boot-edge: #111827;
+  --ds-boot-accent-mix: 22%;
+  --ds-boot-highlight-mix: 42%;
+  --ds-boot-shadow-mix: 44%;
   --ds-app-card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 36%);
   --ds-app-card-glow: radial-gradient(circle, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
   --ds-app-card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -651,6 +667,20 @@
   --border: rgba(255, 255, 255, 0.1);
   --hover: rgba(255, 255, 255, 0.08);
   --shadow: 0 20px 60px rgb(0 0 0 / calc(0.6 * var(--ds-shadow-strength))), 0 0 0 0.5px rgba(255, 255, 255, 0.15);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme='auto'] {
+    color-scheme: dark;
+    --ds-boot-bg: #1e2433;
+    --ds-boot-bg-end: #161b27;
+    --ds-boot-surface: #283044;
+    --ds-boot-text: #f3f6fc;
+    --ds-boot-edge: #111827;
+    --ds-boot-accent-mix: 22%;
+    --ds-boot-highlight-mix: 42%;
+    --ds-boot-shadow-mix: 44%;
+  }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

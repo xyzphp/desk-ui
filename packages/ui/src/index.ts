@@ -91,6 +91,13 @@ export {
   type SortableListLabels,
 } from './layout/SortableList';
 export {
+  useSortableBoard,
+  type SortableBoardMove,
+  type SortableBoardOptions,
+  type SortableBoardState,
+  type SortableBoardLabels,
+} from './layout/useSortableBoard';
+export {
   Combobox,
   MultiSelect,
   type ComboboxProps,
@@ -526,6 +533,15 @@ export {
   type PromptDialogProps,
   type AlertDialogProps,
 } from './shell/Dialog';
+export {
+  bootAnimations,
+  BootAnimationMark,
+  BootAnimationPicker,
+  type BootAnimationName,
+  type BootAnimationMarkProps,
+  type BootAnimationPickerProps,
+  type BootAnimationPickerLabels,
+} from './shell/BootAnimation';
 export {
   SegmentedControl,
   ThemePicker,

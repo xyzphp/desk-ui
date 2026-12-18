@@ -1,6 +1,7 @@
 import type { DateTimePickerLabels } from '../primitives/DateTimePanel';
 import type { DesktopNoteLabels } from '../shell/DesktopCard';
 import type { WallpaperName } from '../shell/Desktop';
+import type { BootAnimationPickerLabels } from '../shell/BootAnimation';
 import type { ChipLabels } from '../primitives/Chip';
 import type { TagInputLabels } from '../primitives/tagInputModel';
 import type { ResizeHandleLabels } from '../layout/ResizeHandle';
@@ -13,6 +14,7 @@ import type { CoachmarkLabels } from '../primitives/Coachmark';
 import type { ImageCropperLabels } from '../domain/ImageCropper';
 import type { MarkdownEditorLabels } from '../domain/markdownTypes';
 import type { SortableListLabels } from '../layout/SortableList';
+import type { SortableBoardLabels } from '../layout/useSortableBoard';
 import type { ColorPickerLabels } from '../primitives/ColorPicker';
 import type { AvatarGroupLabels } from '../primitives/AvatarGroup';
 import type { ResultLabels } from '../primitives/Result';
@@ -154,6 +156,7 @@ export interface ComponentLabels {
   imageCropper: ImageCropperLabels;
   markdownEditor: MarkdownEditorLabels;
   sortableList: SortableListLabels;
+  sortableBoard: SortableBoardLabels;
   chip: ChipLabels;
   tagInput: TagInputLabels;
   resizeHandle: ResizeHandleLabels;
@@ -188,6 +191,7 @@ export interface ComponentLabels {
   };
   themePicker: { label: string; auto: string; light: string; dark: string };
   accentPicker: { label: string };
+  bootAnimationPicker: BootAnimationPickerLabels;
   wallpaperPicker: Record<WallpaperName, string> & {
     label: string;
     custom: string;
@@ -320,6 +324,12 @@ export const zhCN: ComponentLabels = {
     rowMovementInstructions:
       '按住条目并移动可拖动排序；聚焦条目后按空格开始，方向键定位，回车确认，Esc 取消；Alt 加方向键可直接移动。',
     roleDescription: '可排序条目',
+  },
+  sortableBoard: {
+    movedItem: (item, column, position, total) => `${item} 已移到“${column}”，第 ${position} 项，共 ${total} 项`,
+    movedColumn: (column, position, total) => `“${column}”已移到第 ${position} 列，共 ${total} 列`,
+    cancelled: '已取消移动',
+    instructions: '拖动条目或列头调整位置；聚焦条目后按 Alt 加上下方向键在列内移动，Alt 加左右方向键移到相邻列；聚焦列头后按 Alt 加左右方向键移动整列。',
   },
   markdownEditor: {
     edit: '源码',
@@ -473,6 +483,16 @@ export const zhCN: ComponentLabels = {
   },
   themePicker: { label: '主题模式', auto: '自动', light: '浅色', dark: '深色' },
   accentPicker: { label: '强调色' },
+  bootAnimationPicker: {
+    label: '启动加载动画',
+    windows: '立体方窗',
+    orbital: '星环轨道',
+    aurora: '极光流体',
+    prism: '液态棱镜',
+    ripple: '水波涟漪',
+    cube: '2×2×2 魔方',
+    cube3: '3×3×3 魔方',
+  },
   wallpaperPicker: {
     label: '桌面壁纸',
     sequoia: '红杉',

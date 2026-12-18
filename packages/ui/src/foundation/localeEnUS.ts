@@ -138,6 +138,15 @@ export const enUS: ComponentLabels = {
       'confirm, Esc to cancel; Alt + arrow keys moves directly.',
     roleDescription: 'sortable item',
   },
+  sortableBoard: {
+    movedItem: (item, column, position, total) => `${item} moved to “${column}”, position ${position} of ${total}`,
+    movedColumn: (column, position, total) => `“${column}” moved to column ${position} of ${total}`,
+    cancelled: 'Move cancelled',
+    instructions:
+      'Drag an item or a column header to move it. With an item focused, press Alt + Up / Down to move it within its ' +
+      'column, or Alt + Left / Right to move it to the next column; with a column header focused, Alt + Left / Right ' +
+      'moves the column.',
+  },
   markdownEditor: {
     edit: 'Source',
     split: 'Split',
@@ -301,6 +310,16 @@ export const enUS: ComponentLabels = {
   },
   themePicker: { label: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark' },
   accentPicker: { label: 'Accent color' },
+  bootAnimationPicker: {
+    label: 'Loading animation',
+    windows: 'Floating panes',
+    orbital: 'Orbital rings',
+    aurora: 'Aurora flow',
+    prism: 'Liquid prism',
+    ripple: 'Wave ripple',
+    cube: '2×2×2 cube',
+    cube3: '3×3×3 cube',
+  },
   wallpaperPicker: {
     label: 'Wallpaper',
     sequoia: 'Sequoia',
