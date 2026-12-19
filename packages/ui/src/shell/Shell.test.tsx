@@ -143,27 +143,31 @@ describe('Window', () => {
     const onEnterFullscreen = vi.fn();
     const onToggleMaximize = vi.fn();
     render(
-      <WindowControls platform={platform} onTileChange={vi.fn()} onEnterFullscreen={onEnterFullscreen} onToggleMaximize={onToggleMaximize} />,
+      <WindowControls
+        platform={platform}
+        onTileChange={vi.fn()}
+        onEnterFullscreen={onEnterFullscreen}
+        onToggleMaximize={onToggleMaximize}
+      />,
     );
     const trigger = screen.getByRole('button', { name: '窗口布局' });
-    vi.useFakeTimers();
-    try {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      await user.dblClick(trigger);
-      act(() => vi.advanceTimersByTime(500));
-      expect(onEnterFullscreen).toHaveBeenCalledTimes(1);
-      expect(onToggleMaximize).not.toHaveBeenCalled();
-      expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    } finally {
-      vi.useRealTimers();
-    }
+    await userEvent.dblClick(trigger);
+    expect(onEnterFullscreen).toHaveBeenCalledTimes(1);
+    expect(onToggleMaximize).not.toHaveBeenCalled();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('全屏操作由宿主处理，保留分屏位置并关闭布局菜单', async () => {
     const onEnterFullscreen = vi.fn();
     const onTileChange = vi.fn();
     render(
-      <Window title="设置" geometry={geometry} tile="left" onTileChange={onTileChange} onEnterFullscreen={onEnterFullscreen}>
+      <Window
+        title="设置"
+        geometry={geometry}
+        tile="left"
+        onTileChange={onTileChange}
+        onEnterFullscreen={onEnterFullscreen}
+      >
         内容
       </Window>,
     );

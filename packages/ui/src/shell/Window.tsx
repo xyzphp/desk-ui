@@ -82,16 +82,12 @@ export function WindowControls({
   };
   const layoutId = useId();
   const anchor = useRef<HTMLButtonElement>(null);
-  const pendingLayout = useRef<number | undefined>(undefined);
   const [picker, setPicker] = useState(false);
   const canTile = !!onTileChange && visible.includes('maximize');
-  const canFullscreen = canTile && !!onEnterFullscreen;
-  const cancelLayout = () => window.clearTimeout(pendingLayout.current);
   const closePicker = () => setPicker(false);
   useEffect(() => {
     if (!canTile) setPicker(false);
-    return cancelLayout;
-  }, [canTile, canFullscreen]);
+  }, [canTile]);
   return (
     <div
       className="ds-window-controls window-controls traffic"
@@ -119,21 +115,14 @@ export function WindowControls({
             onKeyDown={(event) => {
               if (layoutTrigger && event.key === 'ArrowDown') {
                 event.preventDefault();
-                cancelLayout();
                 setPicker(true);
               }
-              if (event.key === 'Escape') cancelLayout();
             }}
-            onBlur={layoutTrigger ? cancelLayout : undefined}
             onClick={(event) => {
               event.stopPropagation();
-              cancelLayout();
               if (!layoutTrigger) {
                 closePicker();
                 handlers[action]?.();
-              } else if (canFullscreen && event.detail > 0 && !picker) {
-                // Leave the button in place for the second click before moving focus to the picker.
-                pendingLayout.current = window.setTimeout(() => setPicker(true), 220);
               } else {
                 setPicker((open) => !open);
               }
@@ -141,7 +130,6 @@ export function WindowControls({
             onDoubleClick={(event) => {
               if (!layoutTrigger || !onEnterFullscreen || event.button !== 0) return;
               event.stopPropagation();
-              cancelLayout();
               closePicker();
               onEnterFullscreen();
             }}
