@@ -104,6 +104,28 @@ function SegmentedDemo({ variant = 'settings' }: { variant?: 'default' | 'settin
   );
 }
 
+function ReorderSegmentsDemo() {
+  const [order, setOrder] = useState<readonly string[]>(['概览', '近期', '收藏']);
+  const [value, setValue] = useState('概览');
+  return (
+    <SegmentedControl
+      aria-label="视图"
+      value={value}
+      onChange={setValue}
+      onReorder={setOrder}
+      options={order.map((item) => ({
+        value: item,
+        label: item,
+        contextAction: {
+          label: '移到最前',
+          disabled: item === order[0],
+          onClick: () => setOrder([item, ...order.filter((id) => id !== item)]),
+        },
+      }))}
+    />
+  );
+}
+
 function SegmentedThemeDemo() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
@@ -433,6 +455,13 @@ export const pickersDoc: ComponentDoc = {
   ],
   demos: [
     {
+      title: '拖动排序与右键操作',
+      code: `<SegmentedControl aria-label="视图" value={value} onChange={setValue} onReorder={setOrder}
+  options={order.map(item => ({ value: item, label: item,
+    contextAction: { label: '移到最前', disabled: item === order[0], onClick: () => moveToStart(item) } }))} />`,
+      render: () => <ReorderSegmentsDemo />,
+    },
+    {
       title: '标题栏样式',
       code: `const [titlebar, setTitlebar] = useState<'system' | 'windows' | 'macos'>('system');
 <SegmentedControl variant="settings" aria-label="标题栏样式" value={titlebar} onChange={setTitlebar}
@@ -474,6 +503,8 @@ export const pickersDoc: ComponentDoc = {
           description: '必填。description 提供提示与无障碍名称，disabled 使用原生按钮禁用单项。',
         },
         { name: 'value / onChange', type: 'T / (v: T) => void', description: '必填。' },
+        { name: 'onReorder', type: '(values: readonly T[]) => void', description: '拖动或键盘排序后返回完整顺序。禁用项固定且不能跨越。' },
+        { name: 'options[].contextAction', type: 'SegmentedContextAction', description: '单项右键操作，提供 label、onClick 和可选的 icon、disabled。' },
         {
           name: 'initialValue',
           type: 'T',
@@ -491,6 +522,7 @@ export const pickersDoc: ComponentDoc = {
   ],
   a11y: [
     '分组使用 role="group" 与提供的名称；选项为原生 button，aria-pressed 表达当前值。description 提供悬停提示和选项的无障碍名称。',
+    '聚焦选项后按 Ctrl + Shift + 左右方向键移位。Shift + F10 或菜单键打开该项的操作，Esc 关闭。排序与菜单操作均保留选中值。',
     'Tab 聚焦可用选项，Enter 或空格选择。禁用项退出 Tab 顺序。overlay 在减少透明度 / 增加对比度时使用实色底板，强制颜色时保留选中和焦点。',
   ],
 };

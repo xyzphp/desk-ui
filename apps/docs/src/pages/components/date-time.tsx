@@ -265,6 +265,7 @@ export const dateRangeFieldDoc: ComponentDoc = {
     '纯日期在第二次点选后提交。日期时间在同一面板调整两端时间后点「确定」。未选过时间时起始默认 00:00，结束默认 23:59，遇到端点当天有最小或最大值时取对应边界。已有时间可继续使用。',
     'Esc、点击外部或再次点击日历图标关闭面板并丢弃草稿。「清空」清除两端，非必填的日期时间还可在面板里移除单侧。',
     '传入 dateFormat 和 showYear 可同步系统时钟的日期显示。日期按 YYYY-MM-DD 提交，日期时间提交带 T 的本地时间值，由宿主转换时区。',
+    '已有按钮时可使用 DateRangePopover，把按钮 ref 传给 anchor，点击打开双月日历。选完起止日期后一次提交，Esc 放弃本次选择。',
   ],
   demos: [
     { title: '项目计划日期', code: dateRangeFieldSource, render: () => <DateRangeFieldDemo />, layout: 'stack' },
@@ -293,6 +294,17 @@ export const dateRangeFieldDoc: ComponentDoc = {
           default: "'inside'",
           description: '将端点名称放在输入面内，或放在输入面上方。',
         },
+      ],
+    },
+    {
+      component: 'DateRangePopover',
+      props: [
+        { name: 'anchor', type: 'RefObject<HTMLElement | null>', description: '外部触发按钮，提供弹层位置与焦点返回目标。' },
+        { name: 'open / onClose', type: 'boolean / () => void', description: '受控开关，关闭时由调用方将 open 置为 false。' },
+        { name: 'label', type: 'string', description: '日历弹层的无障碍名称。' },
+        { name: 'value / onValueChange', type: 'DateTimeRangeValue / (next) => void', description: '起止日期，清空时返回两个空字符串。' },
+        { name: 'min / max', type: 'string', description: '允许选择的最早与最晚日期。' },
+        { name: 'clearable / pickerLabels', type: 'boolean / Partial<DateTimePickerLabels>', description: '清空入口及面板文案。' },
       ],
     },
   ],

@@ -7,6 +7,7 @@ import {
   DateTimePicker,
   DateRangePicker,
   DateRangeField,
+  DateRangePopover,
   TimeRangePicker,
   NumberRangePicker,
 } from './DateTime';
@@ -260,6 +261,31 @@ describe('主题选择面板', () => {
     expect(screen.getByLabelText('开始')).toHaveValue('');
     expect(screen.getByLabelText('结束')).toHaveValue('');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('外部锚点的日期范围只在选完两端后提交，越界日期禁用', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const close = vi.fn();
+    const anchor = { current: document.createElement('button') };
+    render(
+      <DateRangePopover
+        open
+        label="选择日期"
+        anchor={anchor}
+        min="2026-11-03"
+        value={['2026-11-04', '']}
+        onValueChange={change}
+        onClose={close}
+      />,
+    );
+    const panel = within(screen.getByRole('dialog', { name: '选择日期' }));
+    expect(panel.getByRole('gridcell', { name: '2026年11月02日' })).toBeDisabled();
+    await user.click(panel.getByRole('gridcell', { name: '2026年11月05日' }));
+    expect(change).not.toHaveBeenCalled();
+    await user.click(panel.getByRole('gridcell', { name: '2026年11月06日' }));
+    expect(change).toHaveBeenCalledExactlyOnceWith(['2026-11-05', '2026-11-06']);
+    expect(close).toHaveBeenCalledOnce();
   });
 
   it('内联日期范围字段同样使用级联勾选', async () => {

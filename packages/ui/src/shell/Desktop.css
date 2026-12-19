@@ -589,6 +589,19 @@
   .ds-menubar-app { display: var(--menubar-app-display, block); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   .ds-menubar-clock { display: flex; flex-direction: var(--menubar-clock-direction, row); justify-content: center; align-items: flex-end; gap: var(--menubar-clock-gap, 5px); height: var(--menubar-clock-height, 22px); padding: 0 10px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--menubar-clock-size, 13px); line-height: var(--menubar-clock-line-height, 22px); white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; }
   .ds-menubar-clock > span:empty { display: none; }
+  .ds-show-desktop {
+    position: fixed; right: 0; bottom: 0; z-index: 9001;
+    padding: 0; border: 0; background: transparent; color: var(--ds-shell-glass-text, var(--text));
+    cursor: pointer; appearance: none;
+  }
+  .ds-show-desktop[data-style="windows"] { width: 12px; height: var(--system-bar-height, 56px); }
+  .ds-show-desktop[data-style="windows"]::before {
+    content: ""; position: absolute; inset: 20% auto 20% 2px; width: 1px; background: currentColor; opacity: .45;
+  }
+  .ds-show-desktop[data-style="windows"]:hover { background: var(--ds-shell-glass-chip-bg, var(--hover)); }
+  .ds-show-desktop[data-style="macos"] { width: 24px; height: 24px; border-top-left-radius: 100%; }
+  .ds-show-desktop[data-style="macos"]:hover { background: var(--accent); }
+  .ds-show-desktop:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
   /* 桌面区域与图标 */
   .ds-desktop-area { position: absolute; top: var(--menubar-h); left: 0; right: 0; bottom: 0; }

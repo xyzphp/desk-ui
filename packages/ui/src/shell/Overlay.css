@@ -141,6 +141,14 @@
     transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .2s ease, transform .16s cubic-bezier(.22, 1, .36, 1);
   }
   .ds-segmented button:where(:active):not(:disabled) { transform: scale(.96); }
+  .ds-segmented button[draggable="true"] { cursor: grab; user-select: none; }
+  .ds-segmented button[data-dragging] { opacity: .5; cursor: grabbing; }
+  .ds-segmented button[data-insert]::after {
+    content: ""; position: absolute; top: 2px; bottom: 2px; width: 2px; pointer-events: none;
+    border-radius: var(--ds-radius-xs); background: var(--accent); box-shadow: 0 0 0 1px var(--bg-win);
+  }
+  .ds-segmented button[data-insert="before"]::after { left: -3px; }
+  .ds-segmented button[data-insert="after"]::after { right: -3px; }
   .ds-popover .ds-segmented button {
     color: var(--ds-shell-glass-text-2, var(--text));
     font-weight: 500;

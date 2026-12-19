@@ -182,7 +182,11 @@ export interface ComponentLabels {
   clockCard: { invalid: string };
   skeleton: { loading: string };
   menuBar: { clock: string };
-  window: { close: string; minimize: string; maximize: string; restore: string; controls: string; resize: string };
+  window: {
+    close: string; minimize: string; maximize: string; restore: string; controls: string; resize: string;
+    layout: string; enterFullscreen: string; left: string; right: string; top: string; bottom: string;
+    'top-left': string; 'top-right': string; 'bottom-left': string; 'bottom-right': string;
+  };
   calendar: {
     previous: string;
     next: string;
@@ -473,6 +477,16 @@ export const zhCN: ComponentLabels = {
     maximize: '最大化窗口',
     restore: '还原窗口',
     controls: '窗口控制',
+    layout: '窗口布局',
+    enterFullscreen: '进入全屏',
+    left: '左侧分屏',
+    right: '右侧分屏',
+    top: '上方分屏',
+    bottom: '下方分屏',
+    'top-left': '左上',
+    'top-right': '右上',
+    'bottom-left': '左下',
+    'bottom-right': '右下',
     resize: '调整窗口大小，方向键调整，Shift 加速',
   },
   calendar: {

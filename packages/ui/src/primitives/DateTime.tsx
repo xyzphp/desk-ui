@@ -7,6 +7,7 @@ import {
   useState,
   type ComponentProps,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { cx } from '../foundation/cx';
 import { Icon } from '../foundation/Icon';
@@ -287,6 +288,13 @@ export interface DateRangePickerProps extends TemporalRangeProps {
   /** Render plain native inputs through a caller-owned source structure, while retaining shared range state and validation. */
   renderNative?: (fields: { start: ReactNode; end: ReactNode; groupProps: ComponentProps<'div'> }) => ReactNode;
 }
+export interface DateRangePopoverProps extends Pick<TemporalRangeProps, 'label' | 'min' | 'max' | 'clearable' | 'pickerLabels'> {
+  anchor: RefObject<HTMLElement | null>;
+  open: boolean;
+  value: DateTimeRangeValue;
+  onValueChange: (value: DateTimeRangeValue) => void;
+  onClose: () => void;
+}
 export type TimeRangePickerProps = TemporalRangeProps;
 export interface NumberRangePickerProps extends RangePickerBase {
   value?: NumberRangeValue;
@@ -344,6 +352,7 @@ function InputRange({
   dateFormat,
   showYear,
   labelPlacement,
+  externalPicker,
   ...rest
 }: RangePickerBase & {
   type: RangeType;
@@ -361,6 +370,7 @@ function InputRange({
   dateFormat?: DateDisplayFormat;
   showYear?: boolean;
   labelPlacement?: 'inside' | 'outside';
+  externalPicker?: Pick<DateRangePopoverProps, 'anchor' | 'open' | 'onClose'>;
 }) {
   const labels = useLabels('rangePicker', overrides);
   const pickerText = useLabels('dateTimePicker', pickerLabels);
@@ -376,7 +386,10 @@ function InputRange({
   const applyingRange = useRef(false);
   const [openEndpoint, setOpenEndpoint] = useState<0 | 1 | undefined>(undefined);
   const open = openEndpoint !== undefined && !blocked;
-  const closeRange = () => setOpenEndpoint(undefined);
+  const closeRange = () => {
+    setOpenEndpoint(undefined);
+    externalPicker?.onClose();
+  };
   const id = useId();
   const wrongOrder = scalar(type, draft[0]) > scalar(type, draft[1]);
   const note = error ?? (wrongOrder ? labels.invalidOrder : hint);
@@ -424,7 +437,12 @@ function InputRange({
     }
     closeRange();
   };
-  const validate = (index: 0 | 1, next: string) => validTemporalValue((index === 0 ? start : end).current, next);
+  const validate = (index: 0 | 1, next: string) => {
+    if (externalPicker) {
+      return Number.isFinite(scalar('date', next)) && (min == null || next >= min) && (max == null || next <= max);
+    }
+    return validTemporalValue((index === 0 ? start : end).current, next);
+  };
   const errorForRange = (next: DateTimeRangeValue) => {
     if (scalar(type, next[0]) > scalar(type, next[1])) return labels.invalidOrder;
     if (!validate(0, next[0]) || !validate(1, next[1])) return pickerText.invalid;
@@ -590,6 +608,14 @@ function InputRange({
     );
   };
 
+  if (externalPicker) {
+    return (
+      <PickerPopover open={externalPicker.open} anchor={externalPicker.anchor} label={label} onClose={closeRange}>
+        {rangePanel(0, true, closeRange)}
+      </PickerPopover>
+    );
+  }
+
   if (renderNative) {
     const groupProps: ComponentProps<'div'> = {
       ...rest,
@@ -747,6 +773,10 @@ function InputRange({
 /** 日期或日期时间的起止区间；允许单侧为空，required 时两侧必填。 */
 export function DateRangePicker({ type = 'date', ...rest }: DateRangePickerProps) {
   return <InputRange {...rest} type={type} />;
+}
+/** 由外部按钮定位的日期范围日历，第二次点选时一次提交两端。 */
+export function DateRangePopover({ open, anchor, onClose, ...rest }: DateRangePopoverProps) {
+  return <InputRange {...rest} type="date" externalPicker={{ open, anchor, onClose }} />;
 }
 export interface DateRangeFieldProps extends TemporalRangeProps {
   type?: 'date' | 'datetime-local';

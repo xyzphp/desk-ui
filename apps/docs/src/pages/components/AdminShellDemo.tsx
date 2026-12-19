@@ -31,6 +31,7 @@ export function AdminShellDemo() {
   const sidebarLabels = useLabels('adminSidebar');
   const [open, setOpen] = useState<readonly PageId[]>(['articles', 'accounts']);
   const [current, setCurrent] = useState<PageId | undefined>('articles');
+  const [shortcuts, setShortcuts] = useState<readonly PageId[]>([]);
   const [refreshed, setRefreshed] = useState<Record<string, number>>({});
   const show = (id: PageId) => {
     setOpen((list) => (list.includes(id) ? list : [...list, id]));
@@ -136,7 +137,17 @@ export function AdminShellDemo() {
               panelId="admin-demo-page"
               items={open.map((id) => {
                 const item = pages.find((entry) => entry.id === id)!;
-                return { id, label: item.label, icon: <Icon name={item.icon} />, closable: id !== 'articles' };
+                const pinned = shortcuts.includes(id);
+                return {
+                  id,
+                  label: item.label,
+                  icon: <Icon name={item.icon} />,
+                  closable: id !== 'articles',
+                  pinAction: {
+                    label: pinned ? '移出快捷入口' : '加入快捷入口',
+                    onClick: () => setShortcuts(pinned ? shortcuts.filter((key) => key !== id) : [...shortcuts, id]),
+                  },
+                };
               })}
               value={current}
               onChange={(id) => setCurrent(id as PageId)}
@@ -150,6 +161,13 @@ export function AdminShellDemo() {
         }
       >
         <div id="admin-demo-page" role="tabpanel" aria-label={page?.label ?? '空页面'} style={{ height: '100%' }}>
+          {pages
+            .filter((item) => shortcuts.includes(item.id))
+            .map((item) => (
+              <Button key={item.id} size="sm" icon="pin" onClick={() => show(item.id)}>
+                {item.label}
+              </Button>
+            ))}
           <EmptyState>
             {page
               ? `这里是「${page.label}」页面内容，已刷新 ${refreshed[page.id] ?? 0} 次`

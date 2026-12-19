@@ -1,8 +1,10 @@
-import { useRef, useState, type ComponentProps } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentProps, type DragEvent } from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
 import { useSlidingIndicator } from '../foundation/useSlidingIndicator';
+import { insertionIndex, reorderIds } from '../layout/sortableModel';
+import { ContextMenu, ContextMenuItem } from './ContextMenu';
 import { wallpaperImage, wallpaperPosterStyle, wallpapers, type WallpaperName, type WallpaperPoster } from './Desktop';
 
 // 图片壁纸缩略图上的深色渐变，让叠加的文字在亮图上也可读。
@@ -10,12 +12,20 @@ const IMAGE_SHADE =
   'linear-gradient(180deg, color-mix(in srgb, var(--ds-glass-ink) 2%, transparent), ' +
   'color-mix(in srgb, var(--ds-glass-ink) 48%, transparent))';
 
+export interface SegmentedContextAction {
+  label: string;
+  icon?: IconName;
+  disabled?: boolean;
+  onClick: () => void;
+}
+
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
   icon?: IconName;
   description?: string;
   disabled?: boolean;
+  contextAction?: SegmentedContextAction;
 }
 
 function escapeAttrValue(value: string): string {
@@ -28,6 +38,8 @@ export interface SegmentedControlProps<T extends string> {
   /** 首次挂载时的起始值；跨视图重新挂载控件时，让滑块从上一个选项无缝滑入当前值。 */
   initialValue?: T;
   onChange: (value: T) => void;
+  /** 提供时允许拖动或用 Ctrl+Shift+方向键调整顺序，选中值由调用方独立控制。 */
+  onReorder?: (values: readonly T[]) => void;
   'aria-label': string;
   className?: string;
   disabled?: boolean;
@@ -40,12 +52,64 @@ export function SegmentedControl<T extends string>({
   value,
   initialValue,
   onChange,
+  onReorder,
   className,
   variant,
   disabled,
   ...rest
 }: SegmentedControlProps<T>) {
   const groupRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<{ source: T; target?: T; after?: boolean }>();
+  const [menu, setMenu] = useState<{ value: T; x: number; y: number }>();
+  const menuOption = menu && !disabled ? options.find((item) => item.value === menu.value && !item.disabled) : undefined;
+  const action = menuOption?.contextAction;
+  const sortable = !!onReorder && !disabled && options.length > 1;
+  const order = options.map((item) => item.value);
+  const orderKey = order.join('\0');
+  const keyboardSource = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    const button = keyboardSource.current;
+    if (!button) return;
+    keyboardSource.current = null;
+    if (button.ownerDocument.activeElement === button.ownerDocument.body) button.focus();
+  }, [orderKey]);
+  const move = (source: T, to: number) => {
+    const locked = new Set(options.filter((item) => item.disabled).map((item) => item.value));
+    return reorderIds(order, source, to, locked);
+  };
+  const handleDrag = (event: DragEvent<HTMLDivElement>) => {
+    if (!drag || !sortable || !event.dataTransfer.types.includes('application/x-ds-segment')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    // 在按钮间隙或控件的上下内边距松手时，吸附到最近的按钮。
+    let button = (event.target as Element).closest<HTMLButtonElement>('button[data-segment-value]');
+    if (!button) {
+      let nearest = Infinity;
+      for (const candidate of event.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-segment-value]')) {
+        const rect = candidate.getBoundingClientRect();
+        const horizontal = Math.max(rect.left - event.clientX, event.clientX - rect.right, 0);
+        const vertical = Math.max(rect.top - event.clientY, event.clientY - rect.bottom, 0);
+        const distance = Math.hypot(horizontal, vertical);
+        if (distance < nearest) {
+          nearest = distance;
+          button = candidate;
+        }
+      }
+    }
+    const target = order.find((id) => id === button?.dataset.segmentValue);
+    if (!button || target === undefined) return;
+    const rect = button.getBoundingClientRect();
+    const after = event.clientX >= rect.left + rect.width / 2;
+    const next = move(drag.source, insertionIndex(order, drag.source, target, after));
+    if (event.type === 'drop') {
+      setDrag(undefined);
+      if (next !== order) onReorder(next);
+      return;
+    }
+    event.dataTransfer.dropEffect = next === order ? 'none' : 'move';
+    const marker = next === order ? undefined : target;
+    if (marker !== drag.target || after !== drag.after) setDrag({ source: drag.source, target: marker, after });
+  };
   const initialSelector =
     initialValue !== undefined && initialValue !== value
       ? `button[data-segment-value="${escapeAttrValue(initialValue)}"]`
@@ -54,9 +118,9 @@ export function SegmentedControl<T extends string>({
     selector: 'button[aria-pressed="true"]',
     initialSelector,
     axis: 'both',
-    deps: [value, options.length, variant],
+    deps: [value, orderKey, variant],
   });
-  return (
+  const control = (
     <div
       ref={groupRef}
       className={cx(
@@ -67,17 +131,61 @@ export function SegmentedControl<T extends string>({
       )}
       role="group"
       aria-label={rest['aria-label']}
+      onDragOver={handleDrag}
+      onDrop={handleDrag}
+      onDragLeave={(event) => {
+        if (drag?.target !== undefined && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setDrag({ source: drag.source });
+        }
+      }}
     >
       <span ref={indicatorRef} className="ds-segmented-indicator" aria-hidden="true" />
-      {options.map((option) => (
+      {options.map((option, index) => (
         <button
           key={option.value}
           type="button"
           data-segment-value={option.value}
+          draggable={sortable && !option.disabled ? true : undefined}
+          data-dragging={drag?.source === option.value || undefined}
+          data-insert={drag?.target === option.value ? (drag.after ? 'after' : 'before') : undefined}
           disabled={disabled || option.disabled}
           aria-label={option.description}
           title={option.description}
           aria-pressed={option.value === value}
+          aria-keyshortcuts={sortable ? 'Control+Shift+ArrowLeft Control+Shift+ArrowRight' : undefined}
+          onDragStart={(event) => {
+            if (!sortable || option.disabled) return;
+            event.stopPropagation();
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('application/x-ds-segment', 'move');
+            setDrag({ source: option.value });
+          }}
+          onDragEnd={() => setDrag(undefined)}
+          onContextMenu={(event) => {
+            if (!option.contextAction || disabled || option.disabled) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.focus({ preventScroll: true });
+            setMenu({ value: option.value, x: event.clientX, y: event.clientY });
+          }}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.altKey || event.metaKey) return;
+            if (option.contextAction && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+              event.preventDefault();
+              event.stopPropagation();
+              const rect = event.currentTarget.getBoundingClientRect();
+              setMenu({ value: option.value, x: rect.left, y: rect.bottom });
+              return;
+            }
+            if (!sortable || !event.ctrlKey || !event.shiftKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const next = move(option.value, index + (event.key === 'ArrowLeft' ? -1 : 1));
+            if (next !== order) {
+              keyboardSource.current = event.currentTarget;
+              onReorder(next);
+            }
+          }}
           onClick={() => onChange(option.value)}
         >
           {option.icon && <Icon name={option.icon} size={16} />}
@@ -85,6 +193,25 @@ export function SegmentedControl<T extends string>({
         </button>
       ))}
     </div>
+  );
+  return (
+    <>
+      {control}
+      {menu && menuOption && action && (
+        <ContextMenu x={menu.x} y={menu.y} aria-label={menuOption.label} onClose={() => setMenu(undefined)}>
+          <ContextMenuItem
+            icon={action.icon}
+            disabled={action.disabled}
+            onClick={() => {
+              setMenu(undefined);
+              action.onClick();
+            }}
+          >
+            {action.label}
+          </ContextMenuItem>
+        </ContextMenu>
+      )}
+    </>
   );
 }
 

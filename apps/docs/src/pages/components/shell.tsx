@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AppIcon,
   Button,
@@ -16,6 +16,7 @@ import {
   WindowTitlebar,
   appGradients,
   type WindowGeometry,
+  type WindowTile,
 } from '@xyzos/desk-ui';
 import { AppIconDemo } from './AppIconDemo';
 import appIconDemoSource from './AppIconDemo.tsx?raw';
@@ -82,19 +83,50 @@ const dockDemoCode = `function DockDemo() {
 }`;
 
 function WindowDemo() {
+  const restore = useRef<HTMLButtonElement>(null);
+  const [minimized, setMinimized] = useState(false);
   const [geometry, setGeometry] = useState<WindowGeometry>({ x: 28, y: 14, width: 420, height: 250 });
   const [maximized, setMaximized] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [tile, setTile] = useState<WindowTile>();
   const [open, setOpen] = useState(true);
-  const [saved, setSaved] = useState<{ geometry: WindowGeometry; maximized: boolean }>();
+  const [saved, setSaved] = useState<{ geometry: WindowGeometry; maximized: boolean; tile?: WindowTile }>();
   return (
     <DesktopArea>
+      {open && (
+        <Button
+          ref={restore}
+          size="sm"
+          style={{ position: 'absolute', bottom: 8, right: 8 }}
+          onClick={() => setMinimized(false)}
+          disabled={!minimized}
+        >
+          还原窗口
+        </Button>
+      )}
       {open ? (
         <Window
           title="示例窗口"
           geometry={geometry}
           onGeometryChange={setGeometry}
           maximized={maximized}
-          onToggleMaximize={() => setMaximized((v) => !v)}
+          embedded={fullscreen}
+          onEnterFullscreen={() => setFullscreen(true)}
+          minimized={minimized}
+          onMinimize={() => setMinimized(true)}
+          minimizeTarget={() => {
+            const rect = restore.current?.getBoundingClientRect();
+            if (rect) return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+          }}
+          tile={tile}
+          onTileChange={(side) => {
+            setTile(side);
+            setMaximized(false);
+          }}
+          onToggleMaximize={() => {
+            setTile(undefined);
+            setMaximized((v) => !v);
+          }}
           onClose={() => setOpen(false)}
           minWidth={280}
           minHeight={160}
@@ -102,7 +134,8 @@ function WindowDemo() {
           <div style={{ padding: 16, color: 'var(--text)' }}>
             <p>拖动标题栏移动，拖动边缘缩放，双击标题栏最大化。</p>
             <Inline>
-              <Button size="sm" onClick={() => setSaved({ geometry: { ...geometry }, maximized })}>
+              {fullscreen && <Button size="sm" onClick={() => setFullscreen(false)}>退出全屏</Button>}
+              <Button size="sm" onClick={() => setSaved({ geometry: { ...geometry }, maximized, tile })}>
                 记录示例布局
               </Button>
               <Button
@@ -112,6 +145,7 @@ function WindowDemo() {
                   if (!saved) return;
                   setGeometry(saved.geometry);
                   setMaximized(saved.maximized);
+                  setTile(saved.tile);
                 }}
               >
                 恢复示例布局
@@ -140,6 +174,7 @@ export const menubarDoc: ComponentDoc = {
     '必须放在 Desktop 内；位置、高度和是否上下排列由 Desktop 的 dockStyle 变量决定，页面不单独设置。',
     '所在暗色 Desktop 设 cardStyle="liquid" 时，菜单栏同步切换为液态玻璃底板与细高光边界，嵌套示例舞台不会向外或向内泄漏。',
     '菜单栏图标按钮使用 MenuBarIconButton，必须提供 label。',
+    'ShowDesktopButton 放在 Desktop 内，与 MenuBar 同级。Windows 点击任务栏右侧窄条，macOS 在右下角 24 × 24 像素的弧形区域停留 350 毫秒或点击。宿主可在窗口最大化时卸载触发角，并负责保存和还原可见窗口。',
     '点击标志展开系统菜单；使用 Popover variant="system" 复刻原站强调色悬停、纯文字项与分隔线，应用启动入口留在桌面与 Dock。',
     '窄屏（≤900px）自动改为两行排布，与原系统一致。',
   ],
@@ -181,6 +216,13 @@ export const menubarDoc: ComponentDoc = {
       props: [
         { name: 'icon', type: 'IconName', description: '必填。' },
         { name: 'label', type: 'string', description: '必填，无障碍名称与悬停提示。' },
+      ],
+    },
+    {
+      component: 'ShowDesktopButton',
+      props: [
+        { name: 'label', type: 'string', description: '当前动作的可访问名称，例如显示桌面或还原窗口。' },
+        { name: 'onActivate', type: '() => void', description: '点击、键盘操作或触发角停留时调用。' },
       ],
     },
     {
@@ -437,10 +479,14 @@ export const windowDoc: ComponentDoc = {
       'Desktop window: title bar (drag, double-click to maximize), content area, and three-side resizing; title-bar controls switch by platform, with macOS traffic lights on the left and Windows rectangles on the right.',
   },
   usage: [
-    '放在 DesktopArea 内；位置、尺寸、层级和最大化 / 最小化状态由调用方保存，Window 只回调 onGeometryChange。',
+    '放在 DesktopArea 内。调用方保存浮窗位置、尺寸、层级和分屏、最大化、最小化状态。',
+    '传入 onTileChange 后，单击最大化按钮或聚焦后按 ↓ 即可选择布局。第一排占半屏，第二排占左上、右上、左下或右下四分之一屏。分屏时保留 geometry，还原时清空 tile，进入分屏时清除 maximized。',
+    '传入 onEnterFullscreen 后，双击最大化按钮直接进入全屏，单击或按 ↓ 可从布局菜单选择进入全屏。宿主用 embedded 铺满工作区，保留原窗口布局，并在标题栏外提供键盘可达的退出按钮。',
     '平台样式由 Desktop 的 windowPlatform 决定（缺省跟随 dockStyle）；独立展示完整标题栏用 WindowTitlebar，WindowControls 只提供按钮本身。',
     'active 控制焦点窗口：非焦点窗口标题变灰、阴影变浅；点击窗口任意位置触发 onFocus。',
     '最小化通过 minimized 隐藏并保留内容；最大化铺满 DesktopArea，再按 --ds-maximize-inset 预留底部空间。任务栏已在 DesktopArea 外占位时设为 0，避免重复扣减高度。',
+    '传入 minimizeTarget 后，macOS 样式的窗口从下沿向 Dock 图标收拢，约 540 毫秒后隐藏。还原时反向展开。动效跟随 dockStyle，开启减少动态效果或强制颜色时跳过。',
+    '最大化、分屏与还原共用 320 毫秒的位置和尺寸过渡。连续切换会从当前画面接续，拖动、手动缩放或启用减少动态效果时关闭过渡。',
     '迁移站把普通矩形、层级、最小化 / 最大化及活动窗口保存到按账号和标签页隔离的服务端工作区。恢复时重新校验授权并适配当前屏幕，恢复期间的新打开、移动和关闭优先。示例按钮只在内存中演示布局记录与恢复。',
     '应用间跳转由迁移宿主的 openApp / canOpenApp 和 appWindows 目录管理；已有单例恢复焦点并接收非空启动参数。窗口组件不识别应用 ID、不保存参数或私有草稿。',
     '扩展应用窗口沿原站 SDK 显式提交恢复状态，每个窗口最多 512 KiB JSON 对象或 null。宿主按窗口恢复标识隔离状态、标题和关闭操作，锁屏、撤权和刷新后取消旧请求；紧凑桌面卡片不获得窗口能力。这些接线由迁移宿主负责，不读取 iframe DOM。',
@@ -448,9 +494,10 @@ export const windowDoc: ComponentDoc = {
   ],
   demos: [
     {
-      title: '拖动、缩放、最大化',
+      title: '拖动、缩放、分屏、最大化与最小化',
       code: `<Window title="示例窗口" geometry={geometry} onGeometryChange={setGeometry}
-  maximized={maximized} onToggleMaximize={…} onClose={…}>
+  minimized={minimized} onMinimize={() => setMinimized(true)} minimizeTarget={measureDockIcon}
+  tile={tile} onTileChange={…} maximized={maximized} onToggleMaximize={…} onClose={…}>
   内容
 </Window>`,
       layout: 'stage',
@@ -491,16 +538,34 @@ export const windowDoc: ComponentDoc = {
         { name: 'geometry', type: 'WindowGeometry', description: '必填，{ x, y, width, height }。' },
         { name: 'onGeometryChange', type: '(next) => void', description: '拖动 / 缩放回调。' },
         { name: 'active / maximized / minimized', type: 'boolean', description: '焦点、最大化、最小化状态。' },
+        { name: 'onEnterFullscreen', type: '() => void', description: '在布局菜单中请求进入独立全屏空间。' },
         {
-          name: 'origin / minimizeTarget',
+          name: 'tile',
+          type: 'WindowTile',
+          description:
+            'windowTiles 列出 left、right、top、bottom 和 top-left、top-right、bottom-left、bottom-right。最大化优先。',
+        },
+        {
+          name: 'onTileChange',
+          type: '(side?: WindowTile) => void',
+          description: '选择方向或还原为浮窗时触发，还原时参数为空。',
+        },
+        {
+          name: 'origin',
           type: 'WindowMotionOrigin',
-          description: '打开原位展开与最小化收起的视口锚点（中心点与可选尺寸），响应减弱动效设置。',
+          description: '首次打开时的视口锚点，包含中心点和可选尺寸。',
+        },
+        {
+          name: 'minimizeTarget',
+          type: 'WindowMotionOrigin | (() => WindowMotionOrigin | undefined)',
+          description: '最小化与还原的目标。传入函数时在切换时测量 Dock 图标，适配重排和自动隐藏。',
         },
         {
           name: 'embedded',
           type: 'boolean',
           default: 'false',
-          description: '嵌入模式：无标题栏与缩放手柄，铺满定位容器；与悬浮模式互切时内容不重挂并执行无变形 FLIP 过渡，遵循减少动态效果设置。',
+          description:
+            '嵌入模式：无标题栏与缩放手柄，铺满定位容器；与悬浮模式互切时内容不重挂并执行无变形 FLIP 过渡，遵循减少动态效果设置。',
         },
         {
           name: 'titlebarControls / titlebarActions',
@@ -526,6 +591,12 @@ export const windowDoc: ComponentDoc = {
       props: [
         { name: 'platform', type: "'macos' | 'windows'", description: '缺省取 Desktop 的配置。' },
         { name: 'maximized', type: 'boolean', description: '最大化图标切换。' },
+        { name: 'onEnterFullscreen', type: '() => void', description: '启用布局菜单后提供进入全屏按钮。' },
+        {
+          name: 'tile / onTileChange',
+          type: 'WindowTile / (side?: WindowTile) => void',
+          description: '当前分屏方向与布局回调。显示最大化按钮且传入回调时提供菜单。',
+        },
         {
           name: 'controls',
           type: "readonly ('close' | 'minimize' | 'maximize')[]",
@@ -602,6 +673,12 @@ export const windowTitlebarDoc: ComponentDoc = {
           description: '省略时取最近 Desktop 的窗口平台，显式值可用于独立预览。',
         },
         { name: 'maximized', type: 'boolean', default: 'false', description: '切换最大化 / 还原图标与无障碍名称。' },
+        { name: 'onEnterFullscreen', type: '() => void', description: '向窗口布局菜单传递全屏操作。' },
+        {
+          name: 'tile / onTileChange',
+          type: 'WindowTile / (side?: WindowTile) => void',
+          description: '向 WindowControls 传递分屏方向与布局回调。',
+        },
         {
           name: 'controls',
           type: "readonly ('close' | 'minimize' | 'maximize')[]",

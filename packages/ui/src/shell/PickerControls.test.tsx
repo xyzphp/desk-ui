@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '../foundation/ConfigProvider';
@@ -22,6 +22,54 @@ describe('SegmentedControl', () => {
     { value: 'macos', label: 'macOS' },
     { value: 'windows', label: 'Windows' },
   ];
+
+  it('moves across an insertion marker without selecting and ignores unrelated drops', () => {
+    const onChange = vi.fn();
+    const onReorder = vi.fn();
+    render(<SegmentedControl aria-label="Order" options={options} value="macos" onChange={onChange} onReorder={onReorder} />);
+    const [first, middle, last] = screen.getAllByRole('button') as [HTMLElement, HTMLElement, HTMLElement];
+    const dataTransfer = { types: ['application/x-ds-segment'], setData: vi.fn() };
+    const dropAt = (source: HTMLElement, target: HTMLElement, clientX: number) => {
+      fireEvent.dragStart(source, { dataTransfer });
+      const over = createEvent.dragOver(target, { dataTransfer });
+      const drop = createEvent.drop(target, { dataTransfer });
+      Object.defineProperty(over, 'clientX', { value: clientX });
+      Object.defineProperty(drop, 'clientX', { value: clientX });
+      fireEvent(target, over);
+      expect(target).toHaveAttribute('data-insert', clientX > 0 ? 'after' : 'before');
+      fireEvent(target, drop);
+      expect(target).not.toHaveAttribute('data-insert');
+    };
+    dropAt(first, last, 5);
+    expect(onReorder).toHaveBeenLastCalledWith(['macos', 'windows', 'auto']);
+    dropAt(last, first, -5);
+    expect(onReorder).toHaveBeenLastCalledWith(['windows', 'auto', 'macos']);
+    fireEvent.dragStart(last, { dataTransfer });
+    fireEvent.dragEnd(last);
+    fireEvent.drop(first, { dataTransfer: { types: ['Files'] } });
+    expect(onReorder).toHaveBeenCalledTimes(2);
+    expect(middle).toHaveAttribute('aria-pressed', 'true');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('runs the targeted context action and keeps disabled options in place', async () => {
+    const onClick = vi.fn();
+    const onChange = vi.fn();
+    const onReorder = vi.fn();
+    const items = [
+      { value: 'a', label: 'First', contextAction: { label: 'Unpin', onClick } },
+      { value: 'b', label: 'Second', disabled: true },
+      { value: 'c', label: 'Third' },
+    ];
+    render(<SegmentedControl aria-label="Order" options={items} value="c" onChange={onChange} onReorder={onReorder} />);
+    const first = screen.getByRole('button', { name: 'First' });
+    fireEvent.keyDown(first, { ctrlKey: true, shiftKey: true, key: 'ArrowRight' });
+    expect(onReorder).not.toHaveBeenCalled();
+    fireEvent.contextMenu(first);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Unpin' }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onChange).not.toHaveBeenCalled();
+  });
 
   it('disables individual choices while preserving the active option and enabled keyboard action', async () => {
     const onChange = vi.fn();

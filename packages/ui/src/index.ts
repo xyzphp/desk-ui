@@ -240,6 +240,7 @@ export {
   TimePicker,
   DateTimePicker,
   DateRangePicker,
+  DateRangePopover,
   DateRangeField,
   TimeRangePicker,
   NumberRangePicker,
@@ -248,6 +249,7 @@ export {
   type TimePickerProps,
   type DateTimePickerProps,
   type DateRangePickerProps,
+  type DateRangePopoverProps,
   type DateRangeFieldProps,
   type TimeRangePickerProps,
   type NumberRangePickerProps,
@@ -462,6 +464,8 @@ export {
   MenuBarApp,
   MenuBarIconButton,
   MenuBarClock,
+  ShowDesktopButton,
+  type ShowDesktopButtonProps,
   type MenuBarProps,
   type MenuBarLogoProps,
   type MenuBarIconButtonProps,
@@ -489,6 +493,7 @@ export {
   type AdminMenuGroupProps,
   type AdminMenuItemProps,
   type PageTab,
+  type PageTabPinAction,
   type PageTabsProps,
 } from './shell/AdminShell';
 export {
@@ -500,6 +505,8 @@ export {
   type WindowTitlebarProps,
   type WindowControlsProps,
   type WindowAction,
+  type WindowTile,
+  windowTiles,
   type WindowMotionOrigin,
 } from './shell/Window';
 export {
@@ -551,6 +558,7 @@ export {
   Calendar,
   Spinner,
   type SegmentedControlProps,
+  type SegmentedContextAction,
   type SegmentedOption,
   type ThemeChoice,
   type ThemePickerProps,

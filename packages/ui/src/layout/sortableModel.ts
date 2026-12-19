@@ -1,5 +1,5 @@
 /** 沿用 moveImage 的移除后插入规则；禁用项固定位置且不能跨越。 */
-export function reorderIds(order: readonly string[], id: string, to: number, locked: ReadonlySet<string>) {
+export function reorderIds<T extends string>(order: readonly T[], id: T, to: number, locked: ReadonlySet<string>) {
   if (!Number.isInteger(to)) return order;
   const from = order.indexOf(id);
   const target = Math.max(0, Math.min(order.length - 1, to));

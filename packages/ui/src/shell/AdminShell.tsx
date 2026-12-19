@@ -182,12 +182,20 @@ export function AdminMenuItem({
   );
 }
 
+export interface PageTabPinAction {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}
+
 export interface PageTab {
   id: string;
   label: string;
   icon?: ReactNode;
   /** 默认可关闭（需同时提供 onClose）；固定页签设为 false。 */
   closable?: boolean;
+  /** 在该页签的右键菜单中提供固定或取消固定操作，独立于 closable。 */
+  pinAction?: PageTabPinAction;
 }
 
 export interface PageTabsProps extends Omit<ComponentProps<'div'>, 'onChange'> {
@@ -234,7 +242,9 @@ export function PageTabs({
   const [menu, setMenu] = useState<{ id: string; x: number; y: number }>();
   const [dragId, setDragId] = useState<string>();
   const [drop, setDrop] = useState<{ id: string; after: boolean }>();
-  const hasMenu = !!(onClose || onRefresh || onCloseOthers || onCloseAll);
+  const hasCloseActions = !!(onClose || onCloseOthers || onCloseAll);
+  const menuTab = menu && items.find((item) => item.id === menu.id);
+  const pinAction = menuTab?.pinAction;
   const closable = (item: PageTab) => !!onClose && item.closable !== false;
 
   const reorder = (id: string, targetId: string, after: boolean) => {
@@ -257,8 +267,8 @@ export function PageTabs({
     const after = event.clientX > rect.left + rect.width / 2;
     setDrop((current) => (current?.id === id && current.after === after ? current : { id, after }));
   };
-  const openMenu = (event: MouseEvent<HTMLElement>, id: string) => {
-    if (!hasMenu) return;
+  const openMenu = (event: MouseEvent<HTMLElement>, { id, pinAction }: PageTab) => {
+    if (!onRefresh && !hasCloseActions && !pinAction) return;
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
     const keyboard = event.clientX === 0 && event.clientY === 0;
@@ -332,7 +342,7 @@ export function PageTabs({
               data-dragging={dragId === item.id || undefined}
               data-drop={drop?.id === item.id ? (drop.after ? 'after' : 'before') : undefined}
               draggable={!!onReorder}
-              onContextMenu={(event) => openMenu(event, item.id)}
+              onContextMenu={(event) => openMenu(event, item)}
               onDragStart={(event) => {
                 if (!onReorder) return;
                 event.dataTransfer.effectAllowed = 'move';
@@ -388,7 +398,7 @@ export function PageTabs({
         })}
       </div>
       {extra && <div className="ds-page-tabs-extra">{extra}</div>}
-      {menu && (
+      {menu && menuTab && (
         <ContextMenu x={menu.x} y={menu.y} aria-label={labels.menu} onClose={() => setMenu(undefined)}>
           {onRefresh && (
             <ContextMenuItem
@@ -401,7 +411,19 @@ export function PageTabs({
               {labels.refresh}
             </ContextMenuItem>
           )}
-          {onRefresh && (onClose || onCloseOthers || onCloseAll) && <ContextMenuDivider />}
+          {pinAction && (
+            <ContextMenuItem
+              icon="pin"
+              disabled={pinAction.disabled}
+              onClick={() => {
+                setMenu(undefined);
+                pinAction.onClick();
+              }}
+            >
+              {pinAction.label}
+            </ContextMenuItem>
+          )}
+          {(onRefresh || pinAction) && hasCloseActions && <ContextMenuDivider />}
           {onClose && (
             <ContextMenuItem
               icon="x"

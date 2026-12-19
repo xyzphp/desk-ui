@@ -125,6 +125,37 @@ describe('PageTabs 右键菜单与排序', () => {
     expect(handlers.onClose).toHaveBeenCalledWith('logs');
   });
 
+  it('右键固定未选中的页签，使用目标页签的操作并保留当前选择', () => {
+    const onChange = vi.fn();
+    const pin = vi.fn();
+    const unpin = vi.fn();
+    const tabs = [
+      items[0]!,
+      { ...items[1]!, pinAction: { label: '取消固定', onClick: unpin } },
+      { ...items[2]!, pinAction: { label: '固定到导航栏', onClick: pin } },
+    ];
+    render(<PageTabs items={tabs} value="users" onChange={onChange} />);
+    expect(fireEvent.contextMenu(screen.getByRole('tab', { name: '首页' }))).toBe(true);
+    fireEvent.contextMenu(screen.getByRole('tab', { name: '日志' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: '固定到导航栏' }));
+    expect(pin).toHaveBeenCalledOnce();
+    expect(unpin).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    fireEvent.contextMenu(screen.getByRole('tab', { name: '账号' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: '取消固定' }));
+    expect(unpin).toHaveBeenCalledOnce();
+  });
+
+  it('固定操作保存期间禁用，页签仍可刷新和关闭', () => {
+    const pinAction = { label: '固定到导航栏', onClick: vi.fn(), disabled: true };
+    render(<PageTabs items={[{ ...items[1]!, pinAction }]} onRefresh={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.contextMenu(screen.getByRole('tab', { name: '账号' }));
+    expect(screen.getByRole('menuitem', { name: pinAction.label })).toBeDisabled();
+    expect(screen.getByRole('menuitem', { name: '刷新当前' })).toBeEnabled();
+    expect(screen.getByRole('menuitem', { name: '关闭当前' })).toBeEnabled();
+  });
+
   it('固定页签的“关闭当前”禁用；其余页签都不可关闭时“关闭其他 / 关闭所有”禁用', () => {
     render(<PageTabs items={[items[0]!]} onClose={vi.fn()} onCloseOthers={vi.fn()} onCloseAll={vi.fn()} />);
     fireEvent.contextMenu(screen.getByRole('tab', { name: '首页' }));

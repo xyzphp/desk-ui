@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -12,8 +13,21 @@ import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
 import { useDesktop, type WindowPlatform } from './Desktop';
+import { AnchorPopover } from '../foundation/AnchorPopover';
+import { startDockMotion } from './dockMotion';
 
 export type WindowAction = 'close' | 'minimize' | 'maximize';
+export const windowTiles = [
+  'left',
+  'right',
+  'top',
+  'bottom',
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+] as const;
+export type WindowTile = (typeof windowTiles)[number];
 
 /** 窗口原位展开 / 最小化收起的视口坐标系锚点（中心点与可选尺寸）。 */
 export interface WindowMotionOrigin {
@@ -21,11 +35,6 @@ export interface WindowMotionOrigin {
   y: number;
   width?: number;
   height?: number;
-}
-
-function maximizeIcon(platform: WindowPlatform, maximized: boolean): IconName {
-  if (platform === 'macos') return maximized ? 'minimize-2' : 'maximize-2';
-  return maximized ? 'copy' : 'square';
 }
 
 export interface WindowControlsProps {
@@ -36,6 +45,11 @@ export interface WindowControlsProps {
   onClose?: () => void;
   onMinimize?: () => void;
   onToggleMaximize?: () => void;
+  tile?: WindowTile;
+  /** Enables the layout picker. An undefined side restores the floating window. */
+  onTileChange?: (side?: WindowTile) => void;
+  /** Optional layout action. The host owns the fullscreen space and its exit control. */
+  onEnterFullscreen?: () => void;
 }
 
 /** 标题栏控件。macOS：左侧红黄绿圆点，悬停显示图标；Windows：右侧矩形按钮，关闭悬停变红。 */
@@ -46,6 +60,9 @@ export function WindowControls({
   onClose,
   onMinimize,
   onToggleMaximize,
+  tile,
+  onTileChange,
+  onEnterFullscreen,
 }: WindowControlsProps) {
   const labels = useLabels('window');
   const desktop = useDesktop();
@@ -61,8 +78,20 @@ export function WindowControls({
   const icons: Record<WindowAction, IconName> = {
     close: 'x',
     minimize: 'minus',
-    maximize: maximizeIcon(current, maximized),
+    maximize: maximized ? 'copy' : 'square',
   };
+  const layoutId = useId();
+  const anchor = useRef<HTMLButtonElement>(null);
+  const pendingLayout = useRef<number | undefined>(undefined);
+  const [picker, setPicker] = useState(false);
+  const canTile = !!onTileChange && visible.includes('maximize');
+  const canFullscreen = canTile && !!onEnterFullscreen;
+  const cancelLayout = () => window.clearTimeout(pendingLayout.current);
+  const closePicker = () => setPicker(false);
+  useEffect(() => {
+    if (!canTile) setPicker(false);
+    return cancelLayout;
+  }, [canTile, canFullscreen]);
   return (
     <div
       className="ds-window-controls window-controls traffic"
@@ -70,23 +99,124 @@ export function WindowControls({
       role="group"
       aria-label={labels.controls}
     >
-      {visible.map((action) => (
-        <button
-          key={action}
-          type="button"
-          className={`is-${action} t-${action === 'minimize' ? 'min' : action === 'maximize' ? 'max' : 'close'}`}
-          data-window-action={action}
-          title={action === 'maximize' && maximized ? labels.restore : labels[action]}
-          aria-label={action === 'maximize' && maximized ? labels.restore : labels[action]}
-          aria-pressed={action === 'maximize' ? maximized : undefined}
-          onClick={(e) => {
-            e.stopPropagation();
-            handlers[action]?.();
-          }}
+      {visible.map((action) => {
+        const layoutTrigger = action === 'maximize' && canTile;
+        const label = layoutTrigger ? labels.layout : labels[action === 'maximize' && maximized ? 'restore' : action];
+        return (
+          <button
+            key={action}
+            type="button"
+            className={`is-${action} t-${action === 'minimize' ? 'min' : action === 'maximize' ? 'max' : 'close'}`}
+            data-window-action={action}
+            ref={layoutTrigger ? anchor : undefined}
+            title={label}
+            aria-label={label}
+            aria-keyshortcuts={layoutTrigger ? 'ArrowDown' : undefined}
+            aria-haspopup={layoutTrigger ? 'dialog' : undefined}
+            aria-expanded={layoutTrigger ? picker : undefined}
+            aria-controls={layoutTrigger && picker ? layoutId : undefined}
+            aria-pressed={action === 'maximize' ? maximized : undefined}
+            onKeyDown={(event) => {
+              if (layoutTrigger && event.key === 'ArrowDown') {
+                event.preventDefault();
+                cancelLayout();
+                setPicker(true);
+              }
+              if (event.key === 'Escape') cancelLayout();
+            }}
+            onBlur={layoutTrigger ? cancelLayout : undefined}
+            onClick={(event) => {
+              event.stopPropagation();
+              cancelLayout();
+              if (!layoutTrigger) {
+                closePicker();
+                handlers[action]?.();
+              } else if (canFullscreen && event.detail > 0 && !picker) {
+                // Leave the button in place for the second click before moving focus to the picker.
+                pendingLayout.current = window.setTimeout(() => setPicker(true), 220);
+              } else {
+                setPicker((open) => !open);
+              }
+            }}
+            onDoubleClick={(event) => {
+              if (!layoutTrigger || !onEnterFullscreen || event.button !== 0) return;
+              event.stopPropagation();
+              cancelLayout();
+              closePicker();
+              onEnterFullscreen();
+            }}
+          >
+            {current === 'macos' ? (
+              <span className="ds-traffic-mark" aria-hidden="true" />
+            ) : (
+              <Icon className="xyz-icon" name={icons[action]} />
+            )}
+          </button>
+        );
+      })}
+      {canTile && (
+        <AnchorPopover
+          id={layoutId}
+          anchor={anchor}
+          placement={current === 'windows' ? 'bottom-end' : 'bottom-start'}
+          open={picker}
+          role="dialog"
+          aria-label={labels.layout}
+          className="ds-popover ds-window-layout"
+          onClose={closePicker}
         >
-          <Icon className="xyz-icon" name={icons[action]} />
-        </button>
-      ))}
+          {windowTiles.map((side) => (
+            <button
+              key={side}
+              type="button"
+              aria-pressed={!maximized && tile === side}
+              data-picker-focus={!maximized && tile === side}
+              onClick={() => {
+                closePicker();
+                onTileChange(side);
+              }}
+            >
+              <span className="ds-window-layout-preview" data-side={side} aria-hidden="true" />
+              {labels[side]}
+            </button>
+          ))}
+          <div className="ds-window-layout-actions">
+            {onEnterFullscreen && (
+              <button
+                type="button"
+                onClick={() => {
+                  closePicker();
+                  onEnterFullscreen();
+                }}
+              >
+                {labels.enterFullscreen}
+              </button>
+            )}
+            {onToggleMaximize && !maximized && (
+              <button
+                type="button"
+                onClick={() => {
+                  closePicker();
+                  onToggleMaximize();
+                }}
+              >
+                {labels.maximize}
+              </button>
+            )}
+            {(tile || maximized) && (
+              <button
+                type="button"
+                onClick={() => {
+                  closePicker();
+                  onTileChange();
+                }}
+              >
+                {labels.restore}
+              </button>
+            )}
+          </div>
+        </AnchorPopover>
+      )}
     </div>
   );
 }
@@ -114,6 +244,9 @@ export function WindowTitlebar({
   onClose,
   onMinimize,
   onToggleMaximize,
+  tile,
+  onTileChange,
+  onEnterFullscreen,
   actions,
   titleId,
   className,
@@ -130,6 +263,9 @@ export function WindowTitlebar({
         onClose={onClose}
         onMinimize={onMinimize}
         onToggleMaximize={onToggleMaximize}
+        tile={tile}
+        onTileChange={onTileChange}
+        onEnterFullscreen={onEnterFullscreen}
       />
       {icon && current === 'windows' && (
         <span className="ds-window-icon" aria-hidden="true">
@@ -172,6 +308,9 @@ export interface WindowProps {
   /** 是否为当前焦点窗口；非焦点窗口标题变灰、阴影变浅。 */
   active?: boolean;
   maximized?: boolean;
+  tile?: WindowTile;
+  onTileChange?: WindowControlsProps['onTileChange'];
+  onEnterFullscreen?: WindowControlsProps['onEnterFullscreen'];
   minimized?: boolean;
   minWidth?: number;
   minHeight?: number;
@@ -195,8 +334,8 @@ export interface WindowProps {
   embedded?: boolean;
   /** 窗口打开时的视口锚点（如被点击的桌面图标或 Dock 图标），用于原位 FLIP 展开。 */
   origin?: WindowMotionOrigin;
-  /** 窗口最小化与恢复时的视口目标锚点（通常是对应 Dock 图标）。 */
-  minimizeTarget?: WindowMotionOrigin;
+  /** 窗口最小化与恢复时的视口锚点。传入函数时在每次切换时读取当前 Dock 图标位置。 */
+  minimizeTarget?: WindowMotionOrigin | (() => WindowMotionOrigin | undefined);
   children: ReactNode;
 }
 
@@ -204,7 +343,6 @@ type Gesture = 'move' | 'e' | 's' | 'w' | 'se';
 
 const FLIP_OPEN_MS = 280;
 const EMBEDDED_FLIP_MS = 280;
-const MAXIMIZE_TRANSITION_MS = 260;
 
 interface WindowBox {
   left: number;
@@ -239,6 +377,9 @@ export function Window({
   zIndex,
   active = true,
   maximized = false,
+  tile,
+  onTileChange,
+  onEnterFullscreen,
   minimized = false,
   role = 'dialog',
   minWidth = 360,
@@ -257,54 +398,61 @@ export function Window({
   minimizeTarget,
   children,
 }: WindowProps) {
-  const { windowPlatform } = useDesktop();
+  const { windowPlatform, dockStyle } = useDesktop();
+  const dockMotion = dockStyle === 'macos' && !!minimizeTarget;
   const labels = useLabels('window');
   const [dragging, setDragging] = useState(false);
-  const [geometryAnimating, setGeometryAnimating] = useState(false);
+  const [wasEmbedded, setWasEmbedded] = useState(embedded);
   const [suppressOpenAnim, setSuppressOpenAnim] = useState(embedded);
-  if (embedded && !suppressOpenAnim) {
+  if ((embedded || (dockMotion && minimized)) && !suppressOpenAnim) {
     setSuppressOpenAnim(true);
   }
   const windowRef = useRef<HTMLElement>(null);
   const mountedRef = useRef(false);
   const prevMinimizedRef = useRef(minimized);
-  const prevMaximizedRef = useRef(maximized);
-  const prevEmbeddedRef = useRef(embedded);
   const lastBoxRef = useRef<WindowBox | null>(null);
   const flipAnimRef = useRef<Animation | null>(null);
+  const dockAnimRef = useRef<ReturnType<typeof startDockMotion>>(null);
   const gesture = useRef<{ mode: Gesture; startX: number; startY: number; origin: WindowGeometry } | null>(null);
 
-  // 最大化 / 还原时平滑过渡窗口尺寸与位置，拖拽与缩放期间关闭过渡保持跟手。
-  useEffect(() => {
-    if (embedded || dragging || prevMaximizedRef.current === maximized) {
-      prevMaximizedRef.current = maximized;
-      return;
-    }
-    prevMaximizedRef.current = maximized;
-    setGeometryAnimating(true);
-    const timer = window.setTimeout(() => setGeometryAnimating(false), MAXIMIZE_TRANSITION_MS);
-    return () => window.clearTimeout(timer);
-  }, [dragging, embedded, maximized]);
-
-  // 窗口首次打开与从最小化恢复时执行原位 FLIP 展开，最小化时朝向对应 Dock 图标收起。
+  // 首次打开从启动位置展开。最小化与还原跟随 Dock 样式和当前图标位置。
   useLayoutEffect(() => {
     const el = windowRef.current;
+    if (!dockMotion || embedded) dockAnimRef.current?.cancel();
     if (!el || embedded) {
       mountedRef.current = true;
       prevMinimizedRef.current = minimized;
       return;
     }
-    const view = el.ownerDocument?.defaultView;
-    const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
     const isInitialMount = !mountedRef.current;
     const wasMinimized = prevMinimizedRef.current;
     mountedRef.current = true;
     prevMinimizedRef.current = minimized;
+    if (!isInitialMount && minimized === wasMinimized) return;
+    if (isInitialMount && minimized) return;
+
+    const view = el.ownerDocument.defaultView;
+    const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce), (forced-colors: active)').matches === true;
+    if (dockAnimRef.current) {
+      if (reduced) dockAnimRef.current.cancel();
+      else dockAnimRef.current.reverse();
+      return;
+    }
+    flipAnimRef.current?.cancel();
+    flipAnimRef.current = null;
+    if (reduced) return;
+    const anchor = isInitialMount ? origin : typeof minimizeTarget === 'function' ? minimizeTarget() : minimizeTarget;
+
+    if (dockMotion && !isInitialMount && view) {
+      const dock = anchor ?? { x: view.innerWidth / 2, y: view.innerHeight };
+      dockAnimRef.current = startDockMotion(el, dock, minimized, () => {
+        dockAnimRef.current = null;
+      });
+      return;
+    }
 
     if (minimized) {
-      flipAnimRef.current?.cancel();
-      flipAnimRef.current = null;
-      const target = minimizeTarget ?? origin;
+      const target = anchor ?? origin;
       if (target) {
         const delta = computeOriginDelta(el, target);
         if (delta) {
@@ -321,14 +469,11 @@ export function Window({
     el.style.removeProperty('--ds-win-min-x');
     el.style.removeProperty('--ds-win-min-y');
 
-    const shouldFlipOpen = isInitialMount || wasMinimized;
-    if (!shouldFlipOpen || reduced || typeof el.animate !== 'function') return;
-    const anchor = wasMinimized ? (minimizeTarget ?? origin) : origin;
-    if (!anchor) return;
-    const delta = computeOriginDelta(el, anchor);
+    const launch = anchor ?? origin;
+    if (!launch || typeof el.animate !== 'function') return;
+    const delta = computeOriginDelta(el, launch);
     if (!delta) return;
 
-    flipAnimRef.current?.cancel();
     const anim = el.animate(
       [
         {
@@ -352,14 +497,14 @@ export function Window({
     anim.oncancel = () => {
       if (flipAnimRef.current === anim) flipAnimRef.current = null;
     };
-  }, [embedded, minimizeTarget, minimized, origin]);
+  }, [dockMotion, embedded, minimizeTarget, minimized, origin]);
 
   // 追踪窗口当前可见几何，以便悬浮窗口与嵌入后台模式互切时做无变形 FLIP 过渡。
   useEffect(() => {
     const el = windowRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => {
-      if (flipAnimRef.current) return;
+      if (flipAnimRef.current || dockAnimRef.current) return;
       lastBoxRef.current = minimized && !embedded ? null : readWindowBox(el);
     });
     observer.observe(el);
@@ -369,16 +514,16 @@ export function Window({
   useLayoutEffect(() => {
     const el = windowRef.current;
     if (!el) return;
-    const wasEmbedded = prevEmbeddedRef.current;
-    prevEmbeddedRef.current = embedded;
     const prevBox = lastBoxRef.current;
     const nextBox = minimized && !embedded ? null : readWindowBox(el);
 
     if (wasEmbedded === embedded) {
-      if (!flipAnimRef.current) lastBoxRef.current = nextBox;
+      if (!flipAnimRef.current && !dockAnimRef.current) lastBoxRef.current = nextBox;
       return;
     }
 
+    // 切回浮窗时先读取最终位置供 FLIP 使用，再启用后续分屏和最大化的几何过渡。
+    setWasEmbedded(embedded);
     lastBoxRef.current = nextBox;
     const view = el.ownerDocument?.defaultView;
     const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -462,10 +607,22 @@ export function Window({
     anim.oncancel = () => {
       if (flipAnimRef.current === anim) flipAnimRef.current = null;
     };
-  }, [active, embedded, geometry.height, geometry.width, geometry.x, geometry.y, maximized, minimized]);
+  }, [
+    active,
+    embedded,
+    geometry.height,
+    geometry.width,
+    geometry.x,
+    geometry.y,
+    maximized,
+    minimized,
+    tile,
+    wasEmbedded,
+  ]);
 
   useEffect(
     () => () => {
+      dockAnimRef.current?.cancel();
       flipAnimRef.current?.cancel();
       flipAnimRef.current = null;
     },
@@ -473,13 +630,14 @@ export function Window({
   );
 
   const begin = (e: PointerEvent<HTMLElement>, mode: Gesture) => {
-    if (e.button !== 0 || maximized) return;
+    if (e.button !== 0 || maximized || tile) return;
     if (mode === 'move' && (e.target as HTMLElement).closest('.ds-window-controls, .ds-window-titlebar-actions'))
       return;
     if (mode !== 'move') {
       e.preventDefault();
       e.stopPropagation();
     }
+    dockAnimRef.current?.cancel();
     flipAnimRef.current?.cancel();
     flipAnimRef.current = null;
     gesture.current = { mode, startX: e.clientX, startY: e.clientY, origin: geometry };
@@ -511,19 +669,32 @@ export function Window({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
 
+  const fullWidth = tile === 'top' || tile === 'bottom';
+  const fullHeight = tile === 'left' || tile === 'right';
+  const halfHeight = 'calc((100% - var(--ds-maximize-inset, 0px)) / 2)';
   const style: CSSProperties = embedded
     ? {}
     : maximized
       ? { left: 0, top: 0, width: '100%', height: 'calc(100% - var(--ds-maximize-inset, 0px))', zIndex }
-      : {
-          left: geometry.x,
-          top: geometry.y,
-          width: geometry.width,
-          height: geometry.height,
-          minWidth,
-          minHeight,
-          zIndex,
-        };
+      : tile
+        ? {
+            left: tile.endsWith('right') ? '50%' : 0,
+            top: tile.startsWith('bottom') ? halfHeight : 0,
+            width: fullWidth ? '100%' : '50%',
+            height: fullHeight ? 'calc(100% - var(--ds-maximize-inset, 0px))' : halfHeight,
+            minWidth: 0,
+            minHeight: 0,
+            zIndex,
+          }
+        : {
+            left: geometry.x,
+            top: geometry.y,
+            width: geometry.width,
+            height: geometry.height,
+            minWidth,
+            minHeight,
+            zIndex,
+          };
 
   const drag = { onPointerMove: move, onPointerUp: end, onPointerCancel: end };
 
@@ -533,19 +704,22 @@ export function Window({
       role={embedded ? 'region' : role}
       aria-label={embedded || role === 'dialog' ? title : undefined}
       aria-hidden={(minimized && !embedded) || undefined}
+      inert={(minimized && !embedded) || undefined}
       className={cx(
         'ds-window',
         embedded && 'is-embedded',
         !active && !embedded && 'is-inactive',
         maximized && !embedded && 'is-maximized',
         minimized && !embedded && 'is-minimized',
+        dockMotion && !embedded && 'has-dock-motion',
         dragging && !embedded && 'is-dragging',
-        geometryAnimating && !dragging && !embedded && 'is-geometry-animating',
+        !wasEmbedded && !embedded && !dragging && 'has-layout-motion',
         origin && !embedded && 'has-flip-origin',
         !embedded && suppressOpenAnim && 'is-mode-transitioned',
         className,
       )}
       data-platform={windowPlatform}
+      data-tile={!embedded && !maximized ? tile : undefined}
       style={style}
       onPointerDownCapture={onFocus}
     >
@@ -557,6 +731,9 @@ export function Window({
           onClose={onClose}
           onMinimize={onMinimize}
           onToggleMaximize={onToggleMaximize}
+          tile={tile}
+          onTileChange={minimized ? undefined : onTileChange}
+          onEnterFullscreen={onEnterFullscreen}
           controls={titlebarControls}
           actions={titlebarActions}
           icon={icon}
@@ -569,7 +746,7 @@ export function Window({
         />
       )}
       <div className={cx('ds-window-body', !scrollable && 'ds-window-body--contained')}>{children}</div>
-      {!maximized && !embedded && (
+      {!maximized && !tile && !embedded && (
         <>
           <div className="ds-resizer ds-resizer--e" onPointerDown={(event) => begin(event, 'e')} {...drag} />
           <div className="ds-resizer ds-resizer--s" onPointerDown={(event) => begin(event, 's')} {...drag} />

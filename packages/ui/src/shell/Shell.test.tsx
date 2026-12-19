@@ -1,14 +1,44 @@
 import { createRef } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AppIcon } from './AppIcon';
 import { Desktop, useDesktop } from './Desktop';
 import { Dock, DockItem } from './Dock';
-import { MenuBar, MenuBarApp } from './MenuBar';
+import { MenuBar, MenuBarApp, ShowDesktopButton } from './MenuBar';
 import { Notification, Popover } from './Overlay';
 import { Calendar } from './Pickers';
 import { Window, WindowControls, WindowTitlebar } from './Window';
+
+describe('ShowDesktopButton', () => {
+  it('Windows 点击触发，macOS 停留触发一次，拖动经过和提前离开均取消', () => {
+    vi.useFakeTimers();
+    try {
+      const activate = vi.fn();
+      const button = <ShowDesktopButton label="显示桌面" onActivate={activate} />;
+      const { rerender } = render(<Desktop dockStyle="windows">{button}</Desktop>);
+      const corner = screen.getByRole('button', { name: '显示桌面' });
+      fireEvent.pointerEnter(corner, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(400);
+      expect(activate).not.toHaveBeenCalled();
+      fireEvent.click(corner);
+      rerender(<Desktop dockStyle="macos">{button}</Desktop>);
+      fireEvent.pointerEnter(corner, { pointerType: 'mouse', buttons: 1 });
+      vi.advanceTimersByTime(400);
+      fireEvent.pointerLeave(corner);
+      fireEvent.pointerEnter(corner, { pointerType: 'mouse' });
+      fireEvent.pointerLeave(corner);
+      vi.advanceTimersByTime(400);
+      expect(activate).toHaveBeenCalledOnce();
+      fireEvent.pointerEnter(corner, { pointerType: 'mouse' });
+      vi.advanceTimersByTime(350);
+      fireEvent.click(corner, { detail: 1 });
+      expect(activate).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
 
 describe('WindowControls', () => {
   it('macOS：关闭在前；Windows：关闭在后', () => {
@@ -29,6 +59,24 @@ describe('WindowControls', () => {
   it('最大化状态下按钮名称为还原并标记 aria-pressed', () => {
     render(<WindowControls platform="macos" maximized />);
     expect(screen.getByRole('button', { name: '还原窗口' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('最大化按钮兼作布局入口，支持点击和方向键', async () => {
+    const onTileChange = vi.fn();
+    const onToggleMaximize = vi.fn();
+    render(<WindowControls maximized onTileChange={onTileChange} onToggleMaximize={onToggleMaximize} />);
+    const trigger = screen.getByRole('button', { name: '窗口布局' });
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('button', { name: '左侧分屏' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onTileChange).toHaveBeenCalledWith('left');
+    expect(screen.queryByRole('dialog', { name: '窗口布局' })).toBeNull();
+    expect(onToggleMaximize).not.toHaveBeenCalled();
+    await userEvent.click(trigger);
+    await userEvent.click(screen.getByRole('button', { name: '还原窗口' }));
+    expect(onTileChange).toHaveBeenLastCalledWith();
   });
 
   it('点击回调对应动作', async () => {
@@ -54,6 +102,139 @@ describe('WindowControls', () => {
 
 describe('Window', () => {
   const geometry = { x: 10, y: 10, width: 400, height: 300 };
+
+  it('浮窗预先启用位置过渡，连续切换布局复用原窗口，嵌入期间由模式动画接管', () => {
+    const props = { title: '设置', geometry, children: '内容' };
+    const { rerender } = render(<Window {...props} />);
+    const win = screen.getByRole('dialog', { name: '设置' });
+    expect(win).toHaveClass('has-layout-motion');
+    rerender(<Window {...props} maximized />);
+    expect(win).toHaveClass('has-layout-motion', 'is-maximized');
+    rerender(<Window {...props} tile="top-right" />);
+    expect(win).toHaveAttribute('data-tile', 'top-right');
+    expect(win).toHaveClass('has-layout-motion');
+    rerender(<Window {...props} embedded />);
+    expect(win).not.toHaveClass('has-layout-motion');
+    rerender(<Window {...props} />);
+    expect(screen.getByRole('dialog', { name: '设置' })).toBe(win);
+    expect(win).toHaveClass('has-layout-motion');
+  });
+
+  it.each([
+    ['top-left', '左上', '0px', false],
+    ['top-right', '右上', '50%', false],
+    ['bottom-left', '左下', '0px', true],
+    ['bottom-right', '右下', '50%', true],
+  ] as const)('四角分屏 %s 取可用区域的一半宽高', async (tile, name, left, lower) => {
+    const onTileChange = vi.fn();
+    const props = { title: '设置', geometry, onTileChange, children: '内容' };
+    const { rerender } = render(<Window {...props} />);
+    await userEvent.click(screen.getByRole('button', { name: '窗口布局' }));
+    await userEvent.click(screen.getByRole('button', { name }));
+    expect(onTileChange).toHaveBeenCalledWith(tile);
+    rerender(<Window {...props} tile={tile} />);
+    const win = screen.getByRole('dialog', { name: '设置' });
+    expect(win).toHaveStyle({ left, width: '50%' });
+    expect(win.style.height).toContain('--ds-maximize-inset');
+    expect(win.style.top).toBe(lower ? win.style.height : '0px');
+  });
+
+  it.each(['macos', 'windows'] as const)('%s 双击最大化直接进入全屏，取消单击菜单', async (platform) => {
+    const onEnterFullscreen = vi.fn();
+    const onToggleMaximize = vi.fn();
+    render(
+      <WindowControls platform={platform} onTileChange={vi.fn()} onEnterFullscreen={onEnterFullscreen} onToggleMaximize={onToggleMaximize} />,
+    );
+    const trigger = screen.getByRole('button', { name: '窗口布局' });
+    vi.useFakeTimers();
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.dblClick(trigger);
+      act(() => vi.advanceTimersByTime(500));
+      expect(onEnterFullscreen).toHaveBeenCalledTimes(1);
+      expect(onToggleMaximize).not.toHaveBeenCalled();
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('全屏操作由宿主处理，保留分屏位置并关闭布局菜单', async () => {
+    const onEnterFullscreen = vi.fn();
+    const onTileChange = vi.fn();
+    render(
+      <Window title="设置" geometry={geometry} tile="left" onTileChange={onTileChange} onEnterFullscreen={onEnterFullscreen}>
+        内容
+      </Window>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: '窗口布局' }));
+    await userEvent.click(await screen.findByRole('button', { name: '进入全屏' }));
+    expect(onEnterFullscreen).toHaveBeenCalledTimes(1);
+    expect(onTileChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: '窗口布局' })).toBeNull();
+  });
+
+  it('右侧分屏以半屏显示，菜单可还原原始浮窗', async () => {
+    const onTileChange = vi.fn();
+    const props = { title: '设置', geometry, onTileChange, children: '内容' };
+    const { rerender } = render(<Window {...props} tile="right" />);
+    const win = screen.getByRole('dialog', { name: '设置' });
+    expect(win).toHaveStyle({ left: '50%', width: '50%' });
+    expect(win.querySelector('.ds-resizer')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: '窗口布局' }));
+    expect(screen.getByRole('button', { name: '右侧分屏' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: '还原窗口' }));
+    expect(onTileChange).toHaveBeenCalledWith();
+    rerender(<Window {...props} />);
+    expect(win).toHaveStyle({ left: '10px', width: '400px' });
+    expect(win.querySelector('.ds-resizer')).not.toBeNull();
+  });
+
+  it('macOS Dock 在中间帧保持窗口可见，快速还原沿原路径返回，再次收起重新定位', () => {
+    const target = vi.fn(() => ({ x: 480, y: 730, width: 48, height: 48 }));
+    const windowAt = (minimized: boolean) => (
+      <Desktop dockStyle="macos" windowPlatform="windows">
+        <Window title="设置" geometry={geometry} minimized={minimized} minimizeTarget={target}>
+          内容
+        </Window>
+      </Desktop>
+    );
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(windowAt(false));
+      const dialog = screen.getByRole('dialog');
+      dialog.getBoundingClientRect = () => new DOMRect(10, 20, 400, 300);
+      rerender(windowAt(true));
+      expect(dialog).toHaveAttribute('inert');
+      const start = dialog.style.transform;
+      vi.advanceTimersByTime(270);
+      expect(dialog).toHaveAttribute('data-dock-motion');
+      expect(dialog.style.opacity).toBe('1');
+      expect(dialog.style.clipPath).toContain('path(');
+      expect(dialog.style.transform).not.toBe(start);
+      const halfway = dialog.style.transform;
+      rerender(windowAt(false));
+      expect(dialog.style.transform).toBe(halfway);
+      expect(target).toHaveBeenCalledOnce();
+      vi.advanceTimersByTime(600);
+      expect(dialog).not.toHaveAttribute('data-dock-motion');
+      expect(dialog.style.transform).toBe('');
+      rerender(windowAt(true));
+      vi.advanceTimersByTime(600);
+      expect(dialog).toHaveClass('is-minimized');
+      expect(dialog).not.toHaveAttribute('data-dock-motion');
+      expect(dialog.style.opacity).toBe('');
+      target.mockReturnValue({ x: 620, y: 730, width: 48, height: 48 });
+      rerender(windowAt(false));
+      expect(target).toHaveBeenCalledTimes(3);
+      expect(dialog.style.transform).toContain('410px');
+      vi.advanceTimersByTime(600);
+      expect(screen.getByRole('dialog')).toBe(dialog);
+      expect(dialog.style.clipPath).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it('以标题命名，使用所在 Desktop 的窗口平台，最小化时 aria-hidden', () => {
     render(

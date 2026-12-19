@@ -1,4 +1,6 @@
-import { useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useDesktop } from './Desktop';
+import { useLatest } from '../foundation/useLatest';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
@@ -9,6 +11,57 @@ export interface MenuBarProps extends ComponentProps<'header'> {
   left?: ReactNode;
   center?: ReactNode;
   right?: ReactNode;
+}
+
+export interface ShowDesktopButtonProps {
+  label: string;
+  onActivate: () => void;
+}
+
+/** 作为 Desktop 的直接子元素使用，避开窗口和程序坞各自的层叠上下文。 */
+export function ShowDesktopButton({ label, onActivate }: ShowDesktopButtonProps) {
+  const { dockStyle } = useDesktop();
+  const activate = useLatest(onActivate);
+  const timer = useRef<number | undefined>(undefined);
+  const hovered = useRef(false);
+  const cancel = () => window.clearTimeout(timer.current);
+  useEffect(() => {
+    window.addEventListener('blur', cancel);
+    return () => {
+      window.removeEventListener('blur', cancel);
+      cancel();
+    };
+  }, [dockStyle]);
+  return (
+    <button
+      type="button"
+      className="ds-show-desktop"
+      data-style={dockStyle}
+      title={label}
+      aria-label={label}
+      onPointerEnter={(event) => {
+        if (dockStyle !== 'macos' || event.pointerType !== 'mouse' || event.buttons) return;
+        cancel();
+        hovered.current = false;
+        timer.current = window.setTimeout(() => {
+          hovered.current = true;
+          activate.current();
+        }, 350);
+      }}
+      onPointerDown={cancel}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
+      onDragEnter={cancel}
+      onClick={(event) => {
+        cancel();
+        if (dockStyle === 'macos' && hovered.current && event.detail > 0) {
+          hovered.current = false;
+          return;
+        }
+        onActivate();
+      }}
+    />
+  );
 }
 
 /** 顶部菜单栏（Windows 风格下为底部任务栏的左右控件）。左：标志与当前应用名；中：模式切换；右：控件与时钟。 */
