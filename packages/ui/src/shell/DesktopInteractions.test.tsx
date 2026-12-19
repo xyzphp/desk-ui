@@ -172,6 +172,18 @@ describe('SelectionArea', () => {
   });
 });
 describe('DesktopIconGrid / WidgetLayout', () => {
+  it('显示小组件时保持小图标的纵向间距', () => {
+    const icons = ['a', 'b'].map((id) => ({ id, label: id, app: { size: 44 } }));
+    const grid = (visible: boolean) => (
+      <DesktopIconGrid label="桌面" columns={4} rows={4}
+        items={visible ? [...icons, { id: 'card', label: '卡片', kind: 'widget' }] : icons} />
+    );
+    const { container, rerender } = render(grid(false));
+    const second = () => container.querySelectorAll<HTMLElement>('.ds-grid-icon-slot')[1]!.style.top;
+    expect(second()).toBe('106px');
+    rerender(grid(true));
+    expect(second()).toBe('106px');
+  });
   it('小组件每帧取最新指针位置，取消清除位移，快速松手仍按最终位置提交', () => {
     const change = vi.fn();
     const { container } = render(

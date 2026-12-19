@@ -104,6 +104,20 @@ const itemsOf = (column: string) =>
 describe('useSortableBoard', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('多选共用一个带数量的影子，取消时恢复全部来源', () => {
+    mockLayout();
+    const moved = vi.fn();
+    const view = render(<Board onMove={moved} />);
+    for (const id of ['a1', 'b1']) item(id).setAttribute('data-board-selected', '');
+    fireEvent(item('a1'), pointerEvent('pointerdown', { ...pointer, clientX: 10, clientY: 10 }));
+    fireEvent(document, pointerEvent('pointermove', { ...pointer, clientX: 150, clientY: 60 }));
+    expect(view.container.querySelectorAll('[data-board-source]')).toHaveLength(2);
+    expect(view.container.querySelector('.ds-board-ghost .ds-board-count')).toHaveTextContent('2');
+    fireEvent(document, pointerEvent('pointercancel', pointer));
+    expect(view.container.querySelector('[data-board-source]')).toBeNull();
+    expect(moved).not.toHaveBeenCalled();
+  });
+
   it('Alt 加方向键在列内与相邻列之间移动条目，焦点回到移动后的条目', async () => {
     const moved = vi.fn();
     render(<Board onMove={moved} />);

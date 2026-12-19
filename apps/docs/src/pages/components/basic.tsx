@@ -401,6 +401,7 @@ export const workspaceDoc: ComponentDoc = {
   },
   usage: [
     '用于列表 / 文档应用根，内容仍由 Panel、Field 等组件组合；不创建会话、恢复记录或窗口状态。',
+    'AppLayout 中的微光背景覆盖整个应用，Nav、Sidebar 和内容区共用同一层渐变。',
     '带有 Toolbar 的目录或商店工作区可将 surface 设为 "ambient"，让浅雾微光背景无缝覆盖顶部工具栏与滚动内容区。',
     '按实际布局设置尺寸，响应式组件使用容器宽度；输入重置现在由控件自身负责，单独使用也不漏原生黑框。',
   ],

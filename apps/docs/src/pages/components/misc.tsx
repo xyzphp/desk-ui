@@ -578,7 +578,7 @@ export const bootAnimationPickerDoc: ComponentDoc = {
     'en-US': 'Seven light/dark adaptive CSS boot loading animations with a live thumbnail picker.',
   },
   usage: [
-    'BootAnimationMark 与 BootAnimationPicker 共用七种内置特效（windows / orbital / aurora / prism / ripple / cube / cube3），全部颜色来自当前浅 / 深色与强调色令牌。',
+    'BootAnimationMark 与 BootAnimationPicker 共用七种内置特效（windows / orbital / aurora / prism / ripple / cube / cube3），全部颜色来自当前浅 / 深色与强调色令牌。动画预览等宽铺满可用空间，窄窗口自动换行。',
     '搭配 .ds-boot-surface 使用明亮通透的浅 / 深色主题底板；不依赖外部图片，切换阶段时不重挂外层节点。',
     '系统开启减少动态效果时保持静态图形，强制颜色模式下回退系统高亮与画布色。',
   ],

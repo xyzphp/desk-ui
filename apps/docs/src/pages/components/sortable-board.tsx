@@ -10,6 +10,7 @@ export const sortableBoardDoc: ComponentDoc = {
       'Drag sorting for multi-column boards: move items within and across columns and move whole columns, with sliding neighbours, a spring drop, edge auto-scroll, and keyboard moves.',
   },
   usage: [
+    '多选时给选中条目设置 data-board-selected。拖动其中一项时，选中条目收拢为带数量的卡叠并共同退出落点计算。宿主按选择集合一次提交移动。',
     'useSortableBoard 不接管渲染，按 data 属性约定工作：解构出 ref 挂到看板滚动容器（解构后 dragging、message 可在渲染中读取）；列是同级的 [data-board-column="id"]，列头拖动区为 [data-board-column-handle]；条目是 [data-board-items] 的直接子元素 [data-board-item="id"]。',
     '[data-board-locked] 的列不能拖动，并形成边界，其他列不能越过；条目仍可放进固定列。输入控件与 [data-board-no-drag] 内按下不会开始拖动，按钮和链接可以拖动，拖动后的那次点击会被吞掉。',
     '鼠标 / 笔按下移动 4px 后开始拖动（threshold 可调），触屏保持原生滚动，用键盘移动代替。原位条目隐藏，同尺寸的占位顶上；其他条目用 FLIP 平滑让位，影子跟随指针并轻微放大、倾斜。',
@@ -29,8 +30,23 @@ export const sortableBoardDoc: ComponentDoc = {
           type: '(move: SortableBoardMove) => boolean | void',
           description: '必填，松手或键盘移动时回调一次；返回 false 表示拒绝。',
         },
-        { name: 'disabled', type: 'boolean', default: 'false', description: '禁用时不开始新的拖动，进行中的拖动取消。' },
-        { name: 'threshold', type: 'number', default: '4', description: '鼠标 / 笔按下后开始拖动所需的移动距离（px）。' },
+        {
+          name: 'disabled',
+          type: 'boolean',
+          default: 'false',
+          description: '禁用时不开始新的拖动，进行中的拖动取消。',
+        },
+        {
+          name: 'threshold',
+          type: 'number',
+          default: '4',
+          description: '鼠标 / 笔按下后开始拖动所需的移动距离（px）。',
+        },
+        {
+          name: 'destinationId',
+          type: '(id: string, column: string) => string',
+          description: '条目 ID 随列变化时，返回目标条目的 ID，用于落位和焦点恢复。',
+        },
         {
           name: 'ghostClassName / placeholderClassName',
           type: 'string',

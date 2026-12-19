@@ -141,7 +141,11 @@ export const colorPickerDoc: ComponentDoc = {
     'ref 指向 HEX 输入；onValueChange 接收全部选择途径，原生 onChange 对应文本输入事件。',
     '清空为可选行为，required 由原生约束校验；readOnly 保留文本提交并禁用取色 / 色卡操作。'],
   demos: [{ title: '色卡、取色与表单校验', layout: 'stack', code: colorSource, render: () => <ColorPickerDemo /> }],
-  api: [{ component: 'ColorPicker', props: [
+  api: [{ component: 'GradientDirection', props: [
+    { name: 'value / onChange', type: 'GradientLine / (line: GradientLine) => void', description: '四角和边中点组成的起止位置，点选另一端时交换方向。' },
+    { name: 'background', type: 'string', description: '预览背景独占一行，起点和终点切换控件在下一行靠右排列。' },
+    { name: 'labels', type: 'GradientDirectionProps["labels"]', description: '方向、端点及八个位置的本地化标签。' },
+  ] }, { component: 'ColorPicker', props: [
     { name: 'value / defaultValue / onValueChange', type: 'string / string / (hex) => void', default: '— / 空串 / —',
       description: '已确认颜色，宿主提供合法 HEX 或空串；受控拒绝时恢复宿主值。' },
     { name: 'presets', type: 'readonly ColorPreset[]', default: '[]', description: 'value / label 预设列表，只显示合法非空 HEX。' },

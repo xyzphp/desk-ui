@@ -1,4 +1,5 @@
 import './styles/index.css';
+export { GradientDirection, gradientAnchors, type GradientAnchor, type GradientLine, type GradientDirectionProps } from './primitives/GradientDirection';
 export { CountdownProgress, type CountdownProgressProps } from './primitives/CountdownProgress';
 export {
   RollingNumber,

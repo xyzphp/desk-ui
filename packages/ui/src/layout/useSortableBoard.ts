@@ -26,6 +26,8 @@ export interface SortableBoardOptions {
   version: unknown;
   /** 松手或键盘移动时回调一次；返回 false 表示宿主拒绝，条目回到原位。 */
   onMove: (move: SortableBoardMove) => boolean | void;
+  /** 条目 ID 包含列标识时，返回移动后用于落位、播报和焦点恢复的 ID。 */
+  destinationId?: (id: string, column: string) => string;
   /** 禁用时不开始新的拖动，进行中的拖动取消。 */
   disabled?: boolean;
   /** 鼠标 / 笔按下后移动多少像素才开始拖动，默认 4。 */
@@ -49,7 +51,8 @@ const COLUMN = '[data-board-column]';
 const ITEMS = '[data-board-items]';
 const ITEM = '[data-board-item]';
 const HANDLE = '[data-board-column-handle]';
-const BLOCKED = 'input, textarea, select, option, [contenteditable]:not([contenteditable="false"]), [data-board-no-drag]';
+const BLOCKED =
+  'input, textarea, select, option, [contenteditable]:not([contenteditable="false"]), [data-board-no-drag]';
 const FOCUSABLE = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 const SLIDE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const SPRING = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
@@ -71,6 +74,8 @@ interface Press {
 }
 
 interface Drag extends Press {
+  sources: HTMLElement[];
+  destination?: string;
   from: string;
   originBefore: string | null;
   placeholder: HTMLElement;
@@ -142,7 +147,9 @@ function createBoardController(
 
   const options = () => latest.current.options;
   const frame = (callback: () => void) =>
-    typeof view.requestAnimationFrame === 'function' ? view.requestAnimationFrame(callback) : view.setTimeout(callback, 16);
+    typeof view.requestAnimationFrame === 'function'
+      ? view.requestAnimationFrame(callback)
+      : view.setTimeout(callback, 16);
   const cancelFrame = (handle: number) =>
     typeof view.cancelAnimationFrame === 'function' ? view.cancelAnimationFrame(handle) : view.clearTimeout(handle);
   const motion = () => !view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -180,10 +187,14 @@ function createBoardController(
       const dx = first[index]!.left - last.left;
       const dy = first[index]!.top - last.top;
       if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-      const animation = animate(element, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], {
-        duration: 180,
-        easing: SLIDE,
-      });
+      const animation = animate(
+        element,
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+        {
+          duration: 180,
+          easing: SLIDE,
+        },
+      );
       if (!animation) return;
       animations.set(element, animation);
       const release = () => {
@@ -245,7 +256,7 @@ function createBoardController(
     releasePointer(current.pointer);
     current.ghost.destroy();
     current.placeholder.remove();
-    current.source.removeAttribute('data-board-source');
+    for (const source of current.sources) source.removeAttribute('data-board-source');
     find(current.type, current.id)?.removeAttribute('data-board-source');
     root.removeAttribute('data-board-dragging');
     if (drag === current) {
@@ -294,8 +305,11 @@ function createBoardController(
     const ghostRect = current.ghost.element.getBoundingClientRect();
     const rotate = view.getComputedStyle(current.ghost.element).rotate;
     cleanup(current);
-    const element = find(current.type, current.id);
-    if (element) {
+    const destinationId = (id: string) =>
+      current.destination ? (options().destinationId?.(id, current.destination) ?? id) : id;
+    for (const source of current.sources) {
+      const element = find(current.type, destinationId(source.dataset.boardItem ?? current.id));
+      if (!element) continue;
       const rect = element.getBoundingClientRect();
       const dx = ghostRect.left + ghostRect.width / 2 - (rect.left + rect.width / 2);
       const dy = ghostRect.top + ghostRect.height / 2 - (rect.top + rect.height / 2);
@@ -310,11 +324,11 @@ function createBoardController(
         );
       }
     }
-    announce(current.type, current.id);
+    announce(current.type, destinationId(current.id));
   };
 
-  const itemsOf = (container: Element | null | undefined, current: Drag) =>
-    childrenMatching(container, ITEM).filter((element) => element !== current.source);
+  const itemsOf = (container: Element | null | undefined) =>
+    childrenMatching(container, ITEM).filter((element) => !element.hasAttribute('data-board-source'));
 
   const retargetItem = (current: Drag) => {
     const columns = Array.from(root.querySelectorAll<HTMLElement>(COLUMN)).filter(
@@ -332,16 +346,16 @@ function createBoardController(
     }
     const container = column?.querySelector<HTMLElement>(ITEMS);
     if (!container) return;
-    const items = itemsOf(container, current);
+    const items = itemsOf(container);
     const below =
       items.find((element) => {
         const rect = layoutRect(element);
         return rect.top + rect.height / 2 > current.point.y;
       }) ?? null;
     const { placeholder } = current;
-    if (placeholder.parentElement === container && nextMatching(placeholder, ITEM, [current.source]) === below) return;
+    if (placeholder.parentElement === container && nextMatching(placeholder, ITEM, current.sources) === below) return;
     const previous = placeholder.parentElement;
-    const affected = previous === container ? items : [...itemsOf(previous, current), ...items];
+    const affected = previous === container ? items : [...itemsOf(previous), ...items];
     shift(affected, () => {
       if (below) below.before(placeholder);
       else if (items.length) items[items.length - 1]!.after(placeholder);
@@ -448,10 +462,36 @@ function createBoardController(
       className: cx('ds-board-ghost', started.type === 'column' && 'ds-board-ghost--column', options().ghostClassName),
     });
     stripBoardAttributes(ghost.element);
-    const originBefore = nextMatching(source, started.type === 'item' ? ITEM : COLUMN, []);
+    const sources =
+      started.type === 'item' && source.hasAttribute('data-board-selected')
+        ? Array.from(root.querySelectorAll<HTMLElement>('[data-board-item][data-board-selected]'))
+        : [source];
+    if (sources.length > 1) {
+      ghost.element.dataset.boardCount = String(sources.length);
+      placeholder.dataset.boardCount = String(sources.length);
+      const badge = doc.createElement('span');
+      badge.className = 'ds-board-count';
+      badge.textContent = String(sources.length);
+      ghost.element.append(badge);
+      for (const item of sources.filter((item) => item !== source).slice(0, 2)) {
+        const bounds = item.getBoundingClientRect();
+        const layer = doc.createElement('div');
+        layer.className = 'ds-board-stack-layer';
+        ghost.element.prepend(layer);
+        animate(
+          layer,
+          [
+            { translate: `${bounds.left - rect.left}px ${bounds.top - rect.top}px`, opacity: 0.45 },
+            { translate: '0px 0px', opacity: 1 },
+          ],
+          { duration: 190, easing: SPRING },
+        );
+      }
+    }
+    const originBefore = nextMatching(source, started.type === 'item' ? ITEM : COLUMN, sources);
     const from = started.type === 'item' ? (source.closest<HTMLElement>(COLUMN)?.dataset.boardColumn ?? '') : '';
     source.before(placeholder);
-    source.setAttribute('data-board-source', '');
+    for (const item of sources) item.setAttribute('data-board-source', '');
     root.setAttribute('data-board-dragging', started.type);
     try {
       root.setPointerCapture?.(started.pointer);
@@ -471,8 +511,10 @@ function createBoardController(
     );
     drag = {
       ...started,
+      sources,
       from,
-      originBefore: originBefore?.getAttribute(started.type === 'item' ? 'data-board-item' : 'data-board-column') ?? null,
+      originBefore:
+        originBefore?.getAttribute(started.type === 'item' ? 'data-board-item' : 'data-board-column') ?? null,
       placeholder,
       ghost,
       point,
@@ -492,9 +534,9 @@ function createBoardController(
       const container = placeholder.parentElement;
       const to = container?.closest<HTMLElement>(COLUMN)?.dataset.boardColumn;
       if (!container || !to) return null;
-      const before = nextMatching(placeholder, ITEM, [source])?.dataset.boardItem ?? null;
-      if (to === current.from && before === current.originBefore) return null;
-      const items = itemsOf(container, current);
+      const before = nextMatching(placeholder, ITEM, current.sources)?.dataset.boardItem ?? null;
+      if (current.sources.length === 1 && to === current.from && before === current.originBefore) return null;
+      const items = itemsOf(container);
       const index = before ? items.findIndex((element) => element.dataset.boardItem === before) : items.length;
       return { type: 'item', id: current.id, from: current.from, to, before, index };
     }
@@ -516,7 +558,7 @@ function createBoardController(
     releasePointer(current.pointer);
     const affected =
       current.type === 'item'
-        ? [...itemsOf(current.placeholder.parentElement, current), ...itemsOf(current.source.parentElement, current)]
+        ? [...itemsOf(current.placeholder.parentElement), ...itemsOf(current.source.parentElement)]
         : childrenMatching(current.source.parentElement, COLUMN).filter((column) => column !== current.source);
     shift([...new Set(affected)], () => current.source.before(current.placeholder));
     settle(current, () => cleanup(current));
@@ -602,6 +644,7 @@ function createBoardController(
       return;
     }
     current.phase = 'pending';
+    if (move.type === 'item') current.destination = move.to;
     const accepted = options().onMove(move) !== false;
     if (drag !== current) return;
     if (!accepted) {
@@ -697,7 +740,11 @@ function createBoardController(
     if (!move) return;
     event.preventDefault();
     event.stopPropagation();
-    refocus = { type: move.type, id: move.id, focus: target.closest('[data-board-focus]')?.getAttribute('data-board-focus') ?? null };
+    refocus = {
+      type: move.type,
+      id: move.type === 'item' ? (options().destinationId?.(move.id, move.to) ?? move.id) : move.id,
+      focus: target.closest('[data-board-focus]')?.getAttribute('data-board-focus') ?? null,
+    };
     if (options().onMove(move) === false) refocus = null;
   }
 

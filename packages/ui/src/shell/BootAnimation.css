@@ -801,7 +801,7 @@
   /* 设置页缩略预览选择器：自适应网格，沿用壁纸与皮肤卡片的边框、圆角和选中态。 */
   .ds-boot-picker {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
     gap: 8px;
     width: 100%;
     min-width: 0;

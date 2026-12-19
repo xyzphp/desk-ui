@@ -79,7 +79,7 @@
     padding: 14px 10px 10px;
     overflow: hidden;
     border-right: 1px solid var(--border);
-    background: color-mix(in srgb, var(--bg-win) 92%, var(--bg-panel));
+    background: transparent;
   }
   .ds-sidebar-head {
     display: flex;
@@ -319,12 +319,19 @@
     padding: 24px 28px 28px;
     overflow: auto;
   }
-  :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient) {
-    background:
+  :root, [data-theme] {
+    --ds-ambient-background:
       radial-gradient(circle at top left, color-mix(in srgb, var(--ds-accent-blue) 10%, transparent), transparent 36%),
       radial-gradient(circle at top right, color-mix(in srgb, var(--ds-accent-cyan) 10%, transparent), transparent 30%),
       var(--bg-win);
   }
+  :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient) {
+    background: var(--ds-ambient-background);
+  }
+  .ds-app:has(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient) {
+    background: var(--ds-ambient-background);
+  }
+  .ds-app :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient),
   .ds-app-main--ambient .ds-workspace:not(.ds-workspace--ambient) {
     background: transparent;
   }
@@ -340,9 +347,6 @@
   :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient) .ds-settings-row:not(.ds-settings-row--grouped) {
     border-color: color-mix(in srgb, var(--ds-accent-blue) 10%, var(--border));
     background: var(--bg-panel);
-  }
-  .ds-app-main--ambient .ds-sidebar {
-    background: color-mix(in srgb, var(--bg-panel) 55%, transparent);
   }
   .ds-title {
     margin: 0;

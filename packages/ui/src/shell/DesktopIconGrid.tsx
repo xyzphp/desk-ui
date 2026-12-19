@@ -74,7 +74,11 @@ export function DesktopIconGrid({
   );
   const root = useRef<HTMLDivElement>(null);
   const canvasWidth = useDesktopIconWidth(root);
-  const iconSize = items.reduce((size, item) => Math.max(size, desktopIconPixels(item.app?.size)), 0) || 56;
+  // 小组件只占用格子，显隐时沿用应用图标的格距。
+  const iconSize = items.reduce((size, item) => {
+    if (item.kind === 'widget') return size;
+    return Math.max(size, desktopIconPixels(item.app?.size));
+  }, 0) || 56;
   const blockedDoubleClick = useRef<string | null>(null);
   const instructions = useId();
   const byId = new Map(items.map((item) => [item.id, item]));

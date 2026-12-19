@@ -1,0 +1,49 @@
+@layer ds {
+  .ds-gradient-direction {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 0;
+    gap: 10px;
+  }
+  .ds-gradient-map {
+    align-self: stretch;
+    min-width: 0;
+    height: 132px;
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--ds-radius-md);
+    color: var(--accent);
+  }
+  .ds-gradient-track { position: absolute; inset: 20px; }
+  .ds-gradient-track svg { overflow: visible; }
+  .ds-gradient-anchor {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 50%;
+  }
+  .ds-gradient-anchor::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--text-2);
+    background: var(--bg-panel);
+  }
+  .ds-gradient-anchor[data-endpoint]::before, .ds-gradient-anchor:hover::before {
+    width: 14px;
+    height: 14px;
+    border-color: var(--accent);
+  }
+  .ds-gradient-anchor[data-endpoint='start']::before { background: var(--accent); }
+  .ds-gradient-anchor[aria-pressed='true']::before { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .ds-gradient-anchor:focus-visible { outline: 2px solid var(--focus-outline); }
+}
