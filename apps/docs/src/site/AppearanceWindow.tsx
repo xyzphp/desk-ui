@@ -3,11 +3,15 @@ import {
   AccentPicker,
   AppLayout,
   AppMain,
+  BootAnimationPicker,
   Button,
+  ColorPicker,
+  GradientDirection,
   HelpTip,
   NavItem,
   NavSidebar,
   Notice,
+  Range,
   SegmentedControl,
   Select,
   SettingsRow,
@@ -20,15 +24,21 @@ import {
   useMessages,
   useDesktop,
   type DesktopCardStyle,
+  type GradientLine,
   type WallpaperName,
 } from '@xyzos/desk-ui';
 import {
+  accentPaletteColors,
   buildAccentPicker,
   dockVisibilityPatch,
   dockVisibilityValue,
   fontValues,
   iconSizes,
   resolveChrome,
+  contentBackground,
+  gradientLine,
+  isLinearGradientStyle,
+  lineStyle,
   skinIds,
   skinPreviewVariables,
   skinTokensById,
@@ -38,6 +48,8 @@ import {
   type DesktopIconSize,
   type DockVisibilityMode,
   type FontPreset,
+  type GradientPalette,
+  type GradientStyle,
 } from './appearance';
 import { docsMessages } from './locale';
 import type { Preferences } from './usePreferences';
@@ -52,6 +64,7 @@ export interface AppearanceWindowProps {
   onSelectWallpaper: (wallpaper: WallpaperName) => void;
   onChange: (patch: Partial<Preferences>) => void;
   onReset: () => void;
+  onPreviewBootAnimation: () => void;
 }
 
 const previewModes = ['light', 'dark'] as const;
@@ -68,6 +81,7 @@ export function AppearanceWindow({
   onSelectWallpaper,
   onChange,
   onReset,
+  onPreviewBootAnimation,
 }: AppearanceWindowProps) {
   const desktop = useDesktop();
   const docs = useMessages(docsMessages).docs;
@@ -103,6 +117,20 @@ export function AppearanceWindow({
     { value: 'clear', label: docs.cardStyles.clear, disabled: !desktop.dark },
     { value: 'refractive', label: docs.cardStyles.refractive },
   ];
+  const gradientStyleOptions: { value: 'linear' | GradientStyle; label: string }[] = [
+    { value: 'linear', label: t.gradientStyles.linear },
+    { value: 'glow', label: t.gradientStyles.glow },
+    { value: 'outward', label: t.gradientStyles.outward },
+    { value: 'inward', label: t.gradientStyles.inward },
+  ];
+  const gradientLineValue = isLinearGradientStyle(prefs.gradientStyle)
+    ? gradientLine(prefs.gradientStyle)
+    : (['left', 'right'] as GradientLine);
+  const gradientPaletteOptions: { value: GradientPalette; label: string }[] = [
+    { value: 'accent', label: t.gradientPalettes.accent },
+    { value: 'custom', label: t.gradientPalettes.custom },
+  ];
+  const gradientColorOptions = accentPaletteColors(prefs.skin).map((value) => ({ value, label: value }));
   const adminSidebarOptions: { value: AdminSidebarStyle; label: string }[] = [
     { value: 'rail', label: t.adminSidebars.rail },
     { value: 'list', label: t.adminSidebars.list },
@@ -167,6 +195,111 @@ export function AppearanceWindow({
                         onChange={(cardStyle) => onChange({ cardStyle })}
                       />
                     </SettingsRow>
+                    <SettingsRow label={t.contentGradient}>
+                      <HelpTip text={t.contentGradientHint} />
+                      <Switch
+                        aria-label={t.contentGradient}
+                        checked={prefs.contentGradient}
+                        onCheckedChange={(contentGradient) => onChange({ contentGradient })}
+                      />
+                    </SettingsRow>
+                    {prefs.contentGradient && (
+                      <div className="docs-gradient-settings">
+                        <SettingsRow label={t.gradientPresets} layout="stacked">
+                          <div className="docs-gradient-presets" role="group" aria-label={t.gradientPresets}>
+                            {(['glow', 'outward', 'inward', 'diagonal'] as const).map((gradientStyle) => (
+                              <button
+                                key={gradientStyle}
+                                type="button"
+                                className="docs-gradient-preset"
+                                aria-pressed={prefs.gradientStyle === gradientStyle}
+                                onClick={() => onChange({ gradientStyle, gradientPalette: 'accent' })}
+                              >
+                                <span
+                                  className="docs-gradient-preset-swatch"
+                                  aria-hidden="true"
+                                  style={{ background: contentBackground({ ...prefs, gradientStyle }) }}
+                                />
+                                <span>{t.gradientStyles[gradientStyle]}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </SettingsRow>
+                        <SettingsRow label={t.gradientStyle}>
+                          <SegmentedControl
+                            variant="settings"
+                            aria-label={t.gradientStyle}
+                            options={gradientStyleOptions}
+                            value={isLinearGradientStyle(prefs.gradientStyle) ? 'linear' : prefs.gradientStyle}
+                            onChange={(mode) =>
+                              onChange({
+                                gradientStyle:
+                                  mode === 'linear'
+                                    ? isLinearGradientStyle(prefs.gradientStyle)
+                                      ? prefs.gradientStyle
+                                      : 'horizontal'
+                                    : mode,
+                              })
+                            }
+                          />
+                        </SettingsRow>
+                        {isLinearGradientStyle(prefs.gradientStyle) && (
+                          <GradientDirection
+                            labels={t.gradientDirection}
+                            background={contentBackground(prefs)}
+                            value={gradientLineValue}
+                            onChange={(line) => onChange({ gradientStyle: lineStyle(line) as GradientStyle })}
+                          />
+                        )}
+                        <SettingsRow label={t.gradientColors}>
+                          <SegmentedControl
+                            variant="settings"
+                            aria-label={t.gradientColors}
+                            options={gradientPaletteOptions}
+                            value={prefs.gradientPalette}
+                            onChange={(gradientPalette) => onChange({ gradientPalette })}
+                          />
+                        </SettingsRow>
+                        {prefs.gradientPalette === 'custom' && (
+                          <div className="docs-gradient-colors">
+                            {(['gradientStart', 'gradientEnd'] as const).map((field) => {
+                              const choose = (value: string) => onChange({ [field]: value });
+                              return (
+                                <div className="docs-gradient-color-row" key={field}>
+                                  <span>{t[field]}</span>
+                                  <AccentPicker
+                                    variant="settings"
+                                    colors={gradientColorOptions}
+                                    value={prefs[field]}
+                                    onChange={choose}
+                                  />
+                                  <ColorPicker
+                                    aria-label={t[field]}
+                                    labels={{ choose: t[field] }}
+                                    clearable={false}
+                                    value={prefs[field]}
+                                    onValueChange={choose}
+                                  />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <SettingsRow label={t.gradientStrength}>
+                          <div className="docs-gradient-strength">
+                            <Range
+                              aria-label={t.gradientStrength}
+                              min={1}
+                              max={10}
+                              value={prefs.gradientStrength}
+                              onValueChange={(gradientStrength) => onChange({ gradientStrength })}
+                            />
+                            <output>{prefs.gradientStrength}%</output>
+                          </div>
+                        </SettingsRow>
+                        <div className="docs-gradient-preview" role="img" aria-label={t.gradientPreview} style={{ background: contentBackground(prefs) }} />
+                      </div>
+                    )}
                     <SettingsRow label={t.accent}>
                       <AccentPicker variant="settings" {...accentPickerProps} />
                     </SettingsRow>
@@ -232,6 +365,19 @@ export function AppearanceWindow({
                       options={chromeOptions}
                       value={prefs.titlebar}
                       onChange={(titlebar) => onChange({ titlebar })}
+                    />
+                  </SettingsRow>
+                  <SettingsRow label={docs.menu.windowMotion}>
+                    <HelpTip text={docs.menu.motionHint} />
+                    <SegmentedControl
+                      variant="settings"
+                      aria-label={docs.menu.windowMotion}
+                      options={[
+                        { value: 'system', label: docs.themes.system },
+                        { value: 'always', label: docs.menu.alwaysAnimate },
+                      ]}
+                      value={prefs.windowMotion}
+                      onChange={(windowMotion) => onChange({ windowMotion })}
                     />
                   </SettingsRow>
                   <SettingsRow label={t.dock}>
@@ -372,6 +518,16 @@ export function AppearanceWindow({
                       onCheckedChange={(wallpaperMotion) => onChange({ wallpaperMotion })}
                     />
                   </SettingsRow>
+                    <SettingsRow label={t.bootAnimation} layout="stacked" actions={
+                      <Button icon="play" onClick={onPreviewBootAnimation}>
+                        {t.previewBootAnimation}
+                      </Button>
+                    }>
+                      <BootAnimationPicker
+                        value={prefs.bootAnimation}
+                        onChange={(bootAnimation) => onChange({ bootAnimation })}
+                      />
+                    </SettingsRow>
                 </Stack>
               </section>
             )}

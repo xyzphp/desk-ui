@@ -1,0 +1,21 @@
+@layer ds {
+  .ds-mode-switch-slot {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ds-mode-switch-slot::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ds-mode-switch {
+    --ds-segment-flex: 0 0 auto;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: max-content;
+  }
+}

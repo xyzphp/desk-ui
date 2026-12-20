@@ -82,6 +82,9 @@ export function OverviewZh({ componentCount, pageCount, categoryCount }: Overvie
           本站本身就是组件库搭成的另一个桌面：壁纸、菜单栏、桌面图标、Dock、窗口、控制中心、右键菜单都来自 @xyzos/desk-ui。
           桌面上每个图标是一个组件分类，按住可以移动，双击（或点击 Dock）打开对应窗口。
         </Lead>
+        <p className="docs-demo-note">
+          顶部模式栏可以在桌面与后台之间切换，已打开的文档窗口会保留位置和页面。打开桌面系统分类可以演示窗口最大化、分屏、全屏、标题栏刷新与 Dock 动效。
+        </p>
       </header>
 
       <Grid columns={3}>

@@ -8,7 +8,47 @@ import { Dock, DockItem } from './Dock';
 import { MenuBar, MenuBarApp, ShowDesktopButton } from './MenuBar';
 import { Notification, Popover } from './Overlay';
 import { Calendar } from './Pickers';
-import { Window, WindowControls, WindowTitlebar } from './Window';
+import { Window, WindowControls, WindowPageTabs, WindowTitlebar } from './Window';
+
+describe('WindowPageTabs', () => {
+  it.each(['macos', 'windows'] as const)('mounts in the nearest %s titlebar and leaves gestures to the tabs', async (platform) => {
+    const user = userEvent.setup();
+    const select = vi.fn();
+    const closeOthers = vi.fn();
+    const maximize = vi.fn();
+    const view = (embedded: boolean) => (
+      <Desktop windowPlatform={platform}>
+        <Window title="Library" geometry={{ x: 0, y: 0, width: 520, height: 320 }} embedded={embedded} onToggleMaximize={maximize}>
+          <WindowPageTabs
+            items={[{ id: 'a', label: 'All' }, { id: 'b', label: 'Recent' }]}
+            value="a"
+            onChange={select}
+            onClose={vi.fn()}
+            onCloseOthers={closeOthers}
+          />
+        </Window>
+      </Desktop>
+    );
+    const { rerender } = render(view(false));
+    const tab = screen.getByRole('tab', { name: 'Recent' });
+    const bar = tab.closest('.ds-window-titlebar')!;
+    expect(bar).toHaveAttribute('data-platform', platform);
+    fireEvent.click(tab);
+    expect(select).toHaveBeenCalledWith('b');
+    fireEvent.doubleClick(tab);
+    expect(maximize).not.toHaveBeenCalled();
+    await user.pointer({ target: tab, keys: '[MouseRight]' });
+    await user.click(screen.getByRole('menuitem', { name: '关闭其他' }));
+    expect(closeOthers).toHaveBeenCalledWith('b');
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.doubleClick(bar);
+    expect(maximize).toHaveBeenCalledOnce();
+    rerender(view(true));
+    expect(screen.queryByRole('tablist')).toBeNull();
+    rerender(view(false));
+    expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+  });
+});
 
 describe('ShowDesktopButton', () => {
   it('Windows 点击触发，macOS 停留触发一次，拖动经过和提前离开均取消', () => {
@@ -237,6 +277,35 @@ describe('Window', () => {
       expect(dialog.style.clipPath).toBe('');
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    ['system', false, false],
+    ['always', false, true],
+    ['always', true, false],
+  ] as const)('respects motion preference %s with forced colors %s', (motion, forced, plays) => {
+    const target = vi.fn(() => ({ x: 440, y: 720 }));
+    const view = (minimized: boolean) => (
+      <Desktop dockStyle="macos">
+        <Window title="Library" geometry={geometry} minimized={minimized} minimizeTarget={target} motion={motion}>
+          Library
+        </Window>
+      </Desktop>
+    );
+    const { rerender, unmount } = render(view(false));
+    const dialog = screen.getByRole('dialog');
+    dialog.getBoundingClientRect = () => new DOMRect(10, 20, 400, 300);
+    const media = vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query.includes('prefers-reduced-motion') || (forced && query.includes('forced-colors')),
+    } as MediaQueryList));
+    try {
+      rerender(view(true));
+      expect(dialog.hasAttribute('data-dock-motion')).toBe(plays);
+      expect(target).toHaveBeenCalledTimes(plays ? 1 : 0);
+    } finally {
+      media.mockRestore();
+      unmount();
     }
   });
 

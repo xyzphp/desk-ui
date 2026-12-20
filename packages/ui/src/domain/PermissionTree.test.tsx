@@ -31,6 +31,116 @@ const nodes: PermissionTreeNode[] = [
   },
 ];
 
+describe('Permission menu', () => {
+  const menuLabels = { ...labels, defaultSection: '内置', selfLabel: () => '入口' };
+
+  it('keeps expansion separate from grants and restores collapsed branches after filtering', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    render(
+      <PermissionTree
+        layout="menu"
+        aria-label="授权"
+        labels={menuLabels}
+        nodes={[
+          { ...nodes[0]!, childPolicy: 'require-parent' },
+          { id: 'base', label: '基础', required: true },
+        ]}
+        value={['other']}
+        inheritedValues={['read']}
+        onValueChange={update}
+      />,
+    );
+    const entry = screen.getByRole('checkbox', { name: '工具 · 入口' });
+    expect(entry).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: '读取' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: '基础' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: '全选工具' })).toBePartiallyChecked();
+    await user.click(screen.getByRole('button', { name: '收起工具' }));
+    expect(screen.queryByRole('checkbox', { name: '写入' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: '内置的搜索与排序' }));
+    const filter = screen.getByRole('searchbox', { name: '搜索本组 · 内置' });
+    await user.type(filter, '写入');
+    expect(screen.getByRole('checkbox', { name: '写入' })).toBeEnabled();
+    expect(screen.queryByRole('checkbox', { name: '读取' })).toBeNull();
+    expect(update).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('checkbox', { name: '全选内置' }));
+    expect(update).toHaveBeenCalledWith(['other', 'write', 'tools']);
+    await user.clear(filter);
+    expect(screen.getByRole('button', { name: '展开工具' })).toHaveAttribute('aria-expanded', 'false');
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('selects only matching API leaves and shows high-risk status while browsing read-only', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    const props = {
+      layout: 'menu' as const,
+      labels: menuLabels,
+      'aria-label': '范围',
+      nodes: [
+        {
+          id: 'group',
+          label: '记录',
+          children: [
+            { id: 'read', label: '查看' },
+            { id: 'write', label: '写入', highRisk: true },
+          ],
+        },
+      ],
+      value: ['read'],
+      onValueChange: update,
+    };
+    const { rerender } = render(<SelectionTree {...props} />);
+    const search = screen.getByRole('searchbox');
+    await user.type(search, '写入');
+    await user.click(screen.getByRole('checkbox', { name: '全选搜索结果' }));
+    expect(update).toHaveBeenCalledWith(['read', 'write']);
+    rerender(<SelectionTree {...props} readOnly />);
+    expect(search).toHaveValue('写入');
+    expect(screen.getByText('高风险')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: '写入' })).toBeDisabled();
+    expect(screen.queryByRole('checkbox', { name: '全选所有权限' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: '收起记录' }));
+    expect(screen.queryByRole('checkbox', { name: '写入' })).toBeNull();
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps group counts and mixed state in sync and prevents search from submitting the form', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    const submit = vi.fn();
+    render(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <PermissionTree
+          aria-label="授权"
+          labels={menuLabels}
+          layout="menu"
+          nodes={nodes}
+          value={['tools', 'write']}
+          inheritedValues={['read']}
+          onValueChange={update}
+        />
+        <button type="submit">保存</button>
+      </form>,
+    );
+    const group = screen.getByRole('checkbox', { name: '全选工具' });
+    expect(group).toBePartiallyChecked();
+    expect(group.closest('.ds-grant-menu-row')).toHaveTextContent('3 / 4');
+    await user.click(group);
+    expect(update).toHaveBeenCalledWith([]);
+    await user.type(screen.getByRole('searchbox'), '工具{Enter}');
+    await user.click(screen.getByRole('button', { name: '内置的搜索与排序' }));
+    await user.type(screen.getByRole('searchbox', { name: '搜索本组 · 内置' }), '写入{Enter}');
+    expect(submit).not.toHaveBeenCalled();
+  });
+});
+
 describe('PermissionTree', () => {
   it('勾选父项不会自动授予子权限；取消任意父项会同步清除可编辑子权限', async () => {
     const user = userEvent.setup();

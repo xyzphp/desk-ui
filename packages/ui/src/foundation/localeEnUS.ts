@@ -388,6 +388,7 @@ export const enUS: ComponentLabels = {
   },
   permissionTree: {
     expandSection: 'Expand', collapseSection: 'Collapse', searchSection: 'Search this table',
+    searchGroup: 'Search this group', groupTools: (label) => `Search and sort ${label}`,
     sortName: 'Name', sortCount: 'Selected',
     sortDirection: (label, direction) => `${label} · ${direction}`,
     currentGroup: 'Select page', fold: 'Collapse all', unfold: 'Expand all',

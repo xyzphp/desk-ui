@@ -429,6 +429,9 @@ export const pages: DocPage[] = [
   component('window-titlebar', 'shell', 'panel-bottom-close', docs27.windowTitlebarDoc!, () =>
     import('./pages/components/shell').then((module) => module.windowTitlebarDoc),
   ),
+  component('workspace-mode-switch', 'shell', 'repeat', docs27.workspaceModeSwitchDoc!, () =>
+    import('./pages/components/shell').then((module) => module.workspaceModeSwitchDoc),
+  ),
   component('popover', 'shell', 'sliders-horizontal', docs27.popoverDoc!, () =>
     import('./pages/components/shell').then((module) => module.popoverDoc),
   ),

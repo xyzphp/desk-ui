@@ -94,6 +94,34 @@
   .ds-window-titlebar[data-platform="windows"] > .ds-window-icon { order: 0; }
   .ds-window-titlebar[data-platform="windows"] > .ds-window-titlebar-actions { order: 1; }
   .ds-window-titlebar[data-platform="windows"].has-actions > .ds-window-controls { margin-left: 0; }
+  .ds-window-tabs:empty { display: none; }
+  .ds-window-titlebar:has(.ds-page-tabs) > .ds-window-title { display: none; }
+  .ds-window-tabs,
+  .ds-window-titlebar > .ds-page-tabs {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-self: stretch;
+    margin-inline: 8px 32px;
+    pointer-events: none;
+  }
+  .ds-window-titlebar .ds-page-tabs {
+    flex: 1;
+    height: auto;
+    border: 0;
+    background: transparent;
+  }
+  .ds-window-titlebar .ds-page-tabs-list { padding-inline: 2px; }
+  .ds-window-titlebar .ds-page-tab {
+    flex: 0 1 168px;
+    min-width: min(112px, 100%);
+    pointer-events: auto;
+  }
+  .ds-window-titlebar .ds-page-tab-button { flex: 1; }
+  .ds-window-titlebar .ds-page-tab[data-selected] { color: var(--accent); }
+  .ds-window-titlebar .ds-page-tabs-extra,
+  .ds-window-titlebar .ds-page-tabs > .ds-context-menu { pointer-events: auto; }
+  .ds-window-titlebar .ds-page-tabs[inert] { opacity: 0.6; }
   .ds-window-controls[data-platform="windows"] { gap: 0; }
   .ds-window-controls[data-platform="windows"] > .is-minimize { order: 0; }
   .ds-window-controls[data-platform="windows"] > .is-maximize { order: 1; }
@@ -129,9 +157,14 @@
 
   .ds-spinner { display: inline-block; width: 26px; height: 26px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ds-spin .8s linear infinite; }
   @keyframes ds-spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  @media (prefers-reduced-motion: reduce) {
+    .ds-window:not([data-window-motion='always']) { animation: none; transition: none; }
+  }
+  @media (forced-colors: active) {
     .ds-window,
     .ds-window.has-layout-motion { animation: none; transition: none; }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .ds-spinner { animation-duration: 2s; }
   }
 }

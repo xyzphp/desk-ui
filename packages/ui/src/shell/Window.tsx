@@ -1,4 +1,6 @@
 import {
+  createContext,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -9,6 +11,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
+import { PageTabs, type PageTabsProps } from './AdminShell';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
@@ -17,6 +21,16 @@ import { AnchorPopover } from '../foundation/AnchorPopover';
 import { startDockMotion } from './dockMotion';
 
 export type WindowAction = 'close' | 'minimize' | 'maximize';
+
+const WindowTabsHost = createContext<HTMLDivElement | null>(null);
+
+/** 将受控页签放入最近的窗口标题栏。嵌入视图没有标题栏，导航状态由调用方保留。 */
+export function WindowPageTabs(props: PageTabsProps) {
+  const host = useContext(WindowTabsHost);
+  if (!host || !props.items.length) return null;
+  return createPortal(<PageTabs {...props} />, host);
+}
+
 export const windowTiles = [
   'left',
   'right',
@@ -217,6 +231,8 @@ export interface WindowTitlebarProps
   /** 保留原生模板需要的根标签，标题栏子结构保持不变。 */
   as?: 'div' | 'header';
   actions?: ReactNode;
+  /** 标题与操作区之间的页签插槽。 */
+  tabs?: ReactNode;
   /** 标题文字的 id，供对话框 aria-labelledby 引用；只指向标题，不把窗口控件并入名称。 */
   titleId?: string;
 }
@@ -236,6 +252,7 @@ export function WindowTitlebar({
   onTileChange,
   onEnterFullscreen,
   actions,
+  tabs,
   titleId,
   className,
   ...rest
@@ -263,6 +280,7 @@ export function WindowTitlebar({
       <div className="ds-window-title" id={titleId}>
         {title}
       </div>
+      {tabs}
       {actions && <div className="ds-window-titlebar-actions">{actions}</div>}
     </>
   );
@@ -324,7 +342,14 @@ export interface WindowProps {
   origin?: WindowMotionOrigin;
   /** 窗口最小化与恢复时的视口锚点。传入函数时在每次切换时读取当前 Dock 图标位置。 */
   minimizeTarget?: WindowMotionOrigin | (() => WindowMotionOrigin | undefined);
+  /** 默认尊重系统动态偏好。仅在用户主动选择播放时使用 always，强制颜色模式仍禁用动效。 */
+  motion?: 'system' | 'always';
   children: ReactNode;
+}
+
+function skipWindowMotion(view: globalThis.Window | null, motion: WindowProps['motion']) {
+  const media = motion === 'always' ? '(forced-colors: active)' : '(prefers-reduced-motion: reduce), (forced-colors: active)';
+  return view?.matchMedia?.(media).matches === true;
 }
 
 type Gesture = 'move' | 'e' | 's' | 'w' | 'se';
@@ -384,12 +409,14 @@ export function Window({
   embedded = false,
   origin,
   minimizeTarget,
+  motion = 'system',
   children,
 }: WindowProps) {
-  const { windowPlatform, dockStyle } = useDesktop();
-  const dockMotion = dockStyle === 'macos' && !!minimizeTarget;
+  const { windowPlatform } = useDesktop();
+  const dockMotion = !!minimizeTarget;
   const labels = useLabels('window');
   const [dragging, setDragging] = useState(false);
+  const [tabsHost, setTabsHost] = useState<HTMLDivElement | null>(null);
   const [wasEmbedded, setWasEmbedded] = useState(embedded);
   const [suppressOpenAnim, setSuppressOpenAnim] = useState(embedded);
   if ((embedded || (dockMotion && minimized)) && !suppressOpenAnim) {
@@ -420,7 +447,7 @@ export function Window({
     if (isInitialMount && minimized) return;
 
     const view = el.ownerDocument.defaultView;
-    const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce), (forced-colors: active)').matches === true;
+    const reduced = skipWindowMotion(view, motion);
     if (dockAnimRef.current) {
       if (reduced) dockAnimRef.current.cancel();
       else dockAnimRef.current.reverse();
@@ -485,7 +512,7 @@ export function Window({
     anim.oncancel = () => {
       if (flipAnimRef.current === anim) flipAnimRef.current = null;
     };
-  }, [dockMotion, embedded, minimizeTarget, minimized, origin]);
+  }, [dockMotion, embedded, minimizeTarget, minimized, motion, origin]);
 
   // 追踪窗口当前可见几何，以便悬浮窗口与嵌入后台模式互切时做无变形 FLIP 过渡。
   useEffect(() => {
@@ -514,7 +541,7 @@ export function Window({
     setWasEmbedded(embedded);
     lastBoxRef.current = nextBox;
     const view = el.ownerDocument?.defaultView;
-    const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    const reduced = skipWindowMotion(view, motion);
     if (!nextBox || reduced || typeof el.animate !== 'function') return;
 
     let keyframes: Keyframe[];
@@ -604,6 +631,7 @@ export function Window({
     geometry.y,
     maximized,
     minimized,
+    motion,
     tile,
     wasEmbedded,
   ]);
@@ -619,7 +647,7 @@ export function Window({
 
   const begin = (e: PointerEvent<HTMLElement>, mode: Gesture) => {
     if (e.button !== 0 || maximized || tile) return;
-    if (mode === 'move' && (e.target as HTMLElement).closest('.ds-window-controls, .ds-window-titlebar-actions'))
+    if (mode === 'move' && (e.target as HTMLElement).closest('.ds-window-controls, .ds-window-titlebar-actions, .ds-page-tabs'))
       return;
     if (mode !== 'move') {
       e.preventDefault();
@@ -707,6 +735,7 @@ export function Window({
         className,
       )}
       data-platform={windowPlatform}
+      data-window-motion={motion === 'always' ? motion : undefined}
       data-tile={!embedded && !maximized ? tile : undefined}
       style={style}
       onPointerDownCapture={onFocus}
@@ -724,16 +753,19 @@ export function Window({
           onEnterFullscreen={onEnterFullscreen}
           controls={titlebarControls}
           actions={titlebarActions}
+          tabs={<div className="ds-window-tabs" ref={setTabsHost} />}
           icon={icon}
           onPointerDown={(event) => begin(event, 'move')}
           onDoubleClick={(e) => {
-            if (!(e.target as HTMLElement).closest('.ds-window-controls, .ds-window-titlebar-actions'))
+            if (!(e.target as HTMLElement).closest('.ds-window-controls, .ds-window-titlebar-actions, .ds-page-tabs'))
               onToggleMaximize?.();
           }}
           {...drag}
         />
       )}
-      <div className={cx('ds-window-body', !scrollable && 'ds-window-body--contained')}>{children}</div>
+      <div className={cx('ds-window-body', !scrollable && 'ds-window-body--contained')}>
+        <WindowTabsHost value={embedded ? null : tabsHost}>{children}</WindowTabsHost>
+      </div>
       {!maximized && !tile && !embedded && (
         <>
           <div className="ds-resizer ds-resizer--e" onPointerDown={(event) => begin(event, 'e')} {...drag} />

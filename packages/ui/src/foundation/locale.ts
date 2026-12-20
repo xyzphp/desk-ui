@@ -104,6 +104,8 @@ export interface PermissionTreeNativeLabels {
   expandSection: string;
   collapseSection: string;
   searchSection: string;
+  searchGroup: string;
+  groupTools: (label: string) => string;
   sortName: string;
   sortCount: string;
   sortDirection: (label: string, direction: 'ascending' | 'descending') => string;
@@ -565,6 +567,7 @@ export const zhCN: ComponentLabels = {
   },
   permissionTree: {
     expandSection: '展开', collapseSection: '收起', searchSection: '搜索本表',
+    searchGroup: '搜索本组', groupTools: (label) => `${label}的搜索与排序`,
     sortName: '名称', sortCount: '已选数量',
     sortDirection: (label, direction) => `${label} · ${direction === 'ascending' ? '升序' : '降序'}`,
     currentGroup: '全选本页', fold: '全部折叠', unfold: '全部展开',

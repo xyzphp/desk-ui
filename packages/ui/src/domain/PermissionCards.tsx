@@ -1,16 +1,18 @@
-import { useState, type ReactNode, type ComponentProps } from 'react';
+import { useId, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react';
 import { useLabels, useLocale } from '../foundation/ConfigProvider';
 import type { SortState } from '../layout/Data';
+import { SearchField } from '../layout/Layout';
 import { cx } from '../foundation/cx';
 import { Icon } from '../foundation/Icon';
 import { Checkbox, HelpTip, Switch } from '../primitives/Feedback';
-import { Button } from '../primitives/Button';
+import { Button, IconButton } from '../primitives/Button';
 import { Input } from '../primitives/Field';
 import type { PermissionTreeNode as Node, PermissionTreeProps } from './PermissionTree';
 
 type Props = Pick<PermissionTreeProps, 'nodes' | 'cardTools' | 'labels' | 'readOnly' | 'onValueChange' | 'aria-label'> &
   Omit<ComponentProps<'div'>, 'children'> & {
     mode: 'permissions' | 'leaves';
+    layout: 'cards' | 'menu';
     defaultSectionsCollapsed?: boolean;
     direct: Set<string>;
     effective: Set<string>;
@@ -30,6 +32,94 @@ interface Branch {
   matches: Branch[];
 }
 
+interface MenuBranchProps {
+  label: string;
+  labels: PermissionTreeProps['labels'];
+  node?: Node;
+  checkbox: ReactNode;
+  count: string;
+  expanded: boolean;
+  onToggle: () => void;
+  help?: ReactNode;
+  tools?: ReactNode;
+  filtered?: boolean;
+  children: ReactNode;
+}
+
+function preventSearchSubmit(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
+}
+
+/** 展开控件和授权复选框各自进入 Tab 顺序，查看子项不会修改选择。 */
+function MenuBranch({
+  label,
+  labels,
+  node,
+  checkbox,
+  count,
+  expanded,
+  onToggle,
+  help,
+  tools,
+  filtered,
+  children,
+}: MenuBranchProps) {
+  const t = useLabels('permissionTree');
+  const id = useId();
+  const [showTools, setShowTools] = useState(false);
+  return (
+    <div className={node ? 'ds-grant-menu-item' : 'ds-grant-menu-section'} data-perm-group={node?.id}>
+      <div className="ds-grant-menu-row">
+        <button
+          type="button"
+          className="ds-grant-menu-toggle"
+          aria-label={expanded ? labels.collapse(label) : labels.expand(label)}
+          aria-controls={id}
+          aria-expanded={expanded}
+          data-perm-toggle={node?.id}
+          onClick={onToggle}
+        >
+          <Icon name="chevron-right" size={16} />
+          <span>
+            {node?.icon && <Icon name={node.icon} size={16} />}
+            {node?.displayLabel ?? label}
+          </span>
+        </button>
+        {checkbox}
+        <span className="ds-grant-meta">
+          <small>{count}</small>
+          {help}
+          {tools && (
+            <IconButton
+              variant="quiet"
+              icon="sliders-horizontal"
+              label={t.groupTools(label)}
+              aria-expanded={showTools}
+              aria-controls={`${id}-tools`}
+              data-active={filtered || undefined}
+              onClick={() => setShowTools(!showTools)}
+            />
+          )}
+        </span>
+      </div>
+      {tools && (
+        <div className="ds-grant-menu-tools" id={`${id}-tools`} hidden={!showTools}>
+          {tools}
+        </div>
+      )}
+      <div
+        className="ds-grant-menu-children"
+        id={id}
+        role="group"
+        aria-label={node ? labels.children(label) : label}
+        hidden={!expanded}
+      >
+        {expanded && children}
+      </div>
+    </div>
+  );
+}
+
 export function PermissionCards({
   nodes,
   cardTools,
@@ -38,6 +128,7 @@ export function PermissionCards({
   readOnly,
   onValueChange,
   mode,
+  layout,
   direct,
   effective,
   inherited,
@@ -49,6 +140,8 @@ export function PermissionCards({
 }: Props) {
   const t = useLabels('permissionTree');
   const locale = useLocale();
+  const menu = layout === 'menu';
+  const Search = menu ? SearchField : Input;
   const [orders, setOrders] = useState(new Map<string, SortState>());
   const [search, setSearch] = useState('');
   const [only, setOnly] = useState(false);
@@ -119,6 +212,30 @@ export function PermissionCards({
       if (!next.delete(key)) next.add(key);
       return next;
     });
+  }
+  function sectionSearch(title: string) {
+    const placeholder = menu ? t.searchGroup : t.searchSection;
+    return (
+      <Search
+        className="ds-grant-search"
+        type="search"
+        placeholder={placeholder}
+        aria-label={placeholder + ' · ' + title}
+        onKeyDown={preventSearchSubmit}
+        value={tableSearch.get(title) ?? ''}
+        onChange={(event) => {
+          const value = event.target.value;
+          setTableSearch(new Map(tableSearch).set(title, value));
+          setHiddenResults((prev) => {
+            const next = new Set(prev);
+            next.delete('table:' + title);
+            for (const root of roots)
+              if (sectionOf(root.node) === title) for (const entry of branchKeys(root)) next.delete('node:' + entry);
+            return next;
+          });
+        }}
+      />
+    );
   }
   function foldButton(label: string, expanded: boolean, onClick: () => void) {
     return (
@@ -193,7 +310,7 @@ export function PermissionCards({
   }
   function check(a: Branch[], name: string, text?: ReactNode, single?: Branch) {
     const available = a.filter((b) => b.editable);
-    const targets = available.length && !locked ? available : a;
+    const targets = !menu && available.length && !locked ? available : a;
     const checked = targets.length > 0 && targets.every(chosen);
     const mixed = !checked && a.some(chosen) && !single;
     const attrs = single && leafAttribute ? { [leafAttribute]: single.node.id } : {};
@@ -238,22 +355,64 @@ export function PermissionCards({
       </>
     );
   }
+  function menuLeaf(b: Branch, depth: number, entry = false) {
+    const n = b.node;
+    const entryLabel = entry && labels.selfLabel?.(depth - 1);
+    return (
+      <div className="ds-grant-menu-item" key={n.id} data-perm-group={entry ? undefined : n.id}>
+        <div className="ds-grant-menu-row">
+          {check(
+            [b],
+            entryLabel ? `${n.label} · ${entryLabel}` : n.label,
+            <>
+              {depth === 1 && n.icon && <Icon name={n.icon} size={16} />}
+              {entryLabel || n.displayLabel || n.label}
+            </>,
+            b,
+          )}
+          <span className="ds-grant-meta">
+            {state(n)}
+            {help(b)}
+          </span>
+        </div>
+      </div>
+    );
+  }
   function item(b: Branch, depth: number, filtered: boolean) {
     const n = b.node;
     const children = b.children.filter((c) => c.matches.length);
+    const expanded = filtered ? !hiddenResults.has('node:' + n.id) : open.has(n.id);
+    const toggle = () =>
+      filtered
+        ? toggleEntry('node:' + n.id, true)
+        : setOpen(expanded ? [...open].filter((id) => id !== n.id) : [...open, n.id]);
+    if (menu) {
+      if (!b.children.length) return menuLeaf(b, depth);
+      return (
+        <MenuBranch
+          key={n.id}
+          node={n}
+          label={n.label}
+          labels={labels}
+          checkbox={check(b.matches, labels.selectAll(n.label))}
+          count={count(b.matches)}
+          expanded={expanded}
+          onToggle={toggle}
+          help={help(b, true)}
+        >
+          {expanded && b.self && b.matches.includes(b) && menuLeaf(b, depth + 1, true)}
+          {expanded && children.map((c) => item(c, depth + 1, filtered))}
+        </MenuBranch>
+      );
+    }
     const branch = children.length > 0;
     const selfLabel = labels.selfLabel?.(depth);
-    const expanded = filtered ? !hiddenResults.has('node:' + n.id) : open.has(n.id);
     const title = depth === 1 ? 'root' : depth === 2 ? 'card' : 'node';
     const icon = depth === 1 && (
       <span className="ds-grant-icon">
         <Icon name={n.icon ?? 'folder'} size={18} />
       </span>
     );
-    const toggle = () =>
-      filtered
-        ? toggleEntry('node:' + n.id, true)
-        : setOpen(expanded ? [...open].filter((id) => id !== n.id) : [...open, n.id]);
     return (
       <div
         key={n.id}
@@ -322,15 +481,16 @@ export function PermissionCards({
     );
   }
   return (
-    <div {...rest} role="group" className={cx('ds-permission-cards', className)}>
+    <div {...rest} role="group" className={cx(menu ? 'ds-permission-menu' : 'ds-permission-cards', className)}>
       <div className="ds-grant-tools">
         <small>{count(all)}</small>
         {cardTools}
-        <Input
+        <Search
           type="search"
           placeholder={t.search}
           aria-label={t.search}
           value={search}
+          onKeyDown={preventSearchSubmit}
           onChange={(e) => {
             setSearch(e.target.value);
             setHiddenResults(new Set());
@@ -371,6 +531,44 @@ export function PermissionCards({
       {tables.map(([title, group]) => {
         const expanded = tableOpen(title);
         const targets = group.flatMap((b) => b.matches);
+        const filtered = sectionFiltered(title);
+        const toggle = () => toggleEntry(filtered ? 'table:' + title : title, filtered);
+        const sort = group.length > 1 && (
+          <>
+            {sortButton(title, 'name', t.sortName)}
+            {sortButton(title, 'count', t.sortCount)}
+          </>
+        );
+        const rows = expanded && sortedRows(group, orders.get(title)).map((b) => item(b, 1, filtered));
+        const empty = !group.length && (
+          <div className="ds-grant-empty" role="status">
+            {t.empty}
+          </div>
+        );
+        if (menu) {
+          if (!title) return <div key={title}>{rows}</div>;
+          return (
+            <MenuBranch
+              key={title}
+              label={title}
+              labels={labels}
+              checkbox={check(targets, labels.selectAll(title))}
+              count={count(targets)}
+              expanded={expanded}
+              onToggle={toggle}
+              filtered={!!localQuery(title) || orders.has(title)}
+              tools={
+                <>
+                  {sectionSearch(title)}
+                  {sort}
+                </>
+              }
+            >
+              {empty}
+              {rows}
+            </MenuBranch>
+          );
+        }
         return (
           <table
             key={title}
@@ -385,35 +583,10 @@ export function PermissionCards({
                     <div className="ds-grant-row">
                       {locked ? title : check(targets, labels.selectAll(title), title)}
                       <small>{count(targets)}</small>
-                      <Input
-                        className="ds-grant-search"
-                        type="search"
-                        placeholder={t.searchSection}
-                        aria-label={t.searchSection + ' · ' + title}
-                        value={tableSearch.get(title) ?? ''}
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          setTableSearch(new Map(tableSearch).set(title, value));
-                          setHiddenResults((prev) => {
-                            const next = new Set(prev);
-                            next.delete('table:' + title);
-                            for (const root of roots)
-                              if (sectionOf(root.node) === title)
-                                for (const entry of branchKeys(root)) next.delete('node:' + entry);
-                            return next;
-                          });
-                        }}
-                      />
+                      {sectionSearch(title)}
                       <div className="ds-grant-sort">
-                        {group.length > 1 && (
-                          <>
-                            {sortButton(title, 'name', t.sortName)}
-                            {sortButton(title, 'count', t.sortCount)}
-                          </>
-                        )}
-                        {foldButton(title, expanded, () =>
-                          toggleEntry(sectionFiltered(title) ? 'table:' + title : title, sectionFiltered(title)),
-                        )}
+                        {sort}
+                        {foldButton(title, expanded, toggle)}
                       </div>
                     </div>
                   </th>
@@ -422,24 +595,9 @@ export function PermissionCards({
             )}
             {expanded && (
               <tbody>
-                {!group.length && (
-                  <tr>
-                    <td>
-                      <div className="ds-grant-empty" role="status">
-                        {t.empty}
-                      </div>
-                    </td>
-                  </tr>
-                )}
-                {!!group.length && (
-                  <tr>
-                    <td>
-                      <div className="ds-grant-grid">
-                        {sortedRows(group, orders.get(title)).map((b) => item(b, 1, sectionFiltered(title)))}
-                      </div>
-                    </td>
-                  </tr>
-                )}
+                <tr>
+                  <td>{empty || <div className="ds-grant-grid">{rows}</div>}</td>
+                </tr>
               </tbody>
             )}
           </table>

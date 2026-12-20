@@ -18,7 +18,7 @@ interface IndicatorRect {
   height: number;
 }
 
-const ELASTIC_DURATION_MS = 300;
+const ELASTIC_DURATION_MS = 480;
 
 function sameRect(a: IndicatorRect | null, b: IndicatorRect): boolean {
   return (
@@ -72,23 +72,25 @@ function buildElasticKeyframes(from: IndicatorRect, to: IndicatorRect, axis: 'bo
     const movingRight = dx >= 0;
     const fromRight = from.left + from.width;
     const toRight = to.left + to.width;
-    // 前缘先发、后缘略滞后，形成液态弹性拉长与轻回弹。
-    const midLeft = movingRight ? from.left + dx * 0.24 : from.left + dx * 0.78;
-    const midRight = movingRight ? fromRight + (toRight - fromRight) * 0.78 : fromRight + (toRight - fromRight) * 0.24;
-    const maxExtra = Math.min(Math.abs(dx) * 0.42, 48);
+    // 前缘先发、后缘略滞后，形成液态弹性拉长与清晰回弹。
+    const midLeft = movingRight ? from.left + dx * 0.2 : from.left + dx * 0.8;
+    const midRight = movingRight ? fromRight + (toRight - fromRight) * 0.8 : fromRight + (toRight - fromRight) * 0.2;
+    const maxExtra = Math.min(Math.abs(dx) * 0.45, 56);
     const rawMidWidth = Math.max(Math.min(from.width, to.width), midRight - midLeft);
     const midWidth = Math.min(rawMidWidth, Math.max(from.width, to.width) + maxExtra);
     const clampedMidLeft = movingRight ? Math.min(midLeft, to.left) : Math.max(midLeft, to.left);
-    const overshoot = Math.sign(dx) * Math.min(Math.abs(dx) * 0.03, 2.5);
+    const overshoot = Math.sign(dx) * Math.min(Math.abs(dx) * 0.08, 8);
+    const rebound = -overshoot * 0.32;
     const midTop = axis === 'x' ? 0 : from.top + dy * 0.55;
     const midHeight = from.height + (to.height - from.height) * 0.55;
-    const squash = axis === 'x' ? '' : ' scaleY(0.95)';
+    const squash = axis === 'x' ? '' : ' scaleY(0.92)';
 
     if (axis === 'x') {
       return [
         { transform: `translate3d(${from.left}px, 0, 0)`, width: `${from.width}px` },
-        { offset: 0.38, transform: `translate3d(${clampedMidLeft}px, 0, 0)`, width: `${midWidth}px` },
-        { offset: 0.78, transform: `translate3d(${to.left + overshoot}px, 0, 0)`, width: `${to.width}px` },
+        { offset: 0.36, transform: `translate3d(${clampedMidLeft}px, 0, 0)`, width: `${midWidth}px` },
+        { offset: 0.72, transform: `translate3d(${to.left + overshoot}px, 0, 0)`, width: `${to.width}px` },
+        { offset: 0.88, transform: `translate3d(${to.left + rebound}px, 0, 0)`, width: `${to.width}px` },
         { transform: `translate3d(${to.left}px, 0, 0)`, width: `${to.width}px` },
       ];
     }
@@ -99,14 +101,20 @@ function buildElasticKeyframes(from: IndicatorRect, to: IndicatorRect, axis: 'bo
         height: `${from.height}px`,
       },
       {
-        offset: 0.38,
+        offset: 0.36,
         transform: `translate3d(${clampedMidLeft}px, ${midTop}px, 0)${squash}`,
         width: `${midWidth}px`,
         height: `${midHeight}px`,
       },
       {
-        offset: 0.78,
-        transform: `translate3d(${to.left + overshoot}px, ${to.top}px, 0)`,
+        offset: 0.72,
+        transform: `translate3d(${to.left + overshoot}px, ${to.top}px, 0) scaleY(1.03)`,
+        width: `${to.width}px`,
+        height: `${to.height}px`,
+      },
+      {
+        offset: 0.88,
+        transform: `translate3d(${to.left + rebound}px, ${to.top}px, 0) scaleY(0.99)`,
         width: `${to.width}px`,
         height: `${to.height}px`,
       },
@@ -131,7 +139,8 @@ function buildElasticKeyframes(from: IndicatorRect, to: IndicatorRect, axis: 'bo
     Math.max(from.height, to.height) + maxExtra,
   );
   const clampedMidTop = movingDown ? Math.min(midTop, to.top) : Math.max(midTop, to.top);
-  const overshoot = Math.sign(dy) * Math.min(Math.abs(dy) * 0.025, 2);
+  const overshoot = Math.sign(dy) * Math.min(Math.abs(dy) * 0.06, 6);
+  const rebound = -overshoot * 0.32;
 
   return [
     {
@@ -140,14 +149,20 @@ function buildElasticKeyframes(from: IndicatorRect, to: IndicatorRect, axis: 'bo
       height: `${from.height}px`,
     },
     {
-      offset: 0.38,
-      transform: `translate3d(${from.left + dx * 0.55}px, ${clampedMidTop}px, 0) scaleX(0.975)`,
+      offset: 0.36,
+      transform: `translate3d(${from.left + dx * 0.55}px, ${clampedMidTop}px, 0) scaleX(0.95)`,
       width: `${from.width + (to.width - from.width) * 0.55}px`,
       height: `${midHeight}px`,
     },
     {
-      offset: 0.78,
-      transform: `translate3d(${to.left}px, ${to.top + overshoot}px, 0)`,
+      offset: 0.72,
+      transform: `translate3d(${to.left}px, ${to.top + overshoot}px, 0) scaleX(1.02)`,
+      width: `${to.width}px`,
+      height: `${to.height}px`,
+    },
+    {
+      offset: 0.88,
+      transform: `translate3d(${to.left}px, ${to.top + rebound}px, 0) scaleX(0.99)`,
       width: `${to.width}px`,
       height: `${to.height}px`,
     },

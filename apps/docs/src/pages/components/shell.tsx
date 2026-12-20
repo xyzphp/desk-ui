@@ -13,7 +13,9 @@ import {
   Notification,
   NotificationStack,
   Window,
+  WindowPageTabs,
   WindowTitlebar,
+  WorkspaceModeSwitch,
   appGradients,
   type WindowGeometry,
   type WindowTile,
@@ -82,6 +84,45 @@ const dockDemoCode = `function DockDemo() {
   );
 }`;
 
+function WindowTabsDemo() {
+  const [current, select] = useState('all');
+  const [pages, setPages] = useState([
+    { id: 'all', label: '全部' },
+    { id: 'recent', label: '最近浏览' },
+    { id: 'saved', label: '收藏' },
+  ]);
+  return (
+    <DesktopArea>
+      <Window title="资料库" geometry={{ x: 16, y: 12, width: 480, height: 192 }}>
+        <WindowPageTabs
+          items={pages}
+          value={current}
+          onChange={select}
+          onCloseOthers={
+            pages.length > 1
+              ? (id) => {
+                  select(id);
+                  setPages(pages.filter((page) => page.id === id));
+                }
+              : undefined
+          }
+          onReorder={(ids) => setPages(ids.map((id) => pages.find((page) => page.id === id)!))}
+          onClose={
+            pages.length > 1
+              ? (id) => {
+                  const rest = pages.filter((page) => page.id !== id);
+                  setPages(rest);
+                  if (current === id) select(rest[0]!.id);
+                }
+              : undefined
+          }
+        />
+        <div style={{ padding: 16 }}>{pages.find((page) => page.id === current)?.label}</div>
+      </Window>
+    </DesktopArea>
+  );
+}
+
 function WindowDemo() {
   const restore = useRef<HTMLButtonElement>(null);
   const [minimized, setMinimized] = useState(false);
@@ -134,7 +175,11 @@ function WindowDemo() {
           <div style={{ padding: 16, color: 'var(--text)' }}>
             <p>拖动标题栏移动，拖动边缘缩放，双击标题栏最大化。</p>
             <Inline>
-              {fullscreen && <Button size="sm" onClick={() => setFullscreen(false)}>退出全屏</Button>}
+              {fullscreen && (
+                <Button size="sm" onClick={() => setFullscreen(false)}>
+                  退出全屏
+                </Button>
+              )}
               <Button size="sm" onClick={() => setSaved({ geometry: { ...geometry }, maximized, tile })}>
                 记录示例布局
               </Button>
@@ -159,6 +204,26 @@ function WindowDemo() {
         </Button>
       )}
     </DesktopArea>
+  );
+}
+
+function WorkspaceModeSwitchDemo() {
+  const [value, setValue] = useState('desktop');
+  const [options, setOptions] = useState([
+    { value: 'desktop', label: '桌面' },
+    { value: 'admin', label: '后台' },
+    { value: 'todo', label: '任务看板' },
+  ]);
+  return (
+    <div className="docs-preview">
+      <WorkspaceModeSwitch
+        ariaLabel="工作模式"
+        options={options}
+        value={value}
+        onChange={setValue}
+        onReorder={(ids) => setOptions(ids.map((id) => options.find((item) => item.value === id)!))}
+      />
+    </div>
   );
 }
 
@@ -483,9 +548,10 @@ export const windowDoc: ComponentDoc = {
     '传入 onTileChange 后，单击最大化按钮或聚焦后按 ↓ 即可选择布局。第一排占半屏，第二排占左上、右上、左下或右下四分之一屏。分屏时保留 geometry，还原时清空 tile，进入分屏时清除 maximized。',
     '传入 onEnterFullscreen 后，双击最大化按钮直接进入全屏，单击或按 ↓ 可从布局菜单选择进入全屏。宿主用 embedded 铺满工作区，保留原窗口布局，并在标题栏外提供键盘可达的退出按钮。',
     '平台样式由 Desktop 的 windowPlatform 决定（缺省跟随 dockStyle）；独立展示完整标题栏用 WindowTitlebar，WindowControls 只提供按钮本身。',
+    '在窗口内容中放一个 WindowPageTabs，和侧栏共用当前页及切换回调。页签占用标题文字的位置，侧栏可重新打开已关闭的页面。嵌入时只保留内容区。',
     'active 控制焦点窗口：非焦点窗口标题变灰、阴影变浅；点击窗口任意位置触发 onFocus。',
     '最小化通过 minimized 隐藏并保留内容；最大化铺满 DesktopArea，再按 --ds-maximize-inset 预留底部空间。任务栏已在 DesktopArea 外占位时设为 0，避免重复扣减高度。',
-    '传入 minimizeTarget 后，macOS 样式的窗口从下沿向 Dock 图标收拢，约 540 毫秒后隐藏。还原时反向展开。动效跟随 dockStyle，开启减少动态效果或强制颜色时跳过。',
+    '传入 minimizeTarget 后，macOS 样式的窗口从下沿向 Dock 图标收拢，约 540 毫秒后隐藏。还原时反向展开。动效跟随 dockStyle，默认尊重减少动态效果设置；motion="always" 可用于演示，但强制颜色模式仍跳过。',
     '最大化、分屏与还原共用 320 毫秒的位置和尺寸过渡。连续切换会从当前画面接续，拖动、手动缩放或启用减少动态效果时关闭过渡。',
     '迁移站把普通矩形、层级、最小化 / 最大化及活动窗口保存到按账号和标签页隔离的服务端工作区。恢复时重新校验授权并适配当前屏幕，恢复期间的新打开、移动和关闭优先。示例按钮只在内存中演示布局记录与恢复。',
     '应用间跳转由迁移宿主的 openApp / canOpenApp 和 appWindows 目录管理；已有单例恢复焦点并接收非空启动参数。窗口组件不识别应用 ID、不保存参数或私有草稿。',
@@ -502,6 +568,19 @@ export const windowDoc: ComponentDoc = {
 </Window>`,
       layout: 'stage',
       render: () => <WindowDemo />,
+    },
+    {
+      title: '标题栏页签',
+      code: `<Window title="资料库" geometry={geometry}>
+  <WindowPageTabs items={pages} value={current} onChange={select} onClose={close} onReorder={reorder}
+    onCloseOthers={(id) => {
+      select(id);
+      setPages(pages.filter((page) => page.id === id));
+    }} />
+  {content}
+</Window>`,
+      layout: 'stage',
+      render: () => <WindowTabsDemo />,
     },
     {
       title: 'Windows 标题栏',
@@ -526,6 +605,31 @@ export const windowDoc: ComponentDoc = {
   ],
   api: [
     {
+      component: 'WindowPageTabs',
+      props: [
+        {
+          name: 'items / value',
+          type: 'PageTab[] / string',
+          description: '已打开的页面和当前页标识。空列表显示窗口原标题。',
+        },
+        {
+          name: 'onChange / onClose',
+          type: '(id: string) => void',
+          description: '切换或关闭页面，关闭后的选中项由调用方决定。',
+        },
+        {
+          name: 'onCloseOthers',
+          type: '(id: string) => void',
+          description: '通过右键菜单保留目标页。调用方更新选中页和标签列表，并保留受保护的标签。',
+        },
+        {
+          name: 'onReorder',
+          type: '(ids: string[]) => void',
+          description: '接收排序后的全部标识。其他属性沿用 PageTabsProps。',
+        },
+      ],
+    },
+    {
       component: 'Window',
       props: [
         {
@@ -539,6 +643,12 @@ export const windowDoc: ComponentDoc = {
         { name: 'onGeometryChange', type: '(next) => void', description: '拖动 / 缩放回调。' },
         { name: 'active / maximized / minimized', type: 'boolean', description: '焦点、最大化、最小化状态。' },
         { name: 'onEnterFullscreen', type: '() => void', description: '在布局菜单中请求进入独立全屏空间。' },
+        {
+          name: 'motion',
+          type: "'system' | 'always'",
+          default: "'system'",
+          description: '窗口布局、嵌入与 Dock 收拢动画的策略。always 用于演示时忽略减少动态效果，强制颜色模式仍停用。',
+        },
         {
           name: 'tile',
           type: 'WindowTile',
@@ -607,8 +717,61 @@ export const windowDoc: ComponentDoc = {
   ],
   a11y: [
     '窗口为 role="dialog" 并以标题命名，最小化时 aria-hidden。',
+    '页签支持左右键、Home、End 和 Delete。提供排序回调后可用 Ctrl + Shift + 左右键调整顺序。',
     '控件为原生按钮，带中文 aria-label；最大化按钮用 aria-pressed 表达状态。',
     '拖动使用指针捕获，触屏与鼠标一致。',
+  ],
+};
+
+export const workspaceModeSwitchDoc: ComponentDoc = {
+  name: { 'zh-CN': '工作模式切换', 'en-US': 'Workspace mode switch' },
+  summary: {
+    'zh-CN': '桌面与后台共用的模式胶囊，支持键盘切换、横向滚动、拖动排序和跨顶栏落位动效。',
+    'en-US':
+      'A shared desktop and admin mode capsule with keyboard navigation, horizontal scrolling, drag reordering, and cross-header motion.',
+  },
+  usage: [
+    '由宿主传入当前 value、可见 options 和状态更新回调，组件本身不保存工作区状态。',
+    '提供 onReorder 后可以拖动模式调整顺序，也支持 Ctrl + Shift + 左右键移动当前项。',
+    '跨桌面与后台标题栏切换时传 initialValue 和 initialRect，组件会复用当前选中项并播放落位动效。',
+  ],
+  demos: [
+    {
+      title: '桌面 / 后台 / 任务看板',
+      code: `<WorkspaceModeSwitch
+  ariaLabel="工作模式"
+  options={options}
+  value={value}
+  onChange={setValue}
+  onReorder={setOptions}
+/>`,
+      layout: 'stack',
+      render: () => <WorkspaceModeSwitchDemo />,
+    },
+  ],
+  api: [
+    {
+      component: 'WorkspaceModeSwitch',
+      props: [
+        { name: 'options / value', type: 'SegmentedOption[] / string', description: '可见模式及当前选中模式。' },
+        { name: 'onChange', type: '(value: string) => void', description: '模式切换回调。' },
+        { name: 'onReorder', type: '(values: readonly string[]) => void', description: '拖动或快捷键排序回调。' },
+        {
+          name: 'initialValue / initialRect',
+          type: 'string / ModeCapsuleRect',
+          description: '跨标题栏切换的初始模式与视口矩形。',
+        },
+        {
+          name: 'variant / ariaLabel',
+          type: "'default' | 'overlay' | 'navigation' / string",
+          description: '沿用 SegmentedControl 外观并提供无障碍名称。',
+        },
+      ],
+    },
+  ],
+  a11y: [
+    '模式项是原生按钮，使用 aria-pressed 表达当前模式，并保留左右方向键切换。',
+    '模式超出可用宽度时支持横向滚动，不改变页面布局高度。',
   ],
 };
 
@@ -660,6 +823,7 @@ export const windowTitlebarDoc: ComponentDoc = {
     {
       component: 'WindowTitlebar',
       props: [
+        { name: 'tabs', type: 'ReactNode', description: '独立标题栏可直接传入 PageTabs。' },
         { name: 'title', type: 'string', description: '必填，窗口标题，长标题按原生样式省略。' },
         {
           name: 'as',

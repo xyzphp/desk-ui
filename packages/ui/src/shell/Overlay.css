@@ -130,7 +130,11 @@
       var(--ds-segment-shadow, 0 2px 8px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent));
   }
   .ds-segmented-indicator.is-animated {
-    transition: transform .24s cubic-bezier(.22, 1, .36, 1), width .22s cubic-bezier(.22, 1, .36, 1), height .22s cubic-bezier(.22, 1, .36, 1), opacity .16s ease;
+    transition:
+      transform .56s cubic-bezier(.34, 1.65, .64, 1),
+      width .5s cubic-bezier(.34, 1.42, .64, 1),
+      height .48s cubic-bezier(.34, 1.42, .64, 1),
+      opacity .24s ease;
   }
   .ds-segmented:has(> button[aria-pressed="true"]:disabled) > .ds-segmented-indicator { opacity: .55; }
   .ds-segmented button {

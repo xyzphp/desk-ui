@@ -82,6 +82,9 @@ export function OverviewEn({ componentCount, pageCount, categoryCount }: Overvie
           desktop icons, Dock, windows, Control Center, and context menus all come from @xyzos/desk-ui. Each desktop icon is a
           component category; hold to move it, double-click (or use the Dock) to open its window.
         </Lead>
+        <p className="docs-demo-note">
+          Use the mode switcher to move between Desktop and Admin without losing open document windows. Open Desktop system to try maximize, tiling, full screen, title-bar refresh, and Dock motion.
+        </p>
       </header>
 
       <Grid columns={3}>

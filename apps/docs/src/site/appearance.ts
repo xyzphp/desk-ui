@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { appGradients } from '@xyzos/desk-ui';
+import { appGradients, gradientAnchors, type GradientAnchor, type GradientLine } from '@xyzos/desk-ui';
 
 export const APPEARANCE_APP_ID = 'appearance';
 
@@ -22,11 +22,100 @@ export type SkinId = 'default' | SkinPresetId;
 export type DockVisibilityMode = 'always' | 'auto' | 'hidden';
 export type AdminSidebarStyle = 'rail' | 'list';
 export type AdminSidebarDensity = 'comfortable' | 'compact';
+export type GradientStyle = 'glow' | 'outward' | 'inward' | 'horizontal' | 'vertical' | 'diagonal' | `line:${GradientAnchor}:${GradientAnchor}`;
+export type GradientPalette = 'accent' | 'custom';
 
 export const accentNames: readonly AccentName[] = ['blue', 'purple', 'pink', 'orange', 'green', 'cyan', 'gray'];
 export const iconSizes: readonly DesktopIconSize[] = ['small', 'medium', 'large'];
 export const fontValues: readonly FontPreset[] = ['apple', 'system', 'serif', 'mono'];
 export const skinIds: readonly SkinId[] = ['default', 'graphite', 'sand', 'ocean', 'contrast'];
+export const gradientSwatches = ['#0a84ff', '#bf5af2', '#ff375f', '#ff9f0a', '#30d158', '#64d2ff', '#8e8e93'] as const;
+
+const linearStyles = {
+  horizontal: ['left', 'right'],
+  vertical: ['top', 'bottom'],
+  diagonal: ['topLeft', 'bottomRight'],
+} as const satisfies Record<string, GradientLine>;
+
+export function gradientLine(style: GradientStyle): GradientLine {
+  if (style in linearStyles) return linearStyles[style as keyof typeof linearStyles];
+  const [, from, to] = style.split(':');
+  return [from as GradientAnchor, to as GradientAnchor];
+}
+
+export function lineStyle([from, to]: GradientLine): GradientStyle {
+  for (const [key, pair] of Object.entries(linearStyles)) {
+    if (pair[0] === from && pair[1] === to) return key as GradientStyle;
+  }
+  return `line:${from}:${to}` as GradientStyle;
+}
+
+export function isLinearGradientStyle(style: GradientStyle): boolean {
+  return style in linearStyles || style.startsWith('line:');
+}
+
+export function readGradientStyle(value: unknown): GradientStyle {
+  if (value === 'glow' || value === 'inward' || value === 'outward') return value;
+  if (value === 'horizontal' || value === 'vertical' || value === 'diagonal') return value;
+  if (typeof value !== 'string') return 'glow';
+  const [kind, from, to, extra] = value.split(':');
+  if (
+    kind !== 'line' ||
+    extra !== undefined ||
+    !from ||
+    !to ||
+    from === to ||
+    !Object.hasOwn(gradientAnchors, from) ||
+    !Object.hasOwn(gradientAnchors, to)
+  )
+    return 'glow';
+  return `line:${from}:${to}` as GradientStyle;
+}
+
+export function gradientColor(value: unknown, fallback: string): string {
+  return typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value) ? value.toLowerCase() : fallback;
+}
+
+export function contentBackground(preferences: {
+  contentGradient: boolean;
+  gradientPalette: GradientPalette;
+  gradientStart: string;
+  gradientEnd: string;
+  gradientStyle: GradientStyle;
+  gradientStrength: number;
+}) {
+  if (!preferences.contentGradient) return 'var(--bg-win)';
+  const { gradientStyle, gradientStrength } = preferences;
+  const custom = preferences.gradientPalette === 'custom';
+  const tint = (color: string, amount: number) => `color-mix(in srgb, ${color} ${amount}%, transparent)`;
+  const start = tint(custom ? preferences.gradientStart : 'var(--accent)', gradientStrength);
+  if (gradientStyle === 'glow') {
+    const right = tint(custom ? preferences.gradientEnd : 'var(--accent)', gradientStrength * 0.65);
+    return `radial-gradient(circle at top left, ${start}, transparent 36%), radial-gradient(circle at top right, ${right}, transparent 30%), var(--bg-win)`;
+  }
+  const end = custom ? tint(preferences.gradientEnd, gradientStrength * 0.4) : 'transparent';
+  if (gradientStyle === 'outward' || gradientStyle === 'inward') {
+    const stops = gradientStyle === 'outward' ? [start, end] : [end, start];
+    return `radial-gradient(ellipse closest-side at center, ${stops.join(', ')}), var(--bg-win)`;
+  }
+  const [from, to] = gradientLine(gradientStyle);
+  const [x, y] = gradientAnchors[from];
+  const [u, v] = gradientAnchors[to];
+  const horizontal = x === u ? '' : u > x ? 'right' : 'left';
+  const vertical = y === v ? '' : v > y ? 'bottom' : 'top';
+  const direction = [vertical, horizontal].filter(Boolean).join(' ');
+  const position = (a: number, b: number) => {
+    const px = u > x ? a : 100 - a;
+    const py = v > y ? b : 100 - b;
+    if (!horizontal) return py;
+    if (!vertical) return px;
+    return (px + py) / 2;
+  };
+  const first = position(x, y);
+  const last = position(u, v);
+  const stops = [first === 0 ? start : `${start} ${first}%`, last === 100 ? end : `${end} ${last}%`];
+  return `linear-gradient(to ${direction}, ${stops.join(', ')}), var(--bg-win)`;
+}
 
 const legacyAccentHex: Record<AccentName, string> = {
   blue: '#0a84ff',
@@ -171,6 +260,11 @@ export const skinTokensById = (id: SkinId): SkinTokens => (id === 'default' ? de
 
 export const skinAccents = (tokens: SkinTokens): string[] =>
   [...new Set([...(tokens.accent ? [tokens.accent] : []), ...tokens.accents])];
+
+export const accentPaletteColors = (skin: SkinId): string[] => {
+  const palette = skinAccents(skinTokensById(skin));
+  return palette.length ? palette : accentNames.map((name) => legacyAccentHex[name]);
+};
 
 export const skinAccent = (tokens: SkinTokens, choice?: string): string | undefined => {
   const palette = skinAccents(tokens);

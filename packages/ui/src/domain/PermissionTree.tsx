@@ -14,7 +14,7 @@ export interface SelectionTreeNode {
   highRisk?: boolean;
   /** Optional shorter visible text when label also includes a status for assistive technology. */
   displayLabel?: string;
-  /** Root section heading for the cards layout. */
+  /** Root section heading for the cards and menu layouts. */
   section?: string;
   icon?: IconName;
   disabled?: boolean;
@@ -55,7 +55,7 @@ export interface PermissionTreeProps extends Omit<
 > {
   'aria-label': string;
   nodes: readonly PermissionTreeNode[];
-  layout?: 'tree' | 'cards';
+  layout?: 'tree' | 'cards' | 'menu';
   cardTools?: ReactNode;
   defaultSectionsCollapsed?: boolean;
   /** 只包含直接授权；角色继承通过 inheritedValues 单独提供。 */
@@ -154,6 +154,7 @@ function TreeView({
 }) {
   const native = useLabels('permissionTree');
   const base = useId();
+  const grouped = layout === 'cards' || layout === 'menu';
   const nativeLeafAttribute = leafAttribute && /^data-[a-z-]+$/.test(leafAttribute) ? leafAttribute : undefined;
   const entries = flatten(nodes);
   const direct = new Set(value);
@@ -172,7 +173,7 @@ function TreeView({
         .filter(
           (entry) =>
             entry.node.children?.length &&
-            (layout === 'cards'
+            (grouped
               ? entry.ancestors.length === 0
               : mode === 'leaves' ||
                 entry.node.required ||
@@ -189,10 +190,11 @@ function TreeView({
     !(mode === 'permissions' && (entry.node.required || inherited.has(entry.node.id))) &&
     !(mode === 'leaves' && entry.ancestors.some((ancestor) => ancestor.disabled));
 
-  if (layout === 'cards') {
+  if (grouped) {
     return (
       <PermissionCards
         {...rest}
+        layout={layout}
         cardTools={cardTools}
         defaultSectionsCollapsed={defaultSectionsCollapsed}
         className={className}

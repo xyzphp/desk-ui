@@ -237,6 +237,7 @@ export function PageTabs({
 }: PageTabsProps) {
   const labels = useLabels('pageTabs', overrides);
   const list = useRef<HTMLDivElement>(null);
+  const restoreFocus = useRef(false);
   const selected = items.some((item) => item.id === value) ? value : undefined;
   const tabStop = selected ?? items[0]?.id;
   const [menu, setMenu] = useState<{ id: string; x: number; y: number }>();
@@ -246,6 +247,10 @@ export function PageTabs({
   const menuTab = menu && items.find((item) => item.id === menu.id);
   const pinAction = menuTab?.pinAction;
   const closable = (item: PageTab) => !!onClose && item.closable !== false;
+  const close = (id: string) => {
+    restoreFocus.current = !!list.current?.contains(document.activeElement);
+    onClose?.(id);
+  };
 
   const reorder = (id: string, targetId: string, after: boolean) => {
     if (!onReorder || id === targetId) return;
@@ -260,7 +265,7 @@ export function PageTabs({
     setDrop(undefined);
   };
   const onDragOver = (event: DragEvent<HTMLElement>, id: string) => {
-    if (!dragId || dragId === id) return;
+    if (dragId === undefined || dragId === id) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
     const rect = event.currentTarget.getBoundingClientRect();
@@ -277,8 +282,12 @@ export function PageTabs({
 
   useEffect(() => {
     const tab = list.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (restoreFocus.current && !rest.inert) {
+      if (document.activeElement === document.body) tab?.focus({ preventScroll: true });
+      restoreFocus.current = false;
+    }
     if (typeof tab?.scrollIntoView === 'function') tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [selected, items.length]);
+  }, [selected, items.length, rest.inert]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.nativeEvent.isComposing) return;
@@ -302,7 +311,7 @@ export function PageTabs({
     if (event.key === 'Delete') {
       if (!onClose || current.closable === false) return;
       event.preventDefault();
-      onClose(current.id);
+      close(current.id);
       return;
     }
     const next =
@@ -329,6 +338,11 @@ export function PageTabs({
         role="tablist"
         aria-label={labels.label}
         onKeyDown={onKeyDown}
+        onWheel={(event) => {
+          const strip = event.currentTarget;
+          if (event.ctrlKey || event.shiftKey || event.deltaX || strip.scrollWidth <= strip.clientWidth) return;
+          strip.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+        }}
       >
         {items.map((item) => {
           const canClose = closable(item);
@@ -351,7 +365,7 @@ export function PageTabs({
               }}
               onDragOver={(event) => onDragOver(event, item.id)}
               onDrop={(event) => {
-                if (!dragId || !drop || drop.id !== item.id) return;
+                if (dragId === undefined || !drop || drop.id !== item.id) return;
                 event.preventDefault();
                 reorder(dragId, item.id, drop.after);
                 clearDrag();
@@ -363,6 +377,7 @@ export function PageTabs({
                 role="tab"
                 className="ds-page-tab-button"
                 data-tab-id={item.id}
+                title={item.label}
                 aria-selected={current}
                 aria-controls={current ? panelId : undefined}
                 aria-keyshortcuts={canClose ? 'Delete' : undefined}
@@ -371,7 +386,7 @@ export function PageTabs({
                 onAuxClick={(event) => {
                   if (event.button !== 1 || !canClose) return;
                   event.preventDefault();
-                  onClose?.(item.id);
+                  close(item.id);
                 }}
               >
                 {item.icon && (
@@ -388,7 +403,7 @@ export function PageTabs({
                   tabIndex={-1}
                   aria-label={labels.close(item.label)}
                   title={labels.close(item.label)}
-                  onClick={() => onClose?.(item.id)}
+                  onClick={() => close(item.id)}
                 >
                   <Icon name="x" />
                 </button>

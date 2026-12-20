@@ -1,0 +1,113 @@
+@layer ds {
+  @keyframes ds-mode-enter-forward {
+    from {
+      opacity: 0;
+      transform: translate3d(52px, 0, 0) scale(0.975);
+    }
+  }
+  @keyframes ds-mode-enter-backward {
+    from {
+      opacity: 0;
+      transform: translate3d(-52px, 0, 0) scale(0.975);
+    }
+  }
+  @keyframes ds-veil-fade-out {
+    from {
+      opacity: 1;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    to {
+      opacity: 0;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+    }
+  }
+  @keyframes ds-veil-sidebar-out {
+    from {
+      opacity: 0.92;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(-38px, 0, 0);
+    }
+  }
+  @keyframes ds-veil-header-out {
+    from {
+      opacity: 0.92;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(0, -16px, 0);
+    }
+  }
+  @keyframes ds-from-admin-reveal {
+    from {
+      opacity: 0;
+      transform: scale(0.955);
+    }
+  }
+  @keyframes ds-menubar-left-in {
+    from {
+      opacity: 0;
+      transform: translate3d(-12px, 0, 0);
+    }
+  }
+  @keyframes ds-menubar-right-in {
+    from {
+      opacity: 0;
+      transform: translate3d(12px, 0, 0);
+    }
+  }
+  @keyframes ds-taskbar-rise-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+  }
+
+  .ds-mode-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--bg-win) 68%, transparent);
+    pointer-events: none;
+    animation: ds-veil-fade-out 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .ds-mode-veil::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--ds-veil-sidebar-w, 76px);
+    background: color-mix(in srgb, var(--bg-sidebar) 86%, transparent);
+    border-right: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+    content: '';
+    animation: ds-veil-sidebar-out 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .ds-mode-veil::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--ds-veil-sidebar-w, 76px);
+    height: max(0px, calc(var(--ds-veil-header-h, 86px) - var(--menubar-h, 28px)));
+    background: color-mix(in srgb, var(--bg-win) 82%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+    content: '';
+    animation: ds-veil-header-out 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @media (forced-colors: active) {
+    .ds-mode-veil {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-mode-veil {
+      display: none;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
   AccentPicker,
   AlertDialog,
@@ -13,6 +13,8 @@ import {
   Dock,
   DockItem,
   DockSeparator,
+  Icon,
+  IconButton,
   LanguageSwitcher,
   MenuBar,
   MenuBarApp,
@@ -28,6 +30,8 @@ import {
   ThemePicker,
   WallpaperPicker,
   Window,
+  WindowPageTabs,
+  WorkspaceTransitionVeil,
   appGradients,
   isDynamicWallpaper,
   useLabels,
@@ -35,9 +39,11 @@ import {
   resolveDesktopCardStyle,
   wallpapers,
   type DesktopCardStyle,
+  type ModeCapsuleRect,
   type StartMenuAction,
   type StartMenuItem,
   type WallpaperName,
+  ShowDesktopButton,
 } from '@xyzos/desk-ui';
 import { docsMessages } from './locale';
 import { docText } from '../blocks/docText';
@@ -53,16 +59,19 @@ import {
   dockVisibilityValue,
   iconSizes,
   prepareLocalWallpaper,
+  contentBackground,
   resolveChrome,
   type ChromeStyle,
   type DockVisibilityMode,
 } from './appearance';
 import { CategoryWindow } from './CategoryWindow';
+import { DocsBootSplash } from './DocsBootSplash';
 import { DesktopCategoryIcons } from './DesktopCategoryIcons';
 import { DocsAdmin } from './DocsAdmin';
 import { useLanguage } from './LocaleProvider';
 import { usePreferences } from './usePreferences';
 import { useWindows } from './useWindows';
+import { WorkspaceBar, WorkspaceModeSwitch } from './WorkspaceSwitch';
 
 type PopoverName = 'logo' | 'control' | 'calendar' | null;
 
@@ -81,6 +90,15 @@ function useClock() {
 
 /** Route hash format: #/<page-id>. */
 const routeOf = () => window.location.hash.replace(/^#\/?/, '');
+
+function resolveModeCapsuleRect(): ModeCapsuleRect | null {
+  if (typeof document === 'undefined') return null;
+  const el = document.querySelector<HTMLElement>('.docs-root .ds-mode-switch');
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+}
 
 /**
  * Component docs browser desktop built from @xyzos/desk-ui shell components.
@@ -101,24 +119,40 @@ export function DocsDesktop() {
   const [startOpen, setStartOpen] = useState(false);
   const [wallpaperBusy, setWallpaperBusy] = useState(false);
   const [wallpaperError, setWallpaperError] = useState('');
-  const wallpaperInput = useRef<HTMLInputElement>(null);
-  const wallpaperPickSeq = useRef(0);
-  const desktopRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLButtonElement>(null);
-  const controlRef = useRef<HTMLButtonElement>(null);
-  const calendarRef = useRef<HTMLButtonElement>(null);
-
+  const [bootPreviewToken, setBootPreviewToken] = useState(0);
+  const [initialBoot, setInitialBoot] = useState(true);
+  const [capsuleOrigin, setCapsuleOrigin] = useState<{ to: string; rect: ModeCapsuleRect } | null>(null);
+  const workareaRef = useRef<HTMLDivElement>(null);
   const dockStyle = resolveChrome(prefs.dock);
   const admin = prefs.workspaceMode === 'admin';
   const platform = resolveChrome(prefs.titlebar);
   const canHideDock = dockStyle === 'macos';
   const dockHidden = canHideDock && prefs.dockHidden;
-  const hasMaximizedWindow = canHideDock && !admin && manager.windows.some((win) => win.maximized && !win.minimized);
+  const hasMaximizedWindow =
+    canHideDock &&
+    prefs.workspaceMode === 'desktop' &&
+    manager.windows.some((win) => win.maximized && !win.minimized && !win.fullscreen);
   const dockAutoHide = canHideDock && !dockHidden && (prefs.dockAutoHide || hasMaximizedWindow);
-  const reserveHiddenDock = dockHidden || dockAutoHide || (canHideDock && admin);
+  const reserveHiddenDock = dockHidden || dockAutoHide || (canHideDock && prefs.workspaceMode !== 'desktop');
 
   const appearanceApp = appearanceAppSpec(menu.appearanceSettings);
-  const activeWindow = manager.windows.find((w) => w.id === manager.activeId);
+  const windowModes = useMemo(() => {
+    const ids = new Set(prefs.navigationPins);
+    for (const win of manager.windows) {
+      if (win.fullscreen) ids.add(win.id);
+    }
+    return [...ids].flatMap((id) => {
+      if (id === APPEARANCE_APP_ID) return [{ id, value: `window:${id}` as const, label: appearanceApp.label }];
+      const category = findCategory(id);
+      if (!category) return [];
+      return [{ id, value: `window:${id}` as const, label: docText(category.name, language.current) }];
+    });
+  }, [appearanceApp.label, language.current, manager.windows, prefs.navigationPins]);
+  const windowMode = windowModes.find((item) => item.value === prefs.workspaceMode);
+  const activeWindow = manager.windows.find((w) => w.id === (windowMode?.id ?? manager.activeId));
+  const fullscreenWindow = manager.windows.find(
+    (w) => w.fullscreen && `window:${w.id}` === prefs.workspaceMode,
+  );
   const activeCategory = activeWindow ? findCategory(activeWindow.id) : undefined;
   const activeAppTitle =
     activeWindow?.id === APPEARANCE_APP_ID
@@ -126,6 +160,56 @@ export function DocsDesktop() {
       : activeCategory
         ? docText(activeCategory.name, language.current)
         : menu.desktop;
+
+  const baseModeOptions = [
+    { value: 'desktop', label: menu.desktop },
+    ...windowModes.map(({ value, label }) => ({ value, label })),
+    { value: 'admin', label: menu.admin },
+  ];
+  const orderedModeOptions = prefs.modeOrder.length
+    ? (() => {
+        const remaining = new Map(baseModeOptions.map((item) => [item.value, item]));
+        const sorted: typeof baseModeOptions = [];
+        for (const id of prefs.modeOrder) {
+          const item = remaining.get(id);
+          if (item) {
+            sorted.push(item);
+            remaining.delete(id);
+          }
+        }
+        const beforeAdmin = sorted.at(-1)?.value === 'admin' ? sorted.length - 1 : sorted.length;
+        sorted.splice(beforeAdmin, 0, ...remaining.values());
+        return sorted;
+      })()
+    : baseModeOptions;
+  const toggleNavigationPin = (id: string) => {
+    const pins = prefs.navigationPins;
+    const removing = pins.includes(id);
+    setPrefs({
+      navigationPins: removing ? pins.filter((value) => value !== id) : [...pins, id],
+      ...(removing && !fullscreenWindow && prefs.workspaceMode === `window:${id}` ? { workspaceMode: 'desktop' } : null),
+    });
+  };
+  const modeOptions = orderedModeOptions.map((mode) => {
+    if (!mode.value.startsWith('window:')) return mode;
+    const id = mode.value.slice('window:'.length);
+    if (!prefs.navigationPins.includes(id)) return mode;
+    return {
+      ...mode,
+      contextAction: { icon: 'pin' as const, label: menu.unpin, onClick: () => toggleNavigationPin(id) },
+    };
+  });
+  const setFullscreen = (id: string, enabled: boolean) => {
+    manager.setFullscreen(id, enabled);
+    setPrefs({ workspaceMode: enabled ? (`window:${id}` as const) : 'desktop' });
+  };
+
+  useEffect(() => {
+    if (!prefs.workspaceMode.startsWith('window:')) return;
+    if (!windowMode || !manager.windows.some((win) => win.id === windowMode.id && !win.minimized)) {
+      setPrefs({ workspaceMode: 'desktop' });
+    }
+  }, [manager.windows, prefs.workspaceMode, setPrefs, windowMode]);
 
   const openWindow = manager.open;
   const openPage = useCallback(
@@ -147,6 +231,103 @@ export function DocsDesktop() {
     },
     [manager, openWindow],
   );
+
+  const modeOrderValues = orderedModeOptions.map((option) => option.value);
+  const [modeMotion, setModeMotion] = useState<{
+    prev: string;
+    dir?: 'forward' | 'backward';
+    slide?: 'forward' | 'backward';
+    kind?: 'to-admin' | 'from-admin';
+    fromMode?: string;
+    id: number;
+    veilSidebarWidth?: string;
+    veilHeaderHeight?: string;
+  }>({ prev: prefs.workspaceMode, id: 0 });
+  if (modeMotion.prev !== prefs.workspaceMode) {
+    const from = modeOrderValues.indexOf(modeMotion.prev);
+    const to = modeOrderValues.indexOf(prefs.workspaceMode);
+    const dir = from >= 0 && to >= 0 && from !== to ? (to > from ? 'forward' : 'backward') : undefined;
+    const kind = prefs.workspaceMode === 'admin' ? 'to-admin' : modeMotion.prev === 'admin' ? 'from-admin' : undefined;
+    const switchingSpace =
+      Boolean(fullscreenWindow) ||
+      manager.windows.some((win) => win.fullscreen && `window:${win.id}` === modeMotion.prev);
+    const sidebarWidth =
+      prefs.adminSidebar === 'rail'
+        ? '76px'
+        : prefs.adminSidebarCollapsed
+          ? '56px'
+          : prefs.adminSidebarDensity === 'compact'
+            ? '184px'
+            : '208px';
+    setModeMotion({
+      prev: prefs.workspaceMode,
+      dir: kind || switchingSpace ? undefined : dir,
+      slide: switchingSpace && !kind ? dir : undefined,
+      kind,
+      fromMode: kind ? modeMotion.prev : undefined,
+      id: modeMotion.id + 1,
+      veilSidebarWidth: kind === 'from-admin' ? sidebarWidth : undefined,
+      veilHeaderHeight: kind === 'from-admin' ? (prefs.adminTabs ? '86px' : '48px') : undefined,
+    });
+  }
+  useEffect(() => {
+    const area = workareaRef.current;
+    if (
+      !area ||
+      !modeMotion.slide ||
+      !area.animate ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce), (forced-colors: active)').matches
+    )
+      return;
+    const offset = modeMotion.slide === 'forward' ? '12%' : '-12%';
+    const animation = area.animate(
+      [
+        { transform: `translate3d(${offset}, 0, 0)`, opacity: 0.4 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+      ],
+      { duration: 580, easing: 'cubic-bezier(0.34, 1.35, 0.64, 1)' },
+    );
+    return () => animation.cancel();
+  }, [modeMotion.slide, prefs.workspaceMode]);
+  useEffect(() => {
+    if (!modeMotion.kind) return;
+    const timer = window.setTimeout(() => {
+      setModeMotion((current) =>
+        current.id === modeMotion.id ? { prev: current.prev, dir: current.dir, id: current.id } : current,
+      );
+      setCapsuleOrigin(null);
+    }, 620);
+    return () => window.clearTimeout(timer);
+  }, [modeMotion.id, modeMotion.kind]);
+
+  const changeMode = (mode: string) => {
+    if ((mode === 'admin') !== (prefs.workspaceMode === 'admin')) {
+      const rect = resolveModeCapsuleRect();
+      setCapsuleOrigin(rect ? { to: mode, rect } : null);
+    } else {
+      setCapsuleOrigin(null);
+    }
+    setPopover(null);
+    const pin = windowModes.find((item) => item.value === mode);
+    if (pin) {
+      openApp(pin.id);
+      setPrefs({ workspaceMode: pin.value });
+      return;
+    }
+    setPrefs({ workspaceMode: mode === 'admin' ? 'admin' : 'desktop' });
+  };
+  const reorderModes = (order: readonly string[]) => setPrefs({ modeOrder: [...order] });
+  const wallpaperInput = useRef<HTMLInputElement>(null);
+  const wallpaperPickSeq = useRef(0);
+  const desktopRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLButtonElement>(null);
+  const controlRef = useRef<HTMLButtonElement>(null);
+  const calendarRef = useRef<HTMLButtonElement>(null);
+  const dockRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const previewBootAnimation = useCallback(() => {
+    setBootPreviewToken((current) => current + 1);
+  }, []);
 
   const openAppearance = useCallback(() => {
     setPopover(null);
@@ -271,11 +452,21 @@ export function DocsDesktop() {
       dockAlign={prefs.dockAlign}
       windowPlatform={platform}
       wallpaper={prefs.wallpaper}
+      wallpaperContrast={admin ? 'standard' : 'enhanced'}
       wallpaperUrl={prefs.customWallpaper || undefined}
       wallpaperMotion={prefs.wallpaperMotion}
       cardStyle={prefs.cardStyle}
+      data-window-motion={prefs.windowMotion}
+      data-workspace-modes-available
+      data-shell-transition={modeMotion.kind}
+      data-fullscreen-space={fullscreenWindow ? 'true' : undefined}
       data-dock-hidden={reserveHiddenDock || undefined}
-      style={dockSizeVariables(dockStyle, prefs.dockIconSize, reserveHiddenDock)}
+      style={
+        {
+          ...dockSizeVariables(dockStyle, prefs.dockIconSize, reserveHiddenDock),
+          '--ds-ambient-background': contentBackground(prefs),
+        } as CSSProperties
+      }
     >
       <input
         ref={wallpaperInput}
@@ -302,6 +493,7 @@ export function DocsDesktop() {
           onSelectWallpaper={selectWallpaper}
           onChangePrefs={setPrefs}
           onResetPrefs={resetPrefs}
+          onPreviewBootAnimation={previewBootAnimation}
           controlRef={controlRef}
           controlOpen={popover === 'control'}
           onOpenApp={openApp}
@@ -316,13 +508,44 @@ export function DocsDesktop() {
           onToggleControl={() => togglePopover('control')}
           onToggleTheme={() => setPrefs({ theme: darkNow ? 'light' : 'dark' })}
           onAbout={() => setAboutOpen(true)}
-          onDesktop={() => {
-            setPopover(null);
-            setPrefs({ workspaceMode: 'desktop' });
-          }}
+          modeOptions={modeOptions}
+          onModeChange={changeMode}
+          onModeReorder={reorderModes}
+          entering={modeMotion.kind === 'to-admin'}
+          initialMode={modeMotion.kind === 'to-admin' ? modeMotion.fromMode : undefined}
+          initialCapsuleRect={
+            modeMotion.kind === 'to-admin' && capsuleOrigin?.to === prefs.workspaceMode ? capsuleOrigin.rect : undefined
+          }
         />
       ) : (
         <MenuBar
+          center={
+            dockStyle === 'windows' ? undefined : (
+              <>
+                <WorkspaceModeSwitch
+                  variant="overlay"
+                  ariaLabel={menu.modes}
+                  value={prefs.workspaceMode}
+                  options={modeOptions}
+                  initialValue={modeMotion.kind === 'from-admin' ? modeMotion.fromMode : undefined}
+                  initialRect={
+                    modeMotion.kind === 'from-admin' && capsuleOrigin?.to === prefs.workspaceMode
+                      ? capsuleOrigin.rect
+                      : undefined
+                  }
+                  onChange={changeMode}
+                  onReorder={reorderModes}
+                />
+                {fullscreenWindow && (
+                  <MenuBarIconButton
+                    icon="minimize-2"
+                    label={menu.exitFullscreen}
+                    onClick={() => setFullscreen(fullscreenWindow.id, false)}
+                  />
+                )}
+              </>
+            )
+          }
           left={
             dockStyle === 'windows' ? undefined : (
               <>
@@ -342,13 +565,9 @@ export function DocsDesktop() {
           }
           right={
             <>
-              <MenuBarIconButton
-                icon="app-window"
-                label={menu.switchToAdmin}
-                onClick={() => {
-                  setPopover(null);
-                  setPrefs({ workspaceMode: 'admin' });
-                }}
+              <ShowDesktopButton
+                label={manager.canToggleDesktop ? menu.restoreWindows : menu.showDesktop}
+                onActivate={manager.toggleDesktop}
               />
               {canHideDock && (
                 <MenuBarIconButton
@@ -388,11 +607,37 @@ export function DocsDesktop() {
           }
         />
       )}
+      {!admin && dockStyle === 'windows' && (
+        <WorkspaceBar fullscreen={!!fullscreenWindow} floating>
+          <WorkspaceModeSwitch
+            variant="overlay"
+            ariaLabel={menu.modes}
+            value={prefs.workspaceMode}
+            options={modeOptions}
+            initialValue={modeMotion.kind === 'from-admin' ? modeMotion.fromMode : undefined}
+            initialRect={
+              modeMotion.kind === 'from-admin' && capsuleOrigin?.to === prefs.workspaceMode
+                ? capsuleOrigin.rect
+                : undefined
+            }
+            onChange={changeMode}
+            onReorder={reorderModes}
+          />
+          {fullscreenWindow && (
+            <MenuBarIconButton
+              icon="minimize-2"
+              label={menu.exitFullscreen}
+              onClick={() => setFullscreen(fullscreenWindow.id, false)}
+            />
+          )}
+        </WorkspaceBar>
+      )}
 
       <Popover
         anchor={logoRef}
         open={popover === 'logo' && !admin}
         align="left"
+        glass
         onClose={() => setPopover(null)}
         aria-label={menu.systemMenu}
       >
@@ -434,6 +679,7 @@ export function DocsDesktop() {
         open={popover === 'control'}
         align="right"
         variant="control"
+        glass
         onClose={() => setPopover(null)}
         aria-label={menu.controlCenter}
       >
@@ -508,6 +754,7 @@ export function DocsDesktop() {
         open={popover === 'calendar'}
         align="right"
         variant="calendar"
+        glass
         onClose={() => setPopover(null)}
         aria-label={menu.calendar}
       >
@@ -517,7 +764,10 @@ export function DocsDesktop() {
       {!admin && (
         <>
           <DesktopArea
+            ref={workareaRef}
             className="docs-workarea"
+            data-mode-dir={modeMotion.dir}
+            data-shell-transition={modeMotion.kind}
             style={
               {
                 '--ds-maximize-inset': dockStyle === 'macos' && !reserveHiddenDock ? 'var(--dock-space)' : '0px',
@@ -541,7 +791,13 @@ export function DocsDesktop() {
               setContext({ x: rect.right, y: rect.top });
             }}
           >
-            {prefs.iconsVisible && (
+            <WorkspaceTransitionVeil
+              key={modeMotion.id}
+              kind={modeMotion.kind}
+              sidebarWidth={modeMotion.veilSidebarWidth}
+              headerHeight={modeMotion.veilHeaderHeight}
+            />
+            {prefs.iconsVisible && !windowMode && (
               <DesktopCategoryIcons
                 iconSize={prefs.iconSize}
                 placementMode={prefs.iconPlacement}
@@ -558,57 +814,135 @@ export function DocsDesktop() {
               />
             )}
 
-            {manager.windows.map((win) => {
-              const isAppearance = win.id === APPEARANCE_APP_ID;
-              const category = isAppearance ? undefined : findCategory(win.id);
-              if (!isAppearance && !category) return null;
-              const title = isAppearance ? appearanceApp.label : docText(category!.name, language.current);
-              const winIcon = isAppearance ? (
-                <AppIcon icon={appearanceApp.icon} color={appearanceApp.color} shadow="tinted" size={16} />
-              ) : (
-                <AppIcon icon={category!.icon} color={category!.color} shadow="tinted" size={16} />
-              );
-              return (
-                <Window
-                  key={win.id}
-                  title={title}
-                  icon={winIcon}
-                  scrollable={false}
-                  geometry={win.geometry}
-                  zIndex={win.z}
-                  active={win.id === manager.activeId}
-                  maximized={win.maximized}
-                  minimized={win.minimized}
-                  onGeometryChange={(g) => manager.move(win.id, g)}
-                  onFocus={() => manager.focus(win.id)}
-                  onClose={() => manager.close(win.id)}
-                  onMinimize={() => manager.minimize(win.id)}
-                  onToggleMaximize={() => manager.toggleMaximize(win.id)}
-                >
-                  {isAppearance ? (
-                    <AppearanceWindow
-                      prefs={prefs}
-                      wallpaperBusy={wallpaperBusy}
-                      wallpaperError={wallpaperError}
-                      onChooseWallpaper={chooseWallpaper}
-                      onSelectWallpaper={selectWallpaper}
-                      onChange={setPrefs}
-                      onReset={resetPrefs}
-                    />
-                  ) : (
-                    <CategoryWindow
-                      category={category!}
-                      pageId={win.pageId}
-                      onSelectPage={(pageId) => selectPage(win.id, pageId)}
-                      onOpenPage={(pageId) => {
-                        openPage(pageId);
-                        window.history.replaceState(null, '', `#/${pageId}`);
-                      }}
-                    />
-                  )}
-                </Window>
-              );
-            })}
+            {manager.windows
+              .filter((win) => (windowMode ? win.id === windowMode.id : !win.fullscreen))
+              .map((win) => {
+                const isAppearance = win.id === APPEARANCE_APP_ID;
+                const category = isAppearance ? undefined : findCategory(win.id);
+                if (!isAppearance && !category) return null;
+                const title = isAppearance ? appearanceApp.label : docText(category!.name, language.current);
+                const winIcon = isAppearance ? (
+                  <AppIcon icon={appearanceApp.icon} color={appearanceApp.color} shadow="tinted" size={16} />
+                ) : (
+                  <AppIcon icon={category!.icon} color={category!.color} shadow="tinted" size={16} />
+                );
+                const categoryPages = category ? pagesOf(category.id) : [];
+                const pageById = new Map(categoryPages.map((page) => [page.id, page]));
+                const tabIds = win.tabs.filter((id) => pageById.has(id));
+                if (category && pageById.has(win.pageId) && !tabIds.includes(win.pageId)) tabIds.push(win.pageId);
+                const tabItems = tabIds.map((id) => {
+                  const page = pageById.get(id)!;
+                  return {
+                    id: page.id,
+                    label: docText(page.title, language.current),
+                    icon: <Icon name={page.icon} />,
+                  };
+                });
+                const pinned = prefs.navigationPins.includes(win.id);
+                const inMode = windowMode?.id === win.id;
+                return (
+                  <Window
+                    key={win.id}
+                    title={title}
+                    icon={winIcon}
+                    scrollable={false}
+                    geometry={win.geometry}
+                    zIndex={win.z}
+                    active={inMode || win.id === manager.activeId}
+                    maximized={win.maximized}
+                    minimized={inMode ? false : win.minimized}
+                    onGeometryChange={(g) => manager.move(win.id, g)}
+                    onFocus={() => manager.focus(win.id)}
+                    onClose={() => {
+                      manager.close(win.id);
+                      if (prefs.workspaceMode === `window:${win.id}`) setPrefs({ workspaceMode: 'desktop' });
+                    }}
+                    onMinimize={() => {
+                      manager.minimize(win.id);
+                      if (prefs.workspaceMode === `window:${win.id}`) setPrefs({ workspaceMode: 'desktop' });
+                    }}
+                    onToggleMaximize={() => manager.update(win.id, { maximized: !win.maximized, tile: undefined })}
+                    onTileChange={(tile) => manager.update(win.id, { tile, maximized: false })}
+                    onEnterFullscreen={() => setFullscreen(win.id, true)}
+                    embedded={inMode || win.fullscreen}
+                    motion={prefs.windowMotion}
+                    origin={win.origin}
+                    minimizeTarget={() => {
+                      const rect = dockRefs.current[win.id]?.getBoundingClientRect();
+                      return rect
+                        ? {
+                            x: rect.left + rect.width / 2,
+                            y: rect.top + rect.height / 2,
+                            width: rect.width,
+                            height: rect.height,
+                          }
+                        : undefined;
+                    }}
+                    titlebarActions={
+                      <>
+                        <IconButton
+                          variant="quiet"
+                          icon="refresh-cw"
+                          label={menu.refresh}
+                          onClick={() => manager.refresh(win.id)}
+                        />
+                        <IconButton
+                          variant="quiet"
+                          icon="pin"
+                          pressed={pinned}
+                          label={pinned ? menu.unpin : menu.pin}
+                          onClick={() => toggleNavigationPin(win.id)}
+                        />
+                        <IconButton
+                          variant="quiet"
+                          icon="help-circle"
+                          label={menu.help}
+                          onClick={() => {
+                            openPage(defaultPageId);
+                            window.history.replaceState(null, '', `#/${defaultPageId}`);
+                          }}
+                        />
+                      </>
+                    }
+                  >
+                    {category && tabItems.length > 0 && (
+                      <WindowPageTabs
+                        items={tabItems}
+                        value={win.pageId}
+                        onChange={(pageId) => selectPage(win.id, pageId)}
+                        onClose={tabItems.length > 1 ? (pageId) => manager.closeTab(win.id, pageId) : undefined}
+                        onReorder={(nextIds) => manager.reorderTabs(win.id, nextIds)}
+                        onCloseOthers={
+                          tabItems.length > 1 ? (pageId) => manager.closeOtherTabs(win.id, pageId) : undefined
+                        }
+                      />
+                    )}
+                    {isAppearance ? (
+                      <AppearanceWindow
+                        prefs={prefs}
+                        wallpaperBusy={wallpaperBusy}
+                        wallpaperError={wallpaperError}
+                        onChooseWallpaper={chooseWallpaper}
+                        onSelectWallpaper={selectWallpaper}
+                        onChange={setPrefs}
+                        onReset={resetPrefs}
+                        onPreviewBootAnimation={previewBootAnimation}
+                      />
+                    ) : (
+                      <CategoryWindow
+                        category={category!}
+                        key={`${win.id}:${win.revision}`}
+                        pageId={win.pageId}
+                        onSelectPage={(pageId) => selectPage(win.id, pageId)}
+                        onOpenPage={(pageId) => {
+                          openPage(pageId);
+                          window.history.replaceState(null, '', `#/${pageId}`);
+                        }}
+                      />
+                    )}
+                  </Window>
+                );
+              })}
           </DesktopArea>
 
           <Dock hidden={dockHidden} autoHide={dockAutoHide} itemSize={dockItemPixels(prefs.dockIconSize)}>
@@ -629,6 +963,9 @@ export function DocsDesktop() {
                 label={docText(category.name, language.current)}
                 running={manager.windows.some((w) => w.id === category.id)}
                 onActivate={() => openApp(category.id)}
+                ref={(element) => {
+                  dockRefs.current[category.id] = element;
+                }}
               >
                 <AppIcon icon={category.icon} color={category.color} shadow="tinted" />
               </DockItem>
@@ -640,6 +977,9 @@ export function DocsDesktop() {
                 label={docText(category.name, language.current)}
                 running={manager.windows.some((w) => w.id === category.id)}
                 onActivate={() => openApp(category.id)}
+                ref={(element) => {
+                  dockRefs.current[category.id] = element;
+                }}
               >
                 <AppIcon icon={category.icon} color={category.color} shadow="tinted" />
               </DockItem>
@@ -649,6 +989,9 @@ export function DocsDesktop() {
               label={appearanceApp.label}
               running={manager.windows.some((w) => w.id === APPEARANCE_APP_ID)}
               onActivate={openAppearance}
+              ref={(element) => {
+                dockRefs.current[APPEARANCE_APP_ID] = element;
+              }}
             >
               <AppIcon icon={appearanceApp.icon} color={appearanceApp.color} shadow="tinted" />
             </DockItem>
@@ -812,6 +1155,15 @@ export function DocsDesktop() {
         confirmLabel={docs.themes.ok}
         onConfirm={() => setAboutOpen(false)}
       />
+      {initialBoot && <DocsBootSplash animation={prefs.bootAnimation} onDone={() => setInitialBoot(false)} />}
+      {bootPreviewToken > 0 && (
+        <DocsBootSplash
+          key={bootPreviewToken}
+          animation={prefs.bootAnimation}
+          preview
+          onDone={() => setBootPreviewToken(0)}
+        />
+      )}
     </Desktop>
   );
 }

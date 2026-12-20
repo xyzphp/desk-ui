@@ -1,5 +1,11 @@
 import './styles/index.css';
-export { GradientDirection, gradientAnchors, type GradientAnchor, type GradientLine, type GradientDirectionProps } from './primitives/GradientDirection';
+export {
+  GradientDirection,
+  gradientAnchors,
+  type GradientAnchor,
+  type GradientLine,
+  type GradientDirectionProps,
+} from './primitives/GradientDirection';
 export { CountdownProgress, type CountdownProgressProps } from './primitives/CountdownProgress';
 export {
   RollingNumber,
@@ -480,6 +486,8 @@ export {
   type StartMenuAction,
 } from './shell/StartMenu';
 export { LanguageSwitcher, type LanguageSwitcherProps, type LanguageOption } from './shell/LanguageSwitcher';
+export { WorkspaceModeSwitch, type ModeCapsuleRect, type WorkspaceModeSwitchProps } from './shell/WorkspaceModeSwitch';
+export { WorkspaceTransitionVeil, type WorkspaceTransitionVeilProps } from './shell/WorkspaceTransitionVeil';
 export {
   AdminHeader,
   AdminLayout,
@@ -498,6 +506,7 @@ export {
 } from './shell/AdminShell';
 export {
   Window,
+  WindowPageTabs,
   WindowTitlebar,
   WindowControls,
   type WindowProps,

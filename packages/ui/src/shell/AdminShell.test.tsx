@@ -170,9 +170,10 @@ describe('PageTabs 右键菜单与排序', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('拖拽页签到目标的右半边后给出新顺序', () => {
+  it.each(['logs', ''])('拖拽标识为 "%s" 的页签到目标的右半边后给出新顺序', (id) => {
     const onReorder = vi.fn();
-    render(<PageTabs items={items} onReorder={onReorder} />);
+    const tabs = items.map((item) => (item.id === 'logs' ? { ...item, id } : item));
+    render(<PageTabs items={tabs} onReorder={onReorder} />);
     const wrappers = screen.getAllByRole('tab').map((tab) => tab.parentElement!);
     const rect = { left: 0, right: 100, top: 0, bottom: 30, width: 100, height: 30, x: 0, y: 0, toJSON: () => ({}) };
     wrappers[0]!.getBoundingClientRect = () => rect;
@@ -184,7 +185,7 @@ describe('PageTabs 右键菜单与排序', () => {
     fireEvent(wrappers[0]!, over);
     expect(wrappers[0]).toHaveAttribute('data-drop', 'after');
     fireEvent.drop(wrappers[0]!, { dataTransfer: data });
-    expect(onReorder).toHaveBeenCalledWith(['home', 'logs', 'users']);
+    expect(onReorder).toHaveBeenCalledWith(['home', id, 'users']);
   });
 
   it('Ctrl + Shift + 方向键移动当前页签，到边界时不触发', () => {

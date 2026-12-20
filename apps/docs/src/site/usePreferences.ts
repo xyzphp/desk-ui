@@ -15,6 +15,8 @@ import {
   fontValues,
   iconSizes,
   isLocalWallpaperDataUrl,
+  gradientColor,
+  readGradientStyle,
   resolveChrome,
   skinAccent,
   skinAccents,
@@ -30,8 +32,12 @@ import {
   type DesktopIconSize,
   type DesktopIconSort,
   type FontPreset,
+  type GradientPalette,
+  type GradientStyle,
   type SkinId,
 } from './appearance';
+import { gradientSwatches } from './appearance';
+import type { BootAnimationName } from '@xyzos/desk-ui';
 
 export { resolveChrome, systemChrome, type ChromeStyle };
 
@@ -57,8 +63,19 @@ export interface Preferences {
   iconsVisible: boolean;
   iconSort: DesktopIconSort;
   iconLayout: GridPlacement[];
-  /** desktop for desktop shell; admin for admin shell (left sidebar + tabs + doc page). */
-  workspaceMode: 'desktop' | 'admin';
+  /** desktop for desktop shell; admin for admin shell; window:<id> for pinned or fullscreen windows. */
+  workspaceMode: 'desktop' | 'admin' | `window:${string}`;
+  pinnedApps: string[];
+  navigationPins: string[];
+  modeOrder: string[];
+  windowMotion: 'system' | 'always';
+  contentGradient: boolean;
+  gradientPalette: GradientPalette;
+  gradientStart: string;
+  gradientEnd: string;
+  gradientStyle: GradientStyle;
+  gradientStrength: number;
+  bootAnimation: BootAnimationName;
   dockAlign: 'center' | 'left';
   adminSidebar: AdminSidebarStyle;
   adminSidebarDensity: AdminSidebarDensity;
@@ -91,6 +108,17 @@ export const defaultPreferences: Preferences = {
   iconSort: 'default',
   iconLayout: [],
   workspaceMode: 'desktop',
+  pinnedApps: [],
+  navigationPins: [],
+  modeOrder: [],
+  windowMotion: 'system',
+  contentGradient: true,
+  gradientPalette: 'accent',
+  gradientStart: gradientSwatches[0],
+  gradientEnd: gradientSwatches[5],
+  gradientStyle: 'glow',
+  gradientStrength: 8,
+  bootAnimation: 'aurora',
   dockAlign: 'center',
   adminSidebar: 'rail',
   adminSidebarDensity: 'comfortable',
@@ -102,6 +130,10 @@ const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback
   typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 
 const bool = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback);
+
+function readIds(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string'))] : [];
+}
 
 function readSkinAccents(raw: unknown): Partial<Record<SkinId, string>> {
   if (!raw || typeof raw !== 'object') return {};
@@ -128,6 +160,14 @@ function readIconLayout(raw: unknown): GridPlacement[] {
       Number.isFinite(candidate.row)
     );
   });
+}
+
+function readWorkspaceMode(value: unknown): Preferences['workspaceMode'] {
+  if (value === 'admin' || value === 'desktop') return value;
+  if (typeof value === 'string' && value.startsWith('window:') && value.length > 'window:'.length) {
+    return value as `window:${string}`;
+  }
+  return defaultPreferences.workspaceMode;
 }
 
 function read(): Preferences {
@@ -158,7 +198,25 @@ function read(): Preferences {
       iconsVisible: bool(raw.iconsVisible, defaultPreferences.iconsVisible),
       iconSort: oneOf(raw.iconSort, ['default', 'name', 'manual'], defaultPreferences.iconSort),
       iconLayout: readIconLayout(raw.iconLayout),
-      workspaceMode: oneOf(raw.workspaceMode, ['desktop', 'admin'], defaultPreferences.workspaceMode),
+      workspaceMode: readWorkspaceMode(raw.workspaceMode),
+      pinnedApps: readIds(raw.pinnedApps),
+      navigationPins: readIds(raw.navigationPins),
+      modeOrder: readIds(raw.modeOrder),
+      windowMotion: oneOf(raw.windowMotion, ['system', 'always'], defaultPreferences.windowMotion),
+      contentGradient: bool(raw.contentGradient, defaultPreferences.contentGradient),
+      gradientPalette: oneOf(raw.gradientPalette, ['accent', 'custom'], defaultPreferences.gradientPalette),
+      gradientStart: gradientColor(raw.gradientStart, defaultPreferences.gradientStart),
+      gradientEnd: gradientColor(raw.gradientEnd, defaultPreferences.gradientEnd),
+      gradientStyle: readGradientStyle(raw.gradientStyle),
+      gradientStrength:
+        typeof raw.gradientStrength === 'number' && Number.isFinite(raw.gradientStrength)
+          ? Math.min(10, Math.max(1, Math.round(raw.gradientStrength)))
+          : defaultPreferences.gradientStrength,
+      bootAnimation: oneOf(
+        raw.bootAnimation,
+        ['windows', 'orbital', 'aurora', 'prism', 'ripple', 'cube', 'cube3'],
+        defaultPreferences.bootAnimation,
+      ),
       dockAlign: oneOf(raw.dockAlign, ['center', 'left'], defaultPreferences.dockAlign),
       adminSidebar: oneOf(raw.adminSidebar, ['rail', 'list'], defaultPreferences.adminSidebar),
       adminSidebarDensity: oneOf(
@@ -213,7 +271,8 @@ export function usePreferences(): [Preferences, (patch: Partial<Preferences>) =>
       : accentValue(prefs.accent);
     root.style.setProperty('--accent', activeAccent);
     root.style.setProperty('--font', fontStacks[prefs.font]);
-  }, [dark, prefs.accent, prefs.font, prefs.skin, prefs.skinAccents]);
+    root.dataset.bootAnimation = prefs.bootAnimation;
+  }, [dark, prefs.accent, prefs.font, prefs.skin, prefs.skinAccents, prefs.bootAnimation]);
 
   const persist = (next: Preferences) => {
     try {

@@ -8,27 +8,25 @@ import {
   Button,
   EmptyState,
   IconButton,
+  Inline,
   LanguageSwitcher,
   PageTabs,
   Tooltip,
   appGradients,
   useLabels,
   useMessages,
+  type ModeCapsuleRect,
   type WallpaperName,
 } from '@xyzos/desk-ui';
 import { docText } from '../blocks/docText';
-import { categories, findCategory, type DocCategory } from '../registry';
+import { categories, defaultPageId, findCategory, type DocCategory } from '../registry';
 import { AppearanceWindow } from './AppearanceWindow';
-import {
-  APPEARANCE_APP_ID,
-  appearanceAppSpec,
-  type AdminSidebarDensity,
-  type AdminSidebarStyle,
-} from './appearance';
+import { APPEARANCE_APP_ID, appearanceAppSpec, type AdminSidebarDensity, type AdminSidebarStyle } from './appearance';
 import { CategoryWindow } from './CategoryWindow';
 import { useLanguage } from './LocaleProvider';
 import { docsMessages } from './locale';
 import type { Preferences } from './usePreferences';
+import { WorkspaceModeSwitch } from './WorkspaceSwitch';
 
 interface DocsAdminProps {
   /** Open app windows shared with desktop mode. */
@@ -42,6 +40,7 @@ interface DocsAdminProps {
   onSelectWallpaper: (wallpaper: WallpaperName) => void;
   onChangePrefs: (patch: Partial<Preferences>) => void;
   onResetPrefs: () => void;
+  onPreviewBootAnimation: () => void;
   controlRef: RefObject<HTMLButtonElement | null>;
   controlOpen: boolean;
   onOpenApp: (id: string) => void;
@@ -53,7 +52,12 @@ interface DocsAdminProps {
   onToggleControl: () => void;
   onToggleTheme: () => void;
   onAbout: () => void;
-  onDesktop: () => void;
+  modeOptions: { value: string; label: string }[];
+  onModeChange: (mode: string) => void;
+  onModeReorder: (order: readonly string[]) => void;
+  entering?: boolean;
+  initialMode?: string;
+  initialCapsuleRect?: ModeCapsuleRect;
 }
 
 const icon = (category: DocCategory) => <AppIcon icon={category.icon} color={category.color} shadow="tinted" />;
@@ -70,6 +74,7 @@ export function DocsAdmin({
   onSelectWallpaper,
   onChangePrefs,
   onResetPrefs,
+  onPreviewBootAnimation,
   controlRef,
   controlOpen,
   onOpenApp,
@@ -81,7 +86,12 @@ export function DocsAdmin({
   onToggleControl,
   onToggleTheme,
   onAbout,
-  onDesktop,
+  modeOptions,
+  onModeChange,
+  onModeReorder,
+  entering,
+  initialMode,
+  initialCapsuleRect,
 }: DocsAdminProps) {
   /** Custom tab order and refresh counter kept per session. */
   const language = useLanguage();
@@ -95,15 +105,45 @@ export function DocsAdmin({
   const appearanceApp = appearanceAppSpec(menu.appearanceSettings);
   const appearanceIcon = <AppIcon icon={appearanceApp.icon} color={appearanceApp.color} shadow="tinted" />;
 
+  const pinned = new Set(prefs.pinnedApps);
+  const togglePinned = (id: string) => {
+    onChangePrefs({
+      pinnedApps: pinned.has(id) ? prefs.pinnedApps.filter((item) => item !== id) : [...prefs.pinnedApps, id],
+    });
+  };
   const tabs = windows
     .flatMap((win) => {
       if (win.id === APPEARANCE_APP_ID) {
-        return [{ id: win.id, label: appearanceApp.label, icon: appearanceIcon }];
+        return [
+          {
+            id: win.id,
+            label: appearanceApp.label,
+            icon: appearanceIcon,
+            pinAction: {
+              label: pinned.has(win.id) ? menu.unpin : menu.pin,
+              onClick: () => togglePinned(win.id),
+            },
+          },
+        ];
       }
       const item = findCategory(win.id);
-      return item ? [{ id: win.id, label: docText(item.name, language.current), icon: icon(item) }] : [];
+      return item
+        ? [
+            {
+              id: win.id,
+              label: docText(item.name, language.current),
+              icon: icon(item),
+              pinAction: {
+                label: pinned.has(win.id) ? menu.unpin : menu.pin,
+                onClick: () => togglePinned(win.id),
+              },
+            },
+          ]
+        : [];
     })
     .sort((a, b) => {
+      const pinRank = Number(pinned.has(b.id)) - Number(pinned.has(a.id));
+      if (pinRank) return pinRank;
       const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
       return rank(a.id) - rank(b.id);
     });
@@ -119,6 +159,7 @@ export function DocsAdmin({
   return (
     <AdminLayout
       className="docs-admin"
+      entering={entering}
       data-admin-sidebar={sidebar}
       data-admin-sidebar-density={sidebar === 'list' ? sidebarDensity : undefined}
       data-admin-collapsed={collapsed || undefined}
@@ -182,10 +223,30 @@ export function DocsAdmin({
       header={
         <>
           <AdminHeader
-            title={headerTitle}
+            title={
+              <Inline gap="xs" wrap={false}>
+                <span>{headerTitle}</span>
+                <IconButton
+                  variant="quiet"
+                  icon="help-circle"
+                  label={menu.help}
+                  onClick={() => onOpenPage(defaultPageId)}
+                />
+              </Inline>
+            }
+            children={
+              <WorkspaceModeSwitch
+                ariaLabel={menu.modes}
+                value="admin"
+                options={modeOptions}
+                initialValue={initialMode}
+                initialRect={initialCapsuleRect}
+                onChange={onModeChange}
+                onReorder={onModeReorder}
+              />
+            }
             end={
               <>
-                <IconButton variant="quiet" icon="monitor" label={menu.switchToDesktop} onClick={onDesktop} />
                 <LanguageSwitcher
                   variant="plain"
                   choice={language.choice}
@@ -235,6 +296,7 @@ export function DocsAdmin({
             onSelectWallpaper={onSelectWallpaper}
             onChange={onChangePrefs}
             onReset={onResetPrefs}
+            onPreviewBootAnimation={onPreviewBootAnimation}
           />
         </div>
       ) : current && category ? (
