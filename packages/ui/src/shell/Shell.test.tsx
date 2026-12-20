@@ -296,15 +296,21 @@ describe('Window', () => {
     const { rerender, unmount } = render(view(false));
     const dialog = screen.getByRole('dialog');
     dialog.getBoundingClientRect = () => new DOMRect(10, 20, 400, 300);
-    const media = vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-      matches: query.includes('prefers-reduced-motion') || (forced && query.includes('forced-colors')),
-    } as MediaQueryList));
+    const previousMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn((query: string) => ({
+        matches: query.includes('prefers-reduced-motion') || (forced && query.includes('forced-colors')),
+      })),
+    });
     try {
       rerender(view(true));
       expect(dialog.hasAttribute('data-dock-motion')).toBe(plays);
       expect(target).toHaveBeenCalledTimes(plays ? 1 : 0);
     } finally {
-      media.mockRestore();
+      if (previousMatchMedia) Object.defineProperty(window, 'matchMedia', previousMatchMedia);
+      else Reflect.deleteProperty(window, 'matchMedia');
       unmount();
     }
   });
