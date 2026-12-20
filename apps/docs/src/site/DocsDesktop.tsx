@@ -136,6 +136,7 @@ export function DocsDesktop() {
   const reserveHiddenDock = dockHidden || dockAutoHide || (canHideDock && prefs.workspaceMode !== 'desktop');
 
   const appearanceApp = appearanceAppSpec(menu.appearanceSettings);
+  const currentLocale = language.current;
   const windowModes = useMemo(() => {
     const ids = new Set(prefs.navigationPins);
     for (const win of manager.windows) {
@@ -145,9 +146,9 @@ export function DocsDesktop() {
       if (id === APPEARANCE_APP_ID) return [{ id, value: `window:${id}` as const, label: appearanceApp.label }];
       const category = findCategory(id);
       if (!category) return [];
-      return [{ id, value: `window:${id}` as const, label: docText(category.name, language.current) }];
+      return [{ id, value: `window:${id}` as const, label: docText(category.name, currentLocale) }];
     });
-  }, [appearanceApp.label, language.current, manager.windows, prefs.navigationPins]);
+  }, [appearanceApp.label, currentLocale, manager.windows, prefs.navigationPins]);
   const windowMode = windowModes.find((item) => item.value === prefs.workspaceMode);
   const activeWindow = manager.windows.find((w) => w.id === (windowMode?.id ?? manager.activeId));
   const fullscreenWindow = manager.windows.find(
