@@ -14,6 +14,7 @@ export const notificationCenterDoc: ComponentDoc = {
     '顺序、时间文字和未读状态由宿主提供，不自动排序、到期删除或把激活操作自动记为已读。',
     '操作只回调；单条已读、移除和批量入口在提供对应回调时才出现，数据变化后才更新视图。',
     '给通知中心或其父容器设置高度，长列表即可独立滚动。在纵向 flex 布局中，中间容器需要允许收缩（min-height: 0）。',
+    '嵌入全高 DesktopCard 时，将 --ds-card-body-max-height 设为 none，并让内容区和主体填满剩余高度，避免双层滚动。',
     '卡片复用 Notification 的 inline 形态，未读项带有标签和强调色边框。开启减少动态效果后，卡片不再依次滑入。',
     '标题和正文分别使用 .ds-notification-title 和 .ds-notification-message，放在玻璃面板上时可让两者跟随面板前景色。',
     '忙碌禁用内部操作；锁屏、退出和账号切换时由宿主卸载或清空私密历史，不读写浏览器存储。'],
