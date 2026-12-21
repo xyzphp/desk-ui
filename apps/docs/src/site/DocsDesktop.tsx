@@ -1,3 +1,4 @@
+import { softLightMotion } from '@xyzos/desk-ui';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
   AccentPicker,
@@ -466,6 +467,7 @@ export function DocsDesktop() {
         {
           ...dockSizeVariables(dockStyle, prefs.dockIconSize, reserveHiddenDock),
           '--ds-ambient-background': contentBackground(prefs),
+          '--ds-ambient-motion': softLightMotion(prefs),
         } as CSSProperties
       }
     >

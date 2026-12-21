@@ -7,6 +7,8 @@ import {
   Button,
   ColorPicker,
   GradientDirection,
+  SoftLightControls,
+  softLightDefaults,
   HelpTip,
   NavItem,
   NavSidebar,
@@ -37,6 +39,7 @@ import {
   resolveChrome,
   contentBackground,
   gradientLine,
+  gradientSwatches,
   isLinearGradientStyle,
   lineStyle,
   skinIds,
@@ -119,6 +122,7 @@ export function AppearanceWindow({
   ];
   const gradientStyleOptions: { value: 'linear' | GradientStyle; label: string }[] = [
     { value: 'linear', label: t.gradientStyles.linear },
+    { value: 'soft', label: t.gradientStyles.soft },
     { value: 'glow', label: t.gradientStyles.glow },
     { value: 'outward', label: t.gradientStyles.outward },
     { value: 'inward', label: t.gradientStyles.inward },
@@ -127,6 +131,7 @@ export function AppearanceWindow({
     ? gradientLine(prefs.gradientStyle)
     : (['left', 'right'] as GradientLine);
   const gradientPaletteOptions: { value: GradientPalette; label: string }[] = [
+    ...(prefs.gradientStyle === 'soft' ? [{ value: 'spectrum' as const, label: t.gradientPalettes.spectrum }] : []),
     { value: 'accent', label: t.gradientPalettes.accent },
     { value: 'custom', label: t.gradientPalettes.custom },
   ];
@@ -207,6 +212,13 @@ export function AppearanceWindow({
                       <div className="docs-gradient-settings">
                         <SettingsRow label={t.gradientPresets} layout="stacked">
                           <div className="docs-gradient-presets" role="group" aria-label={t.gradientPresets}>
+                            <button type="button" className="docs-gradient-preset"
+                              aria-pressed={Object.entries(softLightDefaults).every(([key, value]) => prefs[key as keyof typeof softLightDefaults] === value)}
+                              onClick={() => onChange(softLightDefaults)}>
+                              <span className="docs-gradient-preset-swatch" aria-hidden="true"
+                                style={{ background: contentBackground({ ...prefs, ...softLightDefaults }) }} />
+                              <span>{t.gradientStyles.soft} · {softLightDefaults.gradientStrength}%</span>
+                            </button>
                             {(['glow', 'outward', 'inward', 'diagonal'] as const).map((gradientStyle) => (
                               <button
                                 key={gradientStyle}
@@ -218,14 +230,14 @@ export function AppearanceWindow({
                                 <span
                                   className="docs-gradient-preset-swatch"
                                   aria-hidden="true"
-                                  style={{ background: contentBackground({ ...prefs, gradientStyle }) }}
+                                  style={{ background: contentBackground({ ...prefs, gradientStyle, gradientPalette: 'accent' }) }}
                                 />
                                 <span>{t.gradientStyles[gradientStyle]}</span>
                               </button>
                             ))}
                           </div>
                         </SettingsRow>
-                        <SettingsRow label={t.gradientStyle}>
+                        <SettingsRow label={t.gradientStyle} layout="stacked">
                           <SegmentedControl
                             variant="settings"
                             aria-label={t.gradientStyle}
@@ -233,6 +245,7 @@ export function AppearanceWindow({
                             value={isLinearGradientStyle(prefs.gradientStyle) ? 'linear' : prefs.gradientStyle}
                             onChange={(mode) =>
                               onChange({
+                                ...(mode !== 'soft' && prefs.gradientPalette === 'spectrum' ? { gradientPalette: 'accent' as const } : {}),
                                 gradientStyle:
                                   mode === 'linear'
                                     ? isLinearGradientStyle(prefs.gradientStyle)
@@ -251,7 +264,8 @@ export function AppearanceWindow({
                             onChange={(line) => onChange({ gradientStyle: lineStyle(line) as GradientStyle })}
                           />
                         )}
-                        <SettingsRow label={t.gradientColors}>
+                        {prefs.gradientStyle === 'soft' && <SoftLightControls value={prefs} onChange={onChange} labels={t} />}
+                        <SettingsRow label={t.gradientColors} layout="stacked">
                           <SegmentedControl
                             variant="settings"
                             aria-label={t.gradientColors}
@@ -297,7 +311,8 @@ export function AppearanceWindow({
                             <output>{prefs.gradientStrength}%</output>
                           </div>
                         </SettingsRow>
-                        <div className="docs-gradient-preview" role="img" aria-label={t.gradientPreview} style={{ background: contentBackground(prefs) }} />
+                        <Button size="sm" variant="quiet" icon="rotate-ccw" onClick={() => onChange({ ...softLightDefaults, gradientStart: gradientSwatches[0], gradientEnd: gradientSwatches[5] })}>{t.gradientReset}</Button>
+                        <div className="docs-gradient-preview ds-soft-light" role="img" aria-label={t.gradientPreview} style={{ background: contentBackground(prefs) }} />
                       </div>
                     )}
                     <SettingsRow label={t.accent}>

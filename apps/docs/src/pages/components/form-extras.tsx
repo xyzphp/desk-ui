@@ -141,7 +141,12 @@ export const colorPickerDoc: ComponentDoc = {
     'ref 指向 HEX 输入；onValueChange 接收全部选择途径，原生 onChange 对应文本输入事件。',
     '清空为可选行为，required 由原生约束校验；readOnly 保留文本提交并禁用取色 / 色卡操作。'],
   demos: [{ title: '色卡、取色与表单校验', layout: 'stack', code: colorSource, render: () => <ColorPickerDemo /> }],
-  api: [{ component: 'GradientDirection', props: [
+  api: [{ component: 'SoftLightControls', props: [
+    { name: 'value / onChange', type: 'SpotSettings / (patch: Partial<SpotSettings>) => void', description: '调节 2–6 个光斑、60%–140% 大小、错落或四周分布。慢速和标准每圈分别为 48 秒和 24 秒。' },
+    { name: 'labels / grouped', type: 'SoftLightControlsProps["labels"] / boolean', description: '传入本地化标签。连续设置行使用 grouped。' },
+    { name: 'softLightDefaults / normalizeSoftLight', type: '默认参数 / 偏好规范化函数', description: '默认五个错落光斑，大小 100%，浓度 8%，慢速。读取偏好时校正数量与范围。' },
+    { name: 'softLightBackground / softLightMotion', type: '背景与动画生成函数', description: '将背景传给 background，将动画值传给 .ds-soft-light 的 --ds-ambient-motion。减少动态效果时自动静止。' },
+  ] }, { component: 'GradientDirection', props: [
     { name: 'value / onChange', type: 'GradientLine / (line: GradientLine) => void', description: '四角和边中点组成的起止位置，点选另一端时交换方向。' },
     { name: 'background', type: 'string', description: '预览背景独占一行，起点和终点切换控件在下一行靠右排列。' },
     { name: 'labels', type: 'GradientDirectionProps["labels"]', description: '方向、端点及八个位置的本地化标签。' },

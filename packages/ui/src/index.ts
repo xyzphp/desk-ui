@@ -1,3 +1,5 @@
+export { SoftLightControls, type SoftLightControlsProps } from './shell/SoftLightControls';
+export { softLightDefaults, normalizeSoftLight, softLightMotion, softLightBackground, type SpotSettings, type SoftLightOptions } from './shell/softLight';
 import './styles/index.css';
 export {
   GradientDirection,

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { appGradients, gradientAnchors, type GradientAnchor, type GradientLine } from '@xyzos/desk-ui';
+import { softLightBackground, type SpotSettings, appGradients, gradientAnchors, type GradientAnchor, type GradientLine } from '@xyzos/desk-ui';
 
 export const APPEARANCE_APP_ID = 'appearance';
 
@@ -22,8 +22,8 @@ export type SkinId = 'default' | SkinPresetId;
 export type DockVisibilityMode = 'always' | 'auto' | 'hidden';
 export type AdminSidebarStyle = 'rail' | 'list';
 export type AdminSidebarDensity = 'comfortable' | 'compact';
-export type GradientStyle = 'glow' | 'outward' | 'inward' | 'horizontal' | 'vertical' | 'diagonal' | `line:${GradientAnchor}:${GradientAnchor}`;
-export type GradientPalette = 'accent' | 'custom';
+export type GradientStyle = 'soft' | 'glow' | 'outward' | 'inward' | 'horizontal' | 'vertical' | 'diagonal' | `line:${GradientAnchor}:${GradientAnchor}`;
+export type GradientPalette = 'spectrum' | 'accent' | 'custom';
 
 export const accentNames: readonly AccentName[] = ['blue', 'purple', 'pink', 'orange', 'green', 'cyan', 'gray'];
 export const iconSizes: readonly DesktopIconSize[] = ['small', 'medium', 'large'];
@@ -55,7 +55,7 @@ export function isLinearGradientStyle(style: GradientStyle): boolean {
 }
 
 export function readGradientStyle(value: unknown): GradientStyle {
-  if (value === 'glow' || value === 'inward' || value === 'outward') return value;
+  if (value === 'soft' || value === 'glow' || value === 'inward' || value === 'outward') return value;
   if (value === 'horizontal' || value === 'vertical' || value === 'diagonal') return value;
   if (typeof value !== 'string') return 'glow';
   const [kind, from, to, extra] = value.split(':');
@@ -76,7 +76,7 @@ export function gradientColor(value: unknown, fallback: string): string {
   return typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value) ? value.toLowerCase() : fallback;
 }
 
-export function contentBackground(preferences: {
+export function contentBackground(preferences: SpotSettings & {
   contentGradient: boolean;
   gradientPalette: GradientPalette;
   gradientStart: string;
@@ -86,6 +86,7 @@ export function contentBackground(preferences: {
 }) {
   if (!preferences.contentGradient) return 'var(--bg-win)';
   const { gradientStyle, gradientStrength } = preferences;
+  if (gradientStyle === 'soft') return softLightBackground(preferences);
   const custom = preferences.gradientPalette === 'custom';
   const tint = (color: string, amount: number) => `color-mix(in srgb, ${color} ${amount}%, transparent)`;
   const start = tint(custom ? preferences.gradientStart : 'var(--accent)', gradientStrength);

@@ -9,7 +9,6 @@ body {
   background: var(--bg-win);
 }
 .docs-root {
-  --ds-ambient-background: var(--bg-win);
   position: fixed;
   inset: 0;
   width: auto;
@@ -17,12 +16,18 @@ body {
 }
 .docs-root .ds-window-body {
   background: var(--ds-ambient-background);
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      animation: var(--ds-ambient-motion);
+    }
 }
 .docs-root :is(.ds-app, .ds-app-main, .ds-workspace, .ds-document--ambient) {
   background: transparent;
 }
 .docs-root .ds-admin {
   background: var(--ds-ambient-background);
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      animation: var(--ds-ambient-motion);
+    }
 }
 .docs-root .docs-admin :is(.ds-admin-sidebar, .ds-admin-main, .ds-admin-header, .ds-page-tabs),
 .docs-root .docs-admin-content,
@@ -669,7 +674,7 @@ body {
   text-align: right;
 }
 .docs-gradient-preview {
-  min-height: 84px;
+  min-height: 112px;
   border: 1px solid var(--border);
   border-radius: var(--ds-radius-md);
 }

@@ -320,10 +320,26 @@
     overflow: auto;
   }
   :root, [data-theme] {
+    --ds-ambient-motion: ds-spot-drift 48s ease-in-out infinite;
     --ds-ambient-background:
-      radial-gradient(circle at top left, color-mix(in srgb, var(--ds-accent-blue) 10%, transparent), transparent 36%),
-      radial-gradient(circle at top right, color-mix(in srgb, var(--ds-accent-cyan) 10%, transparent), transparent 30%),
+      radial-gradient(ellipse 26.15% 33.85% at 36.92% 25.38%, color-mix(in srgb, var(--ds-spot-1) 30.4%, transparent), color-mix(in srgb, var(--ds-spot-1) 15.2%, transparent) 45%, transparent) center / 130% 130% no-repeat,
+      radial-gradient(ellipse 19.23% 24.62% at 59.23% 49.23%, color-mix(in srgb, var(--ds-spot-2) 20.8%, transparent), color-mix(in srgb, var(--ds-spot-2) 10.4%, transparent) 45%, transparent) center / 130% 130% no-repeat,
+      radial-gradient(ellipse 22.31% 29.23% at 80.77% 86.15%, color-mix(in srgb, var(--ds-spot-3) 26.4%, transparent), color-mix(in srgb, var(--ds-spot-3) 13.2%, transparent) 45%, transparent) center / 130% 130% no-repeat,
+      radial-gradient(ellipse 16.15% 20.00% at 61.54% 39.23%, color-mix(in srgb, var(--ds-spot-4) 15.2%, transparent), color-mix(in srgb, var(--ds-spot-4) 7.6%, transparent) 45%, transparent) center / 130% 130% no-repeat,
+      radial-gradient(ellipse 18.46% 22.31% at 48.46% 36.15%, color-mix(in srgb, var(--ds-spot-5) 9.6%, transparent), color-mix(in srgb, var(--ds-spot-5) 4.8%, transparent) 45%, transparent) center / 130% 130% no-repeat,
       var(--bg-win);
+  }
+  @keyframes ds-spot-drift {
+    0%, 100% { background-position: center, center, center, center, center, center; }
+    25% { background-position: 14% 34%, 78% 12%, 85% 74%, 20% 70%, 58% 28%, 34% 88%; }
+    50% { background-position: 32% 8%, 92% 64%, 44% 93%, 72% 86%, 18% 46%, 76% 28%; }
+    75% { background-position: 74% 28%, 40% 84%, 16% 58%, 88% 38%, 32% 8%, 62% 12%; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ds-soft-light, .ds-app:has(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient),
+    :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient):not(.ds-app *) {
+      animation: var(--ds-ambient-motion);
+    }
   }
   :is(.ds-app-main--ambient, .ds-workspace--ambient, .ds-document--ambient) {
     background: var(--ds-ambient-background);

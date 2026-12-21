@@ -10,7 +10,7 @@ A React 19 + TypeScript component library for admin apps and browser desktops �
 
 **组件文档 / Docs：<https://xyzphp.github.io/desk-ui/>**
 
-文档站的桌面首次打开时使用 Sequoia 渐变，并关闭壁纸动态。在控制中心可切换壁纸和主题。
+文档站的桌面首次打开时使用 Sequoia 渐变，并关闭壁纸动态。在控制中心可切换壁纸和主题。内容区默认使用慢速多彩柔光，外观设置和取色器示例可调整光斑数量、大小、分布与动效。
 
 浅色主题的 Desktop 与 Wallpaper 在壁纸上叠加 18% 深灰蒙版，改善白色文字辨识度。`--ds-wallpaper-scrim` 可调整底色，暗色主题取透明值。白字工作区可通过 `Desktop wallpaperContrast="enhanced"` 启用 10% 蒙版、48% 半透明深灰面板与 96% 白色次要文字，壁纸镜像页需单独启用。`Desktop.wallpaperDim` 可实时设置浅色蒙版强度（0–100）；宿主向镜像页同步蒙版令牌即可跟随设置。
 

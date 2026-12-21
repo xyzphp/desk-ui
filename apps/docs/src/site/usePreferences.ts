@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   wallpapers,
+  softLightDefaults,
+  normalizeSoftLight,
   type DesktopCardStyle,
   type DesktopIconPlacementMode,
   type GridPlacement,
@@ -75,6 +77,10 @@ export interface Preferences {
   gradientEnd: string;
   gradientStyle: GradientStyle;
   gradientStrength: number;
+  spotCount: number;
+  spotMotion: 'still' | 'slow' | 'normal';
+  spotSize: number;
+  spotLayout: 'scattered' | 'edges';
   bootAnimation: BootAnimationName;
   dockAlign: 'center' | 'left';
   adminSidebar: AdminSidebarStyle;
@@ -113,11 +119,9 @@ export const defaultPreferences: Preferences = {
   modeOrder: [],
   windowMotion: 'system',
   contentGradient: true,
-  gradientPalette: 'accent',
+  ...softLightDefaults,
   gradientStart: gradientSwatches[0],
   gradientEnd: gradientSwatches[5],
-  gradientStyle: 'glow',
-  gradientStrength: 8,
   bootAnimation: 'aurora',
   dockAlign: 'center',
   adminSidebar: 'rail',
@@ -204,14 +208,13 @@ function read(): Preferences {
       modeOrder: readIds(raw.modeOrder),
       windowMotion: oneOf(raw.windowMotion, ['system', 'always'], defaultPreferences.windowMotion),
       contentGradient: bool(raw.contentGradient, defaultPreferences.contentGradient),
-      gradientPalette: oneOf(raw.gradientPalette, ['accent', 'custom'], defaultPreferences.gradientPalette),
+      ...normalizeSoftLight(raw),
+      ...(raw.gradientStyle !== undefined && raw.gradientStyle !== 'soft'
+        ? { gradientPalette: oneOf(raw.gradientPalette, ['accent', 'custom'] as const, 'accent') }
+        : {}),
       gradientStart: gradientColor(raw.gradientStart, defaultPreferences.gradientStart),
       gradientEnd: gradientColor(raw.gradientEnd, defaultPreferences.gradientEnd),
-      gradientStyle: readGradientStyle(raw.gradientStyle),
-      gradientStrength:
-        typeof raw.gradientStrength === 'number' && Number.isFinite(raw.gradientStrength)
-          ? Math.min(10, Math.max(1, Math.round(raw.gradientStrength)))
-          : defaultPreferences.gradientStrength,
+      gradientStyle: raw.gradientStyle === undefined ? softLightDefaults.gradientStyle : readGradientStyle(raw.gradientStyle),
       bootAnimation: oneOf(
         raw.bootAnimation,
         ['windows', 'orbital', 'aurora', 'prism', 'ripple', 'cube', 'cube3'],

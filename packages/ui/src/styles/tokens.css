@@ -2,6 +2,12 @@
 @layer ds;
 
 :root {
+  --ds-spot-1: #6366f1;
+  --ds-spot-2: #14b8a6;
+  --ds-spot-3: #db519e;
+  --ds-spot-4: #e9ad42;
+  --ds-spot-5: #38bdf8;
+  --ds-spot-6: #a78bfa;
   --ds-accent-blue: #0a84ff;
   --ds-accent-purple: #bf5af2;
   --ds-accent-pink: #ff375f;
