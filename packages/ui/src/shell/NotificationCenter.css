@@ -1,24 +1,101 @@
 @layer ds {
-  .ds-notification-center { min-width: 0; color: var(--text); font: 13px var(--font); }
+  .ds-notification-center {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    color: var(--text);
+    font: 13px var(--font);
+  }
   .ds-notification-center:focus-visible { outline: 1px solid var(--ds-input-border-focus); }
-  .ds-notification-center-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
-  .ds-notification-center-count { margin: var(--ds-space-md) 0; color: var(--text-2); font-size: 12px; }
-  .ds-notification-center-list { display: grid; gap: var(--ds-space-lg); max-height: 480px; overflow: auto; list-style: none; margin: 0; padding: 2px; }
+  .ds-notification-center-fields {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .ds-notification-center-count {
+    flex: 0 0 auto;
+    margin: var(--ds-space-sm) 0 var(--ds-space-md);
+    color: var(--text-2);
+    font-size: 12px;
+  }
+  .ds-notification-center-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 10px;
+    min-height: 0;
+    max-height: 100%;
+    overflow: auto;
+    list-style: none;
+    margin: 0;
+    padding: 2px 2px 6px;
+  }
   .ds-notification-center-item {
     min-width: 0;
-    animation: ds-notif-stack-in .26s cubic-bezier(.16, 1, .3, 1) both;
-    transition: transform .18s cubic-bezier(.22, 1, .36, 1);
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
+    border-radius: var(--ds-radius-md);
+    background: color-mix(in srgb, var(--bg-win) 88%, var(--bg-panel));
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) calc(6% * var(--ds-shadow-strength)), transparent);
+    animation: ds-notif-stack-in .36s cubic-bezier(.34, 1.32, .64, 1) both;
+    transition:
+      transform .2s cubic-bezier(.22, 1, .36, 1),
+      border-color .18s ease,
+      box-shadow .2s ease,
+      background-color .18s ease;
   }
-  .ds-notification-center-item:nth-child(2) { animation-delay: 28ms; }
-  .ds-notification-center-item:nth-child(3) { animation-delay: 56ms; }
-  .ds-notification-center-item:nth-child(4) { animation-delay: 84ms; }
-  .ds-notification-center-item:nth-child(n + 5) { animation-delay: 110ms; }
-  .ds-notification-center-item:hover { transform: translateY(-1px); }
+  .ds-notification-center-item:has(.ds-tag) {
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+    background: color-mix(in srgb, var(--accent) 4%, var(--bg-win));
+  }
+  .ds-notification-center-item > .ds-notification {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text);
+    text-shadow: none;
+  }
+  .ds-notification-center-item .ds-notification-title {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .ds-notification-center-item .ds-notification-body,
+  .ds-notification-center-item .ds-notification-message {
+    color: var(--text-2);
+  }
+  .ds-notification-center-item:nth-child(2) { animation-delay: 38ms; }
+  .ds-notification-center-item:nth-child(3) { animation-delay: 76ms; }
+  .ds-notification-center-item:nth-child(4) { animation-delay: 114ms; }
+  .ds-notification-center-item:nth-child(n + 5) { animation-delay: 150ms; }
+  .ds-notification-center-item:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent);
+  }
   @keyframes ds-notif-stack-in {
-    from { opacity: 0; transform: translate3d(0, -10px, 0) scale(.97); }
+    from {
+      opacity: 0;
+      transform: translate3d(20px, 0, 0) scale(.97);
+    }
   }
-  .ds-notification-center-meta { margin-top: var(--ds-space-xs); padding: 0 var(--ds-space-xs); }
-  .ds-notification-center-meta time { color: var(--text-2); font-size: 12px; }
+  .ds-notification-center-meta {
+    margin: 0;
+    padding: 6px 12px;
+    border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+    background: color-mix(in srgb, var(--hover) 45%, transparent);
+  }
+  .ds-notification-center-meta time {
+    color: var(--text-2);
+    font-size: 12px;
+  }
   @media (prefers-reduced-motion: reduce) {
     .ds-notification-center-item { animation: none; transition: none; }
     .ds-notification-center-item:hover { transform: none; }

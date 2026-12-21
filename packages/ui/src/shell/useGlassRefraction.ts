@@ -137,6 +137,8 @@ const CHANNEL = {
 };
 /** 把位移图 B 通道的边缘权重搬到透明度，得到只覆盖边缘的一圈。 */
 const RING = '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0';
+/** 把灰度高光的亮度同步到透明度，避免平坦玻璃内部因 Alpha=1 在光斑或滤镜边界形成矩形暗框。 */
+const LUMA_ALPHA = '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 0 0 0 0';
 
 const mapCache = new Map<string, Maps>();
 const definitions = new WeakMap<Document, SVGSVGElement>();
@@ -250,12 +252,13 @@ function rainbowImage() {
         (GLOW_HEIGHT / Math.hypot(GLOW_HEIGHT, distance)) ** GLOW_FALLOFF *
         (1 - smoothstep(RAINBOW_RADIUS * 0.8, RAINBOW_RADIUS, distance));
       const saturation = RAINBOW_SATURATION * smoothstep(0, RAINBOW_RADIUS * 0.2, distance);
-      const [red, green, blue] = hsv(Math.atan2(dy, dx) / (2 * Math.PI) + 0.5, saturation, falloff);
+      const [red, green, blue] = hsv(Math.atan2(dy, dx) / (2 * Math.PI) + 0.5, saturation, 1);
       const offset = (y * RAINBOW_SIZE + x) * 4;
+      // 透明通道同步按径向衰减归零（PNG 为非预乘 RGBA），避免方形滤镜区域在半透明玻璃上露出矩形暗框。
       target.image.data[offset] = red * 255;
       target.image.data[offset + 1] = green * 255;
       target.image.data[offset + 2] = blue * 255;
-      target.image.data[offset + 3] = 255;
+      target.image.data[offset + 3] = falloff * 255;
     }
   }
   target.context.putImageData(target.image, 0, 0);
@@ -272,10 +275,10 @@ function spotImage() {
     for (let x = 0; x < SPOT_SIZE; x += 1) {
       const value = (1 - smoothstep(0, half, Math.hypot(x + 0.5 - half, y + 0.5 - half))) * 255;
       const offset = (y * SPOT_SIZE + x) * 4;
-      target.image.data[offset] = value;
-      target.image.data[offset + 1] = value;
-      target.image.data[offset + 2] = value;
-      target.image.data[offset + 3] = 255;
+      target.image.data[offset] = 255;
+      target.image.data[offset + 1] = 255;
+      target.image.data[offset + 2] = 255;
+      target.image.data[offset + 3] = value;
     }
   }
   target.context.putImageData(target.image, 0, 0);
@@ -549,8 +552,9 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
         operator: 'arithmetic',
         k2: 1,
         k3: FILL_WEIGHT,
-        result: 'shine',
+        result: 'shineRaw',
       }),
+      only('shineRaw', LUMA_ALPHA, 'shine'),
       ...spotNodes(),
       screen(spot ? 'shineNear' : 'shine', 'glass', settings.highlight, 'lit'),
     );

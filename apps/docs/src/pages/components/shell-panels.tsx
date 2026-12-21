@@ -7,13 +7,14 @@ import windowSource from './WindowSwitcherDemo.tsx?raw';
 export const notificationCenterDoc: ComponentDoc = {
   name: { 'zh-CN': '通知中心', 'en-US': 'Notification center' },
   summary: {
-    'zh-CN': '展示宿主管理的通知历史，提供未读筛选、定位、已读与移除操作。',
-    'en-US': 'Shows the host-managed notification history with unread filtering, locating, read, and remove actions.',
+    'zh-CN': '以卡片展示通知，突出未读项。滚动列表时，筛选和批量操作始终可见。',
+    'en-US': 'Cards highlight unread notifications. Filters and bulk actions stay visible as the list scrolls.',
   },
   usage: ['items 由宿主维护，复用 Toast 的 id / title / message / tone 字段；临时 Toast 队列不等于持久通知历史。',
     '顺序、时间文字和未读状态由宿主提供，不自动排序、到期删除或把激活操作自动记为已读。',
     '操作只回调；单条已读、移除和批量入口在提供对应回调时才出现，数据变化后才更新视图。',
-    '通知卡片复用 Notification 的 inline 形态，取消浮动通知的背景滤镜、阴影和入场动画，保持公共文字 / 图标布局。',
+    '给通知中心或其父容器设置高度，长列表即可独立滚动。在纵向 flex 布局中，中间容器需要允许收缩（min-height: 0）。',
+    '卡片复用 Notification 的 inline 形态，未读项带有标签和强调色边框。开启减少动态效果后，卡片不再依次滑入。',
     '忙碌禁用内部操作；锁屏、退出和账号切换时由宿主卸载或清空私密历史，不读写浏览器存储。'],
   demos: [{ title: '未读筛选、已读与移除', layout: 'stack', code: notificationSource, render: () => <NotificationCenterDemo /> }],
   api: [{ component: 'NotificationCenter', props: [
