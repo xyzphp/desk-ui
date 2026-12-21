@@ -466,9 +466,8 @@
     --dock-wrap-shadow: inset 0 1px 0 var(--ds-clear-glass-border), 0 -4px 16px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent);
     --dock-hover-bg: var(--ds-clear-glass-chip-bg);
   }
-  /* 折射玻璃（浅色时底层是毛玻璃）：桌面卡片、菜单栏、Dock 与任务栏改用薄透玻璃（白字加字形阴影），
-   * 折射和光晕才透得出来；非玻璃卡片弹层仍用厚底色与主题前景（见下方菜单栏规则）。 */
-  .ds-desktop[data-card-refraction][data-card-style="frosted"] {
+  /* 浅色液态玻璃沿用浅色控件配色，并按壁纸亮度调整前景。 */
+  .ds-desktop[data-liquid-glass][data-card-style="frosted"] {
     --ds-frosted-overlay-bg: var(--ds-refractive-light-bg);
     --ds-frosted-overlay-filter: var(--ds-refractive-light-filter);
     --ds-frosted-overlay-text: var(--ds-refractive-light-text);
@@ -494,6 +493,7 @@
     --ds-frosted-overlay-chip-bg: var(--ds-refractive-light-chip-bg);
     --ds-frosted-overlay-chip-border: var(--ds-refractive-light-chip-border);
     --ds-shell-glass-bg: var(--ds-frosted-overlay-bg);
+    --ds-shell-glass-backdrop: var(--ds-frosted-overlay-filter);
     --ds-shell-glass-field-bg: var(--ds-frosted-overlay-field-bg);
     --ds-shell-glass-field-bg-hover: var(--ds-frosted-overlay-field-bg-hover);
     --ds-shell-glass-field-bg-focus: var(--ds-frosted-overlay-field-bg-focus);
@@ -513,19 +513,286 @@
     --ds-shell-glass-text-shadow: var(--ds-frosted-overlay-text-shadow);
     --dock-hover-bg: var(--ds-frosted-overlay-chip-bg);
   }
-  .ds-desktop[data-card-refraction][data-card-style="frosted"][data-wallpaper-contrast="enhanced"] {
+  .ds-desktop[data-liquid-glass][data-card-style="frosted"][data-wallpaper-contrast="enhanced"] {
     --ds-frosted-overlay-bg: var(--ds-refractive-light-contrast-bg);
     --ds-frosted-overlay-text-2: var(--ds-refractive-light-contrast-text-2);
     --ds-frosted-overlay-chip-bg: var(--ds-refractive-light-contrast-chip-bg);
   }
-  .ds-desktop[data-card-refraction][data-card-style="frosted"]:not([data-dock-style="windows"]) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
+      .ds-desktop[data-liquid-glass][data-card-style="frosted"] {
+        --ds-refractive-light-bg: color-mix(in srgb, var(--ds-highlight) var(--ds-bar-tint), transparent);
+        --ds-refractive-light-contrast-bg: var(--ds-refractive-light-bg);
+        --ds-shell-glass-bg-strong: color-mix(in srgb, var(--ds-highlight) 22%, var(--ds-refractive-light-bg));
+        --ds-shell-glass-backdrop-strong: blur(14px) saturate(115%);
+      }
+      .ds-desktop[data-liquid-glass][data-card-style="liquid"] {
+        --ds-liquid-glass-bg: color-mix(in srgb, var(--ds-refractive-dark-base) var(--ds-bar-tint), transparent);
+        --ds-liquid-glass-bg-strong: color-mix(in srgb, var(--ds-refractive-dark-base) 32%, var(--ds-liquid-glass-bg));
+        --ds-liquid-glass-filter: blur(10px) saturate(118%) brightness(0.92);
+        --ds-liquid-glass-filter-strong: blur(14px) saturate(112%);
+      }
+      .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) .ds-dock {
+        --ds-surface-tint: var(--ds-dock-tint);
+        --ds-clear-panel-bg: color-mix(in srgb, var(--ds-clear-panel-base) var(--ds-surface-tint), transparent);
+        --dock-background: var(--ds-clear-panel-bg);
+        --dock-backdrop: blur(2px) saturate(112%);
+      }
+      .ds-desktop[data-liquid-glass] {
+        --ds-clear-panel-base: var(--ds-highlight);
+        --ds-surface-tint: var(--ds-bar-tint);
+      }
+      .ds-desktop[data-liquid-glass][data-card-style="liquid"] { --ds-clear-panel-base: var(--ds-refractive-dark-base); }
+      .ds-desktop[data-liquid-glass] .ds-menubar,
+      .ds-desktop[data-liquid-glass][data-dock-style="windows"] .ds-dock-wrap {
+        --ds-surface-tint: var(--ds-system-bar-tint);
+        --ds-system-bar-filter: blur(8px);
+      }
+      .ds-desktop[data-liquid-glass][data-card-style="liquid"][data-dock-style="windows"] .ds-dock-wrap {
+        --ds-system-bar-filter: blur(8px) brightness(.64);
+      }
+      .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) .ds-menubar,
+      .ds-desktop[data-liquid-glass][data-dock-style="windows"] .ds-dock-wrap,
+      .ds-desktop[data-liquid-glass] .ds-glass-bar {
+        --ds-clear-panel-bg: color-mix(in srgb, var(--ds-clear-panel-base) var(--ds-surface-tint), transparent);
+        --menubar-background: var(--ds-clear-panel-bg);
+        --menubar-backdrop: var(--ds-system-bar-filter, blur(1px));
+        --dock-wrap-background: var(--ds-clear-panel-bg);
+        --dock-wrap-backdrop: var(--ds-system-bar-filter, blur(1px));
+        --ds-shell-glass-bg: var(--ds-clear-panel-bg);
+        --ds-shell-glass-backdrop: blur(1px);
+      }
+      .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) .ds-menubar,
+      .ds-desktop[data-liquid-glass] .ds-glass-bar {
+        box-shadow: 0 3px 9px color-mix(in srgb, var(--ds-shade) 11%, transparent);
+      }
+      .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) .ds-menubar::before,
+      .ds-desktop[data-liquid-glass] .ds-glass-bar::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 3px;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse 35% 82% at 18% 100%, color-mix(in srgb, var(--ds-highlight) 46%, transparent), transparent),
+          radial-gradient(ellipse 28% 66% at 83% 100%, color-mix(in srgb, var(--ds-highlight) 34%, transparent), transparent),
+          linear-gradient(transparent, color-mix(in srgb, var(--ds-shade) 8%, transparent) 56%,
+            color-mix(in srgb, var(--ds-highlight) 14%, transparent));
+      }
+      /* Keep the spectrum strongest on the bevel and attenuate it over content. */
+      @supports (mask-composite: exclude) {
+        [data-glass-glint]::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          padding: 2px;
+          pointer-events: none;
+          border-radius: inherit;
+          background:
+            radial-gradient(ellipse 50px 36px at var(--ds-glint-x) var(--ds-glint-y), var(--ds-highlight), transparent),
+            radial-gradient(ellipse 84px 70px at calc(var(--ds-glint-x) - 46px) var(--ds-glint-y), var(--ds-glint-cyan), transparent),
+            radial-gradient(ellipse 88px 68px at calc(var(--ds-glint-x) - 9px) calc(var(--ds-glint-y) + 25px), var(--ds-glint-violet), transparent),
+            radial-gradient(ellipse 78px 65px at calc(var(--ds-glint-x) + 34px) var(--ds-glint-y), var(--ds-glint-rose), transparent),
+            radial-gradient(ellipse 72px 60px at calc(var(--ds-glint-x) + 74px) calc(var(--ds-glint-y) - 16px), var(--ds-glint-gold), transparent);
+          mask: var(--ds-glint-inner-mask) content-box, var(--ds-liquid-glass-rim-mask);
+          mask-composite: exclude;
+          opacity: 0;
+          transition: opacity .28s ease-out;
+        }
+        [data-glass-glint="on"]::after {
+          opacity: .82;
+          transition-duration: .14s;
+        }
+        :where(.ds-desktop[data-card-style="liquid"]) [data-glass-glint="on"]::after { opacity: .66; }
+        @starting-style {
+          [data-glass-glint="on"]::after { opacity: 0; }
+        }
+      }
+      /* 一层透明底色承载整个面板，内嵌通知、纸张与实色控件沿用各自的底色。 */
+      .ds-desktop[data-liquid-glass] :where([data-liquid-panel]:not([data-placement="note"]),
+        .ds-glass-surface:not(.ds-glass-surface--inset), .ds-popover, .ds-context-menu,
+        .ds-notification:not(.ds-notification--inline), .ds-dock-sort-panel, .ds-lock-screen[data-surface="card"] .ds-lock-account) {
+        --ds-surface-tint: var(--ds-form-tint);
+        --ds-clear-panel-bg: color-mix(in srgb, var(--ds-clear-panel-base) var(--ds-surface-tint), transparent);
+        --ds-panel-filter: blur(calc(var(--ds-panel-blur, 6px) + var(--ds-detail-blur, 0px))) saturate(112%) brightness(var(--ds-panel-brightness, 1));
+        --ds-card-surface-bg: var(--ds-clear-panel-bg);
+        --ds-card-surface-backdrop: var(--ds-panel-filter);
+        --ds-shell-glass-bg: var(--ds-clear-panel-bg);
+        --ds-shell-glass-bg-strong: var(--ds-clear-panel-bg);
+        --ds-shell-glass-sheen: none;
+        --ds-shell-glass-backdrop: var(--ds-panel-filter);
+        --ds-shell-glass-backdrop-strong: var(--ds-panel-filter);
+        --ds-lock-account-bg: var(--ds-clear-panel-bg);
+        --ds-lock-account-backdrop: var(--ds-panel-filter);
+      }
+      .ds-desktop[data-liquid-glass] :where([data-liquid-panel]:is(.ds-widget-frame, .ds-desktop-card):not(
+        [data-glass-regular], [data-glass-scene] *, [data-placement="note"])) {
+        --ds-clear-panel-base: var(--ds-shade);
+        --ds-widget-offset: max(0%, var(--ds-widget-tint) - 30%);
+        --ds-clear-panel-bg:
+          radial-gradient(ellipse 85% 65% at 12% -16%, color-mix(in srgb, var(--ds-highlight) 9%, transparent), transparent),
+          linear-gradient(to bottom,
+            color-mix(in srgb, var(--ds-shade) min(100%, var(--ds-veil-top, 14%) + var(--ds-widget-offset)), transparent) 16.67%,
+            color-mix(in srgb, var(--ds-shade) min(100%, var(--ds-veil-middle, 14%) + var(--ds-widget-offset)), transparent) 50%,
+            color-mix(in srgb, var(--ds-shade) min(100%, var(--ds-veil-bottom, 14%) + var(--ds-widget-offset)), transparent) 83.33%);
+        --ds-panel-filter: blur(calc(4px + var(--ds-detail-blur, 0px))) saturate(118%);
+        --ds-card-surface-border: color-mix(in srgb, var(--ds-highlight) 18%, transparent);
+        --ds-card-surface-shadow:
+          inset 0 1px 1px color-mix(in srgb, var(--ds-highlight) 38%, transparent),
+          inset 0 -2px 4px color-mix(in srgb, var(--ds-highlight) 12%, transparent),
+          inset 0 -1px 1px color-mix(in srgb, var(--ds-shade) 16%, transparent),
+          0 5px 16px color-mix(in srgb, var(--ds-shade) 12%, transparent);
+        --ds-widget-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 64%, transparent);
+      }
+      .ds-desktop[data-liquid-glass] .ds-start-menu {
+        --ds-start-offset: max(0%, var(--ds-start-tint) - 30%);
+        --ds-clear-panel-bg: linear-gradient(to bottom,
+          color-mix(in srgb, var(--ds-shade) min(100%, var(--ds-veil-top, 60%) + var(--ds-start-offset)), transparent) 16.67%,
+          color-mix(in srgb, var(--ds-shade) min(100%, var(--ds-veil-middle, 60%) + var(--ds-start-offset)), transparent) 50%,
+          color-mix(in srgb, var(--ds-shade) min(100%, var(--ds-veil-bottom, 60%) + var(--ds-start-offset)), transparent) 83.33%);
+        --ds-glass-chip-bg: color-mix(in srgb, var(--ds-shade) 18%, transparent);
+        --ds-widget-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 70%, transparent);
+      }
+      .ds-desktop[data-liquid-glass] [data-glass-busy] { --ds-detail-blur: 3px; }
+      /* 浮层可能盖在窗口上，壁纸像素无法代表实际背景。 */
+      .ds-desktop[data-liquid-glass] :where([data-glass-regular], .ds-popover:not(.ds-start-menu), .ds-context-menu,
+        .ds-notification:not(.ds-notification--inline), .ds-dock-sort-panel, .ds-toast.ds-glass-surface) {
+        --ds-surface-tint: var(--ds-menu-tint);
+        --ds-clear-panel-bg: color-mix(in srgb, var(--bg-panel) var(--ds-surface-tint), transparent);
+        --ds-panel-blur: 18px;
+        --text: var(--ds-theme-text);
+        --text-2: color-mix(in srgb, var(--ds-theme-text) 80%, var(--bg-panel));
+        --ds-card-surface-text: var(--ds-theme-text);
+        --ds-card-surface-text-2: var(--text-2);
+        --ds-shell-glass-text: var(--ds-theme-text);
+        --ds-shell-glass-text-2: var(--text-2);
+        --ds-card-surface-text-shadow: 0 0 3px var(--bg-panel);
+        --ds-shell-glass-text-shadow: var(--ds-card-surface-text-shadow);
+        --ds-card-chip-bg: color-mix(in srgb, var(--bg-panel) 88%, var(--ds-theme-text));
+        --ds-card-chip-border: color-mix(in srgb, var(--ds-theme-text) 20%, transparent);
+        --ds-shell-glass-active-bg: var(--ds-theme-text);
+        --ds-shell-glass-active-text: var(--bg-panel);
+        color: var(--ds-theme-text);
+        text-shadow: var(--ds-card-surface-text-shadow);
+      }
+      .ds-desktop[data-liquid-glass] :is([data-glass-regular], .ds-notification, .ds-toast) {
+        --ds-surface-tint: var(--ds-notice-tint);
+      }
+      .ds-desktop[data-liquid-glass] [data-glass-adaptive]:not([data-glass-sampled]) {
+        --ds-surface-tint: max(82%, var(--ds-notice-tint));
+      }
+      .ds-desktop[data-liquid-glass] [data-glass-adaptive][data-glass-sampled] {
+        --ds-clear-panel-bg: linear-gradient(to bottom in srgb,
+          color-mix(in srgb, var(--ds-veil-top) var(--ds-notice-tint), transparent) 16.67%,
+          color-mix(in srgb, var(--ds-veil-middle) var(--ds-notice-tint), transparent) 50%,
+          color-mix(in srgb, var(--ds-veil-bottom) var(--ds-notice-tint), transparent) 83.33%);
+      }
+      .ds-desktop[data-liquid-glass] [data-glass-adaptive] [data-glass-ink] {
+        --ds-card-chip-bg: color-mix(in srgb, var(--ds-ink-halo) 30%, transparent);
+        --ds-card-chip-border: color-mix(in srgb, var(--ds-ink) 22%, transparent);
+        --ds-shell-glass-active-bg: var(--ds-ink);
+        --ds-shell-glass-active-text: var(--ds-ink-halo);
+      }
+      [data-glass-ink="light"] { --ds-ink: var(--ds-highlight); --ds-ink-halo: var(--ds-shade); }
+      [data-glass-ink="dark"] { --ds-ink: var(--ds-shade); --ds-ink-halo: var(--ds-highlight); }
+      .ds-desktop[data-liquid-glass] [data-glass-ink] {
+        --ds-meter-track: color-mix(in srgb, var(--ds-ink) 20%, transparent);
+        --ds-meter-halo: color-mix(in srgb, var(--ds-ink-halo) 48%, transparent);
+        --ds-meter-height: 5px;
+        --ds-meter-ink: var(--ds-ink);
+        --text: var(--ds-ink);
+        --text-2: var(--ds-ink);
+        --ds-shell-glass-text: var(--ds-ink);
+        --ds-shell-glass-text-2: var(--ds-ink);
+        --ds-card-surface-text: var(--ds-ink);
+        --ds-card-surface-text-2: var(--ds-ink);
+        --ds-card-surface-text-shadow: var(--ds-ink-shadow);
+        --ds-shell-glass-text-shadow: var(--ds-ink-shadow);
+        --ds-shell-glass-field-text: var(--ds-ink);
+        --ds-shell-glass-field-text-2: color-mix(in srgb, var(--ds-ink) 82%, transparent);
+        --ds-shell-glass-field-text-shadow: var(--ds-ink-shadow);
+        --ds-shell-glass-field-bg: color-mix(in srgb, var(--ds-ink-halo) 18%, transparent);
+        --ds-shell-glass-field-bg-hover: color-mix(in srgb, var(--ds-ink-halo) 24%, transparent);
+        --ds-shell-glass-field-bg-focus: color-mix(in srgb, var(--ds-ink-halo) 30%, transparent);
+        --ds-ink-shadow: var(--ds-widget-shadow, 0 0 2px var(--ds-ink-halo), 0 1px 5px color-mix(in srgb, var(--ds-ink-halo) 60%, transparent));
+        --ds-segment-text-shadow: var(--ds-ink-shadow);
+        color: var(--ds-ink);
+        text-shadow: var(--ds-ink-shadow);
+      }
+      .ds-desktop[data-liquid-glass] .ds-segmented--overlay[data-glass-ink] {
+        background: color-mix(in srgb, var(--ds-ink-halo) 26%, transparent);
+      }
+      .ds-desktop[data-liquid-glass] [data-glass-ink] .ds-icon {
+        filter: drop-shadow(0 0 1px var(--ds-ink-halo));
+      }
+      .ds-desktop[data-liquid-glass] [data-glass-controls][data-glass-ink] {
+        --ds-shell-glass-bg-soft: color-mix(in srgb, var(--ds-ink-halo) 12%, transparent);
+        --ds-shell-glass-active-text: var(--ds-ink);
+        --ds-shell-glass-active-bg: color-mix(in srgb, var(--ds-ink-halo) 38%, transparent);
+        --ds-shell-glass-active-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-ink) 32%, transparent);
+      }
+      .ds-desktop[data-liquid-glass] :is(.ds-menubar, .ds-menubar-right)[data-glass-ink] {
+        --ds-tray-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) 42%, transparent);
+        --ds-ink-shadow: var(--ds-tray-shadow);
+        --ds-tray-veil: color-mix(in srgb, var(--ds-shade) var(--ds-tray-shade, 40%), transparent);
+      }
+      .ds-menubar[data-glass-ink] {
+        background: linear-gradient(var(--ds-tray-veil), var(--ds-tray-veil)), var(--menubar-background);
+      }
+      .ds-menubar[data-glass-ink] .ds-segmented--overlay,
+      .ds-desktop[data-liquid-glass][data-card-style="liquid"] .ds-glass-bar .ds-segmented--overlay {
+        --ds-ink: var(--ds-highlight);
+        --ds-ink-halo: var(--ds-shade);
+        --text: var(--ds-ink);
+        --ds-segment-active: var(--ds-ink);
+        --ds-segment-text-shadow: var(--ds-tray-shadow, 0 1px 2px var(--ds-shade));
+        --ds-segment-selected-bg: color-mix(in srgb, var(--ds-ink) 18%, transparent);
+        background: color-mix(in srgb, var(--ds-ink-halo) 26%, transparent);
+      }
+      .ds-menubar-right[data-glass-ink] {
+        position: relative;
+        isolation: isolate;
+      }
+      .ds-menubar-right[data-glass-ink]::before {
+        content: "";
+        position: absolute;
+        inset: 0 -10px 0 -40px;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(to right, transparent, var(--ds-tray-veil) 40px);
+      }
+      :is(.ds-menubar, .ds-menubar-right)[data-glass-ink] :is(.ds-menubar-item, .ds-menubar-logo, .ds-menubar-app) {
+        color: inherit;
+        text-shadow: inherit;
+      }
+      :is(.ds-menubar, .ds-menubar-right)[data-glass-ink] :is(.ds-language-switcher-code, .ds-menubar-clock, .ds-menubar-app) {
+        font-weight: 600;
+      }
+      .ds-desktop[data-liquid-glass] :is(.ds-menubar, .ds-menubar-right)[data-glass-ink] .ds-icon {
+        stroke-width: 2;
+        filter: drop-shadow(var(--ds-tray-shadow));
+      }
+      .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) .ds-menubar {
+        --menubar-avatar-size: 20px;
+      }
+      .ds-desktop[data-liquid-glass] :is(.ds-menubar, .ds-glass-bar) .ds-segmented--overlay {
+        height: 22px;
+        padding-block: 0;
+      }
+      .ds-lock-account[data-glass-ink] :is(h2, .ds-lock-signout) {
+        color: var(--ds-ink);
+        text-shadow: var(--ds-ink-shadow);
+      }
+    }
+  }
+  .ds-desktop[data-liquid-glass][data-card-style="frosted"]:not([data-dock-style="windows"]) {
     --menubar-background: var(--ds-frosted-overlay-bg);
     --menubar-backdrop: var(--ds-frosted-overlay-filter);
     --menubar-shadow: inset 0 -1px 0 var(--ds-frosted-overlay-border);
     --dock-background: var(--ds-frosted-overlay-bg);
     --dock-backdrop: var(--ds-frosted-overlay-filter);
   }
-  .ds-desktop[data-card-refraction][data-card-style="frosted"][data-dock-style="windows"] {
+  .ds-desktop[data-liquid-glass][data-card-style="frosted"][data-dock-style="windows"] {
     --dock-wrap-background: var(--ds-frosted-overlay-bg);
     --dock-wrap-backdrop: var(--ds-frosted-overlay-filter);
     --dock-wrap-shadow: inset 0 1px 0 var(--ds-frosted-overlay-border);
@@ -544,7 +811,7 @@
     --text-2: var(--ds-shell-glass-text-2, var(--ds-theme-text-2));
     text-shadow: var(--ds-shell-glass-text-shadow, none);
   }
-  :where(.ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"], [data-card-refraction]))
+  :where(.ds-desktop:is([data-card-style="liquid"], [data-card-style="clear"], [data-liquid-glass]))
     :where(.ds-dock-tip, .ds-popover:not(.ds-glass-surface), .ds-context-menu, .ds-notification, .ds-dock-sort-panel, .ds-lock-countdown) {
     --ds-shell-glass-text: var(--ds-theme-text);
     --ds-shell-glass-text-2: var(--ds-theme-text);
@@ -622,7 +889,11 @@
   @keyframes ds-app-attention { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
   .ds-desktop-icon-art .ds-app-icon { --ds-app-icon-size: var(--desktop-icon-size, 56px); width: 100%; height: 100%; }
   .ds-desktop-icon > span:last-child { display: -webkit-box; width: 100%; max-height: 32px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 4px; border-radius: var(--ds-radius-xs); color: var(--ds-desktop-foreground); font-size: 12px; line-height: 16px; text-align: center; text-overflow: ellipsis; text-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 60%, transparent); overflow-wrap: anywhere; }
-  .ds-desktop-icon.is-selected > span:last-child { font-weight: 650; text-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) 95%, transparent), 0 0 4px color-mix(in srgb, var(--ds-shade) 72%, transparent); }
+  .ds-desktop[data-auto-dim] .ds-desktop-icon > span:last-child,
+  .ds-desktop-icon.is-selected > span:last-child {
+    text-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) 95%, transparent), 0 0 4px color-mix(in srgb, var(--ds-shade) 72%, transparent);
+  }
+  .ds-desktop-icon.is-selected > span:last-child { font-weight: 650; }
 
   .ds-app-icon { display: flex; width: var(--ds-app-icon-size, 56px); height: var(--ds-app-icon-size, 56px); flex-shrink: 0; align-items: center; justify-content: center; border-radius: 22%; background-clip: padding-box; color: var(--ds-desktop-foreground); font-size: clamp(12px, var(--ds-app-icon-symbol-size, calc(var(--ds-app-icon-size, 56px) / 2 * var(--ds-app-icon-symbol-scale, 1))), var(--ds-app-icon-size, 56px)); box-shadow: 0 4px 10px color-mix(in srgb, var(--ds-shade) calc(22% * var(--ds-shadow-strength)), transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 12%, transparent); }
   .ds-app-icon--marked { position: relative; overflow: visible; }

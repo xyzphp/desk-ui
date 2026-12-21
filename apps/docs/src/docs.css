@@ -573,7 +573,7 @@ body {
   backdrop-filter: blur(22px);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--ds-shade) calc(16% * var(--ds-shadow-strength)), transparent);
 }
-.docs-wallpaper-preview:is([data-card-style='liquid'], [data-card-style='clear']) .docs-wallpaper-preview-card {
+.docs-wallpaper-preview[data-card-style='liquid'] .docs-wallpaper-preview-card {
   background: var(--ds-shell-glass-bg);
   border-color: var(--ds-shell-glass-border);
   backdrop-filter: var(--ds-shell-glass-backdrop);

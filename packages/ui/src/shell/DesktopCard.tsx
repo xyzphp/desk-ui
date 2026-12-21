@@ -18,7 +18,6 @@ import { usePointerGesture, type PointerPoint } from '../foundation/usePointerGe
 import { clockZoneInfo, formatMenuClock, type MenuClockSettings } from './clockFormat';
 import { desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
-import { useGlassRefraction, withRefraction } from './useGlassRefraction';
 import { useValueReel } from '../primitives/RollingNumber';
 
 export type DesktopCardDrag =
@@ -48,18 +47,14 @@ export function DesktopCardToolbar({ title, cardStyle, className, children, ...r
   const dark = useElementDark(root) === true;
   const preferred = cardStyle ?? desktop.cardStyle;
   const material = desktopGlassMaterial(preferred, dark);
-  const refraction = useGlassRefraction(root, {
-    enabled: resolveDesktopCardStyle(preferred, dark) === 'refractive',
-    materialKey: material,
-  });
   return (
     <div
       {...rest}
       ref={root}
-      style={withRefraction(rest.style, refraction)}
       className={cx('ds-desktop-card-toolbar', className)}
       data-card-style={cardStyle ? material : undefined}
       data-card-material={material}
+      data-liquid-panel={resolveDesktopCardStyle(preferred, dark) === 'liquid' || undefined}
     >
       <span className="ds-desktop-card-toolbar-title">
         <Icon name="layout-grid" />
@@ -90,7 +85,7 @@ export interface DesktopCardProps extends Omit<ComponentProps<'article'>, 'title
   /** Overlay uses a thin frosted surface and bright text over wallpaper. */
   variant?: 'glass' | 'solid' | 'overlay';
   cardStyle?: DesktopCardStyle;
-  /** Enables gentle pointer tilt on glass and overlay surfaces. Defaults to liquid, clear and refractive materials. */
+  /** Enables gentle pointer tilt on glass and overlay surfaces. Defaults to liquid and clear materials. */
   tilt?: boolean;
   bodyProps?: ComponentProps<'div'>;
   /** 供宿主接入拖动 / 键盘定位，宿主必须排除内部按钮与编辑控件。 */
@@ -132,15 +127,10 @@ export function DesktopCard({
   useImperativeHandle(headerless ? headerProps.ref : undefined, () => root.current!, []);
   const dark = useElementDark(root) === true;
   const preferred = cardStyle ?? desktop.cardStyle;
-  const refractive = variant !== 'solid' && resolveDesktopCardStyle(preferred, dark) === 'refractive';
+  const liquid = variant !== 'solid' && resolveDesktopCardStyle(preferred, dark) === 'liquid';
   const material = variant === 'overlay' ? 'frosted' : desktopGlassMaterial(preferred, dark);
-  const tiltEnabled = variant !== 'solid' && (tilt ?? (refractive || material === 'liquid' || material === 'clear'));
+  const tiltEnabled = variant !== 'solid' && (tilt ?? (liquid || material === 'clear'));
   useDesktopCardTilt(root, tiltEnabled);
-  const refraction = useGlassRefraction(root, {
-    enabled: refractive,
-    pointer: true,
-    materialKey: `${variant}|${material}`,
-  });
   const [folded, setFolded] = useControllable(collapsed, defaultCollapsed, onCollapsedChange);
   const id = useId();
   const gesture = usePointerGesture<PointerPoint>(
@@ -171,7 +161,7 @@ export function DesktopCard({
       {...rest}
       {...(headerless ? headerProps : {})}
       ref={root}
-      style={withRefraction(surfaceStyle, refraction)}
+      style={surfaceStyle}
       className={cx(
         'ds-desktop-card',
         tiltEnabled && 'ds-glass-tilt',
@@ -184,7 +174,7 @@ export function DesktopCard({
       )}
       data-card-style={variant === 'glass' && cardStyle ? material : undefined}
       data-card-material={variant === 'solid' ? undefined : material}
-      data-card-refraction-fallback={refractive && !refraction.active && !refraction.reduced ? 'true' : undefined}
+      data-liquid-panel={liquid || undefined}
       data-card-tilt={tiltEnabled || undefined}
       data-movable={headerless && onHeaderDrag ? true : undefined}
       aria-labelledby={headerless ? rest['aria-labelledby'] : `${id}-title`}

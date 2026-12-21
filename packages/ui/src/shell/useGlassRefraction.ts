@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { useVisualEffectsPreferences } from '../foundation/useVisualEffectsPreferences';
 import { useDesktop } from './Desktop';
+import { supportsGlassRefraction } from './glassSupport';
+export { supportsGlassRefraction } from './glassSupport';
 
 /**
  * 折射玻璃：用一层 SVG 滤镜接管玻璃表面的 backdrop-filter 与底色。
  * - 中间：轻度模糊，保证文字可读。
  * - 边缘：按凸透镜弯折背景，红、绿、蓝弯折幅度不同，形成色散；贴着桌面边缘的边（通栏菜单栏、任务栏、靠边侧栏）不折。
- * - 底色：中间和边缘铺同一层表面底色，整块玻璃颜色一致。
+ * - 底色：文字表面按局部背景亮度补偿，再叠加透明度滑块控制的基础底色。
  * - 高光：按边缘法线在滤镜里计算；开启 pointer 时只在鼠标附近的那段边缘亮起（光源朝向鼠标），并有一圈跟随鼠标的彩虹光晕。
  *
  * 只有 Chromium 内核会渲染 backdrop-filter 里引用的 SVG 滤镜；其他浏览器、强制色、高对比度与降低透明度时不启用，
@@ -18,7 +20,7 @@ import { useDesktop } from './Desktop';
  * - `--ds-refraction-blur`：中间的模糊半径。
  */
 export interface GlassRefractionOptions {
-  /** 是否启用；缺省跟随所在 Desktop 是否为折射玻璃。 */
+  /** 是否启用；仅显式传入 true 时启用。 */
   enabled?: boolean;
   /** 高光转向鼠标，并显示跟随鼠标的彩虹光晕；只响应鼠标。 */
   pointer?: boolean;
@@ -58,6 +60,7 @@ interface Surface {
   blur: number;
   tone: string;
   tint: string | null;
+  contrast: string;
 }
 
 interface Maps {
@@ -89,26 +92,22 @@ interface Look {
   transparent: boolean;
 }
 
-interface UserAgentBrands {
-  brands?: readonly { brand: string }[];
-}
-
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const DEFAULTS = { strength: 48, bezel: 64, dispersion: 6, highlight: 0.3, glow: 0.3 } as const;
+const DEFAULTS = { strength: 26, bezel: 36, dispersion: 1.8, highlight: 0.42, glow: 0.17 } as const;
 /** 边缘宽度最多占短边的比例；菜单栏这类窄条也只在边上折一点。 */
-const BEZEL_SHARE = 0.4;
+const BEZEL_SHARE = 0.24;
 const MIN_BEZEL = 4;
 /** 边缘只留一点模糊做抗锯齿，弯折画面保持清楚；中间模糊较重时边缘跟着加一点，两边接得上。 */
 const RIM_BLUR = 1;
-const RIM_BLUR_SHARE = 0.25;
+const RIM_BLUR_SHARE = 0.16;
 /** 离桌面边缘这么近（px）就算贴边。 */
 const FLUSH_TOLERANCE = 1;
 /** 边缘最外圈的倾斜角；越靠外越陡，高光落在外圈。 */
 const MAX_TILT = (50 * Math.PI) / 180;
 /** 高光的锐利程度，越大高光带越细。 */
-const SHINE_EXPONENT = 64;
+const SHINE_EXPONENT = 38;
 /** 补光（主光对侧）相对主光的亮度。 */
-const FILL_WEIGHT = 0.35;
+const FILL_WEIGHT = 0.48;
 /** 光源仰角；取低一些，平面部分几乎没有高光，只有朝向光源的倾斜边缘会亮。 */
 const LIGHT_ELEVATION = 25;
 /** 鼠标不在表面上时的光源方向：左上。 */
@@ -125,7 +124,7 @@ const GLOW_FALLOFF = 4;
 const RAINBOW_RADIUS = 260;
 const RAINBOW_SIZE = 256;
 /** 彩虹的饱和度；不取满，颜色柔和一些。 */
-const RAINBOW_SATURATION = 0.85;
+const RAINBOW_SATURATION = 0.38;
 /** 尺寸连续变化（Dock 放大图标、拖动改变窗口）时，先拉伸旧图，停下这么久后再重新生成。 */
 const RESIZE_SETTLE_MS = 140;
 const MAP_CACHE_LIMIT = 32;
@@ -142,7 +141,6 @@ const LUMA_ALPHA = '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 0 0 0 0';
 
 const mapCache = new Map<string, Maps>();
 const definitions = new WeakMap<Document, SVGSVGElement>();
-let supportCache: boolean | undefined;
 let rainbowCache: string | undefined;
 let spotCache: string | undefined;
 
@@ -155,31 +153,6 @@ const normalize = (point: Point, fallback: Point): Point => {
   const length = Math.hypot(point.x, point.y);
   return length > 1e-3 ? { x: point.x / length, y: point.y / length } : fallback;
 };
-
-/**
- * 浏览器是否会渲染折射。CSS.supports 只说明能解析 backdrop-filter 里的 url()，不说明会渲染，所以再按内核判断：
- * 优先识别 userAgentData 里的 Chromium 品牌，但部分 Electron / 编辑器内置 WebView 会返回空 brands 或自定义品牌，
- * 此时继续检查 UA 里的 Chrome / Chromium / HeadlessChrome（iOS 上的 Chrome/Edge 是 WebKit，UA 为 CriOS/EdgiOS，不匹配；
- * 同时排除旧版 EdgeHTML 的 Edge/）。
- */
-export function supportsGlassRefraction() {
-  if (supportCache !== undefined) return supportCache;
-  if (typeof navigator === 'undefined' || typeof CSS === 'undefined' || typeof CSS.supports !== 'function')
-    return (supportCache = false);
-  if (
-    !CSS.supports('backdrop-filter', 'url(#refraction)') &&
-    !CSS.supports('-webkit-backdrop-filter', 'url(#refraction)')
-  )
-    return (supportCache = false);
-  const data = (navigator as Navigator & { userAgentData?: UserAgentBrands }).userAgentData;
-  const chromiumBrand = data?.brands?.some(
-    (item) => item.brand === 'Chromium' || item.brand === 'Google Chrome' || item.brand === 'Microsoft Edge',
-  );
-  const ua = navigator.userAgent ?? '';
-  const chromiumUA = /\b(?:Chrome|Chromium|HeadlessChrome)\/\d/.test(ua) && !/\bEdge\/\d/.test(ua);
-  supportCache = Boolean(chromiumBrand || chromiumUA);
-  return supportCache;
-}
 
 /** 光线方向与视线（正对屏幕）的半角向量，用于 Blinn-Phong 高光。direction 为光源所在方向，y 向下。 */
 function halfVector(direction: Point) {
@@ -210,6 +183,7 @@ function readSurface(element: HTMLElement, blur: number | undefined): Surface | 
   const token = Number.parseFloat(style.getPropertyValue('--ds-refraction-blur'));
   const tint = style.getPropertyValue('--ds-refraction-tint').trim();
   return {
+    contrast: style.getPropertyValue('--ds-refraction-contrast').trim(),
     blur: blur ?? (Number.isFinite(token) ? token : own ? Number(own[1]) : 0),
     tone: value.replace(/blur\([^)]*\)/g, '').trim(),
     tint: tint && CSS.supports('color', tint) ? tint : null,
@@ -330,9 +304,10 @@ function refractionMaps(width: number, height: number, radius: number, bezel: nu
       // edge：边缘带最外为 1、内侧为 0。
       const edge = depth >= 0 && depth < bezel ? 1 - depth / bezel : 0;
       const offset = (y * width + x) * 4;
-      displacement.image.data[offset] = 128 - nx * edge * 127;
-      displacement.image.data[offset + 1] = 128 - ny * edge * 127;
-      displacement.image.data[offset + 2] = smoothstep(0.1, 0.6, edge) * 255;
+      const bend = edge * edge * (2 - edge);
+      displacement.image.data[offset] = 128 - nx * bend * 127;
+      displacement.image.data[offset + 1] = 128 - ny * bend * 127;
+      displacement.image.data[offset + 2] = smoothstep(0.25, 0.95, edge) * 255;
       displacement.image.data[offset + 3] = 255;
       const tilt = MAX_TILT * edge ** 3;
       normals.image.data[offset] = ((nx * Math.sin(tilt) + 1) / 2) * 255;
@@ -418,6 +393,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
   let built = '';
   let settle = 0;
   let pointer: Point | null = null;
+  let target: Point | null = null;
   let presence = 0;
   let goal = 0;
   let frame = 0;
@@ -442,8 +418,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     );
 
   /**
-   * 鼠标在表面上时，高光乘上一圈以鼠标为中心的范围图，只留鼠标附近的那段边缘；移入程度为 presence：
-   * shineNear = presence · shine · spot + (1 − presence) · shine。
+   * 鼠标移入时集中附近的边缘高光，其余边缘保留微弱反光。
    */
   const spotNodes = () => {
     spot = undefined;
@@ -493,10 +468,30 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     const sum = (a: string, b: string, result: string) =>
       primitive(doc, 'feComposite', { in: a, in2: b, operator: 'arithmetic', k2: 1, k3: 1, result });
     images.length = 0;
-    // 底色铺在中间和边缘合起来的画面上，和 CSS 背景盖在 backdrop 上一样，边缘不会比中间透。
+    // 从模糊后的背景生成连续亮度遮罩。亮底深字只补暗部，暗底浅字只压亮部。
+    // 所有计算都留在滤镜内，视频和滚动内容不需要逐帧读取像素。
+    const light = surface.contrast === 'light';
+    const adaptive = light || surface.contrast === 'dark';
+    const base = surface.tint ? 'merged' : 'glass';
+    const correction = adaptive ? [
+      only('blurred', light
+        ? '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.2126 -0.7152 -0.0722 0 1'
+        : '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.2126 0.7152 0.0722 0 0', 'luma'),
+      primitive(doc, 'feComponentTransfer', { in: 'luma', result: 'veil' }, [
+        primitive(doc, 'feFuncA', {
+          type: 'table',
+          tableValues: light ? '0 0 0 0.06 0.2 0.34 0.44 0.52 0.58' : '0 0 0.03 0.18 0.36 0.47 0.55 0.61 0.65',
+        }),
+      ]),
+      primitive(doc, 'feComposite', { in: 'veil', in2: 'scene', operator: 'over', result: base }),
+    ] : [];
     const tint = surface.tint
       ? [
-          primitive(doc, 'feFlood', { style: `flood-color: ${surface.tint}`, result: 'tint' }),
+          primitive(doc, 'feFlood', {
+            style: settings.instant ? '' : 'transition: flood-color 140ms ease-out',
+            'flood-color': surface.tint,
+            result: 'tint',
+          }),
           primitive(doc, 'feComposite', { in: 'tint', in2: 'merged', operator: 'over', result: 'glass' }),
         ]
       : [];
@@ -536,10 +531,11 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
       ...bent,
       only('map', RING, 'ring'),
       primitive(doc, 'feComposite', { in: 'bent', in2: 'ring', operator: 'in', result: 'rim' }),
-      primitive(doc, 'feMerge', { result: surface.tint ? 'merged' : 'glass' }, [
+      primitive(doc, 'feMerge', { result: adaptive ? 'scene' : base }, [
         primitive(doc, 'feMergeNode', { in: 'blurred' }),
         primitive(doc, 'feMergeNode', { in: 'rim' }),
       ]),
+      ...correction,
       ...tint,
       // 高光：法线 · 半角向量取幂得到细高光带，主光与对侧补光相加后滤色叠加。
       keyDot,
@@ -556,7 +552,15 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
       }),
       only('shineRaw', LUMA_ALPHA, 'shine'),
       ...spotNodes(),
-      screen(spot ? 'shineNear' : 'shine', 'glass', settings.highlight, 'lit'),
+      // 保留细亮边，并向内散开柔光。只模糊反光，避免再次模糊背景和文字。
+      primitive(doc, 'feGaussianBlur', {
+        in: 'shine',
+        stdDeviation: 1.6,
+        edgeMode: 'duplicate',
+        result: 'diffuse',
+      }),
+      screen('diffuse', 'glass', settings.highlight * 0.52, 'ambient'),
+      screen(spot ? 'shineNear' : 'shine', 'ambient', settings.highlight, 'lit'),
     );
     paint();
   };
@@ -618,7 +622,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     keyDot.setAttribute('values', shineMatrix(light));
     fillDot.setAttribute('values', shineMatrix({ x: -light.x, y: -light.y }));
     if (spot && spotMask) {
-      const near = pointer ? presence : 0;
+      const near = pointer ? presence * 0.72 : 0;
       spot.setAttribute('x', ((pointer?.x ?? -SPOT_RADIUS * 3) - SPOT_RADIUS).toFixed(1));
       spot.setAttribute('y', ((pointer?.y ?? -SPOT_RADIUS * 3) - SPOT_RADIUS).toFixed(1));
       spotMask.setAttribute('k1', String(near));
@@ -659,8 +663,17 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     last = time;
     presence =
       goal > presence ? Math.min(goal, presence + delta / FADE_MS) : Math.max(goal, presence - delta / FADE_MS);
+    if (target && pointer) {
+      const follow = 1 - Math.exp(-delta / 52);
+      pointer.x += (target.x - pointer.x) * follow;
+      pointer.y += (target.y - pointer.y) * follow;
+      if (Math.hypot(target.x - pointer.x, target.y - pointer.y) < 0.25) {
+        pointer = target;
+        target = null;
+      }
+    }
     paint();
-    frame = presence === goal ? 0 : view.requestAnimationFrame(step);
+    frame = presence === goal && !target ? 0 : view.requestAnimationFrame(step);
     if (!frame) last = 0;
   };
   const fade = (to: number) => {
@@ -685,12 +698,13 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
       return;
     }
     // 换算到元素自身坐标，倾斜、缩放等变换不影响光晕位置。
-    pointer = {
+    target = {
       x: ((event.clientX - rect.left) / rect.width) * element.offsetWidth,
       y: ((event.clientY - rect.top) / rect.height) * element.offsetHeight,
     };
+    if (!pointer || !presence) pointer = { ...target };
     if (goal !== 1) fade(1);
-    paint();
+    if (!frame) frame = view.requestAnimationFrame(step);
   };
   const leave = () => fade(0);
 
@@ -708,6 +722,15 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
   resize(element.offsetWidth, element.offsetHeight);
   refresh();
   observer.observe(element);
+  // 拖动透明度只更新着色层，复用折射贴图和当前指针光晕。
+  const desktop = element.closest('.ds-desktop');
+  const tintObserver = desktop && surface.tint ? new MutationObserver(() => {
+    const tint = readSurface(element, settings.blur)?.tint;
+    if (!tint) return;
+    surface.tint = tint;
+    filter.querySelector('[result="tint"]')?.setAttribute('flood-color', tint);
+  }) : null;
+  if (desktop) tintObserver?.observe(desktop, { attributes: true, attributeFilter: ['data-glass-clarity'] });
   // Windows 任务栏这类 pointer-events: none 的表面只有图标接收鼠标，在元素上监听时光效会在图标之间忽有忽无；
   // 改为在页面上跟踪鼠标，按元素范围判断是否在上面。
   const passive = getComputedStyle(element).pointerEvents === 'none';
@@ -719,6 +742,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
   }
   return () => {
     observer.disconnect();
+    tintObserver?.disconnect();
     view.clearTimeout(settle);
     view.cancelAnimationFrame(frame);
     tracker.removeEventListener('pointermove', move as EventListener);
@@ -733,10 +757,10 @@ function useRefractionSetup(options: GlassRefractionOptions) {
   const effects = useVisualEffectsPreferences();
   const [supported] = useState(supportsGlassRefraction);
   const reduced = effects.forcedColors || effects.increasedContrast || effects.reducedTransparency;
-  const active = supported && (options.enabled ?? desktop.cardStyle === 'refractive') && !reduced;
+  const active = supported && options.enabled === true && !reduced;
   const id = `ds-refraction-${useId().replace(/[^\w-]/g, '')}`;
   const settings: Settings = {
-    pointer: options.pointer ?? false,
+    pointer: !effects.reducedMotion && (options.pointer ?? false),
     strength: options.strength ?? DEFAULTS.strength,
     bezel: options.bezel ?? DEFAULTS.bezel,
     dispersion: options.dispersion ?? DEFAULTS.dispersion,

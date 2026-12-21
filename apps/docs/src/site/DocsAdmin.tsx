@@ -236,6 +236,7 @@ export function DocsAdmin({
             }
             children={
               <WorkspaceModeSwitch
+                variant="overlay"
                 ariaLabel={menu.modes}
                 value="admin"
                 options={modeOptions}

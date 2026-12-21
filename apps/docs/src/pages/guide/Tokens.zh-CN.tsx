@@ -10,7 +10,7 @@ const colors: Swatch[] = [
   {
     token: '--ds-wallpaper-scrim-color',
     label: '壁纸蒙版基础颜色',
-    note: '深灰基色。Desktop.wallpaperDim 接收 0–100 的百分比，wallpaperScrim(opacity, dark) 生成蒙版令牌；镜像页实时接收颜色和蒙版令牌',
+    note: '深灰基色。Desktop.wallpaperDim 接收 auto 或 0–100 的百分比，wallpaperScrim(opacity, dark) 生成蒙版令牌；镜像页实时接收颜色和蒙版令牌',
   },
   {
     token: '--ds-wallpaper-contrast-scrim / --ds-wallpaper-contrast-bg',
@@ -51,56 +51,6 @@ const colors: Swatch[] = [
     token: '--ds-theme-text / --ds-theme-text-2',
     label: '主题表面文字',
     note: '实色按钮、输入、面板和纸张的前景，皮肤文字色同步到这两个令牌',
-  },
-  {
-    token: '--ds-clear-glass-bg',
-    label: '通透玻璃底板',
-    note: '暗色主题中卡片、登录与系统栏的薄透表面，采用 12% 深色底色，浅色主题回退毛玻璃',
-  },
-  {
-    token: '--ds-clear-glass-text-shadow',
-    label: '通透玻璃文字阴影',
-    note: '暗色玻璃的白色文字使用轻微暗色阴影，辅助对比度设置下关闭',
-  },
-  {
-    token: '--ds-clear-glass-bg-strong',
-    label: '通透玻璃浮层',
-    note: '文字浮层使用 80% 主题底色，前景采用主题文字色',
-  },
-  {
-    token: '--ds-clear-glass-card',
-    label: '通透玻璃内层卡片',
-    note: '较厚内容衬底使用 18% 主题底色，嵌套桌面布局使用卡片 chip 令牌',
-  },
-  {
-    token: '--ds-clear-glass-field-bg',
-    label: '通透玻璃输入衬底',
-    note: '暗色通透玻璃的登录输入框使用局部 72% 深色衬底',
-  },
-  {
-    token: '--ds-clear-glass-bg-soft',
-    label: '通透玻璃轻量底板',
-    note: '嵌套分组与轻量控制区的底色',
-  },
-  {
-    token: '--ds-clear-glass-text',
-    label: '通透玻璃文字',
-    note: '壁纸表面的固定白色文字，次级文字 text-2 使用浅灰色',
-  },
-  {
-    token: '--ds-clear-glass-border',
-    label: '通透玻璃边框',
-    note: '12% 白色细轮廓，悬停 border-hover 使用 22% 白色',
-  },
-  {
-    token: '--ds-clear-glass-rim',
-    label: '通透玻璃边缘反光',
-    note: '轻微方向性反光，light 和 sheen 分别控制局部光点与静止反光',
-  },
-  {
-    token: '--ds-clear-glass-veil-bg',
-    label: '通透玻璃锁屏遮罩',
-    note: '单层轻渐变，减少透明度时使用实色',
   },
   { token: '--ds-on-accent', label: '强调背景文字', note: '主按钮、步骤和当日日期的统一前景' },
   { token: '--ds-desktop-foreground', label: '桌面图标文字', note: '壁纸上的固定前景，独立于图形亮度' },
@@ -302,11 +252,6 @@ const metrics: Metric[] = [
     token: '--ds-liquid-glass-filter',
     value: 'blur(10px) saturate(110%) brightness(.96)',
     use: '暗色主题下壁纸上的卡片、系统栏、导航与看板的薄透材质',
-  },
-  {
-    token: '--ds-clear-glass-filter / -strong / -soft / -veil-filter',
-    value: 'blur(6px) / blur(14px) / blur(3px) / blur(1px)',
-    use: '依次用于主表面、文字浮层、轻量控制区与全屏锁屏。通过 --ds-shell-glass-* 和 --ds-lock-* 映射，减少透明度或增加对比度时关闭滤镜',
   },
   {
     token: '--ds-liquid-glass-filter-strong',

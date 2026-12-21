@@ -29,12 +29,11 @@ export function GlassCommandPaletteDemo() {
     <SegmentedControl aria-label="命令面板材质" value={resolveDesktopCardStyle(cardStyle, dark === true)}
       onChange={setCardStyle} options={[
         { value: 'frosted', label: '毛玻璃' },
-        { value: 'liquid', label: '液态玻璃', disabled: !dark },
-        { value: 'clear', label: '通透玻璃', disabled: !dark },
+        { value: 'liquid', label: '液态玻璃' },
       ]} />
     <Desktop wallpaper="sonoma" cardStyle={cardStyle}
       style={{ position: 'relative', height: 440, padding: 20, display: 'grid', alignItems: 'center', boxSizing: 'border-box' }}>
-      <DesktopCard title="命令面板" collapsible={false} tilt>
+      <DesktopCard title="命令面板" collapsible={false} tilt={false}>
         <CommandPalette label="玻璃命令列表" variant="glass"
           items={category === 'all' ? commands : commands.filter((item) => item.group === category)}
           filters={<SegmentedControl aria-label="命令分类" value={category} onChange={setCategory} options={[

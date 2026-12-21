@@ -15,7 +15,7 @@ export const commandPaletteDoc: ComponentDoc = {
     '查询支持受控 / 非受控，按名称、说明、分组和别名匹配，保留 NFKC / 大小写归一化与多关键词交集。',
     'filters 在搜索框下方插入分类控件，宿主按当前分类过滤 items。切换分类保留搜索词，结果变化时更新键盘定位。',
     '加载时保留搜索草稿，冻结命令执行；禁用项仍展示但不参与键盘定位。执行和取消只触发宿主回调。',
-    '玻璃面板组合 DesktopCard 与 Desktop，材质跟随主题及 cardStyle。tilt 开启轻微指针倾斜，液态与通透材质提供局部高光。',
+    '玻璃面板组合 DesktopCard 与 Desktop，材质跟随主题及 cardStyle。tilt={false} 关闭指针倾斜，液态材质提供局部高光。',
     '玻璃容器使用 variant="glass"，选中项复用 ds-glass-surface--inset 的半透明底色、细边框和玻璃文字。默认模式采用主题选中态。',
     '搜索框使用实色主题前景。模态组合使用 Modal.renderNative 并将 titleId 交给标题，onOpenFocus 聚焦搜索。'],
   demos: [
@@ -33,7 +33,7 @@ export const commandPaletteDoc: ComponentDoc = {
   ] }],
   a11y: ['输入使用 combobox / listbox / aria-activedescendant，方向键定位、Enter 执行，禁用项跳过；焦点留在输入框。',
     'Home / End 保留文本编辑，Esc 在提供 onCancel 时回调；输入法组合回车不执行。鼠标点击与键盘各只执行一次。',
-    '玻璃卡片沿用公共减少动态效果、减少透明度与强制颜色降级。指针倾斜仅用于精细鼠标，触屏和键盘使用稳定布局。'],
+    '玻璃卡片沿用公共减少动态效果、减少透明度与强制颜色降级。命令面板保持平稳。'],
 };
 
 export const launchpadDoc: ComponentDoc = {

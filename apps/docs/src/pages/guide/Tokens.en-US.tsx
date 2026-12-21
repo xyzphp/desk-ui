@@ -10,7 +10,7 @@ const colors: Swatch[] = [
   {
     token: '--ds-wallpaper-scrim-color',
     label: 'Wallpaper scrim base color',
-    note: 'Charcoal base. Desktop.wallpaperDim accepts 0–100%; wallpaperScrim(opacity, dark) builds the tint. Hosts sync color and scrim tokens to mirrors live',
+    note: 'Charcoal base. Desktop.wallpaperDim accepts auto or 0–100%; wallpaperScrim(opacity, dark) builds the tint. Hosts sync color and scrim tokens to mirrors live',
   },
   {
     token: '--ds-wallpaper-contrast-scrim / --ds-wallpaper-contrast-bg',
@@ -51,56 +51,6 @@ const colors: Swatch[] = [
     token: '--ds-theme-text / --ds-theme-text-2',
     label: 'Theme surface text',
     note: 'Foregrounds for filled controls, panels, and paper. Skin text palettes also update these tokens',
-  },
-  {
-    token: '--ds-clear-glass-bg',
-    label: 'Clear glass base',
-    note: 'Dark-theme cards, sign-in surfaces, and bars use a 12% dark tint. Light themes resolve to frosted',
-  },
-  {
-    token: '--ds-clear-glass-text-shadow',
-    label: 'Clear glass text shadow',
-    note: 'White glyphs on dark glass use a soft dark shadow. Contrast preferences disable the shadow',
-  },
-  {
-    token: '--ds-clear-glass-bg-strong',
-    label: 'Clear glass panel',
-    note: 'Text panels use an 80% theme tint with theme foregrounds',
-  },
-  {
-    token: '--ds-clear-glass-card',
-    label: 'Clear glass inner card',
-    note: 'Denser content uses an 18% theme tint. Nested desktop layouts use card chip tokens',
-  },
-  {
-    token: '--ds-clear-glass-field-bg',
-    label: 'Clear glass field backing',
-    note: 'Sign-in input fields on dark clear glass use a local 72% dark tint',
-  },
-  {
-    token: '--ds-clear-glass-bg-soft',
-    label: 'Clear glass soft base',
-    note: 'Tint for nested groups and lightweight controls',
-  },
-  {
-    token: '--ds-clear-glass-text',
-    label: 'Clear glass text',
-    note: 'White text on wallpaper-facing surfaces, with pale text-2 for secondary content',
-  },
-  {
-    token: '--ds-clear-glass-border',
-    label: 'Clear glass border',
-    note: 'A subtle 12% white border, increased to 22% on hover',
-  },
-  {
-    token: '--ds-clear-glass-rim',
-    label: 'Clear glass rim',
-    note: 'Directional reflection, with light and sheen for local and static highlights',
-  },
-  {
-    token: '--ds-clear-glass-veil-bg',
-    label: 'Clear glass lock veil',
-    note: 'A single light gradient, opaque with reduced transparency',
   },
   {
     token: '--ds-on-accent',
@@ -418,11 +368,6 @@ const metrics: Metric[] = [
     token: '--ds-liquid-glass-filter',
     value: 'blur(10px) saturate(110%) brightness(.96)',
     use: 'Thin material for dark-theme wallpaper-facing cards, shell bars, navigation, and boards',
-  },
-  {
-    token: '--ds-clear-glass-filter / -strong / -soft / -veil-filter',
-    value: 'blur(6px) / blur(14px) / blur(3px) / blur(1px)',
-    use: 'Main surfaces, text panels, light controls, and fullscreen locks. Shell and lock variables inherit these filters. Reduced transparency or increased contrast disables them',
   },
   {
     token: '--ds-liquid-glass-filter-strong',

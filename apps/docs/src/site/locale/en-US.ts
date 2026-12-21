@@ -93,14 +93,10 @@ export const enUS: typeof zhCN = {
     cardStyles: {
       frosted: 'Frosted glass',
       liquid: 'Liquid glass',
-      clear: 'Clear glass',
-      refractive: 'Refractive glass',
     },
     cardStylesShort: {
       frosted: 'Frosted',
       liquid: 'Liquid',
-      clear: 'Clear',
-      refractive: 'Refractive',
     },
     appearance: {
       title: 'Appearance Settings',
@@ -155,7 +151,7 @@ export const enUS: typeof zhCN = {
         'Gradient wallpapers flow smoothly, and scene wallpapers (aquarium, forest, grassland, galaxy) animate with pointer interaction; stays still when reduced motion is enabled.',
       cardStyle: 'Glass effects',
       cardStyleHint:
-        'Refractive glass works in both modes and bends the background at its edges in Chromium browsers such as Chrome and Edge; other browsers show frosted or liquid glass. Liquid and clear glass are dark-mode only, and dark mode restores your saved material preference.',
+        'Both themes offer frosted and liquid glass.',
       contentGradient: 'Content gradient',
       contentGradientHint: 'Apply one soft gradient to desktop windows and admin content. Adjust soft light layout, size, count and speed.',
       gradientPresets: 'Gradient presets',

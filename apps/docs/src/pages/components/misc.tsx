@@ -451,7 +451,7 @@ export const pickersDoc: ComponentDoc = {
     '暗色选中项使用强调色浅底、细轮廓与加粗的主题文字，settings 的零宽边框也保留内侧选中轮廓。悬停保持当前选中态，键盘焦点独立显示。',
     'options 中的 disabled 可逐项禁用，适合受主题或宿主能力限制的选项；控件的 disabled 禁用整组。',
     '控制中心使用等宽短选项，系统设置使用紧凑的 settings 外观；长说明可作为 description 显示悬停提示和无障碍名称。',
-    '壁纸和图片上使用 overlay 外观。折射玻璃桌面下使用白字和半透明选中底板，透出所在栏的折射；高对比度或减少透明度时恢复主题衬底。',
+    '壁纸和图片上使用 overlay 外观。液态玻璃下使用自适应字色与半透明选中底板；高对比度或减少透明度时恢复主题衬底。',
   ],
   demos: [
     {
@@ -736,10 +736,10 @@ export const wallpaperPickerDoc: ComponentDoc = {
       props: [
         {
           name: 'Desktop.cardStyle',
-          type: "'frosted' | 'liquid' | 'clear' | 'refractive'",
+          type: "'frosted' | 'liquid'",
           default: "'frosted'",
           description:
-            '材质偏好。浅色统一毛玻璃，暗色支持液态与通透玻璃；折射玻璃亮暗都可用，底层在浅色为毛玻璃、暗色为液态玻璃，Chromium 内核浏览器再叠加边缘折射（卡片、菜单栏、Dock、开始菜单、弹层、通知与锁屏账号卡片）。按最近 data-theme 解析，宿主负责保存偏好。',
+            '亮暗主题支持毛玻璃和液态玻璃。',
         },
         {
           name: 'Desktop.wallpaperContrast',

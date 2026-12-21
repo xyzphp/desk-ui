@@ -184,8 +184,8 @@
     mask-composite: exclude;
     pointer-events: none;
   }
-  .ds-desktop-card-toolbar[data-card-style="liquid"],
-  .ds-desktop-card[data-card-style="liquid"]:not(.is-solid):not([data-placement="note"]) {
+  .ds-desktop-card-toolbar:where([data-card-style="liquid"]),
+  .ds-desktop-card:where([data-card-style="liquid"]:not(.is-solid):not([data-placement="note"])) {
     --ds-card-surface-text: var(--ds-liquid-glass-text);
     --ds-card-surface-text-2: var(--ds-liquid-glass-text-2);
     --ds-card-surface-text-shadow: var(--ds-liquid-glass-text-shadow);
@@ -280,59 +280,6 @@
     .ds-desktop-card:is([data-card-material="liquid"], [data-card-material="clear"])
   ):not(.is-solid):not([data-placement="note"]):not([data-card-style="frosted"]):where(:hover, :focus-within)::before {
     opacity: 1;
-  }
-  /* 不支持 SVG backdrop-filter 的浏览器（如 Safari / Firefox）在折射玻璃模式下保留动态反光边框与悬停彩虹光晕。 */
-  .ds-desktop-card[data-card-refraction-fallback]:not(.is-solid):not([data-placement="note"])::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background:
-      radial-gradient(
-        ellipse at var(--ds-card-light-x, 50%) var(--ds-card-light-y, 0%),
-        var(--ds-refractive-fallback-light),
-        transparent 62%
-      ),
-      var(--ds-refractive-fallback-rim);
-    opacity: .8;
-    transition: opacity .22s ease;
-    -webkit-mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
-    -webkit-mask-composite: xor;
-    mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-  .ds-desktop-card[data-card-refraction-fallback]:not(.is-solid):not([data-placement="note"]):where(:hover, :focus-within)::before {
-    opacity: 1;
-  }
-  .ds-desktop-card[data-card-refraction-fallback]:not(.is-solid):not([data-placement="note"])::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background:
-      radial-gradient(
-        220px circle at var(--ds-card-light-x, 50%) var(--ds-card-light-y, 50%),
-        var(--ds-refractive-fallback-glow-a) 0%,
-        var(--ds-refractive-fallback-glow-b) 32%,
-        var(--ds-refractive-fallback-glow-c) 60%,
-        transparent 78%
-      ),
-      radial-gradient(
-        180px circle at calc(var(--ds-card-light-x, 50%) + 36px) calc(var(--ds-card-light-y, 50%) - 24px),
-        var(--ds-refractive-fallback-glow-d) 0%,
-        transparent 72%
-      );
-    mix-blend-mode: screen;
-    opacity: 0;
-    transition: opacity .32s ease;
-    pointer-events: none;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .ds-desktop-card[data-card-refraction-fallback]:not(.is-solid):not([data-placement="note"]):hover::after {
-      opacity: 1;
-    }
   }
   .ds-desktop-card.is-solid {
     background: var(--bg-panel);

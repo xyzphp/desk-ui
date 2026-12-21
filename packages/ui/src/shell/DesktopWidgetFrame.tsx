@@ -5,7 +5,6 @@ import { useElementDark } from '../foundation/useElementDark';
 import { desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
 import type { DesktopCardAction } from './DesktopCard';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
-import { useGlassRefraction, withRefraction } from './useGlassRefraction';
 
 export interface DesktopWidgetFrameProps extends Omit<ComponentProps<'article'>, 'title'> {
   title: string;
@@ -18,7 +17,7 @@ export interface DesktopWidgetFrameProps extends Omit<ComponentProps<'article'>,
   /** Shows a subtle top drag pill in frameless mode. */
   showDragHandle?: boolean;
   dragHandleLabel?: string;
-  /** Disables SVG refraction & 3D tilt (useful when hosting sandboxed iframes). */
+  /** Disables 3D tilt (useful when hosting sandboxed iframes). */
   disableRefraction?: boolean;
   actions?: readonly DesktopCardAction[];
   cardStyle?: DesktopCardStyle;
@@ -26,7 +25,7 @@ export interface DesktopWidgetFrameProps extends Omit<ComponentProps<'article'>,
   children?: ReactNode;
 }
 
-/** Desktop grid widget glass container reusing DesktopCard materials and refraction. */
+/** Desktop grid widget glass container reusing DesktopCard materials. */
 export function DesktopWidgetFrame({
   title,
   icon,
@@ -48,22 +47,16 @@ export function DesktopWidgetFrame({
   useImperativeHandle(rest.ref, () => root.current!, []);
   const dark = useElementDark(root) === true;
   const preferred = cardStyle ?? desktop.cardStyle;
-  const refractive = !disableRefraction && resolveDesktopCardStyle(preferred, dark) === 'refractive';
+  const liquid = resolveDesktopCardStyle(preferred, dark) === 'liquid';
   const material = desktopGlassMaterial(preferred, dark);
-  const tiltEnabled = !disableRefraction && (tilt ?? (refractive || material === 'liquid' || material === 'clear'));
+  const tiltEnabled = !disableRefraction && (tilt ?? (liquid || material === 'clear'));
   useDesktopCardTilt(root, tiltEnabled);
-  const refraction = useGlassRefraction(root, {
-    enabled: refractive,
-    pointer: true,
-    materialKey: `widget|${material}`,
-  });
 
   return (
     <article
       {...rest}
       ref={root}
       aria-label={rest['aria-label'] ?? title}
-      style={withRefraction(rest.style, refraction)}
       className={cx(
         'ds-desktop-card',
         'ds-widget-frame',
@@ -74,7 +67,7 @@ export function DesktopWidgetFrame({
       )}
       data-card-style={cardStyle ? material : undefined}
       data-card-material={material}
-      data-card-refraction-fallback={refractive && !refraction.active && !refraction.reduced ? 'true' : undefined}
+      data-liquid-panel={liquid || undefined}
       data-card-tilt={tiltEnabled || undefined}
     >
       {!frameless && (

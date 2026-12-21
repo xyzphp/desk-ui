@@ -136,10 +136,10 @@ const cardProps: PropSpec[] = [
   { name: 'footer / children', type: 'ReactNode', description: '附加操作 / 状态与主体内容。' },
   {
     name: 'cardStyle',
-    type: "'frosted' | 'liquid' | 'clear' | 'refractive'",
+    type: "'frosted' | 'liquid'",
     default: '继承 Desktop（frosted）',
     description:
-      '材质偏好，浅色按最近主题边界回退毛玻璃，暗色可用液态与通透玻璃；折射玻璃亮暗都可用，在毛玻璃或液态玻璃上叠加边缘折射，鼠标移入时高光转向鼠标并出现彩虹光晕。variant="solid" 与纸张便签使用不透明底板，不折射。',
+      '亮暗主题支持毛玻璃和液态玻璃。',
   },
   {
     name: 'variant',
@@ -150,7 +150,7 @@ const cardProps: PropSpec[] = [
   {
     name: 'tilt',
     type: 'boolean',
-    default: '液态与通透玻璃为 true',
+    default: '液态玻璃为 true',
     description: '开启鼠标跟随倾斜，毛玻璃和 overlay 可显式开启。solid、纸张、触摸与减少动态效果保持静止。',
   },
   {
@@ -171,19 +171,20 @@ export const desktopCardDoc: ComponentDoc = {
   },
   usage: [
     '壁纸上的表单可用 variant="overlay"，采用 10% 白色底色、20px 背景模糊、白色主文字和渐隐边缘高光，字形配暗色阴影。输入框和实色按钮使用当前主题的底色与文字。',
-    'Desktop 的 wallpaperContrast="enhanced" 为浅色白字工作区采用 10% 壁纸蒙版、48% 深灰面板和 96% 白色次要文字。overlay 固定为轻毛玻璃；切换 Desktop 材质不会改变它。非卡片侧栏可使用公共 ds-frosted-overlay 类，共享底色、背景滤镜、文字和表单令牌，容器负责宽度、边框与圆角。',
+    'Desktop 的 wallpaperDim="auto" 根据可见壁纸亮度自动调节全局蒙版（0%–24%），暗色主题、暗色壁纸和无法采样时为 0%，onWallpaperDimChange 返回实际强度。wallpaperContrast="enhanced" 为普通毛玻璃的浅色白字工作区采用 10% 壁纸蒙版、48% 深灰面板和 96% 白色次要文字。overlay 固定为轻毛玻璃；切换 Desktop 材质不会改变它。非卡片侧栏可使用公共 ds-frosted-overlay 类，共享底色、背景滤镜、文字和表单令牌，容器负责宽度、边框与圆角。',
     '默认毛玻璃（frosted）的卡片、时钟、卡片便签和工具条共用 overlay 的 10% 白色底色、20px 背景模糊、白色文字与渐隐边缘高光。显式指定 frosted 时在当前卡片边界重新应用材质。',
-    '浅色主题统一使用毛玻璃，暗色支持 cardStyle="liquid" 与 cardStyle="clear"。液态玻璃采用薄透底色、10px 柔化与方向性边缘反光，通透玻璃采用 12% 深色底色与 6px 柔化。玻璃使用白色主文字、浅白次要文字与暗色字形阴影，实色控件与纸张使用主题前景。',
-    '折射玻璃（cardStyle="refractive"）亮暗都可用：底层在浅色为毛玻璃、暗色为液态玻璃，Chromium 内核浏览器再用 SVG 滤镜叠加边缘折射、红绿蓝色散与按法线计算的立体高光，中间模糊降到 4px，弹层与通知为 12px。卡片、登录与锁屏账号卡片、Dock 与任务栏在鼠标移入时高光转向鼠标，并显示跟随鼠标、色相随位置流转的彩虹光晕；菜单栏、开始菜单、弹层与通知只折射边缘。其他浏览器、强制颜色、增加对比度与减少透明度时只显示底层玻璃，减少动态效果时光晕不做淡入淡出。',
-    '自定义玻璃表面可用 useGlassRefraction(ref, { pointer })：表面 CSS 声明 --ds-refraction-surface（原有背景滤镜，none 表示不折射）、--ds-refraction-tint（单一底色）与可选的 --ds-refraction-blur，再把返回的 style 合并到元素上。宿主发给扩展应用的 appearance.cardStyle 使用 desktopGlassMaterial(preferred, dark)，折射玻璃按底层材质发送。',
+    '液态玻璃使用透明底色和轻微柔化。菜单栏和 Windows 任务栏柔化 8px，图标 Dock 柔化 2px，小组件柔化 8px。卡片与开始菜单默认柔化 6px，通知和文字浮层柔化 18px。',
+    'Desktop 的 glassTransparency 控制液态玻璃透明度（0–100，默认 80）。系统栏按壁纸亮度调节蒙层，开始菜单使用白字与分区深色蒙层，视频低频更新。纯 CSS 渐变与无法采样的场景使用预设字色和阴影。默认配置下，macOS 顶栏和 Windows 任务栏底色透明度为 65%，独立工作区切换栏 90%，Dock 85%，小组件 50%–100%，表单 75%，开始菜单 40%–88%，通知 60%，右键菜单 55%。复杂背景上的卡片和开始菜单额外柔化 3px。开始菜单按上、中、下三段调整蒙层，覆盖窗口或无法采样时使用 60% 深色蒙层。拉满时通知和右键菜单分别保留至少 38% 和 40% 的底色。液态玻璃中的进度条使用无描边的半透明轨道，填充直接使用原有状态色。顶栏下沿保留 3px 渐变反光。后台模式切换底色透明度 93%，柔化 6px，选中项透明度由 12% 渐变至 42%。Windows 任务栏在浅色模式下使用白色半透明底板并保留背景亮度，深色模式下使用深色底板并将背景亮度降至 64%。macOS 顶栏和 Windows 托盘共用白色前景与单层柔影，常规文字字重为 600。深色蒙层（--ds-tray-shade）按背景亮度在 0%–55% 之间调节，无法采样时为 40%，macOS 覆盖整条顶栏，Windows 仅覆盖托盘且左侧渐隐 40px。液态玻璃小组件在浅色和深色下统一使用白字与轻阴影，背景饱和度为 118%，4px 模糊搭配斜向柔光和内侧高光。每张卡片按上、中、下三段采样壁纸，先对邻近像素取平均，再根据各段的平均亮度和亮度波动生成渐变蒙层。默认不透明度为 0%–50%，无法取样时为 14%。视频壁纸的蒙层变化达到 10 个百分点时才更新。通知抽屉设置 data-glass-adaptive 后，三段蒙层根据背景选择亮色或暗色，标题、操作区、计数和空状态分别按合成亮度选字色。覆盖窗口或无法采样时，主题底板不透明度至少为 82%。壁纸滤镜过渡结束后重新取色。登录方式选中项按切换区的背景亮度调整字色和衬底。',
+    'useGlassRefraction 为可选的底层滤镜，需要显式传入 enabled。桌面材质不自动启用该滤镜。',
     'Desktop、独立卡片和工具条读取最近的 data-theme 边界，显式指定的材质同样遵循浅色回退。宿主保存原偏好，使用 resolveDesktopCardStyle(preferred, dark) 和 useDesktop().dark 显示有效值，切回暗色恢复偏好。',
-    '液态玻璃和通透玻璃卡片在精细鼠标悬停时按指针位置轻微 3D 倾斜，两个轴各限制为 2.5°。局部边缘光点跟随指针，移出后平滑回正。坐标更新共用一个动画帧和稳定的悬停区域。',
+    '液态玻璃桌面中，鼠标经过系统栏、Dock、开始菜单和卡片时，彩虹高光沿边缘移动，内部保留淡光。移出后约 280 毫秒淡出。触摸、减少动态效果、减少透明度或高对比度模式下关闭。',
+    '液态玻璃卡片在精细鼠标悬停时按指针位置轻微 3D 倾斜，两个轴各限制为 2.5°。局部边缘光点跟随指针，移出后平滑回正。坐标更新共用一个动画帧和稳定的悬停区域。',
     'tilt 可为毛玻璃和 overlay 开启同一倾斜交互。独立侧栏可使用 useDesktopCardTilt(root, enabled, maxAngle)，并添加 ds-glass-tilt 类与 data-card-tilt 属性，maxAngle 范围为 0–2.5°。',
     '表面用 CSS 模拟玻璃透色、反光与厚度。减少透明度或增加对比度时使用实色底与清晰边框；减少动态效果时停止倾斜和跟随光点，保留静止材质。',
     '缺少标准或 WebKit 背景滤镜时，外层表面、内卡片、输入与选中状态统一使用主题底色和文字。Windows 可按 Win+U，在辅助功能的视觉效果中开启透明效果与动画效果。',
     'useVisualEffectsPreferences() 返回背景滤镜的 CSS 支持情况及减少动画、减少透明度、增加对比度、强制颜色状态，系统偏好变化时同步更新。宿主可结合 HelpTip 提供设置引导，滤镜支持状态只描述 CSS 能力。',
     '标题与操作布局一致，主体通过 children 组合已有 List、Checkbox、Progress 等；独立迁移站已取消备忘录，原站来源仍用于说明组件设计。',
-    '三种材质示例中的“打开弹窗”用于核对主题边界，弹窗采用与自身底板配套的文字和无字形阴影样式。',
+    '在毛玻璃或液态玻璃示例中选择“打开弹窗”，弹窗文字会匹配自身底色并移除字形阴影。',
     '自定义布局在 Desktop 内使用公共 ds-glass-surface 类，共享桌面卡片的材质、文字、边缘反光与辅助功能降级。宿主负责尺寸、间距和圆角。嵌套区组合 ds-glass-surface--inset，只叠加轻底色。',
     '折叠使用 hidden 保留正文节点；variant="solid" 可嵌入普通应用。宽度与桌面位置交给外层布局，不自动抢占整张桌面。',
     hostBoundary,
@@ -196,9 +197,9 @@ export const desktopCardDoc: ComponentDoc = {
     { title: '玻璃材质切换', layout: 'stage', code: styleSource, render: () => <DesktopCardStyleDemo /> },
     { title: '卡片与自定义布局共用玻璃', layout: 'stack', code: styleSource, render: () => <GlassSurfaceDemo /> },
     {
-      title: '折射玻璃（登录卡片）',
+      title: '液态玻璃（登录卡片）',
       description:
-        '折射玻璃在毛玻璃（浅色）或液态玻璃（暗色）上叠加边缘折射、色散与立体高光，鼠标移入时高光转向鼠标并出现彩虹光晕。仅 Chromium 内核浏览器生效，其他浏览器显示底层玻璃。',
+        '通过登录卡片对比毛玻璃与液态玻璃，拖动滑块调整透底程度。',
       layout: 'stack',
       code: refractionSource,
       render: () => <GlassRefractionDemo />,
@@ -248,7 +249,7 @@ export const desktopCardDoc: ComponentDoc = {
         {
           name: 'options.enabled',
           type: 'boolean',
-          default: '所在 Desktop 为折射玻璃',
+          default: 'false',
           description: '是否启用。浏览器不支持、强制颜色、增加对比度或减少透明度时始终不启用。',
         },
         {
@@ -265,7 +266,7 @@ export const desktopCardDoc: ComponentDoc = {
         {
           name: 'options.strength / bezel / dispersion / blur / highlight / glow',
           type: 'number',
-          default: '48 / 64 / 6 / 令牌 / 0.3 / 0.3',
+          default: '26 / 36 / 1.8 / 令牌 / 0.42 / 0.17',
           description:
             '位移、边缘宽度、色散（px），中间模糊（px，缺省读 --ds-refraction-blur），高光与光晕强度（0–1）。边缘最多取短边的 40%，位移与色散同比缩小。',
         },
@@ -302,9 +303,9 @@ export const desktopCardDoc: ComponentDoc = {
         },
         {
           name: 'cardStyle',
-          type: "'frosted' | 'liquid' | 'clear' | 'refractive'",
+          type: "'frosted' | 'liquid'",
           default: '继承 Desktop（frosted）',
-          description: '工具条材质偏好，未传时继承外层 Desktop，浅色回退毛玻璃；折射玻璃只折射边缘，不跟随鼠标。',
+          description: '工具条亮暗主题支持毛玻璃和液态玻璃。',
         },
       ],
     },
@@ -327,7 +328,7 @@ export const desktopNoteDoc: ComponentDoc = {
   usage: [
     'value / defaultValue 与 onValueChange 管理纯文本草稿；颜色、折叠可分别受控。组件不执行自动保存、不请求 AI，也不读取其他便签。',
     'placement="note" 展示原系统五色纸张；placement="card" 使用卡片栏玻璃底板，切换保留同一输入节点与纸张选择。',
-    '通透玻璃的卡片形态使用明亮正文与完整不透明度的占位文字，透明文本区沿用暗色字形阴影。纸张和实色内容通过 --ds-theme-text / --ds-theme-text-2 继承主题前景。',
+    '液态玻璃的卡片形态使用明亮正文与完整不透明度的占位文字，透明文本区沿用暗色字形阴影。纸张和实色内容通过 --ds-theme-text / --ds-theme-text-2 继承主题前景。',
     '标题编辑由宿主组合 Input；leadingTools 将添加图片放在色卡左侧，tools 放在右侧。图库使用独立 AnchorPopover，不放入 children 撑开正文；已选图片网格仍由 children 承载。',
     '自由便签沿原站 42px 标题栏、72px 起始正文与 460px 总高度；正文溢出滚动、底栏保留。输入框不再触发整张便签描边。支持 field-sizing 时随文字增高，默认上限 4000 字。',
     hostBoundary,

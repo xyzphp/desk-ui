@@ -24,8 +24,6 @@ import {
   WallpaperPicker,
   useLabels,
   useMessages,
-  useDesktop,
-  type DesktopCardStyle,
   type GradientLine,
   type WallpaperName,
 } from '@xyzos/desk-ui';
@@ -55,7 +53,7 @@ import {
   type GradientStyle,
 } from './appearance';
 import { docsMessages } from './locale';
-import type { Preferences } from './usePreferences';
+import { glassOptions, type Preferences } from './usePreferences';
 
 type AppearanceSection = 'all' | 'general' | 'desktop' | 'admin';
 
@@ -86,7 +84,6 @@ export function AppearanceWindow({
   onReset,
   onPreviewBootAnimation,
 }: AppearanceWindowProps) {
-  const desktop = useDesktop();
   const docs = useMessages(docsMessages).docs;
   const t = docs.appearance;
   const sidebarLabels = useLabels('adminSidebar');
@@ -114,12 +111,7 @@ export function AppearanceWindow({
     value,
     label: t.sizes[value],
   }));
-  const cardStyleOptions: { value: DesktopCardStyle; label: string; disabled?: boolean }[] = [
-    { value: 'frosted', label: docs.cardStyles.frosted },
-    { value: 'liquid', label: docs.cardStyles.liquid, disabled: !desktop.dark },
-    { value: 'clear', label: docs.cardStyles.clear, disabled: !desktop.dark },
-    { value: 'refractive', label: docs.cardStyles.refractive },
-  ];
+  const cardStyleOptions = glassOptions(docs.cardStyles);
   const gradientStyleOptions: { value: 'linear' | GradientStyle; label: string }[] = [
     { value: 'linear', label: t.gradientStyles.linear },
     { value: 'soft', label: t.gradientStyles.soft },
@@ -196,7 +188,7 @@ export function AppearanceWindow({
                         variant="settings"
                         aria-label={t.cardStyle}
                         options={cardStyleOptions}
-                        value={desktop.cardStyle}
+                        value={prefs.cardStyle}
                         onChange={(cardStyle) => onChange({ cardStyle })}
                       />
                     </SettingsRow>
@@ -507,7 +499,7 @@ export function AppearanceWindow({
                     {wallpaperError && <Notice tone="error">{wallpaperError}</Notice>}
                     <div
                       className="docs-wallpaper-preview"
-                      data-card-style={desktop.glassMaterial}
+                      data-card-style={prefs.cardStyle}
                       role="img"
                       aria-label={`${t.wallpaperPreview}: ${wallpaperLabel}`}
                     >

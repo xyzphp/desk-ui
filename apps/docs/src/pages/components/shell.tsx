@@ -873,9 +873,9 @@ export const popoverDoc: ComponentDoc = {
   name: { 'zh-CN': '弹出层', 'en-US': 'Popover' },
   summary: {
     'zh-CN':
-      '系统菜单、控制中心和日历共用的玻璃面板，基于公共锚点层管理位置与焦点，并随所在 Desktop 的 cardStyle 切换毛玻璃、液态玻璃或通透玻璃材质。',
+      '系统菜单、控制中心和日历共用的玻璃面板，基于公共锚点层管理位置与焦点，并随所在 Desktop 的 cardStyle 切换毛玻璃或液态玻璃材质。',
     'en-US':
-      'Glass panel shared by the system menu, control center, and calendar, positioned and focused through the shared anchor layer and switching between frosted, liquid, and clear finishes via the enclosing Desktop cardStyle.',
+      'Glass panel shared by the system menu, control center, and calendar, positioned and focused through the shared anchor layer and switching between frosted and liquid finishes via the enclosing Desktop cardStyle.',
   },
   usage: [
     'anchor 传入触发按钮引用，align 控制首尾对齐；variant 选择普通菜单、原站系统菜单、控制中心或日历。',

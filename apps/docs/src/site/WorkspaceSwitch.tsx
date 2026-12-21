@@ -17,7 +17,7 @@ export function WorkspaceBar({
   const glass = useGlassRefraction(bar);
   const className = [
     'docs-mode-bar',
-    floating && 'docs-workspace-mode-bar',
+    floating && 'ds-glass-bar docs-workspace-mode-bar',
     floating && fullscreen && 'docs-fullscreen-bar',
   ]
     .filter(Boolean)

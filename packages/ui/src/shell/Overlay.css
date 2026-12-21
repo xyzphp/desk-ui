@@ -233,7 +233,7 @@
   }
   .ds-segmented--overlay > .ds-segmented-indicator {
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 68%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) var(--ds-segment-sheen, 68%), transparent),
       inset 0 0 0 1px var(--ds-segment-selected-ring),
       var(--ds-segment-shadow);
   }
@@ -243,9 +243,9 @@
   }
   .ds-segmented--overlay button:where(:hover):not(:disabled):not([aria-pressed="true"]) { background: var(--ds-segment-hover, var(--hover)); }
   .ds-segmented--overlay button[aria-pressed="true"] { font-weight: 700; }
-  /* 透出所在栏的折射，避免嵌套滤镜再次模糊壁纸。 */
+  /* 透出所在栏的背景，避免嵌套滤镜再次模糊壁纸。 */
   @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
-    :where(.ds-desktop[data-card-refraction]) .ds-segmented--overlay {
+    :where(.ds-desktop[data-liquid-glass]) .ds-segmented--overlay {
       --text: var(--ds-frosted-overlay-text);
       --ds-segment-text-shadow: var(--ds-frosted-overlay-text-shadow);
       --ds-segment-hover: var(--ds-frosted-overlay-chip-bg);
@@ -255,7 +255,31 @@
       --ds-segment-selected-ring: transparent;
       --focus-outline: var(--text);
       border-color: var(--ds-frosted-overlay-chip-border);
-      background: color-mix(in srgb, var(--ds-glass-ink) 40%, transparent);
+      background: var(--ds-shell-glass-chip-bg, var(--ds-frosted-overlay-chip-bg));
+    }
+    :where(.ds-desktop[data-liquid-glass][data-card-style="frosted"]) .ds-segmented--overlay {
+      --ds-segment-selected-bg: var(--ds-frosted-overlay-active-bg);
+      --ds-segment-selected-border: var(--ds-frosted-overlay-border);
+    }
+    /* The admin header sits on the themed workspace, independent of wallpaper brightness. */
+    :where(.ds-admin-header-center) .ds-segmented--overlay {
+      --text: var(--ds-theme-text);
+      --ds-segment-text-shadow: none;
+      --ds-segment-selected-text: color-mix(in srgb, var(--accent) 42%, var(--text));
+      --ds-segment-selected-bg: linear-gradient(165deg,
+        color-mix(in srgb, var(--bg-panel) 88%, transparent),
+        color-mix(in srgb, var(--bg-panel) 58%, transparent));
+      --ds-segment-selected-border: transparent;
+      --ds-segment-selected-ring: transparent;
+      --ds-segment-sheen: 28%;
+      --ds-segment-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) calc(12% * var(--ds-shadow-strength)), transparent);
+      --ds-segment-hover: color-mix(in srgb, var(--text) 8%, transparent);
+      background: linear-gradient(160deg, color-mix(in srgb, var(--ds-highlight) 18%, transparent), transparent 65%),
+        color-mix(in srgb, var(--text) 7%, transparent);
+      border-color: color-mix(in srgb, var(--ds-highlight) 32%, transparent);
+      box-shadow: inset 0 1px 1px color-mix(in srgb, var(--ds-highlight) 30%, transparent);
+      backdrop-filter: blur(6px) saturate(115%);
+      -webkit-backdrop-filter: blur(6px) saturate(115%);
     }
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

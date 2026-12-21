@@ -11,8 +11,7 @@ export function LockScreenDemo({ requiresPassword }: { requiresPassword: boolean
   return <Stack gap="lg">
     <SegmentedControl aria-label="锁屏材质" value={resolveDesktopCardStyle(cardStyle, dark === true)} onChange={setCardStyle} options={[
       { value: 'frosted', label: '毛玻璃' },
-      { value: 'liquid', label: '液态玻璃', disabled: !dark },
-      { value: 'clear', label: '通透玻璃', disabled: !dark },
+      { value: 'liquid', label: '液态玻璃' },
     ]} />
     <SegmentedControl aria-label="玻璃覆盖范围" value={surface} onChange={setSurface} options={[
       { value: 'card', label: '账号卡片' }, { value: 'fullscreen', label: '全屏遮罩' },

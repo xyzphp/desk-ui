@@ -37,9 +37,7 @@ import {
   isDynamicWallpaper,
   useLabels,
   useMessages,
-  resolveDesktopCardStyle,
   wallpapers,
-  type DesktopCardStyle,
   type ModeCapsuleRect,
   type StartMenuAction,
   type StartMenuItem,
@@ -70,7 +68,7 @@ import { DocsBootSplash } from './DocsBootSplash';
 import { DesktopCategoryIcons } from './DesktopCategoryIcons';
 import { DocsAdmin } from './DocsAdmin';
 import { useLanguage } from './LocaleProvider';
-import { usePreferences } from './usePreferences';
+import { glassOptions, usePreferences } from './usePreferences';
 import { useWindows } from './useWindows';
 import { WorkspaceBar, WorkspaceModeSwitch } from './WorkspaceSwitch';
 
@@ -416,12 +414,7 @@ export function DocsDesktop() {
     { value: 'auto', label: docs.appearance.dockVisibilityModes.auto },
     { value: 'hidden', label: docs.appearance.dockVisibilityModes.hidden },
   ];
-  const cardStyleOptions: { value: DesktopCardStyle; label: string; disabled?: boolean }[] = [
-    { value: 'frosted', label: docs.cardStylesShort.frosted },
-    { value: 'liquid', label: docs.cardStylesShort.liquid, disabled: !darkNow },
-    { value: 'clear', label: docs.cardStylesShort.clear, disabled: !darkNow },
-    { value: 'refractive', label: docs.cardStylesShort.refractive },
-  ];
+  const cardStyleOptions = glassOptions(docs.cardStylesShort);
 
   const startItems: StartMenuItem[] = [
     ...categories.map((category) => ({
@@ -456,6 +449,7 @@ export function DocsDesktop() {
       wallpaper={prefs.wallpaper}
       wallpaperContrast={admin ? 'standard' : 'enhanced'}
       wallpaperUrl={prefs.customWallpaper || undefined}
+      wallpaperDim="auto"
       wallpaperMotion={prefs.wallpaperMotion}
       cardStyle={prefs.cardStyle}
       data-window-motion={prefs.windowMotion}
@@ -729,7 +723,7 @@ export function DocsDesktop() {
             <SegmentedControl
               aria-label={menu.cardStyleAria}
               options={cardStyleOptions}
-              value={resolveDesktopCardStyle(prefs.cardStyle, darkNow)}
+              value={prefs.cardStyle}
               onChange={(cardStyle) => setPrefs({ cardStyle })}
             />
           </>

@@ -1,4 +1,6 @@
-import { createContext, useContext, useEffect, useImperativeHandle, useRef, type ComponentProps, type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
+import { useGlassInk } from './useGlassInk';
+import { useGlassGlint } from './useGlassGlint';
 import { cx } from '../foundation/cx';
 import { useLatest } from '../foundation/useLatest';
 import { useElementDark } from '../foundation/useElementDark';
@@ -10,23 +12,16 @@ import { SceneWallpaper } from './wallpapers/SceneWallpaper';
 export type DockStyle = 'macos' | 'windows';
 export type WindowPlatform = 'macos' | 'windows';
 export type DesktopCardStyle = 'frosted' | 'liquid' | 'clear' | 'refractive';
-/** CSS 玻璃材质：折射玻璃在其上叠加边缘折射。 */
+/** Legacy clear and refractive preferences resolve to liquid. */
 export type DesktopGlassMaterial = Exclude<DesktopCardStyle, 'refractive'>;
-/**
- * Liquid and clear materials are available in dark themes; refractive glass is available in both themes.
- * The preferred value can be stored independently.
- */
-export function resolveDesktopCardStyle(preferred: DesktopCardStyle, dark: boolean): DesktopCardStyle {
-  return dark || preferred === 'refractive' ? preferred : 'frosted';
+export function resolveDesktopCardStyle(preferred: DesktopCardStyle, _dark: boolean): 'frosted' | 'liquid' {
+  return preferred === 'liquid' || preferred === 'clear' || preferred === 'refractive' ? 'liquid' : 'frosted';
 }
 
-/**
- * 表面实际使用的 CSS 玻璃：折射玻璃在浅色主题下用毛玻璃、暗色主题下用液态玻璃，
- * 不支持折射的浏览器就显示这一层。扩展应用收到的 appearance.cardStyle 也取这个值。
- */
+/** Light liquid glass uses the light palette. Extensions receive the compatible base material. */
 export function desktopGlassMaterial(preferred: DesktopCardStyle, dark: boolean): DesktopGlassMaterial {
   const style = resolveDesktopCardStyle(preferred, dark);
-  return style === 'refractive' ? (dark ? 'liquid' : 'frosted') : style;
+  return dark ? style : 'frosted';
 }
 
 /** Theme-aware wallpaper tint for desktop roots and mirrored surfaces. Opacity is a percentage. */
@@ -101,13 +96,17 @@ export interface DesktopProps extends ComponentProps<'div'> {
   windowPlatform?: WindowPlatform;
   /** Windows 任务栏里应用按钮（含开始按钮）的位置：居中（默认）或靠左；仅 dockStyle="windows" 生效。 */
   dockAlign?: 'center' | 'left';
-  /** Preferred material. Light themes render frosted or refractive, dark themes also support liquid and clear. */
+  /** Both themes support frosted and liquid glass. */
   cardStyle?: DesktopCardStyle;
   wallpaper?: WallpaperName;
   /** Enhanced wallpaper contrast combines a light-theme tint with frosted panels for white text. */
   wallpaperContrast?: 'standard' | 'enhanced';
   /** Light-theme wallpaper tint percentage, 0–100. Omit to use theme tokens. */
-  wallpaperDim?: number;
+  wallpaperDim?: number | 'auto';
+  /** Resolved automatic percentage for mirrored wallpaper surfaces. */
+  onWallpaperDimChange?: (percent: number) => void;
+  /** Liquid glass clarity, 0–100. Higher values reveal more wallpaper. */
+  glassTransparency?: number;
   /** 同源图片路径，或本地安全光栅图片 Data URL / Blob URL，预设壁纸作为回退。 */
   wallpaperUrl?: string;
   /** Theme-aware same-origin or Blob media with a desktop-rendered effect. */
@@ -135,6 +134,8 @@ export function Desktop({
   wallpaper = 'sequoia',
   wallpaperContrast = 'standard',
   wallpaperDim,
+  onWallpaperDimChange,
+  glassTransparency = 80,
   wallpaperUrl,
   wallpaperMedia,
   wallpaperMotion,
@@ -151,6 +152,24 @@ export function Desktop({
   const effective = resolveDesktopCardStyle(cardStyle, dark);
   const material = desktopGlassMaterial(cardStyle, dark);
   const platform = windowPlatform ?? dockStyle;
+  const clarity = effective === 'liquid'
+    ? Math.round(Math.min(100, Math.max(0, Number.isFinite(glassTransparency) ? glassTransparency : 80)))
+    : undefined;
+  // Anchor each surface at slider 80 while preserving both ends of the slider.
+  const tint = (at80: number, minimum = 0) => {
+    const value = clarity ?? 80;
+    const opacity = value <= 80 ? 100 - (value * at80) / 80 : minimum + ((100 - value) * (100 - at80 - minimum)) / 20;
+    return `${opacity}%`;
+  };
+  const [autoDim, setAutoDim] = useState(0);
+  const dim = wallpaperDim === 'auto' ? (dark ? 0 : autoDim) : wallpaperDim;
+  const reportDim = useLatest(onWallpaperDimChange);
+  useEffect(() => {
+    if (wallpaperDim === 'auto') reportDim.current?.(dim ?? 0);
+  }, [dim, wallpaperDim, reportDim]);
+  useGlassInk(root, clarity !== undefined, wallpaperImage(wallpaperUrl) ? wallpaperUrl : undefined,
+    wallpaperDim === 'auto' ? setAutoDim : undefined, dark);
+  useGlassGlint(root, effective === 'liquid');
   return (
     <DesktopContext.Provider
       value={{ windowPlatform: platform, dockStyle, cardStyle: effective, glassMaterial: material, dark }}
@@ -162,11 +181,23 @@ export function Desktop({
         data-window-platform={platform}
         data-dock-align={dockStyle === 'windows' && dockAlign === 'left' ? 'left' : undefined}
         data-card-style={material}
-        data-card-refraction={effective === 'refractive' || undefined}
+        data-glass-clarity={clarity}
+        data-liquid-glass={effective === 'liquid' || undefined}
         data-wallpaper-contrast={wallpaperContrast === 'enhanced' ? 'enhanced' : undefined}
-        style={wallpaperDim === undefined ? style : {
+        data-auto-dim={wallpaperDim === 'auto' || undefined}
+        style={wallpaperDim === undefined && clarity === undefined ? style : {
           ...style,
-          '--ds-wallpaper-scrim': wallpaperScrim(wallpaperDim, dark),
+          ...(dim === undefined ? {} : { '--ds-wallpaper-scrim': wallpaperScrim(dim, dark) }),
+          ...(clarity === undefined ? {} : {
+            '--ds-bar-tint': tint(90),
+            '--ds-system-bar-tint': tint(65),
+            '--ds-dock-tint': tint(85),
+            '--ds-widget-tint': tint(70),
+            '--ds-form-tint': tint(75),
+            '--ds-start-tint': tint(70),
+            '--ds-notice-tint': tint(60, 38),
+            '--ds-menu-tint': tint(55, 40),
+          }),
         } as CSSProperties}
         {...rest}
       >

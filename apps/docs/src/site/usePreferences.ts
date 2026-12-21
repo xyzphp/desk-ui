@@ -3,7 +3,6 @@ import {
   wallpapers,
   softLightDefaults,
   normalizeSoftLight,
-  type DesktopCardStyle,
   type DesktopIconPlacementMode,
   type GridPlacement,
   type ThemeChoice,
@@ -43,6 +42,10 @@ import type { BootAnimationName } from '@xyzos/desk-ui';
 
 export { resolveChrome, systemChrome, type ChromeStyle };
 
+const glassStyles = ['frosted', 'liquid'] as const;
+export const glassOptions = (labels: Record<(typeof glassStyles)[number], string>) =>
+  glassStyles.map(value => ({ value, label: labels[value] }));
+
 export interface Preferences {
   theme: ThemeChoice;
   titlebar: ChromeStyle;
@@ -50,7 +53,7 @@ export interface Preferences {
   dockHidden: boolean;
   dockAutoHide: boolean;
   dockIconSize: DesktopIconSize;
-  cardStyle: DesktopCardStyle;
+  cardStyle: (typeof glassStyles)[number];
   wallpaper: WallpaperName;
   wallpaperMotion: boolean;
   customWallpaper: string;
@@ -187,7 +190,7 @@ function read(): Preferences {
       dockHidden: bool(raw.dockHidden, defaultPreferences.dockHidden),
       dockAutoHide: bool(raw.dockAutoHide, defaultPreferences.dockAutoHide),
       dockIconSize: oneOf(raw.dockIconSize, iconSizes, defaultPreferences.dockIconSize),
-      cardStyle: oneOf(raw.cardStyle, ['frosted', 'liquid', 'clear', 'refractive'], defaultPreferences.cardStyle),
+      cardStyle: oneOf(raw.cardStyle === 'clear' || raw.cardStyle === 'refractive' ? 'liquid' : raw.cardStyle, glassStyles, defaultPreferences.cardStyle),
       wallpaper: oneOf(raw.wallpaper, wallpapers, defaultPreferences.wallpaper),
       wallpaperMotion: bool(raw.wallpaperMotion, defaultPreferences.wallpaperMotion),
       customWallpaper,
