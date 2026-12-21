@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   appGradients,
   ContextMenu,
   ContextMenuItem,
   Desktop,
   DesktopIconGrid,
+  DesktopPager,
+  type DesktopPagerHandle,
+  type DesktopPageLayout,
+  Button,
+  Inline,
   SegmentedControl,
   Stack,
   Switch,
@@ -42,7 +47,13 @@ export function DesktopIconGridDemo() {
         options={placementOptions}
         onChange={setPlacementMode}
       />
-      <Switch checked={autoArrange} onCheckedChange={(value) => { setAutoArrange(value); setLayout([]); }}>
+      <Switch
+        checked={autoArrange}
+        onCheckedChange={(value) => {
+          setAutoArrange(value);
+          setLayout([]);
+        }}
+      >
         自动排列图标
       </Switch>
       <Desktop style={{ height: 380 }}>
@@ -71,6 +82,37 @@ export function DesktopIconGridDemo() {
         <span className="ds-visually-hidden" role="status">
           {opened}
         </span>
+      </Desktop>
+    </Stack>
+  );
+}
+
+export function DesktopPagerDemo() {
+  const actions = useRef<DesktopPagerHandle>(null);
+  const [pages, setPages] = useState<DesktopPageLayout>();
+  const [apps] = useState(() =>
+    Array.from({ length: 24 }, (_, index) => ({
+      ...items[index % items.length]!,
+      id: String(index),
+      label: String(index + 1),
+    })),
+  );
+  return (
+    <Stack>
+      <Inline>
+        <Button onClick={() => actions.current?.add(-1)}>向左添加桌面</Button>
+        <Button onClick={() => actions.current?.add(1)}>向右添加桌面</Button>
+        <Button onClick={() => actions.current?.setHome()}>设为首页</Button>
+      </Inline>
+      <Desktop wallpaper="aurora" style={{ height: 340 }}>
+        <DesktopPager
+          label="Apps"
+          items={apps}
+          pageLabel={(page, total) => `${page} / ${total}`}
+          actionsRef={actions}
+          pageLayout={pages}
+          onPageLayoutChange={setPages}
+        />
       </Desktop>
     </Stack>
   );

@@ -78,6 +78,7 @@
 @import '../shell/ReviewDialog.css';
 @import '../shell/Drawer.css';
 @import '../shell/DesktopGrid.css';
+@import '../shell/DesktopPager.css';
 @import '../shell/DockWorkspace.css';
 @import '../shell/AdminShell.css';
 @import '../shell/StartMenu.css';

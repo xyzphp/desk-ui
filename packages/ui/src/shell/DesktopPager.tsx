@@ -1,0 +1,722 @@
+import { useImperativeHandle, type Ref, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { AppIcon } from './AppIcon';
+import type { DesktopIconGridItem, DesktopIconGridProps } from './DesktopIconGrid';
+import { arrangePages, desktopPages, dropOnPage, type DesktopPageLayout } from './desktopPages';
+
+export interface DesktopPagerHandle {
+  page: number;
+  count: number;
+  home: number;
+  empty: boolean;
+  add: (direction: -1 | 1) => void;
+  move: (direction: -1 | 1) => void;
+  setHome: () => void;
+  removeEmpty: () => void;
+  moveItem: (id: string, target: number) => void;
+  snapshot: DesktopPageLayout;
+}
+
+export interface DesktopPagerProps extends Pick<
+  DesktopIconGridProps,
+  'label' | 'items' | 'onOpen' | 'onItemContextMenu'
+> {
+  pageLabel: (page: number, total: number) => string;
+  iconSize?: number;
+  pageLayout?: DesktopPageLayout;
+  onPageLayoutChange?: (value: DesktopPageLayout) => void;
+  actionsRef?: Ref<DesktopPagerHandle>;
+  onBackgroundHold?: (x: number, y: number) => void;
+  onBackgroundSwipe?: (direction: 'up' | 'down') => void;
+  onOrderChange?: (ids: string[]) => void;
+  groupMembers?: ReadonlyMap<string, readonly DesktopIconGridItem[]>;
+  onGroup?: (source: string, target: string, layout: DesktopPageLayout) => void;
+  onGroupMemberMove?: (
+    member: string,
+    group: string,
+    target: { page: number; column: number; row: number },
+    layout: DesktopPageLayout,
+  ) => void;
+}
+
+type Gesture = {
+  pointer: number;
+  started: number;
+  x: number;
+  y: number;
+  item?: DesktopIconGridItem;
+  groupId?: string;
+  memberOrigin?: { left: number; top: number; width: number; height: number };
+  dragLocked?: boolean;
+  mode: 'pending' | 'held' | 'drag' | 'swipe' | 'vertical';
+  timer?: number;
+  edge?: number;
+  direction?: number;
+};
+
+const controls =
+  'button, input, textarea, select, a, iframe, audio, video, [contenteditable], [data-widget-interactive]';
+
+export function DesktopPager({
+  items,
+  label,
+  pageLabel,
+  iconSize = 64,
+  pageLayout,
+  onPageLayoutChange,
+  actionsRef,
+  onBackgroundHold,
+  onBackgroundSwipe,
+  onOpen,
+  onItemContextMenu,
+  onOrderChange,
+  groupMembers,
+  onGroup,
+  onGroupMemberMove,
+}: DesktopPagerProps) {
+  const root = useRef<HTMLElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const gesture = useRef<Gesture | null>(null);
+  const blockClick = useRef(false);
+  const [size, setSize] = useState({ width: 0, height: 0, unit: 0 });
+  const [index, setIndex] = useState<number | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [drag, setDrag] = useState<{ id: string; x: number; y: number }>();
+  const [dragMember, setDragMember] = useState<{
+    groupId: string;
+    item: DesktopIconGridItem;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  }>();
+  const [ready, setReady] = useState<string>();
+  const areaHeight = Math.max(1, size.height - 40);
+  const unit = size.unit || 116;
+  const columns = Math.max(3, Math.min(12, Math.floor(size.width / Math.max(96, unit + 16))));
+  const rows = Math.max(3, Math.min(8, Math.floor(areaHeight / Math.max(96, unit))));
+  const dx = size.width / columns;
+  const dy = areaHeight / rows;
+  const insetX = (size.width - dx * columns) / 2;
+  const insetY = (areaHeight - dy * rows) / 2;
+  const { cells, pages, home } = arrangePages(items, columns, rows, pageLayout);
+  const positions = pageLayout?.positions;
+  const count = pages.length;
+  function bounds(cell: (typeof cells)[number]) {
+    return {
+      left: cell.page * size.width + insetX + cell.column * dx,
+      top: insetY + cell.row * dy,
+      width: cell.width * dx,
+      height: cell.height * dy,
+    };
+  }
+  const canDrag = !!(onOrderChange || onPageLayoutChange);
+  const preview = !!drag && index === count && !!onPageLayoutChange && count < 512;
+  const page = preview ? count : Math.min(index ?? home, count - 1);
+  const turn = (delta: number) => setIndex(Math.max(0, Math.min(count - 1, page + delta)));
+
+  useLayoutEffect(() => {
+    const node = viewport.current!;
+    const measure = () => {
+      const unit = parseFloat(getComputedStyle(node).getPropertyValue('--ds-pager-widget-unit'));
+      setSize({ width: node.clientWidth, height: node.clientHeight, unit: unit >= 80 ? unit : 0 });
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  function cancel() {
+    window.clearTimeout(gesture.current?.timer);
+    window.clearInterval(gesture.current?.edge);
+    gesture.current = null;
+    setReady(undefined);
+    setDrag(undefined);
+    setDragMember(undefined);
+    setOffset(0);
+  }
+  useEffect(() => {
+    const node = root.current!;
+    let distance = 0;
+    let turned = false;
+    let last = 0;
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY) || gesture.current || count < 2) return;
+      if ((event.target as Element).closest(`${controls}, [data-widget-grid-item]`)) return;
+      event.preventDefault();
+      if (event.timeStamp - last > 180) {
+        distance = 0;
+        turned = false;
+      }
+      last = event.timeStamp;
+      if (turned) return;
+      distance += event.deltaX;
+      if (Math.abs(distance) < 42) return;
+      setIndex((value) => Math.max(0, Math.min(count - 1, (value ?? home) + Math.sign(distance))));
+      turned = true;
+    }
+    function interruptTouch(event: globalThis.PointerEvent) {
+      if (gesture.current && event.pointerType === 'touch' && !event.isPrimary) {
+        blockClick.current = true;
+        cancel();
+      }
+    }
+    window.addEventListener('pointerdown', interruptTouch, true);
+    node.addEventListener('wheel', wheel, { passive: false });
+    window.addEventListener('blur', cancel);
+    return () => {
+      node.removeEventListener('wheel', wheel);
+      window.removeEventListener('pointerdown', interruptTouch, true);
+      window.removeEventListener('blur', cancel);
+      cancel();
+    };
+  }, [count, columns, rows, home]);
+
+  useLayoutEffect(() => {
+    if (index !== null && index !== page) setIndex(page);
+    const selected = root.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const dots = selected?.parentElement;
+    if (selected && dots) dots.scrollLeft = selected.offsetLeft - (dots.clientWidth - selected.offsetWidth) / 2;
+  }, [index, page, count]);
+
+  function down(event: PointerEvent<HTMLElement>) {
+    if (!event.isPrimary || event.button !== 0 || event.defaultPrevented) return;
+    blockClick.current = false;
+    if (gesture.current) cancel();
+    const target = event.target as Element;
+    if (target.closest(controls) || target.closest('.ds-pager-dots')) return;
+    const memberNode = target.closest<HTMLElement>('[data-pad-group-member]');
+    const groupNode = memberNode?.closest<HTMLElement>('[data-pad-group]');
+    const memberId = memberNode?.dataset.padGroupMember;
+    const groupId = groupNode?.dataset.padGroup;
+    const id = memberId ?? target.closest<HTMLElement>('[data-pad-id]')?.dataset.padId;
+    const item = memberId
+      ? groupMembers?.get(groupId ?? '')?.find((entry) => entry.id === memberId)
+      : items.find((entry) => entry.id === id);
+    if (item?.disabled) return;
+    const memberRect = memberNode?.getBoundingClientRect();
+    const viewportRect = viewport.current?.getBoundingClientRect();
+    const memberOrigin =
+      memberRect && viewportRect
+        ? {
+            left: memberRect.left - viewportRect.left,
+            top: memberRect.top - viewportRect.top,
+            width: memberRect.width,
+            height: memberRect.height,
+          }
+        : undefined;
+    const state: Gesture = {
+      pointer: event.pointerId,
+      started: event.timeStamp,
+      x: event.clientX,
+      y: event.clientY,
+      item,
+      groupId: memberId ? groupId : undefined,
+      memberOrigin,
+      mode: 'pending',
+    };
+    state.dragLocked = !!target.closest('.ds-pager-folder-large') && !memberId;
+    gesture.current = state;
+    if (!item && onBackgroundHold) {
+      state.timer = window.setTimeout(() => {
+        gesture.current = null;
+        blockClick.current = true;
+        onBackgroundHold(state.x, state.y);
+      }, 480);
+    } else if (item && (event.pointerType !== 'mouse' || onItemContextMenu)) {
+      state.timer = window.setTimeout(() => {
+        state.mode = 'held';
+        if (!state.dragLocked) {
+          setDrag({ id: item.id, x: 0, y: 0 });
+          if (state.groupId && memberOrigin) setDragMember({ groupId: state.groupId, item, ...memberOrigin });
+        }
+      }, 420);
+    }
+  }
+
+  function move(event: PointerEvent<HTMLElement>) {
+    const state = gesture.current;
+    if (!state || state.pointer !== event.pointerId) return;
+    const x = event.clientX - state.x;
+    const y = event.clientY - state.y;
+    if (state.mode === 'pending' || state.mode === 'held') {
+      if (Math.hypot(x, y) < 9) return;
+      window.clearTimeout(state.timer);
+      blockClick.current = true;
+      if (state.item && !state.dragLocked && canDrag && (event.pointerType === 'mouse' || state.mode === 'held'))
+        state.mode = 'drag';
+      else if (Math.abs(x) > Math.abs(y) * 1.15) state.mode = 'swipe';
+      else if (!state.item && event.pointerType === 'touch' && onBackgroundSwipe && Math.abs(y) > Math.abs(x) * 1.15)
+        state.mode = 'vertical';
+      else if (Math.hypot(x, y) < 22) return;
+      else return cancel();
+      if (state.mode === 'drag' && state.groupId && state.memberOrigin && !dragMember)
+        setDragMember({ groupId: state.groupId, item: state.item!, ...state.memberOrigin });
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (state.mode === 'vertical') return;
+    if (state.mode === 'swipe') {
+      const boundary = x > 0 ? page === 0 : page === count - 1;
+      setOffset(Math.sign(x) * Math.min(size.width, Math.abs(x)) * (boundary ? 0.15 : 1));
+      return;
+    }
+    const rect = viewport.current!.getBoundingClientRect();
+    const direction = event.clientX < rect.left + 36 ? -1 : event.clientX > rect.right - 36 ? 1 : 0;
+    if (direction !== state.direction) {
+      window.clearInterval(state.edge);
+      state.direction = direction;
+      if (direction)
+        state.edge = window.setInterval(() => {
+          setIndex((value) =>
+            Math.max(0, Math.min(onPageLayoutChange && count < 512 ? count : count - 1, (value ?? home) + direction)),
+          );
+        }, 650);
+    }
+    setDrag({ id: state.item!.id, x, y });
+  }
+
+  function snap(id: string, x: number, y: number) {
+    const source = cells.find((cell) => cell.item.id === id);
+    if (!source || !dx || !dy) return;
+    const column = Math.max(0, Math.min(columns - source.width, source.column + Math.round(x / dx)));
+    const row = Math.max(0, Math.min(rows - source.height, source.row + Math.round(y / dy)));
+    if (source.page === page && source.column === column && source.row === row) return;
+    const moved = dropOnPage(cells, source, page, column, row, columns, rows);
+    return { target: { ...source, page, column, row }, moved };
+  }
+  const hint = drag && onPageLayoutChange && snap(drag.id, drag.x, drag.y);
+
+  function groupTarget(id: string, x: number, y: number) {
+    if (!onGroup || groupMembers?.has(id)) return;
+    const source = cells.find((cell) => cell.item.id === id);
+    if (!source || source.item.kind === 'widget' || source.item.disabled) return;
+    return cells.find(
+      (cell) =>
+        cell.page === page &&
+        cell !== source &&
+        !cell.item.disabled &&
+        cell.item.kind !== 'widget' &&
+        Math.hypot(
+          Math.max(
+            0,
+            Math.abs((cell.column + (cell.width - 1) / 2 - source.column) * dx - x) - ((cell.width - 1) * dx) / 2,
+          ),
+          Math.max(
+            0,
+            Math.abs((cell.row + (cell.height - 1) / 2 - source.row) * dy - y) - ((cell.height - 1) * dy) / 2,
+          ),
+        ) <=
+          iconSize * 0.48,
+    )?.item.id;
+  }
+  const candidate = drag && groupTarget(drag.id, drag.x, drag.y);
+  useEffect(() => {
+    if (!candidate) return;
+    const timer = window.setTimeout(() => setReady(candidate), 450);
+    return () => {
+      window.clearTimeout(timer);
+      setReady(undefined);
+    };
+  }, [candidate, page, drag?.id]);
+  const grouping = candidate && ready === candidate;
+
+  function snapshot(moved: typeof cells = []) {
+    const changed = new Map(moved.map((cell) => [cell.item.id, cell]));
+    const next = pages.map((ids) => ids.filter((id) => !changed.has(id)));
+    if (page === count && moved.length) next.push([]);
+    for (const cell of moved) next[cell.page]!.push(cell.item.id);
+    const visible = new Set(cells.map((cell) => cell.item.id));
+    const anchors = cells.map((cell) => {
+      const { column, row } = changed.get(cell.item.id) ?? cell;
+      return { id: cell.item.id, column, row };
+    });
+    const hidden = positions?.filter(({ id }) => !visible.has(id)) ?? [];
+    return { pages: next, home, positions: [...anchors, ...hidden] };
+  }
+  function commitDrop(moved: typeof cells) {
+    onPageLayoutChange?.(snapshot(moved));
+  }
+
+  function destination(event: PointerEvent<HTMLElement>) {
+    const rect = viewport.current!.getBoundingClientRect();
+    const col = (event.clientX - rect.left - insetX) / dx;
+    const row = (event.clientY - rect.top - insetY) / dy;
+    const visible = cells.filter((cell) => cell.page === page);
+    return (
+      visible.find(
+        (cell) =>
+          col >= cell.column && col < cell.column + cell.width && row >= cell.row && row < cell.row + cell.height,
+      ) ?? visible.at(-1)
+    );
+  }
+
+  function place(id: string, target: number, before?: string) {
+    if (!onPageLayoutChange || target < 0 || target > count || before === id) return;
+    if (!items.some((item) => item.id === id && !item.disabled)) return;
+    const next = pages.map((ids) => ids.filter((key) => key !== id));
+    if (target === count) next.push([]);
+    const ids = next[target]!;
+    const at = before ? ids.indexOf(before) : -1;
+    ids.splice(at < 0 ? ids.length : at, 0, id);
+    const layout = { pages: next, home, positions: positions?.filter((pos) => pos.id !== id) };
+    const result = arrangePages(items, columns, rows, layout);
+    setIndex(result.cells.find((cell) => cell.item.id === id)?.page ?? target);
+    onPageLayoutChange(layout);
+  }
+
+  useImperativeHandle(actionsRef, () => ({
+    page,
+    count,
+    home,
+    empty: pages[page]?.length === 0,
+    snapshot: snapshot(),
+    moveItem: place,
+    add(direction) {
+      if (count >= 512) return;
+      const at = page + (direction > 0 ? 1 : 0);
+      const next = pages.slice();
+      next.splice(at, 0, []);
+      setIndex(at);
+      onPageLayoutChange?.({ pages: next, positions, home: home >= at ? home + 1 : home });
+    },
+    move(direction) {
+      const at = page + direction;
+      if (!pages[at] || !pages[page]) return;
+      const next = pages.slice();
+      next.splice(at, 0, ...next.splice(page, 1));
+      setIndex(at);
+      onPageLayoutChange?.({ pages: next, positions, home: next.indexOf(pages[home]!) });
+    },
+    setHome() {
+      setIndex(page);
+      onPageLayoutChange?.({ pages, positions, home: page });
+    },
+    removeEmpty() {
+      if (count < 2 || pages[page]?.length !== 0) return;
+      const next = pages.filter((_, i) => i !== page);
+      const at = Math.min(page, next.length - 1);
+      setIndex(at);
+      onPageLayoutChange?.({ pages: next, positions, home: home === page ? at : home > page ? home - 1 : home });
+    },
+  }));
+
+  function reorder(id: string, to: number) {
+    const ids = cells.map(({ item }) => item.id);
+    const from = ids.indexOf(id);
+    if (from < 0 || from === to || to < 0 || to >= ids.length) return;
+    ids.splice(from, 1);
+    ids.splice(to, 0, id);
+    if (!onOrderChange || items[from]?.disabled) return;
+    const reordered = [...items];
+    reordered.splice(to, 0, ...reordered.splice(from, 1));
+    const destinationPage = desktopPages(reordered, columns, rows)[to]?.page;
+    if (destinationPage !== undefined) setIndex(destinationPage);
+    onOrderChange(ids);
+  }
+
+  function up(event: PointerEvent<HTMLElement>) {
+    const state = gesture.current;
+    if (!state || state.pointer !== event.pointerId) return;
+    cancel();
+    const travelX = event.clientX - state.x;
+    const travelY = event.clientY - state.y;
+    if (state.mode === 'vertical') {
+      if (Math.abs(travelY) >= 64 && Math.abs(travelY) > Math.abs(travelX) * 1.5)
+        onBackgroundSwipe?.(travelY < 0 ? 'up' : 'down');
+    } else if (state.mode === 'swipe') {
+      const distance = Math.abs(travelX);
+      const flick =
+        event.pointerType === 'touch' && distance >= 32 && distance >= (event.timeStamp - state.started) * 0.45;
+      if (distance > Math.abs(travelY) && (flick || distance > Math.min(80, size.width * 0.15)))
+        turn(-Math.sign(travelX));
+    } else if (state.mode === 'held' && state.item) {
+      blockClick.current = true;
+      onItemContextMenu?.(state.item, { x: state.x, y: state.y });
+    } else if (state.mode === 'drag' && state.item) {
+      if (state.groupId && onGroupMemberMove) {
+        const rect = viewport.current!.getBoundingClientRect();
+        const column = Math.max(0, Math.min(columns - 1, Math.floor((event.clientX - rect.left - insetX) / dx)));
+        const row = Math.max(0, Math.min(rows - 1, Math.floor((event.clientY - rect.top - insetY) / dy)));
+        onGroupMemberMove(state.item.id, state.groupId, { page, column, row }, snapshot());
+        return;
+      }
+      if (
+        candidate &&
+        grouping &&
+        candidate === groupTarget(state.item.id, event.clientX - state.x, event.clientY - state.y)
+      ) {
+        onGroup?.(state.item.id, candidate, snapshot());
+        return;
+      }
+      if (onPageLayoutChange) {
+        const drop = snap(state.item.id, event.clientX - state.x, event.clientY - state.y);
+        if (drop?.moved) commitDrop(drop.moved);
+      } else {
+        const target = destination(event);
+        if (target) reorder(state.item.id, cells.indexOf(target));
+      }
+    }
+  }
+  return (
+    <section
+      ref={root}
+      className="ds-desktop-pager"
+      aria-label={label}
+      tabIndex={0}
+      onContextMenu={() => {
+        if (!gesture.current?.item) cancel();
+      }}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={cancel}
+      onLostPointerCapture={(event) => {
+        if (event.target === event.currentTarget) cancel();
+      }}
+      onPointerLeave={(event) => {
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) cancel();
+      }}
+      onDragStart={(event) => {
+        if (gesture.current) event.preventDefault();
+      }}
+      onClickCapture={(event) => {
+        if (blockClick.current && event.detail) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+        if (event.key === 'Escape' && gesture.current) return cancel();
+        const target = event.target as HTMLElement;
+        if (target.closest(controls) && !target.matches('[data-page-dot]')) return;
+        if (event.ctrlKey || event.metaKey) return;
+        if (
+          event.altKey &&
+          onPageLayoutChange &&
+          ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)
+        ) {
+          const id = target.closest<HTMLElement>('[data-pad-id]')?.dataset.padId;
+          if (!id || !items.some((item) => item.id === id && !item.disabled)) return;
+          event.preventDefault();
+          const drop = snap(
+            id,
+            event.key === 'ArrowLeft' ? -dx : event.key === 'ArrowRight' ? dx : 0,
+            event.key === 'ArrowUp' ? -dy : event.key === 'ArrowDown' ? dy : 0,
+          );
+          if (drop?.moved) commitDrop(drop.moved);
+          return;
+        }
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        const direction = event.key === 'ArrowRight' ? 1 : -1;
+        const id = target.closest<HTMLElement>('[data-pad-id]')?.dataset.padId;
+        event.preventDefault();
+        if (event.altKey && id) {
+          reorder(id, cells.findIndex(({ item }) => item.id === id) + direction);
+          return;
+        }
+        event.currentTarget.focus({ preventScroll: true });
+        turn(direction);
+      }}
+    >
+      <div className="ds-pager-viewport" ref={viewport}>
+        <div
+          className="ds-pager-track"
+          data-moving={!!offset || !!drag || undefined}
+          style={{ transform: `translate3d(calc(${-page * 100}% + ${offset}px),0,0)` }}
+        >
+          {onBackgroundSwipe && (
+            <div aria-hidden="true" className="ds-pager-touch-area" style={{ left: page * size.width }} />
+          )}
+          {hint && !grouping && (
+            <div
+              className="ds-pager-preview"
+              aria-hidden="true"
+              data-blocked={!hint.moved || undefined}
+              style={bounds(hint.target)}
+            />
+          )}
+          {cells.map((cell) => {
+            const { item, page: p } = cell;
+            const widget = item.kind === 'widget';
+            const moving = drag?.id === item.id;
+            const target = grouping && candidate === item.id;
+            const members = groupMembers?.get(item.id);
+            const expanded = members && cell.width >= 2 && cell.height >= 2;
+            const capacity = expanded ? cell.width * cell.height : 4;
+            const icons = target
+              ? [...(members ?? [item]).slice(0, capacity - 1), cells.find((c) => c.item.id === drag?.id)!.item]
+              : members;
+            return (
+              <div
+                key={item.id}
+                data-pad-id={item.id}
+                data-pad-group={groupMembers?.has(item.id) ? item.id : undefined}
+                inert={p !== page && !moving}
+                className={widget ? 'ds-pager-cell ds-grid-desktop-widget-slot' : 'ds-pager-cell'}
+                data-widget-grid-item={widget || undefined}
+                data-desktop-interactive=""
+                data-dragging={moving || undefined}
+                data-grouping={target ? 'target' : moving && grouping ? 'source' : undefined}
+                tabIndex={widget ? 0 : undefined}
+                aria-label={widget ? item.label : undefined}
+                style={{
+                  ...bounds(cell),
+                  transform: moving ? `translate(${drag.x + (page - p) * size.width}px, ${drag.y}px)` : undefined,
+                }}
+                onContextMenu={(event) => {
+                  if (
+                    event.defaultPrevented ||
+                    item.disabled ||
+                    !onItemContextMenu ||
+                    (event.target as Element).closest(controls)
+                  )
+                    return;
+                  event.preventDefault();
+                  if (gesture.current?.mode === 'held' || gesture.current?.mode === 'drag') return;
+                  cancel();
+                  onItemContextMenu(item, { x: event.clientX, y: event.clientY });
+                }}
+              >
+                {(widget || expanded) && canDrag && !item.disabled && (
+                  <span className="ds-pager-handle" aria-hidden="true" />
+                )}
+                {widget ? (
+                  item.content
+                ) : expanded && icons ? (
+                  <div
+                    className="ds-pager-folder ds-pager-folder-large ds-widget-frame"
+                    data-liquid-panel=""
+                    data-glass-adaptive=""
+                    data-glass-ink=""
+                    role="group"
+                    aria-label={item.label}
+                    style={{
+                      gridTemplateColumns: `repeat(${cell.width}, minmax(0,1fr))`,
+                      gridTemplateRows: `repeat(${cell.height}, minmax(0,1fr)) auto`,
+                    }}
+                    onClick={(event) => {
+                      if (event.target === event.currentTarget) onOpen?.(item);
+                    }}
+                  >
+                    {icons.slice(0, capacity).map((icon) => (
+                      <div
+                        key={icon.id}
+                        data-pad-group-member={icon.id}
+                        data-dragging={dragMember?.item.id === icon.id || undefined}
+                        className="ds-pager-folder-member"
+                      >
+                        <AppIcon
+                          {...icon.app}
+                          variant="desktop"
+                          size={Math.min(52, iconSize)}
+                          label={icon.label}
+                          unreadCount={icon.unreadCount}
+                          attention={icon.attention}
+                          onClick={() => onOpen?.(icon)}
+                          onOpen={() => onOpen?.(icon)}
+                        />
+                      </div>
+                    ))}
+                    <div
+                      className="ds-pager-folder-name"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onOpen?.(item)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          onOpen?.(item);
+                        }
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      {members.length > capacity && <span>+{members.length - capacity}</span>}
+                    </div>
+                  </div>
+                ) : (
+                  <AppIcon
+                    {...item.app}
+                    variant="desktop"
+                    size={iconSize}
+                    label={item.label}
+                    unreadCount={item.unreadCount}
+                    attention={item.attention}
+                    unreadLabel={item.unreadLabel}
+                    aria-disabled={item.disabled || undefined}
+                    tabIndex={item.disabled ? -1 : 0}
+                    onClick={(event) => {
+                      if (!item.disabled && event.detail <= 1) onOpen?.(item);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        if (!item.disabled && !event.repeat) onOpen?.(item);
+                      }
+                    }}
+                  >
+                    {icons && (
+                      <div
+                        className="ds-pager-folder ds-widget-frame"
+                        data-liquid-panel=""
+                        data-glass-adaptive=""
+                        data-glass-ink=""
+                      >
+                        {icons.slice(0, 4).map((icon) => (
+                          <AppIcon
+                            key={icon.id}
+                            {...icon.app}
+                            cornerMark={undefined}
+                            size={undefined}
+                            iconSize={undefined}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </AppIcon>
+                )}
+              </div>
+            );
+          })}
+          {drag &&
+            dragMember &&
+            (() => {
+              if (!cells.some((cell) => cell.item.id === dragMember.groupId)) return null;
+              const item = dragMember.item;
+              return (
+                <div
+                  className="ds-pager-group-drag-ghost"
+                  aria-hidden="true"
+                  style={{
+                    left: page * size.width + dragMember.left,
+                    top: dragMember.top,
+                    width: dragMember.width,
+                    height: dragMember.height,
+                    transform: `translate3d(${drag.x}px, ${drag.y}px, 0)`,
+                  }}
+                >
+                  <AppIcon {...item.app} variant="desktop" size={iconSize} label={item.label} />
+                </div>
+              );
+            })()}
+        </div>
+      </div>
+      {(count > 1 || preview) && (
+        <div className="ds-pager-dots" data-desktop-interactive="">
+          {Array.from({ length: preview ? count + 1 : count }, (_, number) => (
+            <button
+              type="button"
+              key={number}
+              data-page-dot=""
+              data-home={(number === home && !!pageLayout) || undefined}
+              aria-label={pageLabel(number + 1, preview ? count + 1 : count)}
+              aria-current={number === page ? 'page' : undefined}
+              onClick={() => setIndex(number)}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -579,6 +579,8 @@ export {
   type CalendarProps,
 } from './shell/Pickers';
 export { SelectionArea, type SelectionAreaProps, type SelectionAreaLabels } from './shell/SelectionArea';
+export type { DesktopPageLayout } from './shell/desktopPages';
+export { DesktopPager, type DesktopPagerProps, type DesktopPagerHandle } from './shell/DesktopPager';
 export { DesktopIconGrid, type DesktopIconGridProps, type DesktopIconGridItem } from './shell/DesktopIconGrid';
 export { useDesktopIconViewport } from './shell/useDesktopIconViewport';
 export { DesktopCardRail, type DesktopCardRailProps, type DesktopCardRailItem } from './shell/DesktopCardRail';

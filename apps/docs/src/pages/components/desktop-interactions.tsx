@@ -1,6 +1,6 @@
 import type { ComponentDoc, PropSpec } from '../../blocks/types';
 import { SelectionAreaDemo } from './SelectionAreaDemo';
-import { DesktopIconGridDemo } from './DesktopIconGridDemo';
+import { DesktopIconGridDemo, DesktopPagerDemo } from './DesktopIconGridDemo';
 import { WidgetLayoutDemo } from './WidgetLayoutDemo';
 import { DockWorkspaceDemo } from './DockWorkspaceDemo';
 import selectionSource from './SelectionAreaDemo.tsx?raw';
@@ -82,9 +82,11 @@ export const desktopIconGridDoc: ComponentDoc = {
   name: { 'zh-CN': '桌面图标网格', 'en-US': 'Desktop icon grid' },
   summary: {
     'zh-CN': '应用图标的自动排列、网格对齐、自由摆放、框选和成组拖动。',
-    'en-US': 'Auto arrangement, grid alignment, free placement, rubber-band selection, and group dragging for app icons.',
+    'en-US':
+      'Auto arrangement, grid alignment, free placement, rubber-band selection, and group dragging for app icons.',
   },
   usage: [
+    '分页桌面用 DesktopPager，复用 items 和 onOpen，按容器大小从左到右分页。单击打开，横滑、拖动空白处或方向键翻页，长按拖动排序。',
     '图形、亮度、图标大小和笔画沿用 AppIcon 的 app 属性，选中态沿用公共桌面图标。',
     '按住图标直接拖动。网格对齐按原站的图标占位加 14px 排列；自由摆放沿用原站的 8px 微步，不吸附整格。',
     '按住任一已选图标可拖动整组。非自动排列时保留组内间距，禁用图标不参与拖动。按住 Ctrl / Command / Shift 可将起拖图标一并带入。',
@@ -107,8 +109,59 @@ export const desktopIconGridDoc: ComponentDoc = {
       code: iconSource,
       render: () => <DesktopIconGridDemo />,
     },
+    {
+      title: '平板分页桌面',
+      description: '横滑或点击圆点翻页，拖动图标调整顺序。小组件与多格应用组可通过顶部拖拽条移动。',
+      layout: 'stack',
+      code: iconSource,
+      render: () => <DesktopPagerDemo />,
+    },
   ],
   api: [
+    {
+      component: 'DesktopPager',
+      props: [
+        {
+          name: '--ds-pager-widget-unit',
+          type: 'CSS length',
+          description: '默认基准 116px，相邻卡片间距 16px。横屏最多 8×6，竖屏最多 6×8。空间不足时减少行列，添加小组件不改变网格上限。',
+        },
+        {
+          name: 'items / label',
+          type: 'readonly DesktopIconGridItem[] / string',
+          description: '图标和小组件按数组顺序排列，容器需有高度。',
+        },
+        { name: 'pageLabel', type: '(page, total) => string', description: '分页按钮的无障碍名称，页码从 1 开始。' },
+        { name: 'iconSize', type: 'number', description: '图标像素尺寸，默认 64。' },
+        {
+          name: 'groupMembers / onGroup',
+          type: 'ReadonlyMap<string, readonly DesktopIconGridItem[]> / (source, target, layout) => void',
+          description: '组的 width 和 height 同设为 2 或 3 时可直接打开成员，点组名展开。组内图标可以直接拖到桌面网格。',
+        },
+        {
+          name: 'pageLayout / onPageLayoutChange',
+          type: 'DesktopPageLayout / (layout) => void',
+          description:
+            'pages 保存每页的项目 ID，home 为首页索引。positions 保存各项的列和行，从 0 开始。拖至空格可留白，重叠时优先交换。',
+        },
+        {
+          name: 'onBackgroundSwipe',
+          type: "(direction: 'up' | 'down') => void",
+          description: '单指从空白处上滑或下滑至少 64px 后松手触发。横向轻扫可翻页，第二指按下取消单指操作。',
+        },
+        {
+          name: 'actionsRef / onBackgroundHold',
+          type: 'Ref<DesktopPagerHandle> / (x, y) => void',
+          description:
+            '鼠标左键或触屏按住空白处约半秒可打开宿主菜单。通过引用添加、移动、删除空页、指定首页或跨页移动项目。',
+        },
+        {
+          name: 'onOrderChange',
+          type: '(ids: string[]) => void',
+          description: '拖动或 Alt + 左右方向键提交新顺序，由宿主保存。',
+        },
+      ],
+    },
     {
       component: 'DesktopIconGrid',
       props: [
@@ -122,7 +175,8 @@ export const desktopIconGridDoc: ComponentDoc = {
           name: 'autoArrange',
           type: 'boolean',
           default: 'false',
-          description: '自动按列排列图标并跳过小组件占用格，小组件不参与自动排列；拖动或键盘移动会重排图标或自由移动小组件。',
+          description:
+            '自动按列排列图标并跳过小组件占用格，小组件不参与自动排列；拖动或键盘移动会重排图标或自由移动小组件。',
         },
         {
           name: 'placementMode',
@@ -159,7 +213,10 @@ export const desktopIconGridDoc: ComponentDoc = {
       ],
     },
   ],
-  a11y: [...gridA11y, 'Alt + 方向键移动聚焦图标。菜单键或 Shift + F10 打开已配置的图标菜单。禁用图标不参与打开、框选或移动。'],
+  a11y: [
+    ...gridA11y,
+    'Alt + 方向键移动聚焦图标。菜单键或 Shift + F10 打开已配置的图标菜单。禁用图标不参与打开、框选或移动。',
+  ],
 };
 
 export const widgetLayoutDoc: ComponentDoc = {
@@ -204,7 +261,10 @@ export const widgetLayoutDoc: ComponentDoc = {
 
 export const dockWorkspaceDoc: ComponentDoc = {
   name: { 'zh-CN': '应用栏工作区', 'en-US': 'Dock workspace' },
-  summary: { 'zh-CN': '程序坞与任务栏共用的窗口预览、激活和应用顺序调整。', 'en-US': 'Window previews, activation, and app order adjustments shared by the dock and taskbar.' },
+  summary: {
+    'zh-CN': '程序坞与任务栏共用的窗口预览、激活和应用顺序调整。',
+    'en-US': 'Window previews, activation, and app order adjustments shared by the dock and taskbar.',
+  },
   usage: [
     '外观由 Desktop 的 dockStyle 决定，沿用 AppIcon 图形。没有窗口时回调 onLaunch，有窗口时打开锚点预览。',
     '预览直接复用 WindowSwitcher；宿主提供已授权快照，并在激活回调中恢复、置顶或切换实际窗口。',

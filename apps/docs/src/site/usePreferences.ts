@@ -7,6 +7,7 @@ import {
   type GridPlacement,
   type ThemeChoice,
   type WallpaperName,
+  type DesktopPageLayout,
 } from '@xyzos/desk-ui';
 import {
   accentNameFromValue,
@@ -53,6 +54,7 @@ export interface Preferences {
   dockHidden: boolean;
   dockAutoHide: boolean;
   dockIconSize: DesktopIconSize;
+  desktopMode: 'pc' | 'pad';
   cardStyle: (typeof glassStyles)[number];
   wallpaper: WallpaperName;
   wallpaperMotion: boolean;
@@ -68,6 +70,8 @@ export interface Preferences {
   iconsVisible: boolean;
   iconSort: DesktopIconSort;
   iconLayout: GridPlacement[];
+  padPages: DesktopPageLayout;
+  padGroups: DesktopPadGroup[];
   /** desktop for desktop shell; admin for admin shell; window:<id> for pinned or fullscreen windows. */
   workspaceMode: 'desktop' | 'admin' | `window:${string}`;
   pinnedApps: string[];
@@ -92,6 +96,13 @@ export interface Preferences {
   adminTabs: boolean;
 }
 
+export interface DesktopPadGroup {
+  id: string;
+  name: string;
+  span: 1 | 2 | 3;
+  appIds: string[];
+}
+
 const KEY = 'docs-desktop-preferences';
 
 export const defaultPreferences: Preferences = {
@@ -101,6 +112,7 @@ export const defaultPreferences: Preferences = {
   dockHidden: false,
   dockAutoHide: false,
   dockIconSize: 'medium',
+  desktopMode: 'pc',
   cardStyle: 'frosted',
   wallpaper: 'sequoia',
   wallpaperMotion: false,
@@ -116,6 +128,8 @@ export const defaultPreferences: Preferences = {
   iconsVisible: true,
   iconSort: 'default',
   iconLayout: [],
+  padPages: { pages: [[]], home: 0 },
+  padGroups: [],
   workspaceMode: 'desktop',
   pinnedApps: [],
   navigationPins: [],
@@ -169,6 +183,41 @@ function readIconLayout(raw: unknown): GridPlacement[] {
   });
 }
 
+function readPadPages(raw: unknown): DesktopPageLayout {
+  if (!raw || typeof raw !== 'object') return defaultPreferences.padPages;
+  const value = raw as Record<string, unknown>;
+  const pages = Array.isArray(value.pages)
+    ? value.pages.map((page) => (Array.isArray(page) ? page.filter((id): id is string => typeof id === 'string') : []))
+    : [];
+  if (!pages.length) return defaultPreferences.padPages;
+  const positions = Array.isArray(value.positions)
+    ? value.positions.flatMap((position) => {
+        if (!position || typeof position !== 'object') return [];
+        const item = position as Record<string, unknown>;
+        return typeof item.id === 'string' && Number.isFinite(item.column) && Number.isFinite(item.row)
+          ? [{ id: item.id, column: Number(item.column), row: Number(item.row) }]
+          : [];
+      })
+    : undefined;
+  return {
+    pages,
+    home: Number.isFinite(value.home) ? Math.max(0, Math.floor(Number(value.home))) : 0,
+    ...(positions?.length ? { positions } : {}),
+  };
+}
+
+function readPadGroups(raw: unknown): DesktopPadGroup[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((value) => {
+    if (!value || typeof value !== 'object') return [];
+    const item = value as Record<string, unknown>;
+    const appIds = Array.isArray(item.appIds) ? item.appIds.filter((id): id is string => typeof id === 'string') : [];
+    if (typeof item.id !== 'string' || appIds.length < 2) return [];
+    const span = item.span === 3 ? 3 : item.span === 1 ? 1 : 2;
+    return [{ id: item.id, name: typeof item.name === 'string' ? item.name.slice(0, 32) : '', span, appIds }];
+  });
+}
+
 function readWorkspaceMode(value: unknown): Preferences['workspaceMode'] {
   if (value === 'admin' || value === 'desktop') return value;
   if (typeof value === 'string' && value.startsWith('window:') && value.length > 'window:'.length) {
@@ -190,6 +239,7 @@ function read(): Preferences {
       dockHidden: bool(raw.dockHidden, defaultPreferences.dockHidden),
       dockAutoHide: bool(raw.dockAutoHide, defaultPreferences.dockAutoHide),
       dockIconSize: oneOf(raw.dockIconSize, iconSizes, defaultPreferences.dockIconSize),
+      desktopMode: oneOf(raw.desktopMode, ['pc', 'pad'], defaultPreferences.desktopMode),
       cardStyle: oneOf(raw.cardStyle === 'clear' || raw.cardStyle === 'refractive' ? 'liquid' : raw.cardStyle, glassStyles, defaultPreferences.cardStyle),
       wallpaper: oneOf(raw.wallpaper, wallpapers, defaultPreferences.wallpaper),
       wallpaperMotion: bool(raw.wallpaperMotion, defaultPreferences.wallpaperMotion),
@@ -205,6 +255,8 @@ function read(): Preferences {
       iconsVisible: bool(raw.iconsVisible, defaultPreferences.iconsVisible),
       iconSort: oneOf(raw.iconSort, ['default', 'name', 'manual'], defaultPreferences.iconSort),
       iconLayout: readIconLayout(raw.iconLayout),
+      padPages: readPadPages(raw.padPages),
+      padGroups: readPadGroups(raw.padGroups),
       workspaceMode: readWorkspaceMode(raw.workspaceMode),
       pinnedApps: readIds(raw.pinnedApps),
       navigationPins: readIds(raw.navigationPins),

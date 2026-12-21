@@ -60,6 +60,95 @@ body {
   --ds-maximize-inset: 0px;
   --desktop-icons-bottom: 16px;
 }
+/* Pad 预览使用独立的工作区尺度。这个状态由控制中心的“设备布局”切换，
+   让电脑窗口也能看到与 Pad 相同的紧凑网格和顶栏工作模式切换。 */
+.docs-root[data-desktop-mode='pad'] {
+  --desktop-icon-size: 48px;
+  --desktop-icons-bottom: 24px;
+}
+.docs-root[data-desktop-mode='pad'] > .docs-workarea {
+  --ds-maximize-inset: 0px;
+}
+.docs-root[data-desktop-mode='pad'] .docs-desktop-grid-area {
+  left: 50%;
+  right: auto;
+  width: min(960px, calc(100% - 48px));
+  transform: translateX(-50%);
+}
+.docs-root[data-desktop-mode='pad'] .docs-desktop-grid-area .ds-grid-canvas {
+  margin-inline: auto;
+}
+.docs-pad-folder-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.docs-pad-folder-heading > button {
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.docs-pad-members {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(64px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.docs-pad-members > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.docs-root[data-desktop-mode='pad'] > .ds-menubar:not([data-compact]) {
+  --menubar-h: 34px;
+}
+.docs-root > .ds-menubar[data-compact] {
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: 32px;
+  padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  touch-action: pinch-zoom;
+  user-select: none;
+}
+.docs-root > .ds-menubar[data-compact] .ds-menubar-center {
+  justify-content: center;
+}
+.docs-root > .ds-menubar[data-compact] .ds-menubar-item {
+  min-width: 32px;
+  height: 32px;
+}
+.docs-root > .ds-menubar[data-compact] .ds-menubar-right {
+  gap: 2px;
+}
+.docs-root > .ds-menubar[data-compact] .ds-menubar-clock {
+  height: 28px;
+  padding: 0 8px;
+  gap: 6px;
+  line-height: 28px;
+  white-space: nowrap;
+}
+.docs-root > .ds-menubar[data-compact] .ds-menubar-clock > span {
+  line-height: 28px;
+}
+@media (max-width: 480px) {
+  .docs-root > .ds-menubar[data-compact] .ds-menubar-clock > span:first-child {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .docs-root[data-desktop-mode='pad'] .docs-desktop-grid-area {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    transform: none;
+  }
+}
 @media (max-width: 1100px) {
   .docs-root[data-dock-style='windows'] {
     --system-bar-height: 44px;

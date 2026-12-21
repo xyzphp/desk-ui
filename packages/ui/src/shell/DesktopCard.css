@@ -397,12 +397,12 @@
     flex: 1; min-width: 0;
     contain: layout style;
   }
-  .ds-clock-time { color: var(--text); font-size: 36px; font-weight: 500; line-height: 1.2; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ds-clock-time { color: var(--text); font-size: 42px; font-weight: 500; line-height: 1.2; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ds-clock-seconds { margin-left: 5px; color: var(--text-2); font-size: 16px; }
   .ds-clock-card[data-compact] { padding: 9px; border-radius: var(--ds-radius-lg); }
   .ds-clock-card[data-compact] .ds-clock-body { gap: 8px; }
-  .ds-clock-card[data-compact] .ds-clock-face { flex-basis: 42px; width: 42px; height: 42px; }
-  .ds-clock-card[data-compact] .ds-clock-time { font-size: 24px; }
+  .ds-clock-card[data-compact] .ds-clock-face { flex-basis: 48px; width: 48px; height: 48px; }
+  .ds-clock-card[data-compact] .ds-clock-time { font-size: 26px; }
   .ds-clock-card[data-compact] .ds-clock-seconds { font-size: 12px; }
   .ds-clock-date { margin: 6px 0 0; color: var(--text-2); font-size: 12px; }
   @media (prefers-reduced-motion: reduce) {
