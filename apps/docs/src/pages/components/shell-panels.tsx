@@ -15,6 +15,7 @@ export const notificationCenterDoc: ComponentDoc = {
     '操作只回调；单条已读、移除和批量入口在提供对应回调时才出现，数据变化后才更新视图。',
     '给通知中心或其父容器设置高度，长列表即可独立滚动。在纵向 flex 布局中，中间容器需要允许收缩（min-height: 0）。',
     '卡片复用 Notification 的 inline 形态，未读项带有标签和强调色边框。开启减少动态效果后，卡片不再依次滑入。',
+    '标题和正文分别使用 .ds-notification-title 和 .ds-notification-message，放在玻璃面板上时可让两者跟随面板前景色。',
     '忙碌禁用内部操作；锁屏、退出和账号切换时由宿主卸载或清空私密历史，不读写浏览器存储。'],
   demos: [{ title: '未读筛选、已读与移除', layout: 'stack', code: notificationSource, render: () => <NotificationCenterDemo /> }],
   api: [{ component: 'NotificationCenter', props: [

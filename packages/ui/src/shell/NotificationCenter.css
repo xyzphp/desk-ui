@@ -67,7 +67,6 @@
     color: var(--text);
     font-weight: 600;
   }
-  .ds-notification-center-item .ds-notification-body,
   .ds-notification-center-item .ds-notification-message {
     color: var(--text-2);
   }
