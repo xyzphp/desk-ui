@@ -85,7 +85,7 @@ export interface DesktopCardProps extends Omit<ComponentProps<'article'>, 'title
   /** Overlay uses a thin frosted surface and bright text over wallpaper. */
   variant?: 'glass' | 'solid' | 'overlay';
   cardStyle?: DesktopCardStyle;
-  /** Enables gentle pointer tilt on glass and overlay surfaces. Defaults to liquid and clear materials. */
+  /** Enables gentle pointer tilt on glass and overlay surfaces. Defaults to liquid glass cards. */
   tilt?: boolean;
   bodyProps?: ComponentProps<'div'>;
   /** 供宿主接入拖动 / 键盘定位，宿主必须排除内部按钮与编辑控件。 */
@@ -127,9 +127,9 @@ export function DesktopCard({
   useImperativeHandle(headerless ? headerProps.ref : undefined, () => root.current!, []);
   const dark = useElementDark(root) === true;
   const preferred = cardStyle ?? desktop.cardStyle;
-  const liquid = variant !== 'solid' && resolveDesktopCardStyle(preferred, dark) === 'liquid';
+  const liquid = variant === 'glass' && resolveDesktopCardStyle(preferred, dark) === 'liquid';
   const material = variant === 'overlay' ? 'frosted' : desktopGlassMaterial(preferred, dark);
-  const tiltEnabled = variant !== 'solid' && (tilt ?? (liquid || material === 'clear'));
+  const tiltEnabled = variant !== 'solid' && (tilt ?? liquid);
   useDesktopCardTilt(root, tiltEnabled);
   const [folded, setFolded] = useControllable(collapsed, defaultCollapsed, onCollapsedChange);
   const id = useId();

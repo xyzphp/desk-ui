@@ -45,7 +45,7 @@ describe('Desktop material availability', () => {
     expect(container.firstElementChild).not.toHaveAttribute('data-wallpaper-contrast');
   });
 
-  it.each(['liquid', 'clear'] as const)('restores the preferred %s material after light mode', async (preferred) => {
+  it.each(['liquid', 'clear'] as const)('keeps %s on liquid glass across theme changes', async (preferred) => {
     const root = createRef<HTMLDivElement>();
     render(
       <Desktop ref={root} data-theme="dark" cardStyle={preferred}>
@@ -57,18 +57,18 @@ describe('Desktop material availability', () => {
       </Desktop>,
     );
     const input = screen.getByRole('textbox');
-    expect(screen.getByTestId('material')).toHaveTextContent(preferred);
+    expect(screen.getByTestId('material')).toHaveTextContent('liquid');
     act(() => {
       root.current!.dataset.theme = 'light';
     });
     await waitFor(() => expect(root.current).toHaveAttribute('data-card-style', 'frosted'));
-    expect(screen.getByTestId('material')).toHaveTextContent('frosted');
-    expect(screen.getByRole('article', { name: 'Draft' })).not.toHaveAttribute('data-card-tilt');
+    expect(screen.getByTestId('material')).toHaveTextContent('liquid');
+    expect(screen.getByRole('article', { name: 'Draft' })).toHaveAttribute('data-card-tilt', 'true');
     expect(root.current!.querySelector('.ds-desktop-card-toolbar')).toHaveAttribute('data-card-material', 'frosted');
     act(() => {
       root.current!.dataset.theme = 'dark';
     });
-    await waitFor(() => expect(root.current).toHaveAttribute('data-card-style', preferred));
+    await waitFor(() => expect(root.current).toHaveAttribute('data-card-style', 'liquid'));
     expect(screen.getByRole('textbox')).toBe(input);
     expect(input).toHaveValue('Keep this');
   });
@@ -88,12 +88,12 @@ describe('Desktop material availability', () => {
     act(() => {
       delete boundary.current!.dataset.theme;
     });
-    await waitFor(() => expect(card).toHaveAttribute('data-card-style', 'clear'));
+    await waitFor(() => expect(card).toHaveAttribute('data-card-style', 'liquid'));
     expect(boundary.current!.querySelector('.ds-desktop-card-toolbar')).toHaveAttribute('data-card-material', 'liquid');
-    expect(resolveDesktopCardStyle('clear', false)).toBe('frosted');
+    expect(resolveDesktopCardStyle('clear', false)).toBe('liquid');
   });
 
-  it('offers refractive glass in both themes over the frosted or liquid CSS material', async () => {
+  it('maps legacy refractive glass to liquid glass in both themes', async () => {
     const content = (theme: 'light' | 'dark') => (
       <Desktop data-theme={theme} cardStyle="refractive">
         <MaterialProbe />
@@ -103,22 +103,21 @@ describe('Desktop material availability', () => {
     const view = render(content('light'));
     const root = view.container.querySelector('.ds-desktop')!;
     const card = screen.getByRole('article');
-    expect(screen.getByTestId('material')).toHaveTextContent('refractive');
+    expect(screen.getByTestId('material')).toHaveTextContent('liquid');
     expect(root).toHaveAttribute('data-card-style', 'frosted');
-    expect(root).toHaveAttribute('data-card-refraction', 'true');
+    expect(root).toHaveAttribute('data-liquid-glass', 'true');
     expect(card).toHaveAttribute('data-card-material', 'frosted');
-    expect(card).toHaveAttribute('data-card-refraction-fallback', 'true');
+    expect(card).toHaveAttribute('data-liquid-panel', 'true');
     expect(card).toHaveAttribute('data-card-tilt', 'true');
-    // jsdom 不渲染 backdrop-filter 里的 SVG 滤镜，不写内联折射样式，表面保持 CSS 玻璃与回退高光。
     expect(card.style.backdropFilter).toBe('');
     view.rerender(content('dark'));
     await waitFor(() => expect(root).toHaveAttribute('data-card-style', 'liquid'));
     expect(card).toHaveAttribute('data-card-material', 'liquid');
-    expect(card).toHaveAttribute('data-card-refraction-fallback', 'true');
-    expect(resolveDesktopCardStyle('refractive', false)).toBe('refractive');
+    expect(card).toHaveAttribute('data-liquid-panel', 'true');
+    expect(resolveDesktopCardStyle('refractive', false)).toBe('liquid');
     expect(desktopGlassMaterial('refractive', false)).toBe('frosted');
     expect(desktopGlassMaterial('refractive', true)).toBe('liquid');
     expect(desktopGlassMaterial('clear', false)).toBe('frosted');
-    expect(desktopGlassMaterial('clear', true)).toBe('clear');
+    expect(desktopGlassMaterial('clear', true)).toBe('liquid');
   });
 });

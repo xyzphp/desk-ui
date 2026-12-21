@@ -32,8 +32,14 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
       const y = Math.max(-1, Math.min(1, ((point.y - bounds.top) / bounds.height) * 2 - 1));
       element.style.setProperty('--ds-card-tilt-x', `${(-y * angle).toFixed(2)}deg`);
       element.style.setProperty('--ds-card-tilt-y', `${(x * angle).toFixed(2)}deg`);
-      element.style.setProperty('--ds-card-light-x', `${((x + 1) * 50).toFixed(2)}%`);
-      element.style.setProperty('--ds-card-light-y', `${((y + 1) * 50).toFixed(2)}%`);
+      const lightX = `${((x + 1) * 50).toFixed(2)}%`;
+      const lightY = `${((y + 1) * 50).toFixed(2)}%`;
+      element.style.setProperty('--ds-card-light-x', lightX);
+      element.style.setProperty('--ds-card-light-y', lightY);
+      if (element.dataset.glassGlint === 'on') {
+        element.style.setProperty('--ds-glint-x', lightX);
+        element.style.setProperty('--ds-glint-y', lightY);
+      }
       element.style.setProperty('--ds-card-parallax-x', `${(-x * 3.5).toFixed(2)}px`);
       element.style.setProperty('--ds-card-parallax-y', `${(-y * 3.5).toFixed(2)}px`);
     };

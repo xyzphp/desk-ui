@@ -90,7 +90,7 @@ describe('CommandPalette', () => {
     expect(option).toHaveClass('ds-glass-surface--inset');
     expect(option).toHaveAttribute('aria-selected', 'true');
     expect(input).toHaveAttribute('aria-activedescendant', option.id);
-    expect(option.closest('.ds-desktop-card')).toHaveAttribute('data-card-material', 'clear');
+    expect(option.closest('.ds-desktop-card')).toHaveAttribute('data-card-material', 'liquid');
     await userEvent.keyboard('{Enter}');
     expect(execute).toHaveBeenCalledTimes(1);
     expect(execute.mock.calls[0]![0].id).toBe('theme');

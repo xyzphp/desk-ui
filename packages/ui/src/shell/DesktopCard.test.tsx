@@ -28,7 +28,7 @@ describe('桌面卡片', () => {
     expect(screen.getByRole('textbox', { name: 'Display name' })).toBe(input);
     expect(input).toHaveValue('Alex');
   });
-  it('resolves clear material within each desktop and preserves explicit card overrides', () => {
+  it('migrates legacy clear material within each desktop and preserves explicit card overrides', () => {
     const { container } = render(
       <Desktop data-theme="dark" cardStyle="clear">
         <DesktopCardToolbar title="Outer tools" />
@@ -42,13 +42,13 @@ describe('桌面卡片', () => {
         </Desktop>
       </Desktop>,
     );
-    expect(screen.getByRole('article', { name: 'Clear' })).toHaveAttribute('data-card-material', 'clear');
+    expect(screen.getByRole('article', { name: 'Clear' })).toHaveAttribute('data-card-material', 'liquid');
     expect(screen.getByRole('article', { name: 'Liquid override' })).toHaveAttribute('data-card-material', 'liquid');
     expect(screen.getByRole('article', { name: 'Frosted override' })).toHaveAttribute('data-card-material', 'frosted');
     expect(screen.getByRole('article', { name: 'Frosted override' })).not.toHaveAttribute('data-card-tilt');
     expect(screen.getByRole('article', { name: 'Nested frosted' })).toHaveAttribute('data-card-material', 'frosted');
     const toolbars = container.querySelectorAll('.ds-desktop-card-toolbar');
-    expect(toolbars[0]).toHaveAttribute('data-card-material', 'clear');
+    expect(toolbars[0]).toHaveAttribute('data-card-material', 'liquid');
     expect(toolbars[1]).toHaveAttribute('data-card-material', 'frosted');
     expect(toolbars[2]).toHaveAttribute('data-card-material', 'frosted');
   });
@@ -67,7 +67,7 @@ describe('桌面卡片', () => {
     await userEvent.click(within(card).getByRole('button', { name: '折叠便签' }));
     for (const cardStyle of ['liquid', 'clear', 'frosted'] as const) {
       view.rerender(content(cardStyle));
-      expect(card).toHaveAttribute('data-card-material', cardStyle);
+      expect(card).toHaveAttribute('data-card-material', cardStyle === 'clear' ? 'liquid' : cardStyle);
       expect(within(card).getByRole('button', { name: '展开便签' })).toHaveAttribute('aria-expanded', 'false');
       expect(within(card).getByRole('textbox', { hidden: true })).toBe(draft);
       expect(draft).toHaveValue('Edited draft');

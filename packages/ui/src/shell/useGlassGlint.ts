@@ -16,6 +16,7 @@ export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: bool
     const view = desktop?.ownerDocument.defaultView;
     if (!enabled || !desktop || !view?.matchMedia) return;
     const motion = view.matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const tiltPointer = view.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     const contrast = view.matchMedia('(prefers-contrast: more), (forced-colors: active), (prefers-reduced-transparency: reduce)');
     let active: HTMLElement | null = null;
     let frame = 0;
@@ -64,6 +65,11 @@ export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: bool
         active = panel;
       }
       if (!active) return;
+      // Tilt already measures the stable card bounds and paints the glint in its frame.
+      if (active.dataset.cardTilt && tiltPointer.matches) {
+        if (active.dataset.glassGlint !== 'on') active.dataset.glassGlint = 'on';
+        return;
+      }
       x = event.clientX;
       y = event.clientY;
       if (!frame) frame = view.requestAnimationFrame(paint);
