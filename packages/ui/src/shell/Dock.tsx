@@ -5,13 +5,15 @@ import { useDesktop } from './Desktop';
 import { useGlassRefraction, withRefraction } from './useGlassRefraction';
 
 export interface DockProps extends Omit<ComponentProps<'footer'>, 'children'> {
+  /** Dock 形态：desktop（默认）为桌面程序坞/任务栏，tablet 为平板与手机共用的悬浮触控胶囊 Dock。 */
+  variant?: 'desktop' | 'tablet';
   /** 隐藏 Dock（macOS 风格下滑出屏幕；Windows 任务栏保持占位）。 */
   hidden?: boolean;
-  /** macOS 自动隐藏：默认下滑隐去，指针移至底部边缘时自动上滑显示，离开后延后收起。 */
+  /** macOS 自动隐藏：默认下滑隐去，指针移至底部边缘时自动上滑显示，离开后延后收起；tablet 形态忽略。 */
   autoHide?: boolean;
   /** 自动隐藏启用时，临时保持 Dock 显示（如打开 Dock 图标右键菜单期间）。 */
   holdOpen?: boolean;
-  /** 指针经过时放大邻近图标；默认仅 macOS 风格开启，Windows 任务栏不放大。 */
+  /** 指针经过时放大邻近图标；默认仅 macOS 风格开启，Windows 任务栏与 tablet 形态不放大。 */
   magnify?: boolean;
   /** 静止状态项尺寸（px）；放大峰值与感应范围按默认 54px 基准等比缩放。 */
   itemSize?: number;
@@ -30,8 +32,9 @@ const magnificationFor = (itemSize?: number) =>
         range: Math.round((itemSize * magnification.range) / magnification.base),
       };
 
-/** 底部 Dock / 任务栏。外观由所在 Desktop 的 dockStyle 决定；macOS 风格支持指针放大与底边呼出。 */
+/** 底部 Dock / 任务栏。外观由所在 Desktop 的 dockStyle 决定；macOS 风格支持指针放大与底边呼出，tablet 形态用于平板与手机触控胶囊。 */
 export function Dock({
+  variant = 'desktop',
   hidden,
   autoHide,
   holdOpen,
@@ -47,7 +50,8 @@ export function Dock({
 }: DockProps) {
   const labels = useLabels('dock');
   const desktop = useDesktop();
-  const autoReveal = Boolean(autoHide && !hidden && desktop.dockStyle === 'macos');
+  const isTablet = variant === 'tablet';
+  const autoReveal = Boolean(autoHide && !hidden && !isTablet && desktop.dockStyle === 'macos');
   const [revealed, setRevealed] = useState(false);
   const [focusedInside, setFocusedInside] = useState(false);
   const [prevAutoReveal, setPrevAutoReveal] = useState(autoReveal);
@@ -60,7 +64,7 @@ export function Dock({
   }
   const shownByAuto = autoReveal && (revealed || Boolean(holdOpen) || focusedInside);
   const isVisuallyHidden = Boolean(hidden || (autoReveal && !shownByAuto));
-  const enabled = (magnify ?? desktop.dockStyle === 'macos') && !isVisuallyHidden;
+  const enabled = !isTablet && (magnify ?? desktop.dockStyle === 'macos') && !isVisuallyHidden;
   const scale = magnificationFor(itemSize);
   const footerRef = useRef<HTMLElement>(null);
   const dock = useRef<HTMLDivElement>(null);
@@ -236,6 +240,7 @@ export function Dock({
         ref={footerRef}
         style={withRefraction(style, wrapRefraction)}
         className={cx('ds-dock-wrap', isVisuallyHidden && 'is-hidden', autoReveal && 'is-auto-hide', className)}
+        data-variant={isTablet ? 'tablet' : undefined}
         aria-label={labels.label}
         inert={isVisuallyHidden || inert || undefined}
         onPointerDownCapture={() => {

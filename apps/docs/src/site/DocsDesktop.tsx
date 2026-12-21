@@ -123,9 +123,10 @@ export function DocsDesktop() {
   const [capsuleOrigin, setCapsuleOrigin] = useState<{ to: string; rect: ModeCapsuleRect } | null>(null);
   const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches);
   const pad = !phone && prefs.desktopMode === 'pad';
+  const tabletDock = phone || pad;
   const [notificationOpen, setNotificationOpen] = useState(false);
   const workareaRef = useRef<HTMLDivElement>(null);
-  const dockStyle = resolveChrome(prefs.dock);
+  const dockStyle = tabletDock ? 'macos' : resolveChrome(prefs.dock);
   const admin = prefs.workspaceMode === 'admin';
   const platform = resolveChrome(prefs.titlebar);
   const canHideDock = dockStyle === 'macos';
@@ -134,7 +135,7 @@ export function DocsDesktop() {
     canHideDock &&
     prefs.workspaceMode === 'desktop' &&
     manager.windows.some((win) => win.maximized && !win.minimized && !win.fullscreen);
-  const dockAutoHide = canHideDock && !dockHidden && (prefs.dockAutoHide || hasMaximizedWindow);
+  const dockAutoHide = canHideDock && !dockHidden && !tabletDock && (prefs.dockAutoHide || hasMaximizedWindow);
   const reserveHiddenDock = dockHidden || dockAutoHide || (canHideDock && prefs.workspaceMode !== 'desktop');
 
   const appearanceApp = appearanceAppSpec(menu.appearanceSettings);
@@ -471,10 +472,11 @@ export function DocsDesktop() {
       data-shell-transition={modeMotion.kind}
       data-fullscreen-space={fullscreenWindow ? 'true' : undefined}
       data-dock-hidden={reserveHiddenDock || undefined}
+      data-dock-variant={tabletDock ? 'tablet' : undefined}
       data-desktop-mode={prefs.desktopMode}
       style={
         {
-          ...dockSizeVariables(dockStyle, prefs.dockIconSize, reserveHiddenDock),
+          ...dockSizeVariables(dockStyle, tabletDock ? 'medium' : prefs.dockIconSize, reserveHiddenDock),
           '--ds-ambient-background': contentBackground(prefs),
           '--ds-ambient-motion': softLightMotion(prefs),
         } as CSSProperties
@@ -761,13 +763,17 @@ export function DocsDesktop() {
               value={prefs.titlebar}
               onChange={(titlebar) => setPrefs({ titlebar })}
             />
-            <PopoverTitle>{menu.dockStyle}</PopoverTitle>
-            <SegmentedControl
-              aria-label={menu.dockStyleAria}
-              options={chromeOptions}
-              value={prefs.dock}
-              onChange={(dock) => setPrefs({ dock })}
-            />
+            {!tabletDock && (
+              <>
+                <PopoverTitle>{menu.dockStyle}</PopoverTitle>
+                <SegmentedControl
+                  aria-label={menu.dockStyleAria}
+                  options={chromeOptions}
+                  value={prefs.dock}
+                  onChange={(dock) => setPrefs({ dock })}
+                />
+              </>
+            )}
             {dockStyle === 'windows' ? (
               <>
                 <PopoverTitle>{menu.taskbarButtons}</PopoverTitle>
@@ -1030,7 +1036,12 @@ export function DocsDesktop() {
               })}
           </DesktopArea>
 
-          <Dock hidden={dockHidden} autoHide={dockAutoHide} itemSize={dockItemPixels(prefs.dockIconSize)}>
+          <Dock
+            variant={tabletDock ? 'tablet' : 'desktop'}
+            hidden={dockHidden}
+            autoHide={dockAutoHide}
+            itemSize={dockItemPixels(tabletDock ? 'medium' : prefs.dockIconSize)}
+          >
             {dockStyle === 'windows' && (
               <StartMenu
                 open={startOpen}
@@ -1042,33 +1053,42 @@ export function DocsDesktop() {
                 actions={startActions}
               />
             )}
-            {categories.slice(0, 1).map((category) => (
-              <DockItem
-                key={category.id}
-                label={docText(category.name, language.current)}
-                running={manager.windows.some((w) => w.id === category.id)}
-                onActivate={() => openApp(category.id)}
-                ref={(element) => {
-                  dockRefs.current[category.id] = element;
-                }}
-              >
-                <AppIcon icon={category.icon} color={category.color} shadow="tinted" />
-              </DockItem>
-            ))}
-            <DockSeparator />
-            {categories.slice(1).map((category) => (
-              <DockItem
-                key={category.id}
-                label={docText(category.name, language.current)}
-                running={manager.windows.some((w) => w.id === category.id)}
-                onActivate={() => openApp(category.id)}
-                ref={(element) => {
-                  dockRefs.current[category.id] = element;
-                }}
-              >
-                <AppIcon icon={category.icon} color={category.color} shadow="tinted" />
-              </DockItem>
-            ))}
+            {(() => {
+              const pinnedCategories = tabletDock ? categories.slice(0, 3) : categories.slice(0, 1);
+              const pinnedIds = new Set(pinnedCategories.map((category) => category.id));
+              const recentIds = tabletDock
+                ? new Set(
+                    [...manager.windows]
+                      .filter((win) => win.id !== APPEARANCE_APP_ID && !pinnedIds.has(win.id))
+                      .sort((left, right) => right.z - left.z)
+                      .slice(0, 3)
+                      .map((win) => win.id),
+                  )
+                : null;
+              const runningCategories = tabletDock
+                ? categories.filter((category) => recentIds!.has(category.id))
+                : categories.slice(1);
+              const renderCategory = (category: (typeof categories)[number]) => (
+                <DockItem
+                  key={category.id}
+                  label={docText(category.name, language.current)}
+                  running={manager.windows.some((w) => w.id === category.id)}
+                  onActivate={() => openApp(category.id)}
+                  ref={(element) => {
+                    dockRefs.current[category.id] = element;
+                  }}
+                >
+                  <AppIcon icon={category.icon} color={category.color} shadow="tinted" />
+                </DockItem>
+              );
+              return (
+                <>
+                  {pinnedCategories.map(renderCategory)}
+                  {runningCategories.length > 0 && <DockSeparator />}
+                  {runningCategories.map(renderCategory)}
+                </>
+              );
+            })()}
             <DockSeparator />
             <DockItem
               label={appearanceApp.label}

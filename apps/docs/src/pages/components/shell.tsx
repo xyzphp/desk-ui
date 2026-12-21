@@ -28,7 +28,13 @@ import type { ComponentDoc } from '../../blocks/types';
 import { MenuBarDemo } from './MenuBarDemo';
 import menubarSource from './MenuBarDemo.tsx?raw';
 
-function DockDemo({ autoHide = false }: { autoHide?: boolean }) {
+function DockDemo({
+  autoHide = false,
+  variant = 'desktop',
+}: {
+  autoHide?: boolean;
+  variant?: 'desktop' | 'tablet';
+}) {
   const [running, setRunning] = useState(new Set(['guide']));
   const toggle = (id: string) =>
     setRunning((prev) => {
@@ -43,7 +49,7 @@ function DockDemo({ autoHide = false }: { autoHide?: boolean }) {
     { id: 'layout', label: '布局', icon: 'layout-grid' as const, color: appGradients.pink },
   ];
   return (
-    <Dock autoHide={autoHide}>
+    <Dock variant={variant} autoHide={autoHide}>
       {apps.slice(0, 2).map((a) => (
         <DockItem key={a.id} label={a.label} running={running.has(a.id)} onActivate={() => toggle(a.id)}>
           <AppIcon icon={a.icon} color={a.color} />
@@ -315,6 +321,7 @@ export const dockDoc: ComponentDoc = {
     '图标放在 DockItem 内，running 表示窗口已打开，显示指示点。',
     '用 DockSeparator 分隔常驻应用与其他应用；hidden 可让程序坞滑出屏幕，autoHide 可在 macOS 风格下默认收起并在鼠标移至容器底部边缘时自动上滑显示、离开后延后收起（holdOpen 可在打开图标右键菜单等期间保持展开）。',
     '指针放大沿用原系统参数：静止 54px，指针正下方 84px，150px 内按余弦衰减，离开后恢复；传入 itemSize 时峰值与范围按 54px 基准等比缩放；进入 Dock 时立即响应，移动时按未放大前的位置计算，避免图标变宽后相互挤动；Windows 任务栏不放大。DockItem 的 running 由 false 变为 true 时图标跳动两次（1.2 秒），首次渲染已在运行不跳。开启“减少动态效果”时 Dock 仍响应指针尺寸变化但取消过渡，启动跳动停用。',
+    'tablet 形态面向平板与手机触控场景：使用等大图标悬浮胶囊、宽松间距与按压轻缩反馈，禁用悬停放大、提示泡与底边自动显隐；超出屏幕宽度时支持横向滑动并适配 env(safe-area-inset-bottom)，窄屏和横屏手机自动收紧尺寸。配合 Desktop 上的 data-dock-variant="tablet" 可统一预留底部空间并拉开分页圆点间距。',
     'Windows 风格请查看独立的任务栏页面。',
   ],
   demos: [
@@ -334,11 +341,24 @@ export const dockDoc: ComponentDoc = {
       layout: 'stage',
       render: () => <DockDemo autoHide />,
     },
+    {
+      title: '平板 / 手机悬浮胶囊',
+      description: '移除悬停放大，采用按压轻缩、宽松触控热区与横向滚动；在窄屏下自动切换为紧凑手机尺寸。',
+      code: `<Desktop dockStyle="macos" data-dock-variant="tablet"><Dock variant="tablet">…</Dock></Desktop>`,
+      layout: 'stage',
+      render: () => <DockDemo variant="tablet" />,
+    },
   ],
   api: [
     {
       component: 'Dock',
       props: [
+        {
+          name: 'variant',
+          type: "'desktop' | 'tablet'",
+          default: "'desktop'",
+          description: 'tablet 为平板与手机触控胶囊形态，禁用悬停放大与底边自动显隐，支持横向滑动与安全区适配。',
+        },
         { name: 'hidden', type: 'boolean', description: '隐藏 Dock，同时停止并清除放大。' },
         {
           name: 'autoHide',

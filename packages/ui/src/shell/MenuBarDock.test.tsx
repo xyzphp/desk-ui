@@ -444,4 +444,53 @@ describe('Dock', () => {
       vi.useRealTimers();
     }
   });
+
+  it('tablet 形态禁用悬停放大与底边自动显隐，切换时清除已有放大尺寸', () => {
+    const mock = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      right: 54,
+      width: 54,
+      top: 0,
+      bottom: 54,
+      height: 54,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+    const tree = (variant: 'desktop' | 'tablet') => (
+      <Desktop dockStyle="macos" data-dock-variant={variant === 'tablet' ? 'tablet' : undefined}>
+        <Dock variant={variant} autoHide>
+          <DockItem label="文件">
+            <AppIcon icon="folder" />
+          </DockItem>
+        </Dock>
+      </Desktop>
+    );
+    try {
+      const { container, rerender } = render(tree('tablet'));
+      const footer = screen.getByRole('contentinfo', { name: 'Dock 栏' });
+      expect(footer).toHaveAttribute('data-variant', 'tablet');
+      expect(footer).not.toHaveClass('is-hidden');
+      expect(container.querySelector('.ds-dock-edge-trigger')).toBeNull();
+      fireEvent.mouseEnter(container.querySelector('.ds-dock')!, { clientX: 27 });
+      expect(container.querySelector<HTMLElement>('.ds-dock-item')!.style.width).toBe('');
+
+      rerender(
+        <Desktop dockStyle="macos">
+          <Dock variant="desktop">
+            <DockItem label="文件">
+              <AppIcon icon="folder" />
+            </DockItem>
+          </Dock>
+        </Desktop>,
+      );
+      fireEvent.mouseEnter(container.querySelector('.ds-dock')!, { clientX: 27 });
+      expect(container.querySelector<HTMLElement>('.ds-dock-item')!.style.width).not.toBe('');
+
+      rerender(tree('tablet'));
+      expect(container.querySelector<HTMLElement>('.ds-dock-item')!.style.width).toBe('');
+    } finally {
+      mock.mockRestore();
+    }
+  });
 });

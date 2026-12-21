@@ -64,7 +64,6 @@ body {
    让电脑窗口也能看到与 Pad 相同的紧凑网格和顶栏工作模式切换。 */
 .docs-root[data-desktop-mode='pad'] {
   --desktop-icon-size: 48px;
-  --desktop-icons-bottom: 24px;
 }
 .docs-root[data-desktop-mode='pad'] > .docs-workarea {
   --ds-maximize-inset: 0px;
@@ -72,6 +71,7 @@ body {
 .docs-root[data-desktop-mode='pad'] .docs-desktop-grid-area {
   left: 50%;
   right: auto;
+  bottom: calc(var(--desktop-icons-bottom) + env(safe-area-inset-bottom, 0px));
   width: min(960px, calc(100% - 48px));
   transform: translateX(-50%);
 }

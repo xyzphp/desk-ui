@@ -964,6 +964,88 @@
   .ds-dock-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--dock-item-radius, var(--ds-radius-lg)); }
   .ds-dock-separator { flex: 0 0 1px; width: 1px; height: var(--dock-sep-height, 48px); margin: 0 6px 3px; background: var(--border); align-self: var(--dock-align, flex-end); }
 
+  /* 平板与手机悬浮触控胶囊 Dock：等大图标、宽松间距、按压轻缩、横向滚动与安全区适配，禁用悬停放大和提示泡。 */
+  .ds-desktop[data-dock-variant="tablet"]:not([data-dock-hidden="true"]) {
+    --dock-space: 98px;
+    --desktop-icons-bottom: var(--dock-space);
+  }
+  .ds-dock-wrap[data-variant="tablet"] {
+    --dock-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    --dock-wrap-padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+    --dock-max-width: 100%;
+    --dock-radius: var(--ds-radius-xxl);
+    --dock-height: auto;
+    --dock-align: center;
+    --dock-item: 52px;
+    --dock-icon-size: 48px;
+    --dock-item-radius: var(--ds-radius-md);
+    --dock-padding: 10px 14px 12px;
+    --dock-hover-bg: transparent;
+    --dock-overflow-x: auto;
+    --dock-overflow-y: hidden;
+    --dock-dot-width: 5px;
+    --dock-dot-height: 5px;
+    --dock-dot-bottom: -8px;
+    --dock-tip-display: none;
+    --dock-sep-height: 36px;
+  }
+  .ds-dock-wrap[data-variant="tablet"] > .ds-dock {
+    gap: 10px;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 14px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ds-dock-wrap[data-variant="tablet"] > .ds-dock::-webkit-scrollbar { display: none; }
+  .ds-dock-wrap[data-variant="tablet"] .ds-dock-item {
+    border-radius: var(--ds-radius-md);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .14s cubic-bezier(.22, 1, .36, 1), background .14s ease;
+  }
+  .ds-dock-wrap[data-variant="tablet"] .ds-dock-item:active { transform: scale(0.92); }
+  .ds-dock-wrap[data-variant="tablet"] .ds-dock-dot { border-radius: 50%; }
+  .ds-dock-wrap[data-variant="tablet"] .ds-dock-item.is-running .ds-dock-dot { opacity: .92; }
+  .ds-dock-wrap[data-variant="tablet"] .ds-dock-item.is-bouncing { animation: ds-dock-bounce-tablet .48s cubic-bezier(.22, 1, .36, 1) 1; }
+  @keyframes ds-dock-bounce-tablet { 45% { transform: translateY(-5px) scale(1.04); } }
+  .ds-dock-wrap[data-variant="tablet"] .ds-dock-separator { align-self: center; margin: 0 2px; opacity: .75; }
+  @media (max-width: 600px) {
+    .ds-desktop[data-dock-variant="tablet"]:not([data-dock-hidden="true"]) {
+      --dock-space: 84px;
+      --desktop-icons-bottom: var(--dock-space);
+    }
+    .ds-dock-wrap[data-variant="tablet"] {
+      --dock-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+      --dock-wrap-padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
+      --dock-item: 48px;
+      --dock-icon-size: 44px;
+      --dock-padding: 8px 10px 10px;
+      --dock-dot-width: 4px;
+      --dock-dot-height: 4px;
+      --dock-dot-bottom: -7px;
+      --dock-sep-height: 30px;
+    }
+    .ds-dock-wrap[data-variant="tablet"] > .ds-dock { gap: 6px; scroll-padding-inline: 10px; }
+  }
+  @media (max-height: 500px) and (max-width: 1024px) {
+    .ds-desktop[data-dock-variant="tablet"]:not([data-dock-hidden="true"]) {
+      --dock-space: 72px;
+      --desktop-icons-bottom: var(--dock-space);
+    }
+    .ds-dock-wrap[data-variant="tablet"] {
+      --dock-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+      --dock-wrap-padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
+      --dock-item: 44px;
+      --dock-icon-size: 40px;
+      --dock-padding: 6px 10px 8px;
+      --dock-dot-width: 4px;
+      --dock-dot-height: 4px;
+      --dock-dot-bottom: -6px;
+      --dock-sep-height: 28px;
+    }
+    .ds-dock-wrap[data-variant="tablet"] > .ds-dock { gap: 6px; scroll-padding-inline: 10px; }
+  }
+
   @media (max-width: 900px) {
     .ds-desktop:not([data-dock-style="windows"]) { --menubar-h: 56px; }
     .ds-desktop:not([data-dock-style="windows"]) > .ds-menubar { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 28px 28px; }
@@ -979,7 +1061,7 @@
       outline-offset: 2px;
     }
   }
-  @media (prefers-reduced-motion: reduce) { .ds-dock::before, .ds-dock-item, .ds-dock-item .ds-app-icon, .ds-dock-wrap, .ds-dock-wrap.is-hidden, .ds-desktop-icon, .ds-wallpaper { transition: none; } .ds-dock-item.is-bouncing, .ds-wallpaper.is-animated { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .ds-dock::before, .ds-dock-item, .ds-dock-item .ds-app-icon, .ds-dock-wrap, .ds-dock-wrap.is-hidden, .ds-dock-wrap[data-variant="tablet"] .ds-dock-item, .ds-desktop-icon, .ds-wallpaper { transition: none; } .ds-dock-wrap[data-variant="tablet"] .ds-dock-item:active { transform: none; } .ds-dock-item.is-bouncing, .ds-wallpaper.is-animated { animation: none; } }
   @media (forced-colors: active) {
     .ds-wallpaper::before { display: none; }
     .ds-desktop { --ds-clear-glass-text-shadow: none; }
