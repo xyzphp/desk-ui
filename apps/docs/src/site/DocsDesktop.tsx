@@ -134,7 +134,8 @@ export function DocsDesktop() {
   const admin = prefs.workspaceMode === 'admin';
   const platform = resolveChrome(prefs.titlebar);
   const canHideDock = dockStyle === 'macos';
-  const dockHidden = (canHideDock && prefs.dockHidden) || (phone && manager.windows.some((win) => !win.minimized));
+  const phoneApp = phone && manager.windows.some((win) => !win.minimized);
+  const dockHidden = (canHideDock && prefs.dockHidden) || phoneApp;
   const hasMaximizedWindow =
     canHideDock &&
     prefs.workspaceMode === 'desktop' &&
@@ -469,6 +470,7 @@ export function DocsDesktop() {
       data-fullscreen-space={fullscreenWindow ? 'true' : undefined}
       data-dock-hidden={reserveHiddenDock || undefined}
       data-phone={phone || undefined}
+      data-phone-app={phoneApp || undefined}
       data-dock-variant={tabletDock ? 'tablet' : undefined}
       data-desktop-mode={tabletDock ? 'pad' : 'pc'}
       style={

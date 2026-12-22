@@ -34,6 +34,15 @@
   .ds-window.has-dock-motion { --ds-window-fade: opacity 0s, transform 0s; }
   .ds-window.has-dock-motion.is-minimized { transform: none; }
   .ds-window[data-dock-motion] { transform-origin: 50% 0; animation: none; transition: none; }
+  /* Extend only the outer phone window. Keep the desktop grid and title controls in place. */
+  .ds-desktop[data-phone-app]:has(> .ds-menubar[data-island]) > .ds-desktop-area
+    > .ds-window:not(.is-embedded),
+  .ds-desktop[data-phone-app]:has(> .ds-menubar[data-island]) > .ds-desktop-area
+    > [data-guide-scope] > .ds-window:not(.is-embedded) {
+    margin-top: calc(-1 * var(--menubar-h)); box-sizing: content-box;
+    padding-top: var(--menubar-h); border-radius: 0;
+    background: linear-gradient(var(--bg-sidebar), var(--bg-sidebar)) top / 100% var(--menubar-h) no-repeat, var(--bg-win);
+  }
   .ds-window.is-dragging { user-select: none; transition: none; }
   .ds-window.is-embedded { inset: var(--ds-window-embedded-inset, 0); min-width: 0; min-height: 0; border-radius: 0; box-shadow: none; animation: none; transition: none; }
   @keyframes ds-win-open { from { opacity: 0; transform: translateY(10px) scale(.94); } }

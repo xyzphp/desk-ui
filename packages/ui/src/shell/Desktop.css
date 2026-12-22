@@ -900,6 +900,11 @@
     --ds-system-bar-tint: var(--ds-island-tint, 12%);
     --ds-system-bar-filter: blur(5px);
   }
+  .ds-desktop[data-phone-app] > .ds-menubar[data-island] > .ds-phone-island {
+    --ds-tray-veil: transparent;
+    color: var(--ds-theme-text, var(--text)); text-shadow: none;
+  }
+  .ds-desktop[data-phone-app] > .ds-menubar[data-island] > .ds-phone-island .ds-icon { filter: none; }
   .ds-menubar[data-island] > .ds-menubar-center { display: none; }
   .ds-menubar[data-island] > .ds-phone-island.ds-menubar-right {
     grid-column: 2; grid-row: 1; padding-inline: 8px; gap: 0;
