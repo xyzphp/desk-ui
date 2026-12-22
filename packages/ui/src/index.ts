@@ -587,6 +587,7 @@ export { DesktopPager, type DesktopPagerProps, type DesktopPagerHandle } from '.
 export { groupResize, useGroupOrder, reorderGroup } from './shell/groupOrder';
 export { DesktopIconGrid, type DesktopIconGridProps, type DesktopIconGridItem } from './shell/DesktopIconGrid';
 export { useDesktopIconViewport } from './shell/useDesktopIconViewport';
+export { FilePaneSwitcher, type FilePane } from './domain/FilePaneSwitcher';
 export { usePhoneDesktop } from './shell/usePhoneDesktop';
 export { DesktopCardRail, type DesktopCardRailProps, type DesktopCardRailItem } from './shell/DesktopCardRail';
 export { DesktopWidgetFrame, type DesktopWidgetFrameProps } from './shell/DesktopWidgetFrame';

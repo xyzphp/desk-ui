@@ -86,3 +86,13 @@
     overflow: hidden; color: var(--text-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap;
   }
 }
+
+@layer ds {
+  .ds-file-pane-switcher { display: flex; flex: none; justify-content: center; padding: 8px; }
+  .ds-file-pane-switcher > .ds-segmented { width: 100%; }
+  .ds-file-pane-switcher > .ds-segmented > button { flex: 1; min-height: 36px; }
+  [data-phone] .ds-file-collection.is-list .ds-file-collection-item {
+    min-width: 0; grid-template-columns: 28px minmax(0, 1fr); min-height: 48px;
+  }
+  [data-phone] .ds-file-collection.is-list .ds-file-collection-item > :nth-child(n+3) { display: none; }
+}

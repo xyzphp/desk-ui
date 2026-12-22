@@ -1106,150 +1106,158 @@ export function DocsDesktop() {
       {context && !admin && (
         <ContextMenu x={context.x} y={context.y} onClose={() => setContext(null)} aria-label={menu.desktopMenu}>
           {pageMenu.entries}
-          <ContextMenuSubmenu label={menu.view} icon="layout-grid">
-            {[...iconSizes].reverse().map((iconSize) => (
-              <ContextMenuItem
-                key={iconSize}
-                icon="grid-2x2"
-                checkRole="radio"
-                checked={prefs.iconSize === iconSize}
-                onClick={() => setPrefs({ iconSize })}
-              >
-                {docs.appearance.iconSizes[iconSize]}
-              </ContextMenuItem>
-            ))}
-            <ContextMenuDivider />
-            <ContextMenuItem
-              icon="list-ordered"
-              checked={prefs.autoArrange}
-              onClick={() =>
-                setPrefs({
-                  autoArrange: !prefs.autoArrange,
-                  ...(!prefs.autoArrange && prefs.iconSort !== 'manual' ? { iconLayout: [] } : null),
-                })
-              }
-            >
-              {menu.autoArrange}
-            </ContextMenuItem>
-            <ContextMenuItem
-              icon="grid-2x2-check"
-              checked={prefs.iconPlacement === 'grid'}
-              onClick={() => {
-                setPrefs({ iconPlacement: prefs.iconPlacement === 'grid' ? 'free' : 'grid' });
-              }}
-            >
-              {menu.alignToGrid}
-            </ContextMenuItem>
-            <ContextMenuItem
-              icon="monitor"
-              checked={prefs.iconsVisible}
-              onClick={() => setPrefs({ iconsVisible: !prefs.iconsVisible })}
-            >
-              {menu.showIcons}
-            </ContextMenuItem>
-          </ContextMenuSubmenu>
-          <ContextMenuSubmenu label={menu.sortBy} icon="arrow-down-wide-narrow">
-            <ContextMenuItem
-              icon="arrow-down-a-z"
-              checkRole="radio"
-              checked={prefs.iconSort === 'name'}
-              onClick={() => setPrefs({ iconSort: 'name', iconLayout: [] })}
-            >
-              {menu.sortName}
-            </ContextMenuItem>
-            <ContextMenuItem
-              icon="list-ordered"
-              checkRole="radio"
-              checked={prefs.iconSort === 'default'}
-              onClick={() => setPrefs({ iconSort: 'default', iconLayout: [] })}
-            >
-              {menu.sortDefault}
-            </ContextMenuItem>
-            <ContextMenuDivider />
-            <ContextMenuItem icon="align-start-vertical" onClick={() => setPrefs({ iconLayout: [] })}>
-              {menu.organizeIcons}
-            </ContextMenuItem>
-          </ContextMenuSubmenu>
-          <ContextMenuSubmenu label={menu.desktopBackground} icon="image">
-            {wallpapers.map((name) => (
-              <ContextMenuItem
-                key={name}
-                icon="image"
-                wallpaper={name}
-                checkRole="radio"
-                checked={!prefs.customWallpaper && prefs.wallpaper === name}
-                onClick={() => selectWallpaper(name)}
-              >
-                {wallpaperLabels[name]}
-              </ContextMenuItem>
-            ))}
-            <ContextMenuDivider />
-            <ContextMenuItem
-              icon="image-plus"
-              disabled={wallpaperBusy}
-              onClick={() => {
-                setContext(null);
-                chooseWallpaper();
-              }}
-            >
-              {menu.chooseImage}
-            </ContextMenuItem>
-            {prefs.customWallpaper && (
-              <ContextMenuItem
-                icon="rotate-ccw"
-                disabled={wallpaperBusy}
-                onClick={() => selectWallpaper(prefs.wallpaper)}
-              >
-                {menu.usePresetWallpaper}
-              </ContextMenuItem>
-            )}
-          </ContextMenuSubmenu>
-          {canHideDock && (
+          {!phone && (
             <>
+              <ContextMenuSubmenu label={menu.view} icon="layout-grid">
+                {[...iconSizes].reverse().map((iconSize) => (
+                  <ContextMenuItem
+                    key={iconSize}
+                    icon="grid-2x2"
+                    checkRole="radio"
+                    checked={prefs.iconSize === iconSize}
+                    onClick={() => setPrefs({ iconSize })}
+                  >
+                    {docs.appearance.iconSizes[iconSize]}
+                  </ContextMenuItem>
+                ))}
+                <ContextMenuDivider />
+                <ContextMenuItem
+                  icon="list-ordered"
+                  checked={prefs.autoArrange}
+                  onClick={() =>
+                    setPrefs({
+                      autoArrange: !prefs.autoArrange,
+                      ...(!prefs.autoArrange && prefs.iconSort !== 'manual' ? { iconLayout: [] } : null),
+                    })
+                  }
+                >
+                  {menu.autoArrange}
+                </ContextMenuItem>
+                <ContextMenuItem
+                  icon="grid-2x2-check"
+                  checked={prefs.iconPlacement === 'grid'}
+                  onClick={() => {
+                    setPrefs({ iconPlacement: prefs.iconPlacement === 'grid' ? 'free' : 'grid' });
+                  }}
+                >
+                  {menu.alignToGrid}
+                </ContextMenuItem>
+                <ContextMenuItem
+                  icon="monitor"
+                  checked={prefs.iconsVisible}
+                  onClick={() => setPrefs({ iconsVisible: !prefs.iconsVisible })}
+                >
+                  {menu.showIcons}
+                </ContextMenuItem>
+              </ContextMenuSubmenu>
+              <ContextMenuSubmenu label={menu.sortBy} icon="arrow-down-wide-narrow">
+                <ContextMenuItem
+                  icon="arrow-down-a-z"
+                  checkRole="radio"
+                  checked={prefs.iconSort === 'name'}
+                  onClick={() => setPrefs({ iconSort: 'name', iconLayout: [] })}
+                >
+                  {menu.sortName}
+                </ContextMenuItem>
+                <ContextMenuItem
+                  icon="list-ordered"
+                  checkRole="radio"
+                  checked={prefs.iconSort === 'default'}
+                  onClick={() => setPrefs({ iconSort: 'default', iconLayout: [] })}
+                >
+                  {menu.sortDefault}
+                </ContextMenuItem>
+                <ContextMenuDivider />
+                <ContextMenuItem icon="align-start-vertical" onClick={() => setPrefs({ iconLayout: [] })}>
+                  {menu.organizeIcons}
+                </ContextMenuItem>
+              </ContextMenuSubmenu>
+              <ContextMenuSubmenu label={menu.desktopBackground} icon="image">
+                {wallpapers.map((name) => (
+                  <ContextMenuItem
+                    key={name}
+                    icon="image"
+                    wallpaper={name}
+                    checkRole="radio"
+                    checked={!prefs.customWallpaper && prefs.wallpaper === name}
+                    onClick={() => selectWallpaper(name)}
+                  >
+                    {wallpaperLabels[name]}
+                  </ContextMenuItem>
+                ))}
+                <ContextMenuDivider />
+                <ContextMenuItem
+                  icon="image-plus"
+                  disabled={wallpaperBusy}
+                  onClick={() => {
+                    setContext(null);
+                    chooseWallpaper();
+                  }}
+                >
+                  {menu.chooseImage}
+                </ContextMenuItem>
+                {prefs.customWallpaper && (
+                  <ContextMenuItem
+                    icon="rotate-ccw"
+                    disabled={wallpaperBusy}
+                    onClick={() => selectWallpaper(prefs.wallpaper)}
+                  >
+                    {menu.usePresetWallpaper}
+                  </ContextMenuItem>
+                )}
+              </ContextMenuSubmenu>
+              {canHideDock && (
+                <>
+                  <ContextMenuDivider />
+                  <ContextMenuItem
+                    icon={prefs.dockHidden ? 'panel-bottom-open' : 'panel-bottom-close'}
+                    onClick={() => setPrefs({ dockHidden: !prefs.dockHidden })}
+                  >
+                    {prefs.dockHidden ? menu.expandDock : menu.collapseDock}
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    icon="panel-bottom-open"
+                    checked={prefs.dockAutoHide && !prefs.dockHidden}
+                    onClick={() =>
+                      setPrefs({
+                        dockAutoHide: !(prefs.dockAutoHide && !prefs.dockHidden),
+                        dockHidden: false,
+                      })
+                    }
+                  >
+                    {menu.autoHideDock}
+                  </ContextMenuItem>
+                </>
+              )}
               <ContextMenuDivider />
               <ContextMenuItem
-                icon={prefs.dockHidden ? 'panel-bottom-open' : 'panel-bottom-close'}
-                onClick={() => setPrefs({ dockHidden: !prefs.dockHidden })}
+                icon="palette"
+                onClick={() => {
+                  setPrefs({ theme: darkNow ? 'light' : 'dark' });
+                  setContext(null);
+                }}
               >
-                {prefs.dockHidden ? menu.expandDock : menu.collapseDock}
-              </ContextMenuItem>
-              <ContextMenuItem
-                icon="panel-bottom-open"
-                checked={prefs.dockAutoHide && !prefs.dockHidden}
-                onClick={() =>
-                  setPrefs({
-                    dockAutoHide: !(prefs.dockAutoHide && !prefs.dockHidden),
-                    dockHidden: false,
-                  })
-                }
-              >
-                {menu.autoHideDock}
+                {menu.themeAppearance(darkNow ? docs.themes.light : docs.themes.dark)}
               </ContextMenuItem>
             </>
           )}
-          <ContextMenuDivider />
-          <ContextMenuItem
-            icon="palette"
-            onClick={() => {
-              setPrefs({ theme: darkNow ? 'light' : 'dark' });
-              setContext(null);
-            }}
-          >
-            {menu.themeAppearance(darkNow ? docs.themes.light : docs.themes.dark)}
-          </ContextMenuItem>
           <ContextMenuItem icon="settings" onClick={openAppearance}>
             {menu.appearanceSettings}
           </ContextMenuItem>
-          <ContextMenuItem
-            icon="x"
-            disabled={manager.windows.length === 0}
-            onClick={() => {
-              manager.closeAll();
-              setContext(null);
-            }}
-          >
-            {menu.closeAll}
-          </ContextMenuItem>
+          {!phone && (
+            <>
+              <ContextMenuItem
+                icon="x"
+                disabled={manager.windows.length === 0}
+                onClick={() => {
+                  manager.closeAll();
+                  setContext(null);
+                }}
+              >
+                {menu.closeAll}
+              </ContextMenuItem>
+            </>
+          )}
         </ContextMenu>
       )}
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileCollection, Panel, SegmentedControl } from '@xyzos/desk-ui';
+import { FileCollection, FilePaneSwitcher, Panel, SegmentedControl, usePhoneDesktop, type FilePane } from '@xyzos/desk-ui';
 import type { ComponentDoc } from '../../blocks/types';
 
 const sampleFiles = [
@@ -22,11 +22,27 @@ const sampleFiles = [
 ];
 
 function FileCollectionDemo() {
+  const phone = usePhoneDesktop();
+  const [pane, setPane] = useState<FilePane>('files');
+  const [source, setSource] = useState('我的文件');
+  const files = source === '图片' ? sampleFiles.filter(item => item.icon === 'image') : sampleFiles;
   const [view, setView] = useState('grid');
   const [selected, setSelected] = useState<string[]>(['folder:1']);
   const [status, setStatus] = useState('选择或双击项目进行操作');
   return (
     <Panel flush style={{ width: '100%', overflow: 'auto' }}>
+      {phone && <FilePaneSwitcher value={pane} onChange={setPane}
+        labels={{ library: '文件库', files: '文件', info: '文件信息' }} />}
+      {phone && pane === 'library' ? (
+        <FileCollection aria-label="文件库" view="list" selectedIds={[source]}
+          items={['我的文件', '图片'].map(name => ({ id: name, name, icon: 'folder' as const }))}
+          onSelectedIdsChange={ids => {
+            if (ids[0]) { setSource(ids[0]); setSelected([]); setPane('files'); }
+          }} />
+      ) : phone && pane === 'info' ? (
+        <p style={{ padding: 16 }}>{files.filter(item => selected.includes(item.id))
+          .map(item => item.name + ' · ' + item.secondary).join('、') || '请先选择文件'}</p>
+      ) : <>
       <SegmentedControl
         aria-label="示例显示方式"
         value={view}
@@ -39,7 +55,7 @@ function FileCollectionDemo() {
       <FileCollection
         aria-label="示例文件"
         view={view as 'grid' | 'list'}
-        items={sampleFiles}
+        items={phone ? files : sampleFiles}
         selectedIds={selected}
         onSelectedIdsChange={setSelected}
         onActivate={(item) => setStatus('打开：' + item.name)}
@@ -57,6 +73,7 @@ function FileCollectionDemo() {
       <p role="status" style={{ padding: 12 }}>
         {status}
       </p>
+      </>}
     </Panel>
   );
 }
@@ -99,6 +116,7 @@ export const fileCollectionDoc: ComponentDoc = {
     'en-US': 'Displays resources with the original grid and list densities; handles selection, keyboard focus, double-click, context menu, and drop events without requesting or mutating data.',
   },
   usage: [
+    '手机使用 FilePaneSwitcher 在文件库、文件和文件信息之间切换。选择文件库分类后回到列表，选中文件后切到文件信息查看详情。',
     'items 使用稳定 id；icon、image、secondary 与 title 只影响展示，数据获取、权限校验和实际文件操作由宿主完成。',
     '默认使用组件自带的文件项结构；迁移既有页面时启用 nativeStructure，并显式传入原容器 / 项目类名、ARIA 属性与内部标记。该模式不添加 ds-* 结构类、默认布局样式、内联列宽或 aria-description，只复用选择、键盘、双击、右键和拖放行为。',
     'selectedIds 与 onSelectedIdsChange 受控；Ctrl / Command 切换选择，Shift 选择范围。键盘支持方向键、Home、End、Space 与 Enter。',
