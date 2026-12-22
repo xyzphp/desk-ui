@@ -42,13 +42,12 @@ export function DesktopFolder({
     <Modal open title={title} closeOnBackdrop onCancel={dismiss} className="ds-dialog-layer ds-folder-layer"
       renderNative={({ titleId }) => (
         <div className="ds-folder-sheet" data-desktop-interactive="">
-          <DesktopCard className="ds-folder-card" title={title} headerless tilt={false} data-glass-adaptive="" data-glass-ink="">
+          <DesktopCard className="ds-folder-card" title={title} headerless tilt={false}>
             <header className="ds-folder-heading">
               {draft && <Button className="ds-folder-done" variant="quiet" onClick={onDone}>{labels.done}</Button>}
               <h2 id={titleId} aria-label={title}>
                 {draft ? (
                   <input ref={input} aria-label={labels.rename} maxLength={32} placeholder={labels.title} value={draft.name}
-                    onFocus={(event) => event.currentTarget.select()}
                     onChange={(event) => onChange({ ...draft, name: event.target.value })}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' && !event.nativeEvent.isComposing) onDone();

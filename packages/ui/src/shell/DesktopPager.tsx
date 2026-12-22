@@ -119,7 +119,9 @@ export function DesktopPager({
       height: cell.height * dy,
     };
   }
-  const { phone, glassMaterial } = useDesktop();
+  const { phone, glassMaterial, cardStyle } = useDesktop();
+  // Light mode uses a frosted base palette even when liquid glass is enabled.
+  const liquid = cardStyle === 'liquid';
   const canDrag = !!(onOrderChange || onPageLayoutChange);
   const preview = !!drag && index === count && !!onPageLayoutChange && count < 512;
   const page = preview ? count : Math.min(index ?? home, count - 1);
@@ -643,10 +645,8 @@ export function DesktopPager({
                 ) : expanded && icons ? (
                   <div
                     className="ds-pager-folder ds-pager-folder-large ds-widget-frame"
-                    data-liquid-panel={glassMaterial === 'liquid' || undefined}
+                    data-liquid-panel={liquid || undefined}
                     data-card-material={glassMaterial}
-                    data-glass-adaptive=""
-                    data-glass-ink=""
                     role="group"
                     aria-label={item.label}
                     style={{
@@ -717,10 +717,8 @@ export function DesktopPager({
                     {icons && (
                       <div
                         className="ds-pager-folder ds-widget-frame"
-                        data-liquid-panel={glassMaterial === 'liquid' || undefined}
+                        data-liquid-panel={liquid || undefined}
                         data-card-material={glassMaterial}
-                        data-glass-adaptive=""
-                        data-glass-ink=""
                       >
                         {icons.slice(0, 4).map((icon) => (
                           <AppIcon
