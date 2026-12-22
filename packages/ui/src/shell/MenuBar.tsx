@@ -71,7 +71,12 @@ export function MenuBar({ left, center, right, island, className, ref, style, ..
   useImperativeHandle(ref, () => root.current!, []);
   const refraction = useGlassRefraction(root);
   return (
-    <header ref={root} className={cx('ds-menubar', className)} data-island={island ? true : undefined} style={withRefraction(style, refraction)} {...rest}>
+    <header ref={root} className={cx('ds-menubar', className)} data-island={island ? true : undefined}
+      style={withRefraction(style, refraction)} {...rest}
+      onTouchStartCapture={event => {
+        if ((event.target as Element).closest('[data-phone-app] .ds-phone-island > button:first-child')) return;
+        rest.onTouchStartCapture?.(event);
+      }}>
       <div className="ds-menubar-left">{left}</div>
       <div className="ds-menubar-center">{center}</div>
       {island ? <PhoneIsland {...island}>{right}</PhoneIsland> : <div className="ds-menubar-right">{right}</div>}
@@ -83,6 +88,8 @@ function PhoneIsland({ label, status, children }: { label: string; status: React
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const pull = useRef<number | null>(null);
+  const dragged = useRef(false);
   const id = useId();
   useEffect(() => {
     if (!open) return;
@@ -106,7 +113,24 @@ function PhoneIsland({ label, status, children }: { label: string; status: React
         }
       }}>
       <MenuBarIconButton ref={toggle} icon="chevron-down" label={label} aria-expanded={open}
-        aria-controls={id} onClick={() => setOpen(value => !value)} />
+        aria-controls={id}
+        onPointerDown={event => {
+          dragged.current = false;
+          if (!event.isPrimary || event.button !== 0 || !event.currentTarget.closest('[data-phone-app]')) return;
+          pull.current = event.clientY;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={event => {
+          if (pull.current === null || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+          const dy = event.clientY - pull.current;
+          if (Math.abs(dy) < 10) return;
+          dragged.current = true;
+          setOpen(dy > 0);
+        }}
+        onLostPointerCapture={() => { pull.current = null; }}
+        onClick={event => {
+          if (!event.detail || !dragged.current) setOpen(value => !value);
+        }} />
       <div className="ds-island-actions" id={id} inert={!open}>
         <div>{children}</div>
       </div>
