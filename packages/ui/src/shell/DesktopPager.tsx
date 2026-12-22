@@ -1,6 +1,7 @@
 import { WidgetResizeGrip } from './WidgetResizeGrip';
 import { useImperativeHandle, type Ref, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { AppIcon } from './AppIcon';
+import { useDesktop } from './Desktop';
 import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
 import type { DesktopIconGridItem, DesktopIconGridProps } from './DesktopIconGrid';
 import { arrangePages, desktopPages, dropOnPage, type DesktopPageLayout } from './desktopPages';
@@ -42,6 +43,9 @@ export interface DesktopPagerProps extends Pick<
 }
 
 type Gesture = {
+  phoneIcon: boolean;
+  holdX: number;
+  holdY: number;
   pointer: number;
   started: number;
   x: number;
@@ -115,6 +119,7 @@ export function DesktopPager({
       height: cell.height * dy,
     };
   }
+  const { phone } = useDesktop();
   const canDrag = !!(onOrderChange || onPageLayoutChange);
   const preview = !!drag && index === count && !!onPageLayoutChange && count < 512;
   const page = preview ? count : Math.min(index ?? home, count - 1);
@@ -213,7 +218,11 @@ export function DesktopPager({
             height: memberRect.height,
           }
         : undefined;
+    const surface = event.currentTarget;
     const state: Gesture = {
+      phoneIcon: !!phone && event.pointerType === 'touch' && canDrag && !!item && item.kind !== 'widget',
+      holdX: event.clientX,
+      holdY: event.clientY,
       pointer: event.pointerId,
       started: event.timeStamp,
       x: event.clientX,
@@ -236,10 +245,17 @@ export function DesktopPager({
       state.timer = window.setTimeout(() => {
         state.mode = 'held';
         if (!state.dragLocked) {
+          if (state.phoneIcon) {
+            // Discard finger drift while waiting so the icon doesn't jump on pickup.
+            state.x = state.holdX;
+            state.y = state.holdY;
+            blockClick.current = true;
+            surface.setPointerCapture?.(state.pointer);
+          }
           setDrag({ id: item.id, x: 0, y: 0 });
           if (state.groupId && memberOrigin) setDragMember({ groupId: state.groupId, item, ...memberOrigin });
         }
-      }, 420);
+      }, state.phoneIcon && !state.dragLocked ? 320 : 420);
     }
   }
 
@@ -249,7 +265,12 @@ export function DesktopPager({
     const x = event.clientX - state.x;
     const y = event.clientY - state.y;
     if (state.mode === 'pending' || state.mode === 'held') {
-      if (Math.hypot(x, y) < 9) return;
+      if (state.phoneIcon && !state.dragLocked && state.mode === 'pending' && Math.hypot(x, y) < 15) {
+        state.holdX = event.clientX;
+        state.holdY = event.clientY;
+        return;
+      }
+      if (Math.hypot(x, y) < (state.phoneIcon && state.mode === 'held' ? 5 : 9)) return;
       window.clearTimeout(state.timer);
       blockClick.current = true;
       if (state.item && !state.dragLocked && canDrag && (event.pointerType === 'mouse' || state.mode === 'held'))
@@ -272,7 +293,8 @@ export function DesktopPager({
     const rect = viewport.current!.getBoundingClientRect();
     const hit = state.grid && memberAt(state.grid, event.clientX, event.clientY);
     if (state.grid) setSortTarget(hit);
-    const direction = hit !== undefined ? 0 : event.clientX < rect.left + 36 ? -1 : event.clientX > rect.right - 36 ? 1 : 0;
+    const edge = state.phoneIcon ? Math.min(24, dx * 0.3) : 36;
+    const direction = hit !== undefined ? 0 : event.clientX < rect.left + edge ? -1 : event.clientX > rect.right - edge ? 1 : 0;
     if (direction !== state.direction) {
       window.clearInterval(state.edge);
       state.direction = direction;
@@ -460,13 +482,13 @@ export function DesktopPager({
       if (
         candidate &&
         grouping &&
-        candidate === groupTarget(state.item.id, event.clientX - state.x, event.clientY - state.y)
+        candidate === groupTarget(state.item.id, travelX, travelY)
       ) {
         onGroup?.(state.item.id, candidate, snapshot());
         return;
       }
       if (onPageLayoutChange) {
-        const drop = snap(state.item.id, event.clientX - state.x, event.clientY - state.y);
+        const drop = snap(state.item.id, travelX, travelY);
         if (drop?.moved) commitDrop(drop.moved);
       } else {
         const target = destination(event);
@@ -480,6 +502,12 @@ export function DesktopPager({
       className="ds-desktop-pager"
       aria-label={label}
       tabIndex={0}
+      onContextMenuCapture={(event) => {
+        if (gesture.current?.phoneIcon) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
       onContextMenu={() => {
         if (!gesture.current?.item) cancel();
       }}
