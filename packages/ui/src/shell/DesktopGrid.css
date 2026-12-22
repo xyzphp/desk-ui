@@ -63,7 +63,7 @@
   .ds-widget-resize svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 2px var(--ds-shade)); pointer-events: none; }
   .ds-widget-resize:is(:hover, :active, :focus-visible) { opacity: 1; }
   .ds-widget-resize:focus-visible { outline: 2px solid var(--ds-focus-ring); }
-  .ds-grid-desktop-widget-slot:has(> .ds-widget-resize-preview) { z-index: 10002; }
+  :is(.ds-grid-desktop-widget-slot, .ds-pager-cell[data-pad-group]):has(> .ds-widget-resize-preview) { z-index: 10002; }
   .ds-widget-resize-preview {
     position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none; z-index: 12;
     display: grid; place-items: center; border: 2px solid var(--accent); border-radius: var(--ds-radius-xxl);
@@ -74,7 +74,7 @@
     background: var(--bg-panel); color: var(--ds-theme-text); box-shadow: var(--ds-picker-shadow);
   }
   @media (hover: hover) and (not (any-pointer: coarse)) {
-    .ds-grid-desktop-widget-slot:not(:hover, :focus-within) > .ds-widget-resize { opacity: 0; }
+    :is(.ds-grid-desktop-widget-slot, .ds-pager-cell[data-pad-group]):not(:hover, :focus-within) > .ds-widget-resize { opacity: 0; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .ds-widget-resize { transition: opacity .15s ease; }

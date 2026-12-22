@@ -609,11 +609,9 @@ export function DesktopPager({
                 {(widget || expanded) && canDrag && !item.disabled && (
                   <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />
                 )}
+                {(widget || members) && !item.disabled && item.resize && <WidgetResizeGrip item={item} />}
                 {widget ? (
-                  <>
-                    {item.content}
-                    {!item.disabled && <WidgetResizeGrip item={item} />}
-                  </>
+                  item.content
                 ) : expanded && icons ? (
                   <div
                     className="ds-pager-folder ds-pager-folder-large ds-widget-frame"

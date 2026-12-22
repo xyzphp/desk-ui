@@ -1,6 +1,7 @@
 import { useRef, useState, type RefObject, type CSSProperties } from 'react';
 import {
   AppIcon,
+  groupResize,
   reorderGroup,
   useGroupOrder,
   Button,
@@ -116,6 +117,10 @@ export function DesktopCategoryIcons({
         label: group.name || docs.menu.folder.title,
         width: group.span,
         height: group.span,
+        resize: groupResize(docs.menu.folder.size, (span) => {
+          const layout = pager.current?.snapshot;
+          if (layout) onPadPages(layout, groups.map((entry) => entry.id === group.id ? { ...entry, span } : entry));
+        }),
       });
     }
     const active = groups.find((group) => group.id === groupId && members.has(group.id));

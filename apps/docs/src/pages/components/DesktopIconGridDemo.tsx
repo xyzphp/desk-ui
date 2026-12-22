@@ -8,6 +8,7 @@ import {
   DesktopIconGrid,
   DesktopWidgetFrame,
   DesktopPager,
+  groupResize,
   reorderGroup,
   type DesktopPageLayout,
   Button,
@@ -132,7 +133,11 @@ export function DesktopPagerDemo() {
       }}>
         <DesktopPager
           label="Apps"
-          items={[{ id: folder.id, label: 'Apps', width: span, height: span }, clock, ...loose]}
+          items={[
+            { id: folder.id, label: 'Apps', width: span, height: span, resize: groupResize('应用组尺寸', setSpan) },
+            clock,
+            ...loose,
+          ]}
           groupMembers={new Map([[folder.id, members]])}
           onGroupReorder={(id, source, target) => setFolder(reorderGroup([folder], id, source, target)[0]!)}
           onGroup={(source, target, layout) => {
