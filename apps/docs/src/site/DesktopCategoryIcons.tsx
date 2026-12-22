@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type RefObject, type CSSProperties } from 'react';
 import {
   AppIcon,
   reorderGroup,
@@ -33,6 +33,8 @@ import { useLanguage } from './LocaleProvider';
 import type { DesktopPadGroup } from './usePreferences';
 
 interface DesktopCategoryIconsProps {
+  pager: RefObject<DesktopPagerHandle | null>;
+  onPageMenu: (x: number, y: number, appId?: string) => void;
   desktopMode?: 'pc' | 'pad';
   padPages: DesktopPageLayout;
   padGroups: DesktopPadGroup[];
@@ -50,6 +52,8 @@ interface DesktopCategoryIconsProps {
 
 /** App shortcuts on the docs desktop (doc categories + Appearance Settings app) backed by persisted state. */
 export function DesktopCategoryIcons({
+  pager,
+  onPageMenu,
   desktopMode = 'pc',
   padPages,
   padGroups,
@@ -87,7 +91,6 @@ export function DesktopCategoryIcons({
     app: { icon, color, shadow: 'tinted', size },
   }));
   const viewport = useRef<HTMLDivElement>(null);
-  const pager = useRef<DesktopPagerHandle>(null);
   const [groupId, setGroupId] = useState('');
   function sortGroup(group: string, source: string, target: string) {
     onPadPages(padPages, reorderGroup(padGroups, group, source, target));
@@ -224,10 +227,14 @@ export function DesktopCategoryIcons({
             );
           }}
           actionsRef={pager}
+          onBackgroundHold={onPageMenu}
           pageLayout={effectivePadPages}
           onPageLayoutChange={(layout) => saveLayout(layout)}
           onOpen={(item) => (members.has(item.id) ? openGroup(item.id) : onOpen(item.id))}
-          onItemContextMenu={(item) => (members.has(item.id) ? openGroup(item.id, true) : onOpen(item.id))}
+          onItemContextMenu={(item, point) => {
+            if (members.has(item.id)) openGroup(item.id, true);
+            else onPageMenu(point.x, point.y, item.id);
+          }}
         />
         {active && (
           <Modal

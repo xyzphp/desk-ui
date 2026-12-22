@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { usePageMenu } from '../../site/usePageMenu';
+import { useState } from 'react';
 import {
   appGradients,
   ContextMenu,
@@ -7,7 +8,6 @@ import {
   DesktopIconGrid,
   DesktopPager,
   reorderGroup,
-  type DesktopPagerHandle,
   type DesktopPageLayout,
   Button,
   Inline,
@@ -89,7 +89,7 @@ export function DesktopIconGridDemo() {
 }
 
 export function DesktopPagerDemo() {
-  const actions = useRef<DesktopPagerHandle>(null);
+  const { pager: actions, context, open, setContext, entries, dialog } = usePageMenu();
   const [pages, setPages] = useState<DesktopPageLayout>();
   const [apps] = useState(() =>
     Array.from({ length: 24 }, (_, index) => ({
@@ -110,7 +110,11 @@ export function DesktopPagerDemo() {
         <Button onClick={() => actions.current?.setHome()}>设为首页</Button>
         <Button onClick={() => setSpan(span === 3 ? 2 : 3)}>切换到 {span === 3 ? '2×2' : '3×3'} 应用组</Button>
       </Inline>
-      <Desktop wallpaper="aurora" style={{ height: 420 }}>
+      <Desktop wallpaper="aurora" style={{ height: 420 }} onContextMenu={(event) => {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        open(event.clientX, event.clientY);
+      }}>
         <DesktopPager
           label="Apps"
           items={[{ id: folder.id, label: 'Apps', width: span, height: span }, ...loose]}
@@ -138,10 +142,19 @@ export function DesktopPagerDemo() {
           }}
           pageLabel={(page, total) => `${page} / ${total}`}
           actionsRef={actions}
+          onBackgroundHold={open}
+          onItemContextMenu={(item, point) => open(point.x, point.y, item.id)}
           pageLayout={pages}
           onPageLayoutChange={setPages}
         />
       </Desktop>
+      {context && (
+        <ContextMenu x={context.x} y={context.y} aria-label="管理桌面" onClose={() => setContext(null)}>
+          {entries}
+          <ContextMenuItem onClick={() => setContext(null)}>关闭</ContextMenuItem>
+        </ContextMenu>
+      )}
+      {dialog}
     </Stack>
   );
 }

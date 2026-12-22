@@ -158,7 +158,7 @@ export const desktopIconGridDoc: ComponentDoc = {
           name: 'actionsRef / onBackgroundHold',
           type: 'Ref<DesktopPagerHandle> / (x, y) => void',
           description:
-            '鼠标左键或触屏按住空白处约半秒可打开宿主菜单。通过引用添加、移动、删除空页、指定首页或跨页移动项目。',
+            '右键或长按空白处打开「管理桌面」，可添加、移动、设为首页。右键图标可跨页移动，移空后可确认删除空白页。菜单复用 DesktopPageMenu。',
         },
         {
           name: 'onOrderChange',

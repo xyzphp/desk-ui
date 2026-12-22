@@ -65,6 +65,7 @@ import {
 } from './appearance';
 import { CategoryWindow } from './CategoryWindow';
 import { DocsBootSplash } from './DocsBootSplash';
+import { usePageMenu } from './usePageMenu';
 import { DesktopCategoryIcons } from './DesktopCategoryIcons';
 import { DocsAdmin } from './DocsAdmin';
 import { useLanguage } from './LocaleProvider';
@@ -113,7 +114,8 @@ export function DocsDesktop() {
   const clock = useClock();
   const [popover, setPopover] = useState<PopoverName>(null);
   const [selectedIcons, setSelectedIcons] = useState<string[]>([]);
-  const [context, setContext] = useState<{ x: number; y: number } | null>(null);
+  const pageMenu = usePageMenu();
+  const { context, setContext } = pageMenu;
   const [aboutOpen, setAboutOpen] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
   const [wallpaperBusy, setWallpaperBusy] = useState(false);
@@ -349,7 +351,7 @@ export function DocsDesktop() {
     setContext(null);
     setStartOpen(false);
     openWindow(APPEARANCE_APP_ID, APPEARANCE_APP_ID);
-  }, [openWindow]);
+  }, [openWindow, setContext]);
 
   // Follow initial URL hash and hashchange events to reveal the target page window.
   useEffect(() => {
@@ -409,7 +411,7 @@ export function DocsDesktop() {
   const onDesktopContext = (event: MouseEvent) => {
     if (event.defaultPrevented || (event.target as Element).closest('.ds-window, [role="menu"]')) return;
     event.preventDefault();
-    setContext({ x: event.clientX, y: event.clientY });
+    pageMenu.open(event.clientX, event.clientY);
     setPopover(null);
   };
 
@@ -875,7 +877,7 @@ export function DocsDesktop() {
               event.preventDefault();
               const rect = (event.target as HTMLElement).getBoundingClientRect();
               setPopover(null);
-              setContext({ x: rect.right, y: rect.top });
+              pageMenu.open(rect.right, rect.top, (event.target as HTMLElement).closest<HTMLElement>('[data-pad-id]')?.dataset.padId);
             }}
           >
             <WorkspaceTransitionVeil
@@ -886,7 +888,12 @@ export function DocsDesktop() {
             />
             {prefs.iconsVisible && !windowMode && (
               <DesktopCategoryIcons
-                desktopMode={prefs.desktopMode}
+                pager={pageMenu.pager}
+                onPageMenu={(x, y, id) => {
+                  setPopover(null);
+                  pageMenu.open(x, y, id);
+                }}
+                desktopMode={tabletDock ? 'pad' : 'pc'}
                 padPages={prefs.padPages}
                 padGroups={prefs.padGroups}
                 iconSize={prefs.iconSize}
@@ -1106,6 +1113,7 @@ export function DocsDesktop() {
 
       {context && !admin && (
         <ContextMenu x={context.x} y={context.y} onClose={() => setContext(null)} aria-label={menu.desktopMenu}>
+          {pageMenu.entries}
           <ContextMenuSubmenu label={menu.view} icon="layout-grid">
             {[...iconSizes].reverse().map((iconSize) => (
               <ContextMenuItem
@@ -1253,6 +1261,7 @@ export function DocsDesktop() {
         </ContextMenu>
       )}
 
+      {pageMenu.dialog}
       <AlertDialog
         open={aboutOpen}
         title={menu.about}
