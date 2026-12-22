@@ -56,6 +56,11 @@
   .ds-pager-cell[data-grouping='source'] { opacity: 0; pointer-events: none; }
   .ds-pager-cell:not([data-widget-grid-item]) { touch-action: pinch-zoom; -webkit-touch-callout: none; }
   .ds-pager-cell[data-widget-grid-item] { display: flex; align-items: stretch; justify-content: stretch; padding: 8px; }
+  /* Nested scroll containers also need to reserve horizontal movement for the pager. */
+  .ds-pager-cell[data-widget-grid-item] :is(.ds-desktop-card-body, .ds-widget-frame-body, .ds-scrollable) {
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior-x: contain;
+  }
   .ds-pager-cell .ds-desktop-icon { cursor: pointer; width: 100%; height: 100%; padding: 0; max-width: 126px; justify-content: center; }
   .ds-pager-cell .ds-desktop-icon > span:last-child { min-height: 0; }
   .ds-pager-cell[data-dragging]:where(:not([data-grouping])) { pointer-events: none; opacity: .85; z-index: 2; }

@@ -320,21 +320,26 @@ export function DesktopPager({
     const x = event.clientX - state.x;
     const y = event.clientY - state.y;
     if (state.mode === 'pending' || state.mode === 'held') {
-      if (state.phoneIcon && !state.dragLocked && state.mode === 'pending' && Math.hypot(x, y) < 15) {
+      const touch = event.pointerType === 'touch';
+      const horizontal = Math.abs(x) > Math.abs(y) * (touch ? 1.05 : 1.15);
+      const distance = Math.hypot(x, y);
+      const direct = state.widget?.handle;
+      // A deliberate sideways motion must beat the icon pickup timer, even on slow swipes.
+      const swipeStart = touch && state.mode === 'pending' && !direct && horizontal && Math.abs(x) >= 7;
+      if (!swipeStart && state.phoneIcon && !state.dragLocked && state.mode === 'pending' && distance < 15) {
         state.holdX = event.clientX;
         state.holdY = event.clientY;
         return;
       }
-      const direct = state.widget?.handle;
-      if (Math.hypot(x, y) < (direct ? 4 : state.phoneIcon && state.mode === 'held' ? 5 : 9)) return;
+      if (!swipeStart && distance < (direct ? 4 : state.phoneIcon && state.mode === 'held' ? 5 : 9)) return;
       window.clearTimeout(state.timer);
       blockClick.current = true;
       if (state.item && !state.dragLocked && canDrag && (direct || event.pointerType === 'mouse' || state.mode === 'held'))
         state.mode = 'drag';
-      else if (Math.abs(x) > Math.abs(y) * 1.15) state.mode = 'swipe';
-      else if (!state.item && event.pointerType === 'touch' && onBackgroundSwipe && Math.abs(y) > Math.abs(x) * 1.15)
+      else if (horizontal) state.mode = 'swipe';
+      else if (!state.item && touch && onBackgroundSwipe && Math.abs(y) > Math.max(15, Math.abs(x) * 1.5))
         state.mode = 'vertical';
-      else if (Math.hypot(x, y) < 22) return;
+      else if (distance < 22 || (touch && Math.abs(y) <= Math.abs(x) * 1.5)) return;
       else return cancel();
       if (state.widget && state.mode === 'drag') setDrag({ id: state.item!.id, x: 0, y: 0 });
       if (state.mode === 'drag' && state.groupId && state.memberOrigin && !dragMember)
@@ -531,11 +536,17 @@ export function DesktopPager({
     if (state.mode === 'vertical') {
       if (Math.abs(travelY) >= 64 && Math.abs(travelY) > Math.abs(travelX) * 1.5)
         onBackgroundSwipe?.(travelY < 0 ? 'up' : 'down');
-    } else if (state.mode === 'swipe') {
+    } else if (state.mode === 'swipe' || (
+      state.mode === 'pending' && event.pointerType === 'touch' && !state.widget?.handle &&
+      Math.abs(travelX) > Math.abs(travelY) * 1.05 && Math.abs(travelX) >= 24
+    )) {
+      // Fast flicks may deliver only down/up. Keep the direction locked once tracking starts.
+      blockClick.current = true;
       const distance = Math.abs(travelX);
-      const flick =
-        event.pointerType === 'touch' && distance >= 32 && distance >= (event.timeStamp - state.started) * 0.45;
-      if (distance > Math.abs(travelY) && (flick || distance > Math.min(80, size.width * 0.15)))
+      const touch = event.pointerType === 'touch';
+      const flick = touch && distance >= 24 && distance >= (event.timeStamp - state.started) * 0.3;
+      const threshold = touch ? Math.min(56, size.width * 0.12) : Math.min(80, size.width * 0.15);
+      if ((touch || distance > Math.abs(travelY)) && (flick || distance > threshold))
         turn(-Math.sign(travelX));
     } else if (state.mode === 'held' && state.item) {
       blockClick.current = true;
@@ -599,7 +610,7 @@ export function DesktopPager({
         if (event.target === event.currentTarget) cancel();
       }}
       onPointerLeave={(event) => {
-        if (!event.currentTarget.hasPointerCapture(event.pointerId)) cancel();
+        if (event.pointerType !== 'touch' && !event.currentTarget.hasPointerCapture(event.pointerId)) cancel();
       }}
       onDragStart={(event) => {
         if (gesture.current) event.preventDefault();
