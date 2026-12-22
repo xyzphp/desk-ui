@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import {
   AccentPicker,
   AlertDialog,
+  ConfirmDialog,
   AppIcon,
   Calendar,
   ContextMenu,
@@ -118,6 +119,7 @@ export function DocsDesktop() {
   const pageMenu = usePageMenu();
   const { context, setContext } = pageMenu;
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
   const [wallpaperBusy, setWallpaperBusy] = useState(false);
   const [wallpaperError, setWallpaperError] = useState('');
@@ -659,6 +661,10 @@ export function DocsDesktop() {
                   aria-expanded={popover === 'notifications'}
                   onClick={() => togglePopover('notifications')}
                 />
+              )}
+              {tabletDock && (
+                <MenuBarIconButton icon="log-out" label={docs.menu.signOut} aria-haspopup="dialog"
+                  onClick={() => { setPopover(null); setSignOutOpen(true); }} />
               )}
             </>
           }
@@ -1250,6 +1256,9 @@ export function DocsDesktop() {
       )}
 
       {pageMenu.dialog}
+      <ConfirmDialog open={signOutOpen} danger title={docs.menu.signOut} message={docs.menu.signOutPreview}
+        confirmLabel={docs.menu.signOut} cancelLabel={docs.menu.cancel}
+        onCancel={() => setSignOutOpen(false)} onConfirm={() => { setSignOutOpen(false); setInitialBoot(true); }} />
       <AlertDialog
         open={aboutOpen}
         title={menu.about}
