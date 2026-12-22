@@ -582,6 +582,7 @@ export {
 export { SelectionArea, type SelectionAreaProps, type SelectionAreaLabels } from './shell/SelectionArea';
 export type { DesktopPageLayout } from './shell/desktopPages';
 export { DesktopPageMenu, type DesktopPageMenuProps } from './shell/DesktopPageMenu';
+export { DesktopFolder } from './shell/DesktopFolder';
 export { DesktopPager, type DesktopPagerProps, type DesktopPagerHandle } from './shell/DesktopPager';
 export { groupResize, useGroupOrder, reorderGroup } from './shell/groupOrder';
 export { DesktopIconGrid, type DesktopIconGridProps, type DesktopIconGridItem } from './shell/DesktopIconGrid';

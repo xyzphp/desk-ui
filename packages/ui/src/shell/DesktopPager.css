@@ -98,3 +98,59 @@
   .ds-pager-dots button[aria-current]::before { opacity: 1; transform: scale(1.35); }
   @media (prefers-reduced-motion: reduce) { .ds-pager-track { transition: none; } }
 }
+
+@layer ds {
+  .ds-dialog-layer.ds-folder-layer {
+    padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--ds-shade) 32%, transparent);
+    overscroll-behavior: contain;
+  }
+  .ds-folder-sheet { width: min(100%, 390px); min-width: 0; display: grid; gap: 14px; }
+  .ds-folder-heading {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; gap: 6px;
+    --text: var(--ds-desktop-foreground); color: var(--text);
+  }
+  .ds-folder-heading > button {
+    min-height: 40px; min-width: 40px; justify-self: start; border-radius: var(--ds-radius-xxl);
+  }
+  .ds-folder-heading > button:last-child { justify-self: end; }
+  .ds-folder-heading > button.ds-button--quiet, .ds-folder-heading > button:first-child {
+    background: var(--ds-card-surface-bg, var(--bg-glass)); color: var(--ds-card-surface-text, var(--text));
+    border: 1px solid var(--ds-card-surface-border, var(--border)); backdrop-filter: var(--ds-card-surface-backdrop);
+  }
+  .ds-folder-heading h2 { min-width: 0; margin: 0; font-size: 20px; text-align: center; }
+  .ds-folder-heading h2 > * {
+    width: 100%; min-height: 44px; box-sizing: border-box; padding: 0; border: 0; text-align: center;
+    background: transparent; font: inherit; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ds-folder-heading h2 button { cursor: pointer; text-shadow: 0 1px 5px var(--ds-shade); }
+  .ds-folder-heading h2 input {
+    padding-inline: 10px; border-radius: var(--ds-radius-xl); font-size: 16px; background: var(--bg-win); color: var(--ds-theme-text);
+  }
+  .ds-folder-card.ds-desktop-card {
+    --ds-card-padding: 0; --ds-card-body-max-height: min(540px, calc(100dvh - 120px));
+    --ds-card-body-padding: 16px 12px; overflow: hidden;
+  }
+  .ds-folder-card .ds-desktop-card-body { box-sizing: border-box; overscroll-behavior: contain; }
+  .ds-folder-members {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 4px; padding-block: 12px;
+  }
+  .ds-folder-members:has(> :only-child), .ds-folder-members:has(> :nth-child(2):last-child) {
+    display: flex; justify-content: center; gap: 6%;
+  }
+  .ds-folder-members > div { position: relative; display: grid; place-items: center; min-width: 0; flex: 0 0 32%; }
+  .ds-folder-members .ds-desktop-icon { max-width: 100%; padding: 0; cursor: pointer; }
+  .ds-folder-members:not([data-editing]) .ds-desktop-icon { touch-action: pan-y pinch-zoom; }
+  .ds-folder-members .ds-desktop-icon > span:last-child { color: var(--text); text-shadow: var(--ds-card-surface-text-shadow, none); }
+  .ds-folder-members > div > button {
+    position: absolute; top: -10px; left: max(0px, 50% - 44px); width: 30px; height: 30px;
+    border-radius: 50%; background: var(--bg-win); color: var(--ds-theme-text); box-shadow: var(--shadow);
+  }
+  .ds-folder-size { display: flex; justify-content: center; margin-bottom: 10px; }
+  .ds-folder-size button { min-height: 38px; }
+  .ds-folder-card .ds-folder-split { width: 100%; min-height: 44px; color: var(--ds-danger); margin-top: 6px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-folder-sheet { animation: ds-folder-open .21s cubic-bezier(.2,.8,.25,1); }
+    @keyframes ds-folder-open { from { opacity: 0; transform: scale(.89); } }
+  }
+}

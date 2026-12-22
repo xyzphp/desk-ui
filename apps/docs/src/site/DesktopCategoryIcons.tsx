@@ -1,18 +1,13 @@
 import { useRef, useState, type RefObject, type CSSProperties } from 'react';
 import {
-  AppIcon,
+  DesktopFolder,
   groupResize,
   reorderGroup,
   useGroupOrder,
-  Button,
   ConfirmDialog,
   DesktopIconGrid,
   DesktopIcons,
   DesktopPager,
-  IconButton,
-  Input,
-  Modal,
-  SegmentedControl,
   useDesktopIconViewport,
   useMessages,
   type DesktopIconGridItem,
@@ -242,56 +237,11 @@ export function DesktopCategoryIcons({
           }}
         />
         {active && (
-          <Modal
-            open
-            title={
-              <div className="docs-pad-folder-heading">
-                {draft ? (
-                  <Input
-                    aria-label={docs.menu.folder.rename}
-                    value={draft.name}
-                    onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' && !event.nativeEvent.isComposing) finishEdit();
-                    }}
-                  />
-                ) : (
-                  <button type="button" onClick={() => openGroup(active.id, true)}>
-                    {active.name || docs.menu.folder.title}
-                  </button>
-                )}
-                <Button size="sm" variant={draft ? 'primary' : 'quiet'} onClick={() => (draft ? finishEdit() : openGroup(active.id, true))}>
-                  {draft ? docs.menu.folder.done : docs.menu.folder.edit}
-                </Button>
-              </div>
-            }
-            onCancel={() => setGroupId('')}
-          >
-            {draft && (
-              <SegmentedControl
-                aria-label={docs.menu.folder.size}
-                variant="settings"
-                value={String(draft.span)}
-                options={['1', '2', '3'].map((value) => ({ value, label: `${value} × ${value}` }))}
-                onChange={(value) => setDraft({ ...draft, span: value === '3' ? 3 : value === '1' ? 1 : 2 })}
-              />
-            )}
-            <div className="docs-pad-members" data-desktop-interactive="" {...order.handlers}>
-              {members.get(active.id)?.map((item) => (
-                <div key={item.id} {...order.memberProps(item.id)}>
-                  <AppIcon {...item.app} variant="desktop" size={56} label={item.label} inert={!!draft}
-                    onClick={() => { setGroupId(''); onOpen(item.id); }}
-                    onOpen={() => { setGroupId(''); onOpen(item.id); }} />
-                  {draft && <IconButton icon="minus" label={`${docs.menu.folder.remove} ${item.label}`} onClick={() => release(active, item.id)} />}
-                </div>
-              ))}
-            </div>
-            {draft && (
-              <Button variant="quiet" onClick={() => setSplitOpen(true)}>
-                {docs.menu.folder.split}
-              </Button>
-            )}
-          </Modal>
+          <DesktopFolder name={active.name} draft={draft} labels={docs.menu.folder}
+            items={members.get(active.id) ?? []} order={order} onChange={setDraft}
+            onEdit={() => openGroup(active.id, true)} onDone={finishEdit}
+            onClose={() => setGroupId('')} onOpen={onOpen} onRemove={(id) => release(active, id)}
+            onSplit={() => setSplitOpen(true)} />
         )}
         {active && (
           <ConfirmDialog

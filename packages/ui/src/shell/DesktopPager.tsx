@@ -119,7 +119,7 @@ export function DesktopPager({
       height: cell.height * dy,
     };
   }
-  const { phone } = useDesktop();
+  const { phone, glassMaterial } = useDesktop();
   const canDrag = !!(onOrderChange || onPageLayoutChange);
   const preview = !!drag && index === count && !!onPageLayoutChange && count < 512;
   const page = preview ? count : Math.min(index ?? home, count - 1);
@@ -643,7 +643,8 @@ export function DesktopPager({
                 ) : expanded && icons ? (
                   <div
                     className="ds-pager-folder ds-pager-folder-large ds-widget-frame"
-                    data-liquid-panel=""
+                    data-liquid-panel={glassMaterial === 'liquid' || undefined}
+                    data-card-material={glassMaterial}
                     data-glass-adaptive=""
                     data-glass-ink=""
                     role="group"
@@ -716,7 +717,8 @@ export function DesktopPager({
                     {icons && (
                       <div
                         className="ds-pager-folder ds-widget-frame"
-                        data-liquid-panel=""
+                        data-liquid-panel={glassMaterial === 'liquid' || undefined}
+                        data-card-material={glassMaterial}
                         data-glass-adaptive=""
                         data-glass-ink=""
                       >
