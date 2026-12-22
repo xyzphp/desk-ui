@@ -134,7 +134,7 @@ export function DocsDesktop() {
   const admin = prefs.workspaceMode === 'admin';
   const platform = resolveChrome(prefs.titlebar);
   const canHideDock = dockStyle === 'macos';
-  const phoneApp = phone && manager.windows.some((win) => !win.minimized);
+  const phoneApp = phone && (prefs.workspaceMode !== 'desktop' || !!manager.active);
   const dockHidden = (canHideDock && prefs.dockHidden) || phoneApp;
   const hasMaximizedWindow =
     canHideDock &&
@@ -535,6 +535,15 @@ export function DocsDesktop() {
           data-compact={phone || undefined}
           island={phone ? {
             label: menu.systemMenu,
+            home: phoneApp ? {
+              label: menu.showDesktop,
+              onSelect: () => {
+                setPopover(null);
+                if (fullscreenWindow) manager.update(fullscreenWindow.id, { fullscreen: false, minimized: true });
+                if (prefs.workspaceMode !== 'desktop') setPrefs({ workspaceMode: 'desktop' });
+                if (manager.active) manager.toggleDesktop();
+              },
+            } : undefined,
             status: <MenuBarIconButton
               ref={notificationsRef}
               icon="bell"

@@ -11,7 +11,7 @@ export interface MenuBarProps extends ComponentProps<'header'> {
   left?: ReactNode;
   center?: ReactNode;
   right?: ReactNode;
-  island?: { label: string; status: ReactNode };
+  island?: { label: string; status: ReactNode; home?: { label: string; onSelect: () => void } };
 }
 
 export interface ShowDesktopButtonProps {
@@ -84,7 +84,7 @@ export function MenuBar({ left, center, right, island, className, ref, style, ..
   );
 }
 
-function PhoneIsland({ label, status, children }: { label: string; status: ReactNode; children: ReactNode }) {
+function PhoneIsland({ label, status, home, children }: NonNullable<MenuBarProps['island']> & { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -132,7 +132,14 @@ function PhoneIsland({ label, status, children }: { label: string; status: React
           if (!event.detail || !dragged.current) setOpen(value => !value);
         }} />
       <div className="ds-island-actions" id={id} inert={!open}>
-        <div>{children}</div>
+        <div>
+          {home && <MenuBarIconButton icon="house" label={home.label} onClick={() => {
+            setOpen(false);
+            toggle.current?.focus({ preventScroll: true });
+            home.onSelect();
+          }} />}
+          {children}
+        </div>
       </div>
       {status}
     </div>
