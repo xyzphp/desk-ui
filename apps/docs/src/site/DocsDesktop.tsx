@@ -587,7 +587,7 @@ export function DocsDesktop() {
             ) : undefined
           }
           left={
-            phone ? (
+            phone ? undefined : pad ? (
               <MenuBarClock
                 ref={calendarRef}
                 date={clock.date}
@@ -826,8 +826,8 @@ export function DocsDesktop() {
 
       <Popover
         anchor={calendarRef}
-        open={popover === 'calendar'}
-        align={phone ? 'left' : 'right'}
+        open={pad && popover === 'calendar'}
+        align={pad ? 'left' : 'right'}
         variant="calendar"
         glass
         onClose={() => setPopover(null)}

@@ -18,7 +18,11 @@ const panels = [
   '[data-liquid-panel]:not([data-placement="note"], [data-glass-regular])',
   '.ds-lock-screen[data-surface="card"] .ds-lock-account',
 ].join(',');
-const tray = '[data-dock-style="windows"] .ds-menubar-right, .ds-desktop:not([data-dock-style="windows"]) .ds-menubar';
+const tray = [
+  '[data-dock-style="windows"] .ds-menubar-right',
+  '.ds-desktop:not([data-dock-style="windows"]) .ds-menubar:not([data-compact])',
+  '.ds-menubar[data-compact] > .ds-menubar-right',
+].join(',');
 const regions = [
   tray,
   panels,
@@ -423,6 +427,7 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       attributes: true,
       attributeFilter: [
         'data-dock-style',
+        'data-compact',
         'data-liquid-panel',
         'data-glass-image',
         'data-glass-from',
