@@ -19,7 +19,16 @@ interface ChoicePage {
 const Choices = createContext<ChoicePage | null>(null);
 export const usePhoneChoices = () => useContext(Choices);
 
+const RecordPage = createContext<((label: string) => void) | null>(null);
+/** Enter the detail pane from a settings list. Outside mobile settings this is a no-op. */
+export function useSettingsDetail(): (label: string) => void {
+  return useContext(RecordPage) ?? ignoreDetail;
+}
+function ignoreDetail() { return; }
+
 interface SettingsLayoutProps {
+  initialDetail?: boolean;
+  enableChoices?: boolean;
   menuTitle: string;
   title: string;
   section: string;
@@ -29,20 +38,27 @@ interface SettingsLayoutProps {
 }
 
 /** Keep the form mounted while moving between the category, detail and choice pages. */
-export function SettingsLayout({ menuTitle, title, section, launch, className, children }: SettingsLayoutProps) {
+export function SettingsLayout({ menuTitle, title, section, launch, className, children, initialDetail, enableChoices = true }: SettingsLayoutProps) {
   const { phone } = useDesktop();
-  const [detail, setDetail] = useState(!!launch);
+  const [detail, setDetail] = useState(!!launch || !!initialDetail);
+  const [record, setRecord] = useState<string>();
+  const source = useRef<HTMLElement | null>(null);
+  function openRecord(label: string) {
+    source.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setRecord(label);
+  }
   const [active, setActive] = useState<Choice>();
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   const previous = useRef<HTMLButtonElement | null>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const restore = useRef<HTMLElement | null>(null);
-  const page = active ? 'choice' : detail ? 'detail' : 'menu';
+  const page = active ? 'choice' : record !== undefined ? 'record' : detail ? 'detail' : 'menu';
   useLayoutEffect(() => {
     if (launch) setDetail(true);
     setActive(undefined);
+    setRecord(undefined);
   }, [launch, phone]);
-  useLayoutEffect(() => { setActive(undefined); }, [section]);
+  useLayoutEffect(() => { setActive(undefined); setRecord(undefined); }, [section]);
   useLayoutEffect(() => {
     if (!phone) return;
     const focus = restore.current ?? (page === 'menu' ? null : backButton.current);
@@ -50,12 +66,13 @@ export function SettingsLayout({ menuTitle, title, section, launch, className, c
     focus?.focus({ preventScroll: true });
   }, [phone, page]);
   function back() {
-    restore.current = active?.trigger ?? previous.current;
+    restore.current = active?.trigger ?? (record !== undefined ? source.current : previous.current);
     if (active) setActive(undefined);
+    else if (record !== undefined) setRecord(undefined);
     else setDetail(false);
   }
   return (
-    <AppLayout className={className} data-settings-page={phone ? page : undefined}
+    <AppLayout className={className} data-settings-page={phone ? page : undefined} data-settings-records={(phone && enableChoices) || undefined}
       onClick={phone && !detail ? (event) => {
         const item = (event.target as Element).closest<HTMLButtonElement>('.ds-nav-item');
         if (!item || item.closest('.ds-nav')?.parentElement !== event.currentTarget) return;
@@ -70,13 +87,15 @@ export function SettingsLayout({ menuTitle, title, section, launch, className, c
       } : undefined}>
       {phone && detail && (
         <div className="ds-settings-page-bar">
-          <button ref={backButton} type="button" onClick={back} aria-label={active ? title : menuTitle}>
+          <button ref={backButton} type="button" onClick={back} aria-label={active ? record || title : record !== undefined ? title : menuTitle}>
             <Icon name="chevron-left" />
           </button>
-          <strong>{active?.title ?? title}</strong>
+          <strong>{active?.title ?? (record || title)}</strong>
         </div>
       )}
-      <Choices.Provider value={phone ? { active, target, open: setActive, back } : null}>{children}</Choices.Provider>
+      <RecordPage.Provider value={phone && detail && enableChoices ? openRecord : null}>
+        <Choices.Provider value={phone && enableChoices ? { active, target, open: setActive, back } : null}>{children}</Choices.Provider>
+      </RecordPage.Provider>
       {phone && <div className="ds-settings-choices" ref={setTarget} hidden={!active} />}
     </AppLayout>
   );

@@ -251,6 +251,28 @@
   [data-settings-page='menu'] .ds-nav-glyph:is([data-glyph='file-text'], [data-glyph='contact-round'], [data-glyph='sparkles']) { background: var(--ds-accent-orange); }
   [data-settings-page='menu'] > .ds-nav .ds-nav-indicator { display: none; }
   [data-settings-page='menu'] > .ds-nav .ds-nav-item:active { background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel)); }
+  .ds-app[data-settings-page] [data-settings-split] {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  }
+  .ds-app[data-settings-records][data-settings-page='detail'] [data-settings-split] > .ds-split-main,
+  .ds-app[data-settings-page='record'] [data-settings-split] > .ds-sidebar { display: none; }
+  .ds-app[data-settings-records][data-settings-page='detail'] [data-settings-split] > .ds-sidebar {
+    display: flex; width: 100%; box-sizing: border-box; border: 0; padding: 12px 14px;
+    background: var(--bg-win); overscroll-behavior: contain;
+  }
+  [data-settings-page] [data-settings-split] .ds-sidebar-body { max-height: none; min-height: 0; }
+  [data-settings-page] [data-settings-split] .ds-sidebar .ds-list {
+    flex-direction: column; gap: 0; padding: 0; background: var(--bg-panel); border-radius: var(--ds-radius-xl);
+  }
+  [data-settings-page] [data-settings-split] .ds-sidebar .ds-list > li { flex: none; width: 100%; }
+  [data-settings-page] [data-settings-split] .ds-sidebar .ds-list-item {
+    width: 100%; flex: 1 1 auto; min-height: 54px; box-sizing: border-box; padding: 10px 12px;
+  }
+  [data-settings-page] [data-settings-split] .ds-sidebar .ds-list-item::after {
+    content: ''; flex: none; width: 7px; height: 7px; margin-inline: auto 4px;
+    border: solid var(--text-2); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
+  }
+  [data-settings-page] [data-settings-split] .ds-sidebar .ds-search input { height: 40px; font-size: 16px; }
   .ds-settings-page-bar {
     display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center;
     border-bottom: 1px solid var(--border); text-align: center; font-size: 16px;

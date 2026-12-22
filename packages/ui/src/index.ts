@@ -348,7 +348,7 @@ export {
   type NavItemProps,
   type SettingsRowProps,
 } from './layout/Nav';
-export { SettingsLayout } from './layout/SettingsLayout';
+export { SettingsLayout, useSettingsDetail } from './layout/SettingsLayout';
 
 export {
   PermissionTree,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   AccentPicker,
+  SettingsLayout, List, ListItem, SplitLayout, Sidebar, useSettingsDetail, useDesktop,
   AppLayout,
   AppMain,
   BootAnimationMark,
@@ -45,7 +46,26 @@ const accents = [
   { value: '#30d158', label: '绿色' },
 ];
 
+function DirectoryDemo({ roles }: { roles: boolean }) {
+  const openDetail = useSettingsDetail();
+  const names = roles ? ['编辑', '访客'] : ['Alex', 'Robin'];
+  const [index, setIndex] = useState(0);
+  return (
+    <SplitLayout data-settings-split="" sidebar={
+      <Sidebar title={roles ? '角色管理' : '账号管理'}>
+        <List>{names.map((name, i) => (
+          <ListItem key={name} title={name} icon={roles ? 'contact-round' : 'user-round'} selected={index === i}
+            onSelect={() => { setIndex(i); openDetail(name); }} />
+        ))}</List>
+      </Sidebar>
+    }>
+      <DocumentPane><Title>{names[index]}</Title><Lead>{roles ? ['可编辑内容', '仅可查看内容'][index] : ['编辑', '访客'][index]}</Lead></DocumentPane>
+    </SplitLayout>
+  );
+}
+
 function NavDemo() {
+  const { phone } = useDesktop();
   const [current, setCurrent] = useState('appearance');
   const items = [
     ['appearance', '外观', 'sun-moon'],
@@ -54,7 +74,8 @@ function NavDemo() {
     ['security', '安全设置', 'shield-check'],
   ] as const;
   return (
-    <AppLayout>
+    <SettingsLayout menuTitle="系统设置" section={current}
+      title={items.find(([id]) => id === current)?.[1] ?? (current === 'roles' ? '角色管理' : '账号管理')}>
       <NavSidebar title="系统设置" aria-label="系统设置">
         {items.map(([id, label, icon]) => (
           <NavItem key={id} icon={icon} current={current === id} onClick={() => setCurrent(id)}>
@@ -70,6 +91,7 @@ function NavDemo() {
         </NavItem>
       </NavSidebar>
       <AppMain>
+        {phone && (current === 'accounts' || current === 'roles') ? <DirectoryDemo key={current} roles={current === 'roles'} /> : (
         <DocumentPane>
           <Title>
             {
@@ -78,10 +100,10 @@ function NavDemo() {
               )?.[1]
             }
           </Title>
-          <Lead>左侧是应用导航，右侧是该页内容。</Lead>
-        </DocumentPane>
+          {!phone && <Lead>左侧是应用导航，右侧是该页内容。</Lead>}
+        </DocumentPane>)}
       </AppMain>
-    </AppLayout>
+    </SettingsLayout>
   );
 }
 
@@ -205,6 +227,7 @@ export const appLayoutDoc: ComponentDoc = {
   },
   usage: [
     '在手机桌面打开外观设置，搜索或浏览全宽分组列表，点分类进入详情，再点主题进入勾选页。SettingsLayout 复用 NavSidebar 和 AppMain，自动为普通 settings 分段选项提供单选页。',
+    '手机端在导航演示中打开账号管理或角色管理，再点列表中的条目查看详情。SplitLayout 标记 data-settings-split，列表选择时调用 useSettingsDetail 返回的函数。',
     '以 AppLayout 包住导航侧栏与 AppMain，主区按剩余宽度伸展。',
     'AppMain 提供容器查询上下文，内容区滚动与内边距由内部组件负责；需要浅雾工作台背景时可为 AppMain、Workspace 或 DocumentPane 设置 surface="ambient"。',
     '当前导航项与内容由调用方维护，布局本身不负责路由。',

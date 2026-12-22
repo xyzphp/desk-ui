@@ -991,7 +991,7 @@ export function DocsDesktop() {
                       </>
                     }
                   >
-                    {category && tabItems.length > 0 && (
+                    {!phone && category && tabItems.length > 0 && (
                       <WindowPageTabs
                         items={tabItems}
                         value={win.pageId}

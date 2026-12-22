@@ -1,4 +1,4 @@
-import { AppLayout, AppMain, NavSidebar, useMessages } from '@xyzos/desk-ui';
+import { SettingsLayout, AppMain, NavSidebar, useMessages } from '@xyzos/desk-ui';
 import { docText } from '../blocks/docText';
 import { findPage, pagesOf, type DocCategory } from '../registry';
 import { DocsSearch } from './DocsSearch';
@@ -21,7 +21,9 @@ export function CategoryWindow({ category, pageId, onSelectPage, onOpenPage }: C
   const pages = pagesOf(category.id);
   const current = findPage(pageId) ?? pages[0];
   return (
-    <AppLayout>
+    <SettingsLayout section={pageId} menuTitle={categoryName} enableChoices={false}
+      initialDetail={typeof location !== 'undefined' && location.hash === `#/${pageId}`}
+      title={current ? docText(current.title, language.current) : categoryName}>
       <NavSidebar title={categoryName} aria-label={t.pagesAria(categoryName)}>
         <DocsSearch categoryId={category.id} currentPageId={current?.id} onSelect={(id) => {
           if (findPage(id)?.category === category.id) onSelectPage(id); else onOpenPage(id);
@@ -30,6 +32,6 @@ export function CategoryWindow({ category, pageId, onSelectPage, onOpenPage }: C
       <AppMain>
         <div className="docs-window-scroll ds-scrollable" key={current?.id}><DocContent>{current?.render()}</DocContent></div>
       </AppMain>
-    </AppLayout>
+    </SettingsLayout>
   );
 }
