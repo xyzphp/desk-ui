@@ -27,3 +27,8 @@
     .ds-message-composer-actions { grid-column: 1; }
   }
 }
+
+@layer ds {
+  .ds-desktop[data-phone='true'] .ds-message-composer-input { font-size: 16px; min-height: 40px; }
+  .ds-desktop[data-phone='true'] .ds-message-composer-actions button { min-height: 40px; }
+}

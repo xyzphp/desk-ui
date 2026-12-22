@@ -46,20 +46,20 @@ const accents = [
   { value: '#30d158', label: '绿色' },
 ];
 
-function DirectoryDemo({ roles }: { roles: boolean }) {
+function DirectoryDemo({ roles, apps }: { roles: boolean; apps: boolean }) {
   const openDetail = useSettingsDetail();
-  const names = roles ? ['编辑', '访客'] : ['Alex', 'Robin'];
+  const names = apps ? ['本地应用', '商店应用'] : roles ? ['编辑', '访客'] : ['Alex', 'Robin'];
   const [index, setIndex] = useState(0);
   return (
     <SplitLayout data-settings-split="" sidebar={
-      <Sidebar title={roles ? '角色管理' : '账号管理'}>
+      <Sidebar title={apps ? '应用管理' : roles ? '角色管理' : '账号管理'}>
         <List>{names.map((name, i) => (
-          <ListItem key={name} title={name} icon={roles ? 'contact-round' : 'user-round'} selected={index === i}
+          <ListItem key={name} title={name} icon={apps ? 'package' : roles ? 'contact-round' : 'user-round'} selected={index === i}
             onSelect={() => { setIndex(i); openDetail(name); }} />
         ))}</List>
       </Sidebar>
     }>
-      <DocumentPane><Title>{names[index]}</Title><Lead>{roles ? ['可编辑内容', '仅可查看内容'][index] : ['编辑', '访客'][index]}</Lead></DocumentPane>
+      <DocumentPane><Title>{names[index]}</Title><Lead>{apps ? ['日历', '天气'][index] : roles ? ['可编辑内容', '仅可查看内容'][index] : ['编辑', '访客'][index]}</Lead></DocumentPane>
     </SplitLayout>
   );
 }
@@ -72,6 +72,7 @@ function NavDemo() {
     ['about', '关于本机', 'info'],
     ['site', '站点设置', 'globe-2'],
     ['security', '安全设置', 'shield-check'],
+    ['apps', '应用管理', 'package'],
   ] as const;
   return (
     <SettingsLayout menuTitle="系统设置" section={current}
@@ -91,7 +92,7 @@ function NavDemo() {
         </NavItem>
       </NavSidebar>
       <AppMain>
-        {phone && (current === 'accounts' || current === 'roles') ? <DirectoryDemo key={current} roles={current === 'roles'} /> : (
+        {phone && ['accounts', 'roles', 'apps'].includes(current) ? <DirectoryDemo key={current} roles={current === 'roles'} apps={current === 'apps'} /> : (
         <DocumentPane>
           <Title>
             {

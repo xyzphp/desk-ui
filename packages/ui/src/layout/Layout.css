@@ -568,3 +568,18 @@
     }
   }
 }
+
+@layer ds {
+  .ds-split[data-phone-pane] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .ds-split[data-phone-pane='list'] > .ds-split-main,
+  [data-phone-pane='detail'] > .ds-sidebar { display: none; }
+  [data-phone-pane='list'] > .ds-sidebar {
+    width: 100%; box-sizing: border-box; border: 0; padding: 12px 14px;
+  }
+  [data-phone-pane] > .ds-sidebar :is(.ds-list, .ds-list-group) { flex-direction: column; gap: 2px; }
+  [data-phone-pane] > .ds-sidebar .ds-list-item { width: 100%; min-height: 54px; flex: 1 1 auto; padding: 10px 12px; }
+  [data-phone-pane] > .ds-sidebar .ds-search input { height: 40px; font-size: 16px; }
+}

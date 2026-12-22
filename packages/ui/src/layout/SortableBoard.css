@@ -73,3 +73,8 @@
     }
   }
 }
+
+@layer ds {
+  [data-phone-board]:not([data-board-dragging]) { scroll-snap-type: x proximity; }
+  [data-phone-board] > [data-board-column] { scroll-snap-align: start; flex: 0 0 min(90%, 380px); }
+}

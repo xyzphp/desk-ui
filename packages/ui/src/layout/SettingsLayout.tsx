@@ -27,6 +27,8 @@ export function useSettingsDetail(): (label: string) => void {
 function ignoreDetail() { return; }
 
 interface SettingsLayoutProps {
+  nestedBack?: () => void;
+  backDisabled?: boolean;
   initialDetail?: boolean;
   enableChoices?: boolean;
   menuTitle: string;
@@ -38,7 +40,9 @@ interface SettingsLayoutProps {
 }
 
 /** Keep the form mounted while moving between the category, detail and choice pages. */
-export function SettingsLayout({ menuTitle, title, section, launch, className, children, initialDetail, enableChoices = true }: SettingsLayoutProps) {
+export function SettingsLayout({
+  nestedBack, backDisabled, menuTitle, title, section, launch, className, children, initialDetail, enableChoices = true,
+}: SettingsLayoutProps) {
   const { phone } = useDesktop();
   const [detail, setDetail] = useState(!!launch || !!initialDetail);
   const [record, setRecord] = useState<string>();
@@ -66,6 +70,8 @@ export function SettingsLayout({ menuTitle, title, section, launch, className, c
     focus?.focus({ preventScroll: true });
   }, [phone, page]);
   function back() {
+    if (!active && backDisabled) return;
+    if (!active && nestedBack) { nestedBack(); return; }
     restore.current = active?.trigger ?? (record !== undefined ? source.current : previous.current);
     if (active) setActive(undefined);
     else if (record !== undefined) setRecord(undefined);
@@ -87,10 +93,11 @@ export function SettingsLayout({ menuTitle, title, section, launch, className, c
       } : undefined}>
       {phone && detail && (
         <div className="ds-settings-page-bar">
-          <button ref={backButton} type="button" onClick={back} aria-label={active ? record || title : record !== undefined ? title : menuTitle}>
+          <button ref={backButton} disabled={!active && backDisabled} type="button" onClick={back}
+            aria-label={active ? record || title : record !== undefined || nestedBack ? title : menuTitle}>
             <Icon name="chevron-left" />
           </button>
-          <strong>{active?.title ?? (record || title)}</strong>
+          <strong>{active?.title ?? (nestedBack ? title : record || title)}</strong>
         </div>
       )}
       <RecordPage.Provider value={phone && detail && enableChoices ? openRecord : null}>

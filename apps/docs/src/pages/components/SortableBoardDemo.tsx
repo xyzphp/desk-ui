@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Button, Stack, Text, useSortableBoard, type SortableBoardMove } from '@xyzos/desk-ui';
+import { Button, Stack, Text, useDesktop, useSortableBoard, type SortableBoardMove } from '@xyzos/desk-ui';
 
 interface Column {
   id: string;
@@ -67,6 +67,7 @@ const cardStyle: CSSProperties = {
 };
 
 export function SortableBoardDemo() {
+  const { phone } = useDesktop();
   const [columns, setColumns] = useState(initial);
   const { ref, message, instructions } = useSortableBoard({
     version: columns.map((column) => `${column.id}:${column.items.map((item) => item.id).join(',')}`).join('|'),
@@ -74,11 +75,11 @@ export function SortableBoardDemo() {
   });
   return (
     <Stack gap="md">
-      <div ref={ref} style={boardStyle} aria-label="示例看板" aria-describedby="sortable-board-help">
+      <div ref={ref} data-phone-board={phone || undefined} style={boardStyle} aria-label="示例看板" aria-describedby="sortable-board-help">
         {columns.map((column) => (
           <section
             key={column.id}
-            style={columnStyle}
+            style={phone ? { ...columnStyle, flex: undefined } : columnStyle}
             data-board-column={column.id}
             data-board-label={column.title}
             data-board-locked={column.locked || undefined}

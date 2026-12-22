@@ -10,6 +10,7 @@ export const sortableBoardDoc: ComponentDoc = {
       'Drag sorting for multi-column boards: move items within and across columns and move whole columns, with sliding neighbours, a spring drop, edge auto-scroll, and keyboard moves.',
   },
   usage: [
+    '手机模式给看板根节点设置 data-phone-board，横滑时靠近列首自动对齐。拖动卡片或整列时暂时关闭吸附。',
     '多选时给选中条目设置 data-board-selected。拖动其中一项时，选中条目收拢为带数量的卡叠并共同退出落点计算。宿主按选择集合一次提交移动。',
     'useSortableBoard 不接管渲染，按 data 属性约定工作：解构出 ref 挂到看板滚动容器（解构后 dragging、message 可在渲染中读取）；列是同级的 [data-board-column="id"]，列头拖动区为 [data-board-column-handle]；条目是 [data-board-items] 的直接子元素 [data-board-item="id"]。',
     '[data-board-locked] 的列不能拖动，并形成边界，其他列不能越过；条目仍可放进固定列。输入控件与 [data-board-no-drag] 内按下不会开始拖动，按钮和链接可以拖动，拖动后的那次点击会被吞掉。',
