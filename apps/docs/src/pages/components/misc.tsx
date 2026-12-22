@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   AccentPicker,
+  Button, Input,
   SettingsLayout, List, ListItem, SplitLayout, Sidebar, useSettingsDetail, useDesktop,
   AppLayout,
   AppMain,
@@ -105,6 +106,31 @@ function NavDemo() {
         </DocumentPane>)}
       </AppMain>
     </SettingsLayout>
+  );
+}
+
+function PaneDemo() {
+  const [page, setPage] = useState('menu');
+  const [selected, setSelected] = useState('设计');
+  const [draft, setDraft] = useState('');
+  return (
+    <Stack gap="sm">
+      <SegmentedControl variant="panes" aria-label="应用分区" value={page} onChange={setPage}
+        options={[{ value: 'menu', label: '目录' }, { value: 'main', label: '内容' }, { value: 'tools', label: '工具' }]} />
+      <div hidden={page !== 'menu'}>
+        <List>{['设计', '开发'].map((name) => (
+          <ListItem key={name} title={name} selected={selected === name}
+            onSelect={() => { setSelected(name); setPage('main'); }} />
+        ))}</List>
+      </div>
+      <div hidden={page !== 'main'}>
+        <Title>{selected}</Title>
+        <Input aria-label="工作区备注" placeholder="工作区备注" value={draft} onChange={(event) => setDraft(event.target.value)} />
+      </div>
+      <div hidden={page !== 'tools'}>
+        <Button onClick={() => { setDraft((value) => value + selected); setPage('main'); }}>将当前目录名加入备注</Button>
+      </div>
+    </Stack>
   );
 }
 
@@ -487,6 +513,17 @@ export const pickersDoc: ComponentDoc = {
       render: () => <ReorderSegmentsDemo />,
     },
     {
+      title: '手机应用分区',
+      description: '选择目录进入内容，输入备注后切到工具再返回。分区保持挂载，草稿随窗口保留。',
+      code: `const [page, setPage] = useState('menu');
+<SegmentedControl variant="panes" aria-label="应用分区" value={page} onChange={setPage}
+  options={[{ value: 'menu', label: '目录' }, { value: 'main', label: '内容' }, { value: 'tools', label: '工具' }]} />
+<div hidden={page !== 'menu'}>…</div>
+<div hidden={page !== 'main'}>…</div>
+<div hidden={page !== 'tools'}>…</div>`,
+      render: () => <PaneDemo />,
+    },
+    {
       title: '标题栏样式',
       code: `const [titlebar, setTitlebar] = useState<'system' | 'windows' | 'macos'>('system');
 <SegmentedControl variant="settings" aria-label="标题栏样式" value={titlebar} onChange={setTitlebar}
@@ -539,8 +576,8 @@ export const pickersDoc: ComponentDoc = {
         { name: 'disabled', type: 'boolean', default: 'false', description: '禁用整组按钮，与单项 disabled 合并。' },
         {
           name: 'variant',
-          type: "'default' | 'settings' | 'overlay'",
-          description: '常规等宽选项、紧凑设置样式或带局部衬底的图片叠放样式。',
+          type: "'default' | 'settings' | 'overlay' | 'navigation' | 'panes'",
+          description: '可选常规、设置、图片叠放、导航或手机分区。panes 放大触控区域，空间不足时横向滚动并让选中项可见。',
         },
       ],
     },

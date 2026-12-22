@@ -383,3 +383,19 @@
     .ds-segmented button:where(:active):not(:disabled), .ds-theme-picker button:where(:active):not(:disabled), .ds-calendar-head button:where(:active):not(:disabled) { transform: none; }
   }
 }
+
+@layer ds {
+  /* A hosted app can be narrower than the outer desktop. */
+  .ds-segmented.ds-segmented--panes {
+    flex: none; margin: 8px 12px; gap: 2px; overflow-x: auto; overscroll-behavior-inline: contain;
+    --ds-segment-height: 40px; --ds-segment-flex: 1 0 auto;
+  }
+  .ds-segmented--panes button { font-size: 14px; padding-inline: 12px; }
+  @container ds-workspace (max-width: 680px) {
+    [data-pane-layout] > .ds-sidebar { width: 100%; border: 0; box-sizing: border-box; }
+    [data-pane-layout] > .ds-sidebar :is(.ds-list, .ds-list-group) { flex-direction: column; }
+    [data-pane-layout] > .ds-sidebar .ds-list-item { width: 100%; min-height: 52px; flex: 1 1 auto; }
+    [data-pane-layout] :is(input, textarea, select) { font-size: 16px; }
+    [data-pane-layout] .ds-nav-item { min-height: 44px; }
+  }
+}

@@ -44,7 +44,7 @@ export interface SegmentedControlProps<T extends string> {
   'aria-label': string;
   className?: string;
   disabled?: boolean;
-  variant?: 'default' | 'settings' | 'overlay' | 'navigation';
+  variant?: 'default' | 'settings' | 'overlay' | 'navigation' | 'panes';
 }
 
 /** 分段控件（跟随系统 / Windows / macOS）。选项是切换按钮，当前项 aria-pressed。 */
@@ -122,6 +122,23 @@ export function SegmentedControl<T extends string>({
     deps: [value, orderKey, variant],
   });
   const choices = usePhoneChoices();
+  useLayoutEffect(() => {
+    const group = groupRef.current;
+    if (variant !== 'panes' || !group) return;
+    const reveal = () => {
+      const active = group.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+      if (!active || group.scrollWidth <= group.clientWidth) return;
+      const item = active.getBoundingClientRect();
+      const bounds = group.getBoundingClientRect();
+      if (item.left < bounds.left) group.scrollLeft += item.left - bounds.left;
+      else if (item.right > bounds.right) group.scrollLeft += item.right - bounds.right;
+    };
+    reveal();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(group);
+    return () => observer.disconnect();
+  }, [variant, value, orderKey]);
   if (choices && variant === 'settings' && !onReorder && !options.some((option) => option.contextAction)) {
     return <PhoneChoice page={choices} title={rest['aria-label']} options={options} disabled={disabled} value={value} onChange={onChange} />;
   }
