@@ -6,9 +6,9 @@ import { DesktopCard } from './DesktopCard';
 import type { DesktopIconGridItem } from './DesktopIconGrid';
 import { Modal } from './Modal';
 import { SegmentedControl } from './Pickers';
-import type { useGroupOrder } from './groupOrder';
+import { groupSpans, type GroupSpan, type useGroupOrder } from './groupOrder';
 
-type FolderDraft = { name: string; span: 1 | 2 | 3 };
+type FolderDraft = { name: string; span: GroupSpan };
 interface DesktopFolderProps {
   name: string;
   draft?: FolderDraft;
@@ -63,8 +63,8 @@ export function DesktopFolder({
             {draft && (
               <div className="ds-folder-size">
                 <SegmentedControl aria-label={labels.size} variant="settings" value={String(draft.span)}
-                  options={['1', '2', '3'].map((value) => ({ value, label: value + ' × ' + value }))}
-                  onChange={(value) => onChange({ ...draft, span: value === '3' ? 3 : value === '2' ? 2 : 1 })} />
+                  options={groupSpans.map((span) => ({ value: String(span), label: `${span}×${span}` }))}
+                  onChange={(value) => onChange({ ...draft, span: groupSpans.find(span => String(span) === value) ?? draft.span })} />
               </div>
             )}
             <div className="ds-folder-scroll ds-scrollable">

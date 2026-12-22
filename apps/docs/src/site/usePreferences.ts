@@ -99,7 +99,7 @@ export interface Preferences {
 export interface DesktopPadGroup {
   id: string;
   name: string;
-  span: 1 | 2 | 3;
+  span: import('@xyzos/desk-ui').GroupSpan;
   appIds: string[];
 }
 
@@ -213,7 +213,7 @@ function readPadGroups(raw: unknown): DesktopPadGroup[] {
     const item = value as Record<string, unknown>;
     const appIds = Array.isArray(item.appIds) ? item.appIds.filter((id): id is string => typeof id === 'string') : [];
     if (typeof item.id !== 'string' || appIds.length < 2) return [];
-    const span = item.span === 3 ? 3 : item.span === 1 ? 1 : 2;
+    const span = item.span === 4 || item.span === 3 || item.span === 1 ? item.span : 2;
     return [{ id: item.id, name: typeof item.name === 'string' ? item.name.slice(0, 32) : '', span, appIds }];
   });
 }

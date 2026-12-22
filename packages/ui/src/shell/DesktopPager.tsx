@@ -74,11 +74,29 @@ type Gesture = {
 const controls =
   'button, input, textarea, select, a, iframe, audio, video, [contenteditable], [data-widget-interactive]';
 
+// Display a three-column widget at full phone width without changing its provider contract.
+function phoneItem(item: DesktopIconGridItem): DesktopIconGridItem {
+  if (item.kind !== 'widget') return item;
+  const resize = item.resize;
+  const sizes = resize?.sizes ?? [];
+  const native = (rows: number) => sizes.some(size => size.cols === 4 && size.rows === rows);
+  return {
+    ...item,
+    width: item.width === 3 ? 4 : item.width,
+    resize: resize && {
+      ...resize,
+      sizes: sizes.filter(size => size.cols !== 3 || !native(size.rows))
+        .map(size => size.cols === 3 ? { cols: 4, rows: size.rows } : size),
+      onChange: (cols, rows) => resize.onChange(cols === 4 && !native(rows) ? 3 : cols, rows),
+    },
+  };
+}
+
 export function DesktopPager({
-  items,
+  items: sourceItems,
   label,
   pageLabel,
-  iconSize = 64,
+  iconSize: preferredSize = 64,
   pageLayout,
   onPageLayoutChange,
   actionsRef,
@@ -98,7 +116,7 @@ export function DesktopPager({
   const blockClick = useRef(false);
   const [size, setSize] = useState({ width: 0, height: 0, unit: 0 });
   const [index, setIndex] = useState<number | null>(null);
-  const [offset, setOffset] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; live?: boolean }>();
   const [dragMember, setDragMember] = useState<{
     groupId: string;
@@ -110,12 +128,15 @@ export function DesktopPager({
   }>();
   const [ready, setReady] = useState<string>();
   const [sortTarget, setSortTarget] = useState<string>();
+  const { phone, glassMaterial, cardStyle } = useDesktop();
+  const items = useMemo(() => phone ? sourceItems.map(phoneItem) : sourceItems, [phone, sourceItems]);
   const areaHeight = Math.max(1, size.height - 40);
   const unit = size.unit || 116;
-  const columns = Math.max(3, Math.min(12, Math.floor(size.width / Math.max(96, unit + 16))));
-  const rows = Math.max(3, Math.min(8, Math.floor(areaHeight / Math.max(96, unit))));
+  const columns = phone ? 4 : Math.max(3, Math.min(12, Math.floor(size.width / Math.max(96, unit + 16))));
+  const rows = Math.max(phone ? 4 : 3, Math.min(8, Math.floor(areaHeight / Math.max(96, unit))));
   const dx = size.width / columns;
   const dy = areaHeight / rows;
+  const iconSize = phone ? Math.min(preferredSize, Math.max(32, Math.floor(Math.min(dx - 12, dy - 32)))) : preferredSize;
   const insetX = (size.width - dx * columns) / 2;
   const insetY = (areaHeight - dy * rows) / 2;
   const { cells, pages, home } = useMemo(
@@ -132,7 +153,7 @@ export function DesktopPager({
       height: cell.height * dy,
     };
   }
-  const { phone, glassMaterial, cardStyle } = useDesktop();
+
   // Light mode uses a frosted base palette even when liquid glass is enabled.
   const liquid = cardStyle === 'liquid';
   const canDrag = !!(onOrderChange || onPageLayoutChange);
@@ -166,7 +187,8 @@ export function DesktopPager({
     setDrag(undefined);
     setDragMember(undefined);
     setSortTarget(undefined);
-    setOffset(0);
+    track.current?.removeAttribute('data-swiping');
+    track.current?.style.removeProperty('--swipe-x');
   }
   useEffect(() => {
     const node = root.current!;
@@ -217,7 +239,12 @@ export function DesktopPager({
     blockClick.current = false;
     if (gesture.current) cancel();
     const target = event.target as Element;
-    if (target.closest(controls) || target.closest('.ds-pager-dots')) return;
+    const widgetTouch = event.pointerType === 'touch' && !!target.closest('[data-widget-grid-item]');
+    const control = target.closest(controls);
+    if (target.closest('.ds-pager-dots')) return;
+    if (widgetTouch) {
+      if (target.closest('input, textarea, select, iframe, audio, video, [contenteditable], [role="slider"], .ds-widget-resize')) return;
+    } else if (control) return;
     const memberNode = target.closest<HTMLElement>('[data-pad-group-member]');
     const groupNode = memberNode?.closest<HTMLElement>('[data-pad-group]');
     const memberId = memberNode?.dataset.padGroupMember;
@@ -239,12 +266,12 @@ export function DesktopPager({
           }
         : undefined;
     const surface = event.currentTarget;
-    const slot = phone && canDrag && event.pointerType === 'touch' && item?.kind === 'widget'
+    const slot = canDrag && widgetTouch && item?.kind === 'widget'
       ? target.closest<HTMLElement>('[data-widget-grid-item]')
       : null;
     const state: Gesture = {
       widget: slot && viewportRect ? {
-        node: slot, rect: viewportRect, handle: !!target.closest('[data-widget-drag-handle]'),
+        node: slot, rect: viewportRect, handle: !!target.closest('.ds-desktop-grip'),
         x: 0, y: 0, column: 0, row: 0,
       } : undefined,
       phoneIcon: !!phone && event.pointerType === 'touch' && canDrag && !!item && item.kind !== 'widget',
@@ -260,8 +287,9 @@ export function DesktopPager({
       memberOrigin,
       mode: 'pending',
     };
-    state.dragLocked = !!target.closest('.ds-pager-folder-large') && !memberId;
+    state.dragLocked = (widgetTouch && !state.widget?.handle) || (!!target.closest('.ds-pager-folder-large') && !memberId);
     gesture.current = state;
+    if (widgetTouch && control) return;
     if (!item && onBackgroundHold) {
       state.timer = window.setTimeout(() => {
         gesture.current = null;
@@ -316,7 +344,10 @@ export function DesktopPager({
     if (state.mode === 'vertical') return;
     if (state.mode === 'swipe') {
       const boundary = x > 0 ? page === 0 : page === count - 1;
-      setOffset(Math.sign(x) * Math.min(size.width, Math.abs(x)) * (boundary ? 0.15 : 1));
+      // Move only the track during a swipe. Reconcile the desktop once on release.
+      const offset = Math.sign(x) * Math.min(size.width, Math.abs(x)) * (boundary ? 0.15 : 1);
+      track.current?.setAttribute('data-swiping', '');
+      track.current?.style.setProperty('--swipe-x', `${offset}px`);
       return;
     }
     const widget = state.widget;
@@ -547,7 +578,7 @@ export function DesktopPager({
       aria-label={label}
       tabIndex={0}
       onContextMenuCapture={(event) => {
-        if (gesture.current?.phoneIcon || gesture.current?.widget?.handle) {
+        if (gesture.current?.phoneIcon || gesture.current?.widget) {
           event.preventDefault();
           event.stopPropagation();
         }
@@ -555,10 +586,15 @@ export function DesktopPager({
       onContextMenu={() => {
         if (!gesture.current?.item) cancel();
       }}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={cancel}
+      onPointerDownCapture={(event) => {
+        if (event.pointerType === 'touch' && (event.target as Element).closest('[data-widget-grid-item]')) down(event);
+      }}
+      onPointerDown={(event) => {
+        if (gesture.current?.pointer !== event.pointerId) down(event);
+      }}
+      onPointerMoveCapture={move}
+      onPointerUpCapture={up}
+      onPointerCancelCapture={cancel}
       onLostPointerCapture={(event) => {
         if (event.target === event.currentTarget) cancel();
       }}
@@ -618,8 +654,9 @@ export function DesktopPager({
       <div className="ds-pager-viewport" ref={viewport}>
         <div
           className="ds-pager-track"
-          data-moving={!!offset || !!drag || undefined}
-          style={{ transform: `translate3d(calc(${-page * 100}% + ${offset}px),0,0)` }}
+          ref={track}
+          data-moving={!!drag || undefined}
+          style={{ transform: `translate3d(calc(${-page * 100}% + var(--swipe-x, 0px)),0,0)` }}
         >
           {onBackgroundSwipe && (
             <div aria-hidden="true" className="ds-pager-touch-area" style={{ left: page * size.width }} />

@@ -9,6 +9,7 @@ import {
   DesktopWidgetFrame,
   DesktopPager,
   groupResize,
+  usePhoneDesktop,
   reorderGroup,
   type DesktopPageLayout,
   Button,
@@ -104,6 +105,9 @@ export function DesktopIconGridDemo() {
 }
 
 export function DesktopPagerDemo() {
+  const mobile = usePhoneDesktop();
+  const [previewPhone, setPreviewPhone] = useState(false);
+  const phone = mobile || previewPhone;
   const clock = useClock();
   const { pager: actions, context, open, setContext, entries, dialog } = usePageMenu();
   const [pages, setPages] = useState<DesktopPageLayout>();
@@ -116,17 +120,19 @@ export function DesktopPagerDemo() {
   );
   const [folder, setFolder] = useState(() => ({ id: 'group', appIds: apps.slice(0, 10).map((app) => app.id) }));
   const [span, setSpan] = useState(3);
+  const nextSpan = span === 4 ? 1 : span + 1;
   const members = folder.appIds.map((id) => apps[Number(id)]!);
   const loose = apps.filter((app) => !folder.appIds.includes(app.id));
   return (
     <Stack>
       <Inline>
+        {!mobile && <Button aria-pressed={previewPhone} onClick={() => setPreviewPhone(!previewPhone)}>手机四列预览</Button>}
         <Button onClick={() => actions.current?.add(-1)}>向左添加桌面</Button>
         <Button onClick={() => actions.current?.add(1)}>向右添加桌面</Button>
         <Button onClick={() => actions.current?.setHome()}>设为首页</Button>
-        <Button onClick={() => setSpan(span === 3 ? 2 : 3)}>切换到 {span === 3 ? '2×2' : '3×3'} 应用组</Button>
+        <Button onClick={() => setSpan(nextSpan)}>切换到 {nextSpan}×{nextSpan} 应用组</Button>
       </Inline>
-      <Desktop wallpaper="aurora" style={{ height: 420 }} onContextMenu={(event) => {
+      <Desktop wallpaper="aurora" data-phone={phone || undefined} style={{ height: phone ? 680 : 540, maxWidth: phone ? 390 : undefined }} onContextMenu={(event) => {
         if (event.defaultPrevented) return;
         event.preventDefault();
         open(event.clientX, event.clientY);

@@ -92,7 +92,7 @@ export function DesktopCategoryIcons({
     onPadPages(padPages, reorderGroup(padGroups, group, source, target));
   }
   const order = useGroupOrder(groupId, sortGroup);
-  const [draft, setDraft] = useState<{ name: string; span: 1 | 2 | 3 }>();
+  const [draft, setDraft] = useState<{ name: string; span: import('@xyzos/desk-ui').GroupSpan }>();
   const [splitOpen, setSplitOpen] = useState(false);
   const viewportProps = useDesktopIconViewport(viewport, items.length, size);
 

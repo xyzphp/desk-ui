@@ -1,13 +1,16 @@
 import { useRef, useState, type HTMLAttributes } from 'react';
 
-const groupSizes = [1, 2, 3].map(span => ({ cols: span, rows: span }));
+export const groupSpans = [1, 2, 3, 4] as const;
+export type GroupSpan = typeof groupSpans[number];
+const groupSizes = groupSpans.map(span => ({ cols: span, rows: span }));
 
-export function groupResize(label: string, save: (span: 1 | 2 | 3) => void) {
+export function groupResize(label: string, save: (span: GroupSpan) => void) {
   return {
     label,
     sizes: groupSizes,
     onChange(cols: number, rows: number) {
-      if (cols === rows && (cols === 1 || cols === 2 || cols === 3)) save(cols);
+      const span = groupSpans.find(value => value === cols && value === rows);
+      if (span) save(span);
     },
   };
 }

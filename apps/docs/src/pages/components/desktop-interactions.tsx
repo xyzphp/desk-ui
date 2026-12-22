@@ -86,6 +86,8 @@ export const desktopIconGridDoc: ComponentDoc = {
       'Auto arrangement, grid alignment, free placement, rubber-band selection, and group dragging for app icons.',
   },
   usage: [
+    '手机桌面固定四列。拖动时钟右下角手柄可调整到整行宽度。三列小组件在手机上占四列，行数不变，应用组可选 1×1 至 4×4。',
+    '触屏上从小组件标题或正文横滑翻页，拖动底部短条移动小组件，右下角弧线调整大小。',
     '分页桌面用 DesktopPager，复用 items 和 onOpen，按容器大小从左到右分页。单击打开，横滑、拖动空白处或方向键翻页，长按拖动排序。',
     '手机上按住图标约 0.32 秒，看到图标放大后拖动。靠近屏幕边缘停留可跨页，原地松手打开菜单。',
     '打开应用组后，鼠标移入组名或触屏轻点组名即可编辑。点左上角「完成」或按回车保存，点右上角关闭也会保存。',
@@ -114,7 +116,7 @@ export const desktopIconGridDoc: ComponentDoc = {
     },
     {
       title: '手机与平板分页桌面',
-      description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。底部短条移动整组或小组件，拖动右下角弧线可调整小组件或应用组大小，应用组支持 1×1、2×2、3×3。',
+      description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。底部短条移动整组或小组件，拖动右下角弧线可调整小组件或应用组大小，应用组支持 1×1、2×2、3×3、4×4。',
       layout: 'stack',
       code: iconSource,
       render: () => <DesktopPagerDemo />,
@@ -145,7 +147,7 @@ export const desktopIconGridDoc: ComponentDoc = {
         {
           name: 'groupMembers / onGroup',
           type: 'ReadonlyMap<string, readonly DesktopIconGridItem[]> / (source, target, layout) => void',
-          description: '2×2 和 3×3 决定桌面占位，图标随数量缩放并全部显示。1×1 保留缩略图。',
+          description: '2×2、3×3 和 4×4 决定桌面占位，图标随数量缩放并全部显示。1×1 保留缩略图。',
         },
         {
           name: 'onGroupReorder / onGroupMemberMove',
