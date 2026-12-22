@@ -1,4 +1,46 @@
 @layer ds {
+  .ds-desktop [data-phone-backdrop] { position: fixed; inset: 0; z-index: 9500; background: color-mix(in srgb, var(--ds-shade) 16%, transparent); }
+  .ds-desktop [data-phone-notices][role="dialog"] {
+    position: fixed; z-index: 9501; box-sizing: border-box; outline: none;
+    inset: calc(var(--menubar-h) + 6px) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    width: auto; min-height: 0; border-radius: var(--ds-radius-xxl); animation: none;
+  }
+  .ds-desktop [data-phone-notices] > .ds-desktop-card {
+    --ds-card-body-max-height: none; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
+    padding: 10px 14px 14px; border-radius: inherit; min-height: 0;
+  }
+  .ds-desktop [data-phone-notices] :is(.ds-desktop-card-content, .ds-desktop-card-body, .ds-inbox-body) {
+    display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; padding: 0; overflow: hidden;
+  }
+  .ds-desktop [data-phone-notices] .ds-inbox-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0 0 10px;
+  }
+  [data-phone-notices] .ds-inbox-header > .ds-popover-title { flex: 1; margin: 0; font-size: 20px; font-weight: 650; }
+  [data-phone-notices] .ds-inbox-header :is(.ds-icon-button, .ds-button) { min-width: 44px; min-height: 44px; border-radius: var(--ds-radius-xxl); }
+  [data-phone-notices] .ds-notification-center-fields > .ds-inline { flex-wrap: wrap; gap: 6px; }
+  [data-phone-notices] .ds-notification-center-fields .ds-button { min-height: 38px; }
+  [data-phone-notices] .ds-notification-center-item { border-radius: var(--ds-radius-xl); }
+  [data-phone-notices] .ds-notification-center-list { scrollbar-width: thin; }
+  .ds-desktop [data-phone-notices] .ds-inbox-options {
+    display: flex; flex-direction: column; gap: 2px; min-height: 0; min-width: 0; overflow: auto;
+    overscroll-behavior: contain; padding: 0; border: 0; margin: 0;
+  }
+  [data-phone-notices] .ds-inbox-options .ds-switch {
+    display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 52px; padding: 8px 14px; box-sizing: border-box; font-size: 14px; line-height: 1.45;
+    background: color-mix(in srgb, var(--bg-panel) 62%, transparent); color: var(--ds-theme-text);
+    border-radius: var(--ds-radius-xs);
+  }
+  [data-phone-notices] .ds-inbox-options .ds-switch > input { order: 1; }
+  [data-phone-notices] .ds-inbox-options .ds-switch > span { min-width: 0; overflow-wrap: anywhere; }
+  [data-phone-notices] .ds-inbox-options .ds-switch:first-child { border-radius: var(--ds-radius-xl); }
+  [data-phone-notices] .ds-inbox-options .ds-popover-title { margin: 18px 10px 6px; font-size: 13px; }
+  [data-phone-notices] .ds-popover-title + .ds-switch { border-start-start-radius: var(--ds-radius-xl); border-start-end-radius: var(--ds-radius-xl); }
+  [data-phone-notices] .ds-switch:last-child { border-end-start-radius: var(--ds-radius-xl); border-end-end-radius: var(--ds-radius-xl); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-desktop [data-phone-notices][role="dialog"] { animation: ds-inbox-drop .24s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes ds-inbox-drop { from { opacity: 0; transform: translateY(-24px); } }
+  }
   .ds-notification-center {
     display: flex;
     flex-direction: column;

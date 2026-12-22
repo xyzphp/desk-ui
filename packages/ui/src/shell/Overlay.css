@@ -18,6 +18,12 @@
   .ds-popover:not(.ds-glass-surface) { border: 1px solid var(--ds-shell-glass-border, transparent); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); color: var(--ds-shell-glass-text, var(--text)); backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); box-shadow: var(--ds-shell-glass-shadow, var(--shadow)); }
   .ds-popover.ds-glass-surface { position: fixed; border-radius: var(--ds-radius-xxl); }
   .ds-popover--control { width: 300px; padding: 14px; --ds-popover-origin: top right; }
+  .ds-popover--control[data-phone-control] {
+    width: min(440px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    box-sizing: border-box; padding: 16px; overscroll-behavior: contain;
+  }
+  [data-phone-control] .ds-menu-item, [data-phone-control] .ds-segmented button { min-height: 40px; }
+  [data-phone-control] .ds-popover-title { margin-top: 14px; font-size: 13px; }
   .ds-popover--calendar { width: 260px; padding: 14px; --ds-popover-origin: top right; }
   .ds-popover--system { --ds-menu-active-bg: var(--accent); --ds-menu-active-color: var(--ds-on-accent); --ds-popover-origin: top left; }
   @keyframes ds-pop { from { opacity: 0; transform: translateY(-6px) scale(.96); } }

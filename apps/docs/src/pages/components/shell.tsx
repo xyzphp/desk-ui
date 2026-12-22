@@ -343,7 +343,7 @@ export const dockDoc: ComponentDoc = {
     },
     {
       title: '平板 / 手机悬浮胶囊',
-      description: '移除悬停放大，采用按压轻缩、宽松触控热区与横向滚动；在窄屏下自动切换为紧凑手机尺寸。',
+      description: '移除悬停放大，采用按压轻缩、宽松触控热区与横向滚动；在窄屏下自动切换为紧凑手机尺寸。手机桌面左上角显示时间，有可见应用窗口时收起程序坞，返回桌面时恢复原设置。',
       code: `<Desktop dockStyle="macos" data-dock-variant="tablet"><Dock variant="tablet">…</Dock></Desktop>`,
       layout: 'stage',
       render: () => <DockDemo variant="tablet" />,

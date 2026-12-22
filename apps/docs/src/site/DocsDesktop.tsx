@@ -1,3 +1,4 @@
+import { PhoneInbox } from './PhoneInbox';
 import { softLightMotion } from '@xyzos/desk-ui';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
@@ -123,16 +124,15 @@ export function DocsDesktop() {
   const [bootPreviewToken, setBootPreviewToken] = useState(0);
   const [initialBoot, setInitialBoot] = useState(true);
   const [capsuleOrigin, setCapsuleOrigin] = useState<{ to: string; rect: ModeCapsuleRect } | null>(null);
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches);
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px) and (max-width: 1024px)').matches);
   const pad = !phone && prefs.desktopMode === 'pad';
   const tabletDock = phone || pad;
-  const [notificationOpen, setNotificationOpen] = useState(false);
   const workareaRef = useRef<HTMLDivElement>(null);
   const dockStyle = tabletDock ? 'macos' : resolveChrome(prefs.dock);
   const admin = prefs.workspaceMode === 'admin';
   const platform = resolveChrome(prefs.titlebar);
   const canHideDock = dockStyle === 'macos';
-  const dockHidden = canHideDock && prefs.dockHidden;
+  const dockHidden = (canHideDock && prefs.dockHidden) || (phone && manager.windows.some((win) => !win.minimized));
   const hasMaximizedWindow =
     canHideDock &&
     prefs.workspaceMode === 'desktop' &&
@@ -335,7 +335,7 @@ export function DocsDesktop() {
   const suppressTap = useRef(false);
 
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 700px)');
+    const media = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px) and (max-width: 1024px)');
     const sync = () => setPhone(media.matches);
     sync();
     media.addEventListener('change', sync);
@@ -474,8 +474,9 @@ export function DocsDesktop() {
       data-shell-transition={modeMotion.kind}
       data-fullscreen-space={fullscreenWindow ? 'true' : undefined}
       data-dock-hidden={reserveHiddenDock || undefined}
+      data-phone={phone || undefined}
       data-dock-variant={tabletDock ? 'tablet' : undefined}
-      data-desktop-mode={prefs.desktopMode}
+      data-desktop-mode={tabletDock ? 'pad' : 'pc'}
       style={
         {
           ...dockSizeVariables(dockStyle, tabletDock ? 'medium' : prefs.dockIconSize, reserveHiddenDock),
@@ -536,7 +537,7 @@ export function DocsDesktop() {
       ) : (
         <MenuBar
           data-compact={phone || undefined}
-          data-desktop-mode={prefs.desktopMode}
+          data-desktop-mode={tabletDock ? 'pad' : 'pc'}
           onTouchStartCapture={(event) => {
             if (!phone) return;
             suppressTap.current = false;
@@ -554,7 +555,6 @@ export function DocsDesktop() {
             const dy = touch.clientY - origin.y;
             if (dy >= 48 && dy > Math.abs(touch.clientX - origin.x) * 1.5) {
               suppressTap.current = true;
-              setNotificationOpen(true);
               setPopover('notifications');
             }
           }}
@@ -566,16 +566,7 @@ export function DocsDesktop() {
             suppressTap.current = false;
           }}
           center={
-            phone ? (
-              <MenuBarClock
-                ref={calendarRef}
-                date={clock.date}
-                time={clock.time}
-                aria-haspopup="dialog"
-                aria-expanded={popover === 'calendar'}
-                onClick={() => togglePopover('calendar')}
-              />
-            ) : pad || dockStyle !== 'windows' ? (
+            !phone && (pad || dockStyle !== 'windows') ? (
               <>
                 <WorkspaceModeSwitch
                   variant="overlay"
@@ -602,7 +593,16 @@ export function DocsDesktop() {
             ) : undefined
           }
           left={
-            phone || dockStyle === 'windows' ? undefined : (
+            phone ? (
+              <MenuBarClock
+                ref={calendarRef}
+                date={clock.date}
+                time={clock.time}
+                aria-haspopup="dialog"
+                aria-expanded={popover === 'calendar'}
+                onClick={() => togglePopover('calendar')}
+              />
+            ) : dockStyle === 'windows' ? undefined : (
               <>
                 <MenuBarLogo
                   ref={logoRef}
@@ -657,10 +657,7 @@ export function DocsDesktop() {
                   label={docs.menu.notifications}
                   aria-haspopup="dialog"
                   aria-expanded={popover === 'notifications'}
-                  onClick={() => {
-                    setNotificationOpen(true);
-                    togglePopover('notifications');
-                  }}
+                  onClick={() => togglePopover('notifications')}
                 />
               )}
             </>
@@ -739,13 +736,14 @@ export function DocsDesktop() {
         open={popover === 'control'}
         align="right"
         variant="control"
+        data-phone-control={phone || undefined}
         glass
         onClose={() => setPopover(null)}
         aria-label={menu.controlCenter}
       >
         <PopoverTitle>{menu.appearance}</PopoverTitle>
         <ThemePicker value={prefs.theme} onChange={(theme) => setPrefs({ theme })} />
-        {!admin && (
+        {!admin && !phone && (
           <>
             <PopoverTitle>{menu.layoutMode}</PopoverTitle>
             <SegmentedControl
@@ -756,7 +754,7 @@ export function DocsDesktop() {
             />
           </>
         )}
-        {!admin && (
+        {!admin && !phone && (
           <>
             <PopoverTitle>{menu.titlebarStyle}</PopoverTitle>
             <SegmentedControl
@@ -823,25 +821,15 @@ export function DocsDesktop() {
           {menu.openAppearance}
         </MenuItem>
       </Popover>
-      <Popover
-        anchor={notificationsRef}
-        open={popover === 'notifications' && notificationOpen}
-        align="right"
-        glass
-        onClose={() => {
-          setNotificationOpen(false);
-          setPopover(null);
-        }}
-        aria-label={docs.menu.notifications}
-      >
-        <PopoverTitle>{docs.menu.notifications}</PopoverTitle>
-        <MenuItem icon="info">{docs.menu.notificationsDemo}</MenuItem>
-      </Popover>
+      <PhoneInbox open={phone && popover === 'notifications'} onClose={() => {
+        setPopover(null);
+        notificationsRef.current?.focus();
+      }} />
 
       <Popover
         anchor={calendarRef}
         open={popover === 'calendar'}
-        align="right"
+        align={phone ? 'left' : 'right'}
         variant="calendar"
         glass
         onClose={() => setPopover(null)}

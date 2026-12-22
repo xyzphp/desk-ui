@@ -108,39 +108,6 @@ body {
 .docs-root[data-desktop-mode='pad'] > .ds-menubar:not([data-compact]) {
   --menubar-h: 34px;
 }
-.docs-root > .ds-menubar[data-compact] {
-  box-sizing: border-box;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: 32px;
-  padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
-  touch-action: pinch-zoom;
-  user-select: none;
-}
-.docs-root > .ds-menubar[data-compact] .ds-menubar-center {
-  justify-content: center;
-}
-.docs-root > .ds-menubar[data-compact] .ds-menubar-item {
-  min-width: 32px;
-  height: 32px;
-}
-.docs-root > .ds-menubar[data-compact] .ds-menubar-right {
-  gap: 2px;
-}
-.docs-root > .ds-menubar[data-compact] .ds-menubar-clock {
-  height: 28px;
-  padding: 0 8px;
-  gap: 6px;
-  line-height: 28px;
-  white-space: nowrap;
-}
-.docs-root > .ds-menubar[data-compact] .ds-menubar-clock > span {
-  line-height: 28px;
-}
-@media (max-width: 480px) {
-  .docs-root > .ds-menubar[data-compact] .ds-menubar-clock > span:first-child {
-    display: none;
-  }
-}
 @media (max-width: 700px) {
   .docs-root[data-desktop-mode='pad'] .docs-desktop-grid-area {
     left: 16px;
