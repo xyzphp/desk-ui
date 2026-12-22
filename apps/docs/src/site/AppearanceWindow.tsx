@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   AccentPicker,
-  AppLayout,
+  SettingsLayout,
   AppMain,
   BootAnimationPicker,
   Button,
@@ -146,7 +146,7 @@ export function AppearanceWindow({
   const showAdmin = section === 'all' || section === 'admin';
 
   return (
-    <AppLayout>
+    <SettingsLayout menuTitle={t.title} title={t.sections[section]} section={section}>
       <NavSidebar
         title={t.title}
         aria-label={t.sectionsAria}
@@ -589,6 +589,6 @@ export function AppearanceWindow({
           </div>
         </div>
       </AppMain>
-    </AppLayout>
+    </SettingsLayout>
   );
 }

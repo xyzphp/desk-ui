@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps, type DragEvent } from 'react';
+import { PhoneChoice, usePhoneChoices } from '../layout/SettingsLayout';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
@@ -120,6 +121,10 @@ export function SegmentedControl<T extends string>({
     axis: 'both',
     deps: [value, orderKey, variant],
   });
+  const choices = usePhoneChoices();
+  if (choices && variant === 'settings' && !onReorder && !options.some((option) => option.contextAction)) {
+    return <PhoneChoice page={choices} title={rest['aria-label']} options={options} disabled={disabled} value={value} onChange={onChange} />;
+  }
   const control = (
     <div
       ref={groupRef}

@@ -204,6 +204,7 @@ export const appLayoutDoc: ComponentDoc = {
       'Frame for the navigation area and main content inside an app window, handling horizontal layout and the main area container-query context.',
   },
   usage: [
+    '在手机桌面打开外观设置，点分类进入详情，再点主题进入勾选页。SettingsLayout 复用 NavSidebar 和 AppMain，自动为普通 settings 分段选项提供单选页。',
     '以 AppLayout 包住导航侧栏与 AppMain，主区按剩余宽度伸展。',
     'AppMain 提供容器查询上下文，内容区滚动与内边距由内部组件负责；需要浅雾工作台背景时可为 AppMain、Workspace 或 DocumentPane 设置 surface="ambient"。',
     '当前导航项与内容由调用方维护，布局本身不负责路由。',

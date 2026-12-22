@@ -68,6 +68,7 @@ export function wallpaperPosterStyle({ light, dark, nightTint }: WallpaperPoster
 }
 
 interface DesktopContextValue {
+  phone?: boolean;
   windowPlatform: WindowPlatform;
   dockStyle: DockStyle;
   /** 生效的玻璃特效（浅色主题下液态、通透统一为 frosted）。 */
@@ -90,6 +91,7 @@ export function useDesktop(): DesktopContextValue {
 }
 
 export interface DesktopProps extends ComponentProps<'div'> {
+  'data-phone'?: boolean;
   /** Dock / 菜单栏样式：macOS 悬浮 Dock，Windows 底部任务栏。 */
   dockStyle?: DockStyle;
   /** 窗口标题栏样式；缺省跟随 dockStyle。 */
@@ -172,7 +174,7 @@ export function Desktop({
   useGlassGlint(root, effective === 'liquid');
   return (
     <DesktopContext.Provider
-      value={{ windowPlatform: platform, dockStyle, cardStyle: effective, glassMaterial: material, dark }}
+      value={{ phone: rest['data-phone'], windowPlatform: platform, dockStyle, cardStyle: effective, glassMaterial: material, dark }}
     >
       <div
         ref={root}
