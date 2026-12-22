@@ -6,6 +6,7 @@ import {
   Desktop,
   DesktopIconGrid,
   DesktopPager,
+  reorderGroup,
   type DesktopPagerHandle,
   type DesktopPageLayout,
   Button,
@@ -97,17 +98,44 @@ export function DesktopPagerDemo() {
       label: String(index + 1),
     })),
   );
+  const [folder, setFolder] = useState(() => ({ id: 'group', appIds: apps.slice(0, 10).map((app) => app.id) }));
+  const [span, setSpan] = useState(3);
+  const members = folder.appIds.map((id) => apps[Number(id)]!);
+  const loose = apps.filter((app) => !folder.appIds.includes(app.id));
   return (
     <Stack>
       <Inline>
         <Button onClick={() => actions.current?.add(-1)}>向左添加桌面</Button>
         <Button onClick={() => actions.current?.add(1)}>向右添加桌面</Button>
         <Button onClick={() => actions.current?.setHome()}>设为首页</Button>
+        <Button onClick={() => setSpan(span === 3 ? 2 : 3)}>切换到 {span === 3 ? '2×2' : '3×3'} 应用组</Button>
       </Inline>
-      <Desktop wallpaper="aurora" style={{ height: 340 }}>
+      <Desktop wallpaper="aurora" style={{ height: 420 }}>
         <DesktopPager
           label="Apps"
-          items={apps}
+          items={[{ id: folder.id, label: 'Apps', width: span, height: span }, ...loose]}
+          groupMembers={new Map([[folder.id, members]])}
+          onGroupReorder={(id, source, target) => setFolder(reorderGroup([folder], id, source, target)[0]!)}
+          onGroup={(source, target, layout) => {
+            if (target !== folder.id) return;
+            setFolder({ ...folder, appIds: [...folder.appIds, source] });
+            setPages({
+              ...layout,
+              pages: layout.pages.map((page) => page.filter((id) => id !== source)),
+              positions: layout.positions?.filter((position) => position.id !== source),
+            });
+          }}
+          onGroupMemberMove={(source, _, target, layout) => {
+            if (members.length <= 2) return;
+            setFolder({ ...folder, appIds: folder.appIds.filter((id) => id !== source) });
+            const next = [...layout.pages];
+            next[target.page] = [...(next[target.page] ?? []), source];
+            setPages({
+              ...layout,
+              pages: next,
+              positions: [...(layout.positions ?? []), { id: source, column: target.column, row: target.row }],
+            });
+          }}
           pageLabel={(page, total) => `${page} / ${total}`}
           actionsRef={actions}
           pageLayout={pages}

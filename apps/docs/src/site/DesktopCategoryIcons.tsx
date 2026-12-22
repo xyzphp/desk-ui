@@ -1,6 +1,8 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import {
   AppIcon,
+  reorderGroup,
+  useGroupOrder,
   Button,
   ConfirmDialog,
   DesktopIconGrid,
@@ -87,6 +89,10 @@ export function DesktopCategoryIcons({
   const viewport = useRef<HTMLDivElement>(null);
   const pager = useRef<DesktopPagerHandle>(null);
   const [groupId, setGroupId] = useState('');
+  function sortGroup(group: string, source: string, target: string) {
+    onPadPages(padPages, reorderGroup(padGroups, group, source, target));
+  }
+  const order = useGroupOrder(groupId, sortGroup);
   const [draft, setDraft] = useState<{ name: string; span: 1 | 2 | 3 }>();
   const [splitOpen, setSplitOpen] = useState(false);
   const viewportProps = useDesktopIconViewport(viewport, items.length, size);
@@ -190,6 +196,7 @@ export function DesktopCategoryIcons({
           iconSize={size + 8}
           items={padItems}
           groupMembers={members}
+          onGroupReorder={sortGroup}
           onGroup={combine}
           onGroupMemberMove={(member, group, target, layout) => {
             const source = groups.find((entry) => entry.id === group);
@@ -257,10 +264,12 @@ export function DesktopCategoryIcons({
                 onChange={(value) => setDraft({ ...draft, span: value === '3' ? 3 : value === '1' ? 1 : 2 })}
               />
             )}
-            <div className="docs-pad-members" data-desktop-interactive="">
+            <div className="docs-pad-members" data-desktop-interactive="" {...order.handlers}>
               {members.get(active.id)?.map((item) => (
-                <div key={item.id}>
-                  <AppIcon {...item.app} variant="desktop" size={56} label={item.label} inert={!!draft} onOpen={() => { setGroupId(''); onOpen(item.id); }} />
+                <div key={item.id} {...order.memberProps(item.id)}>
+                  <AppIcon {...item.app} variant="desktop" size={56} label={item.label} inert={!!draft}
+                    onClick={() => { setGroupId(''); onOpen(item.id); }}
+                    onOpen={() => { setGroupId(''); onOpen(item.id); }} />
                   {draft && <IconButton icon="minus" label={`${docs.menu.folder.remove} ${item.label}`} onClick={() => release(active, item.id)} />}
                 </div>
               ))}

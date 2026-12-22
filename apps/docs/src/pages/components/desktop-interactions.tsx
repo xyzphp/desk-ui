@@ -111,7 +111,7 @@ export const desktopIconGridDoc: ComponentDoc = {
     },
     {
       title: '平板分页桌面',
-      description: '横滑或点击圆点翻页，拖动图标调整顺序。小组件与多格应用组可通过顶部拖拽条移动。',
+      description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。按住顶部短条可移动整组。',
       layout: 'stack',
       code: iconSource,
       render: () => <DesktopPagerDemo />,
@@ -136,7 +136,12 @@ export const desktopIconGridDoc: ComponentDoc = {
         {
           name: 'groupMembers / onGroup',
           type: 'ReadonlyMap<string, readonly DesktopIconGridItem[]> / (source, target, layout) => void',
-          description: '组的 width 和 height 同设为 2 或 3 时可直接打开成员，点组名展开。组内图标可以直接拖到桌面网格。',
+          description: '2×2 和 3×3 决定桌面占位，图标随数量缩放并全部显示。1×1 保留缩略图。',
+        },
+        {
+          name: 'onGroupReorder / onGroupMemberMove',
+          type: '(group, source, target) => void / (member, group, target, layout) => void',
+          description: '组内拖动或 Alt 加方向键触发排序，用 reorderGroup 保存顺序。拖出组框触发移出回调。展开面板可复用 useGroupOrder。',
         },
         {
           name: 'pageLayout / onPageLayoutChange',

@@ -1,5 +1,6 @@
 import { useImperativeHandle, type Ref, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { AppIcon } from './AppIcon';
+import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
 import type { DesktopIconGridItem, DesktopIconGridProps } from './DesktopIconGrid';
 import { arrangePages, desktopPages, dropOnPage, type DesktopPageLayout } from './desktopPages';
 
@@ -30,6 +31,7 @@ export interface DesktopPagerProps extends Pick<
   onOrderChange?: (ids: string[]) => void;
   groupMembers?: ReadonlyMap<string, readonly DesktopIconGridItem[]>;
   onGroup?: (source: string, target: string, layout: DesktopPageLayout) => void;
+  onGroupReorder?: GroupReorder;
   onGroupMemberMove?: (
     member: string,
     group: string,
@@ -45,6 +47,7 @@ type Gesture = {
   y: number;
   item?: DesktopIconGridItem;
   groupId?: string;
+  grid?: HTMLElement;
   memberOrigin?: { left: number; top: number; width: number; height: number };
   dragLocked?: boolean;
   mode: 'pending' | 'held' | 'drag' | 'swipe' | 'vertical';
@@ -71,6 +74,7 @@ export function DesktopPager({
   onOrderChange,
   groupMembers,
   onGroup,
+  onGroupReorder,
   onGroupMemberMove,
 }: DesktopPagerProps) {
   const root = useRef<HTMLElement>(null);
@@ -90,6 +94,7 @@ export function DesktopPager({
     height: number;
   }>();
   const [ready, setReady] = useState<string>();
+  const [sortTarget, setSortTarget] = useState<string>();
   const areaHeight = Math.max(1, size.height - 40);
   const unit = size.unit || 116;
   const columns = Math.max(3, Math.min(12, Math.floor(size.width / Math.max(96, unit + 16))));
@@ -134,6 +139,7 @@ export function DesktopPager({
     setReady(undefined);
     setDrag(undefined);
     setDragMember(undefined);
+    setSortTarget(undefined);
     setOffset(0);
   }
   useEffect(() => {
@@ -213,6 +219,7 @@ export function DesktopPager({
       y: event.clientY,
       item,
       groupId: memberId ? groupId : undefined,
+      grid: memberNode?.parentElement ?? undefined,
       memberOrigin,
       mode: 'pending',
     };
@@ -262,7 +269,9 @@ export function DesktopPager({
       return;
     }
     const rect = viewport.current!.getBoundingClientRect();
-    const direction = event.clientX < rect.left + 36 ? -1 : event.clientX > rect.right - 36 ? 1 : 0;
+    const hit = state.grid && memberAt(state.grid, event.clientX, event.clientY);
+    if (state.grid) setSortTarget(hit);
+    const direction = hit !== undefined ? 0 : event.clientX < rect.left + 36 ? -1 : event.clientX > rect.right - 36 ? 1 : 0;
     if (direction !== state.direction) {
       window.clearInterval(state.edge);
       state.direction = direction;
@@ -434,7 +443,13 @@ export function DesktopPager({
       blockClick.current = true;
       onItemContextMenu?.(state.item, { x: state.x, y: state.y });
     } else if (state.mode === 'drag' && state.item) {
-      if (state.groupId && onGroupMemberMove) {
+      if (state.groupId && state.grid) {
+        const hit = memberAt(state.grid, event.clientX, event.clientY);
+        if (hit !== undefined) {
+          if (hit && hit !== state.item.id) onGroupReorder?.(state.groupId, state.item.id, hit);
+          return;
+        }
+        if (!onGroupMemberMove) return;
         const rect = viewport.current!.getBoundingClientRect();
         const column = Math.max(0, Math.min(columns - 1, Math.floor((event.clientX - rect.left - insetX) / dx)));
         const row = Math.max(0, Math.min(rows - 1, Math.floor((event.clientY - rect.top - insetY) / dy)));
@@ -500,6 +515,13 @@ export function DesktopPager({
           const id = target.closest<HTMLElement>('[data-pad-id]')?.dataset.padId;
           if (!id || !items.some((item) => item.id === id && !item.disabled)) return;
           event.preventDefault();
+          const member = target.closest<HTMLElement>('[data-pad-group-member]');
+          const source = member?.dataset.padGroupMember;
+          if (source && member?.parentElement) {
+            const next = adjacentMember(member.parentElement, source, event.key);
+            if (next) onGroupReorder?.(id, source, next);
+            return;
+          }
           const drop = snap(
             id,
             event.key === 'ArrowLeft' ? -dx : event.key === 'ArrowRight' ? dx : 0,
@@ -544,10 +566,14 @@ export function DesktopPager({
             const target = grouping && candidate === item.id;
             const members = groupMembers?.get(item.id);
             const expanded = members && cell.width >= 2 && cell.height >= 2;
-            const capacity = expanded ? cell.width * cell.height : 4;
+            const current = members ?? [item];
             const icons = target
-              ? [...(members ?? [item]).slice(0, capacity - 1), cells.find((c) => c.item.id === drag?.id)!.item]
+              ? [...(expanded ? current : current.slice(0, 3)), cells.find((c) => c.item.id === drag?.id)!.item]
               : members;
+            // Only the outer footprint is fixed. Include the pending drop in the preview grid.
+            const iconCount = icons?.length ?? 0;
+            const groupColumns = Math.max(cell.width, Math.ceil(Math.sqrt(iconCount)));
+            const groupRows = Math.max(cell.height, Math.ceil(iconCount / groupColumns));
             return (
               <div
                 key={item.id}
@@ -593,24 +619,26 @@ export function DesktopPager({
                     role="group"
                     aria-label={item.label}
                     style={{
-                      gridTemplateColumns: `repeat(${cell.width}, minmax(0,1fr))`,
-                      gridTemplateRows: `repeat(${cell.height}, minmax(0,1fr)) auto`,
+                      gridTemplateColumns: `repeat(${groupColumns}, minmax(0,1fr))`,
+                      gridTemplateRows: `repeat(${groupRows}, minmax(0,1fr)) auto`,
                     }}
                     onClick={(event) => {
                       if (event.target === event.currentTarget) onOpen?.(item);
                     }}
                   >
-                    {icons.slice(0, capacity).map((icon) => (
+                    {icons.map((icon) => (
                       <div
                         key={icon.id}
                         data-pad-group-member={icon.id}
+                        data-sort-target={sortTarget === icon.id || undefined}
                         data-dragging={dragMember?.item.id === icon.id || undefined}
                         className="ds-pager-folder-member"
                       >
                         <AppIcon
                           {...icon.app}
                           variant="desktop"
-                          size={Math.min(52, iconSize)}
+                          size={undefined}
+                          iconSize={undefined}
                           label={icon.label}
                           unreadCount={icon.unreadCount}
                           attention={icon.attention}
@@ -632,7 +660,6 @@ export function DesktopPager({
                       }}
                     >
                       <span>{item.label}</span>
-                      {members.length > capacity && <span>+{members.length - capacity}</span>}
                     </div>
                   </div>
                 ) : (

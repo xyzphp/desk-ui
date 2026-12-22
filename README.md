@@ -10,7 +10,7 @@ A React 19 + TypeScript component library for admin apps and browser desktops �
 
 **组件文档 / Docs：<https://xyzphp.github.io/desk-ui/>**
 
-`DesktopPager` 支持图标与小组件按行分页、空白处上下滑动、触摸和键鼠翻页、跨页排序和多格应用组。示例见桌面图标网格文档。
+`DesktopPager` 支持图标与小组件按行分页、空白处上下滑动、触摸和键鼠翻页、跨页排序和多格应用组。2×2 和 3×3 应用组自动排布全部成员，支持组内拖动排序和拖出。示例见桌面图标网格文档。
 
 文档站的桌面首次打开时使用 Sequoia 渐变，并关闭壁纸动态。在控制中心可切换壁纸和主题。内容区默认使用慢速多彩柔光，外观设置和取色器示例可调整光斑数量、大小、分布与动效。
 

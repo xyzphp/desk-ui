@@ -1,0 +1,105 @@
+import { useRef, useState, type HTMLAttributes } from 'react';
+
+export type GroupReorder = (group: string, source: string, target: string) => void;
+
+export function reorderGroup<T extends { id: string; appIds: string[] }>(
+  groups: readonly T[], group: string, source: string, target: string,
+) {
+  return groups.map((entry) => {
+    if (entry.id !== group || source === target) return entry;
+    const appIds = entry.appIds.slice();
+    const from = appIds.indexOf(source);
+    const to = appIds.indexOf(target);
+    if (from < 0 || to < 0) return entry;
+    appIds.splice(from, 1);
+    appIds.splice(to, 0, source);
+    return { ...entry, appIds };
+  });
+}
+
+export function memberAt(grid: HTMLElement, x: number, y: number) {
+  const rect = grid.getBoundingClientRect();
+  if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+  const hit = grid.ownerDocument.elementFromPoint(x, y)?.closest<HTMLElement>('[data-pad-group-member]');
+  return hit && grid.contains(hit) ? hit.dataset.padGroupMember : '';
+}
+
+export function adjacentMember(grid: HTMLElement, source: string, key: string) {
+  const nodes = Array.from(grid.querySelectorAll<HTMLElement>('[data-pad-group-member]'));
+  const from = nodes.findIndex((node) => node.dataset.padGroupMember === source);
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[key];
+  return delta && from >= 0 ? nodes[from + delta]?.dataset.padGroupMember : undefined;
+}
+
+/** The open folder uses the same insertion order as the desktop preview. */
+export function useGroupOrder(group: string, reorder: GroupReorder) {
+  const pointer = useRef<{ id: number; source: string; x: number; y: number } | null>(null);
+  const moved = useRef(false);
+  const [drag, setDrag] = useState<{ source: string; target?: string; x: number; y: number }>();
+  function cancel() {
+    pointer.current = null;
+    setDrag(undefined);
+  }
+  const handlers: HTMLAttributes<HTMLDivElement> = {
+    onPointerDown(event) {
+      moved.current = false;
+      const node = (event.target as Element).closest<HTMLElement>('[data-pad-group-member]');
+      const source = node?.dataset.padGroupMember;
+      if (!event.isPrimary || event.button !== 0 || !source || (event.target as Element).closest('button')) return;
+      pointer.current = { id: event.pointerId, source, x: event.clientX, y: event.clientY };
+    },
+    onPointerMove(event) {
+      const start = pointer.current;
+      if (!start || start.id !== event.pointerId) return;
+      const x = event.clientX - start.x;
+      const y = event.clientY - start.y;
+      if (!moved.current && Math.hypot(x, y) < 9) return;
+      moved.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      const target = memberAt(event.currentTarget, event.clientX, event.clientY);
+      setDrag({ source: start.source, target, x, y });
+    },
+    onPointerUp(event) {
+      const start = pointer.current;
+      if (!start || start.id !== event.pointerId) return;
+      cancel();
+      if (!moved.current) return;
+      const target = memberAt(event.currentTarget, event.clientX, event.clientY);
+      if (target && target !== start.source) reorder(group, start.source, target);
+    },
+    onPointerCancel: cancel,
+    onLostPointerCapture(event) {
+      if (event.target === event.currentTarget) cancel();
+    },
+    onPointerLeave(event) {
+      if (!event.currentTarget.hasPointerCapture(event.pointerId)) cancel();
+    },
+    onDragStart: (event) => event.preventDefault(),
+    onClickCapture(event) {
+      if (moved.current && event.detail) event.stopPropagation();
+    },
+    onKeyDown(event) {
+      if (event.key === 'Escape' && pointer.current) {
+        event.stopPropagation();
+        cancel();
+      }
+      if (!event.altKey || !event.key.startsWith('Arrow')) return;
+      const source = (event.target as Element).closest<HTMLElement>('[data-pad-group-member]')?.dataset.padGroupMember;
+      if (!source) return;
+      event.preventDefault();
+      const target = adjacentMember(event.currentTarget, source, event.key);
+      if (target) reorder(group, source, target);
+    },
+  };
+  return {
+    handlers,
+    memberProps: (id: string) => ({
+      'data-pad-group-member': id,
+      'data-sort-target': drag?.target === id || undefined,
+      style: drag?.source === id
+        ? { transform: `translate(${drag.x}px, ${drag.y}px)`, pointerEvents: 'none' as const, zIndex: 1 }
+        : undefined,
+    }),
+  };
+}

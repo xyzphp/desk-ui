@@ -581,6 +581,7 @@ export {
 export { SelectionArea, type SelectionAreaProps, type SelectionAreaLabels } from './shell/SelectionArea';
 export type { DesktopPageLayout } from './shell/desktopPages';
 export { DesktopPager, type DesktopPagerProps, type DesktopPagerHandle } from './shell/DesktopPager';
+export { useGroupOrder, reorderGroup } from './shell/groupOrder';
 export { DesktopIconGrid, type DesktopIconGridProps, type DesktopIconGridItem } from './shell/DesktopIconGrid';
 export { useDesktopIconViewport } from './shell/useDesktopIconViewport';
 export { DesktopCardRail, type DesktopCardRailProps, type DesktopCardRailItem } from './shell/DesktopCardRail';

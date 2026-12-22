@@ -26,8 +26,22 @@
     background: var(--ds-card-surface-bg, var(--bg-glass));
   }
   .ds-pager-folder-large .ds-desktop-icon { min-width: 0; min-height: 0; }
-  .ds-pager-folder-member { min-width: 0; min-height: 0; }
+  .ds-pager-folder-member {
+    container: folder-member / size; place-self: stretch; min-width: 0; min-height: 0;
+    display: grid; place-items: center;
+  }
+  .ds-pager-folder-member .ds-desktop-icon {
+    --desktop-icon-size: min(52px, 78cqw, 100cqh - 24px);
+  }
+  @container folder-member (max-height: 56px) or (max-width: 48px) {
+    .ds-pager-folder-member .ds-desktop-icon { --desktop-icon-size: min(44px, 78cqmin); }
+    .ds-pager-folder-member .ds-desktop-icon > span:last-child { display: none; }
+  }
   .ds-pager-folder-member[data-dragging] { opacity: 0; }
+  [data-pad-group-member][data-sort-target] {
+    outline: 2px solid var(--ds-focus-ring); border-radius: var(--ds-radius-md);
+  }
+  [data-pad-group-member] .ds-desktop-icon { touch-action: none; user-select: none; }
   .ds-pager-folder-large .ds-desktop-icon > span:last-child { -webkit-line-clamp: 1; }
   .ds-pager-folder-name {
     grid-area: -2 / 1 / -1 / -1; display: flex; gap: 8px; justify-content: center; align-items: center;
