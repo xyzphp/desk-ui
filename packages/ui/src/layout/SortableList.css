@@ -14,6 +14,12 @@
   .ds-sortable-row[data-sort-handle]:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; }
   .ds-sortable-row[aria-disabled="true"] { background: var(--bg-win); color: var(--text-2); }
   .ds-sortable-handle { touch-action: none; cursor: grab; }
+  @media (pointer: coarse), (max-width: 680px), (max-height: 480px) and (max-width: 960px) {
+    .ds-sortable-row .ds-sortable-handle, .ds-sortable-actions button {
+      min-width: 44px; min-height: 44px; flex: none; padding: 0;
+    }
+    .ds-sortable-row .ds-sortable-handle { -webkit-touch-callout: none; user-select: none; }
+  }
   .ds-sortable-handle[aria-pressed="true"] { cursor: grabbing; }
   .ds-sortable-content { display: flex; flex: 1; flex-direction: column; gap: var(--ds-space-xs); min-width: 0; overflow-wrap: anywhere; }
   .ds-sortable-content > strong { font-size: 13px; font-weight: 500; }

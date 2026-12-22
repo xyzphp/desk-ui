@@ -12,20 +12,22 @@ export function SortableListDemo() {
   const [items, setItems] = useState(initial);
   const [readOnly, setReadOnly] = useState(false);
   const [dragByRow, setDragByRow] = useState(false);
+  const [compact, setCompact] = useState(true);
   return (
     <Stack gap="lg">
       <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)}>
         只读状态
       </Switch>
-      <Switch checked={dragByRow} onChange={(event) => setDragByRow(event.currentTarget.checked)}>
-        整行长按拖动，不显示手柄和移动按钮
+      <Switch checked={compact} onCheckedChange={setCompact}>手机模式，拖动手柄排序，滑动文字滚动列表</Switch>
+      <Switch disabled={compact} checked={!compact && dragByRow} onChange={(event) => setDragByRow(event.currentTarget.checked)}>
+        鼠标或触控笔长按整行拖动
       </Switch>
       <SortableList
         label="资料排序"
         items={items}
         readOnly={readOnly}
-        dragMode={dragByRow ? 'row' : 'handle'}
-        showMoveButtons={!dragByRow}
+        dragMode={!compact && dragByRow ? 'row' : 'handle'}
+        showMoveButtons={!compact && !dragByRow}
         trailing={
           <Button
             icon="plus"

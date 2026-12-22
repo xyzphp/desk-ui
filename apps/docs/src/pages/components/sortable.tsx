@@ -10,7 +10,8 @@ export const sortableListDoc: ComponentDoc = {
   },
   usage: [
     'items 的 id 在列表内唯一、稳定，onOrderChange 只给出新 ID 顺序；宿主响应更新 items，并负责权限、保存和修订冲突。',
-    '默认由手柄开始拖动，也可用移动按钮或 Alt + 方向键。dragMode="row" 不显示手柄；默认长按开始拖动，也可设 rowDragActivation="movement"，按下并移动后直接拖动。',
+    '手机使用 dragMode="handle"，手柄触控区域至少为 44 × 44 像素。滑动内容可滚动页面。窄屏可用 showMoveButtons={false} 隐藏移动按钮，键盘仍支持 Alt + 方向键。',
+    'dragMode="row" 适用于鼠标和触控笔，默认长按开始拖动。设 rowDragActivation="movement" 后按下并移动即可拖动。',
     '行拖动只接受鼠标 / 笔；movement 模式使用原生拖动预览，条目会跟随指针移动，普通点击不会开始排序。触屏 / 笔的手柄模式沿用指针捕获。投放位置按条目前半 / 后半判断，只允许当前实例内排序。',
     '没有浏览器拖动图像的指针拖动（触屏手柄、长按整行）由 createDragGhost 生成跟随指针的影子，挂在列表内、不参与命中测试；拖动中的原位条目带 is-drag-source 并淡化到 --ds-drag-source-opacity，键盘选取只显示选中态。其他宿主的指针拖动可直接复用 createDragGhost；HTML5 拖拽需要同款样式时用 setDragGhostImage。',
     '禁用项固定且形成边界，可移动项不能跨越；readOnly 隐藏操作，disabled 保留禁用操作。',
