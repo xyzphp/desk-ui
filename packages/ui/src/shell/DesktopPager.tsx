@@ -606,7 +606,7 @@ export function DesktopPager({
                 }}
               >
                 {(widget || expanded) && canDrag && !item.disabled && (
-                  <span className="ds-pager-handle" aria-hidden="true" />
+                  <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />
                 )}
                 {widget ? (
                   item.content

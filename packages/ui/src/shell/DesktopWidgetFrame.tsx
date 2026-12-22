@@ -14,7 +14,7 @@ export interface DesktopWidgetFrameProps extends Omit<ComponentProps<'article'>,
   compact?: boolean;
   /** Edge-to-edge body without visible header (hover action buttons remain reachable). */
   frameless?: boolean;
-  /** Shows a subtle top drag pill in frameless mode. */
+  /** Shows a subtle bottom drag grip in frameless mode. */
   showDragHandle?: boolean;
   dragHandleLabel?: string;
   /** Disables 3D tilt (useful when hosting sandboxed iframes). */
@@ -109,39 +109,35 @@ export function DesktopWidgetFrame({
           )}
         </header>
       )}
-      {frameless && (showDragHandle || actions.length > 0) && (
+      {frameless && showDragHandle && (
+        <span
+          className="ds-desktop-grip"
+          data-widget-drag-handle="true"
+          title={dragHandleLabel ?? title}
+          aria-label={dragHandleLabel ?? title}
+        />
+      )}
+      {frameless && actions.length > 0 && (
         <div className="ds-widget-frame-overlay-bar">
-          {showDragHandle && (
-            <span
-              className="ds-widget-frame-drag-pill"
-              data-widget-drag-handle="true"
-              title={dragHandleLabel ?? title}
-              aria-label={dragHandleLabel ?? title}
-            >
-              <Icon name="grip-horizontal" />
-            </span>
-          )}
-          {actions.length > 0 && (
-            <div className="ds-widget-frame-actions" data-widget-interactive="true">
-              {actions.map((action) => (
-                <button
-                  key={action.id}
-                  type="button"
-                  className="ds-widget-frame-action"
-                  title={action.label}
-                  aria-label={action.label}
-                  disabled={action.disabled}
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    action.onClick();
-                  }}
-                >
-                  <Icon name={action.icon} />
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="ds-widget-frame-actions" data-widget-interactive="true">
+            {actions.map((action) => (
+              <button
+                key={action.id}
+                type="button"
+                className="ds-widget-frame-action"
+                title={action.label}
+                aria-label={action.label}
+                disabled={action.disabled}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  action.onClick();
+                }}
+              >
+                <Icon name={action.icon} />
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <div className="ds-widget-frame-body">{children}</div>

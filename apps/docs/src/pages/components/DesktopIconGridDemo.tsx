@@ -6,6 +6,7 @@ import {
   ContextMenuItem,
   Desktop,
   DesktopIconGrid,
+  DesktopWidgetFrame,
   DesktopPager,
   reorderGroup,
   type DesktopPageLayout,
@@ -29,6 +30,10 @@ const placementOptions: SegmentedOption<DesktopIconPlacementMode>[] = [
   { value: 'grid', label: '网格对齐' },
   { value: 'free', label: '自由摆放' },
 ];
+const clock: DesktopIconGridItem = {
+  id: 'clock', label: '时钟', kind: 'widget', width: 2, height: 1,
+  content: <DesktopWidgetFrame title="时钟"><strong>10:08</strong></DesktopWidgetFrame>,
+};
 export function DesktopIconGridDemo() {
   const [placementMode, setPlacementMode] = useState<DesktopIconPlacementMode>('grid');
   const [autoArrange, setAutoArrange] = useState(false);
@@ -61,7 +66,7 @@ export function DesktopIconGridDemo() {
         <div className="ds-scrollable" style={{ padding: 16, height: '100%', overflow: 'auto' }}>
           <DesktopIconGrid
             label="桌面图标定位示例"
-            items={items}
+            items={[...items, clock]}
             rows={3}
             placementMode={placementMode}
             autoArrange={autoArrange}
@@ -117,7 +122,7 @@ export function DesktopPagerDemo() {
       }}>
         <DesktopPager
           label="Apps"
-          items={[{ id: folder.id, label: 'Apps', width: span, height: span }, ...loose]}
+          items={[{ id: folder.id, label: 'Apps', width: span, height: span }, clock, ...loose]}
           groupMembers={new Map([[folder.id, members]])}
           onGroupReorder={(id, source, target) => setFolder(reorderGroup([folder], id, source, target)[0]!)}
           onGroup={(source, target, layout) => {

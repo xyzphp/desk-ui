@@ -123,31 +123,6 @@
     gap: 4px;
     pointer-events: none;
   }
-  .ds-widget-frame-drag-pill {
-    pointer-events: auto;
-    margin-right: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: var(--ds-radius-full);
-    background: var(--ds-card-chip-bg, color-mix(in srgb, var(--bg-glass) 78%, transparent));
-    border: 1px solid var(--ds-card-chip-border, color-mix(in srgb, var(--text) 14%, transparent));
-    color: var(--text-2);
-    cursor: default;
-    touch-action: none;
-    opacity: 0;
-    transition: opacity .15s ease;
-  }
-  .ds-widget-frame-drag-pill > .ds-icon {
-    width: 13px;
-    height: 13px;
-  }
-  .ds-widget-frame:hover .ds-widget-frame-drag-pill,
-  .ds-widget-frame:focus-within .ds-widget-frame-drag-pill {
-    opacity: 1;
-  }
   .ds-widget-frame-overlay-bar .ds-widget-frame-actions {
     pointer-events: auto;
   }
@@ -162,8 +137,7 @@
     overflow: hidden;
   }
   @media (hover: none) {
-    .ds-widget-frame-actions,
-    .ds-widget-frame-drag-pill {
+    .ds-widget-frame-actions {
       opacity: 0.94;
     }
   }

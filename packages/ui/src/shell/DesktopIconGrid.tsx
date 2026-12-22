@@ -202,6 +202,7 @@ export function DesktopIconGrid({
                     }}
                   >
                     {item.content}
+                    {!unavailable && <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />}
                   </div>
                 );
               }

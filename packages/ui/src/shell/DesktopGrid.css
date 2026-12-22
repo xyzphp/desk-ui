@@ -27,6 +27,32 @@
   .ds-grid-icon:not([aria-disabled="true"]) { touch-action: none; }
   .ds-grid-icon .ds-desktop-icon-art { max-inline-size: 100%; height: auto; aspect-ratio: 1; }
   .ds-grid-icon[data-dragging] { transition: none; }
+  .ds-desktop-grip {
+    position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 10;
+    display: grid; place-items: center; width: min(64px, 60%); height: 16px;
+    cursor: grab; touch-action: none; user-select: none; opacity: .68;
+  }
+  .ds-desktop-grip::after {
+    content: ''; width: 30px; max-width: 80%; height: 4px; border-radius: var(--ds-radius-full);
+    background: var(--ds-desktop-foreground, var(--text));
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 40%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--ds-highlight) 30%, transparent);
+  }
+  /* Paged cells include an 8px gutter around the actual card. */
+  .ds-pager-cell > .ds-desktop-grip { bottom: 4px; height: 24px; }
+  .ds-grid-desktop-widget-slot .ds-widget-frame > .ds-desktop-grip { display: none; }
+  .ds-desktop-grip:hover, [data-dragging] > .ds-desktop-grip { opacity: 1; }
+  .ds-desktop-grip:active, [data-dragging] > .ds-desktop-grip { cursor: grabbing; }
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    :where(.ds-grid-desktop-widget-slot, .ds-pager-cell, .ds-widget-frame):not(:hover, :focus-within, [data-dragging]) > .ds-desktop-grip {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-desktop-grip { transition: opacity .15s ease; }
+    .ds-desktop-grip::after { transition: transform .15s ease; }
+    .ds-desktop-grip:hover::after, [data-dragging] > .ds-desktop-grip::after { transform: scaleX(1.2); }
+  }
   .ds-grid-widget-slot { overflow: hidden; }
   .ds-grid-widget-slot > .ds-desktop-card { height: 100%; display: flex; flex-direction: column; }
   .ds-grid-widget-slot > .ds-desktop-card > div { flex: 1; min-height: 0; overflow: auto; }
