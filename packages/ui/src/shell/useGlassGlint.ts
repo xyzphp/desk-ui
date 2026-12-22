@@ -3,6 +3,7 @@ import { useEffect, type RefObject } from 'react';
 const surfaces = [
   '[data-liquid-panel]:not([data-placement="note"], [data-glass-regular])',
   '.ds-start-menu',
+  '.ds-toast.ds-glass-surface',
   '.ds-admin-header-center .ds-mode-switch.ds-segmented--overlay',
   '.ds-glass-bar:not([data-glass-glint-disabled])',
   '.ds-desktop:not([data-dock-style="windows"]) :is(.ds-menubar, .ds-dock)',

@@ -222,7 +222,7 @@ export const toastDoc: ComponentDoc = {
           name: 'desktopViewport',
           type: 'boolean',
           default: 'false',
-          description: '改用桌面内的 ToastViewport 显示队列，跟随玻璃与折射设置。',
+          description: '改用桌面内的 ToastViewport 显示队列，液态玻璃使用白字、彩色状态图标和局部背景调暗。',
         },
         {
           name: 'maxVisible / labels',

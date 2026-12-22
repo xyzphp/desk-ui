@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { Icon } from '../foundation/Icon';
 import { useLatest } from '../foundation/useLatest';
 import { useLabels } from '../foundation/ConfigProvider';
-import { useGlassRefraction } from '../shell/useGlassRefraction';
+import { useDesktop } from '../shell/Desktop';
 import { useToastQueue, type ToastController, type ToastEntry, type ToastCloseReason } from './useToastQueue';
 
 export interface ToastLabels { close: string; region: string }
@@ -19,8 +19,8 @@ export interface ToastProps {
 
 /** 单条消息：可见后计时，悬停、内部焦点、标签页隐藏时暂停。 */
 export function Toast({ item, onDismiss, labels: overrides, glass }: ToastProps) {
-  const root = useRef<HTMLElement>(null);
-  const refraction = useGlassRefraction(root, { enabled: glass ? undefined : false, pointer: true });
+  const desktop = useDesktop();
+  const liquid = glass && desktop.cardStyle === 'liquid';
   const labels = useLabels('toast', overrides);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -46,8 +46,7 @@ export function Toast({ item, onDismiss, labels: overrides, glass }: ToastProps)
   }, [duration, hovered, focused, hidden, latest]);
   const tone = item.tone ?? 'info';
   return <article
-    ref={root}
-    style={refraction.style}
+    data-toast-liquid={liquid || undefined}
     className={`ds-toast ds-toast--${tone}${glass ? ' ds-glass-surface' : ''}`}
     onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
     onFocusCapture={() => setFocused(true)}

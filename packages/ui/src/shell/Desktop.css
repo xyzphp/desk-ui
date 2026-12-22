@@ -656,7 +656,7 @@
       .ds-desktop[data-liquid-glass] [data-glass-busy] { --ds-detail-blur: 3px; }
       /* 浮层可能盖在窗口上，壁纸像素无法代表实际背景。 */
       .ds-desktop[data-liquid-glass] :where([data-glass-regular], .ds-popover:not(.ds-start-menu), .ds-context-menu,
-        .ds-notification:not(.ds-notification--inline), .ds-dock-sort-panel, .ds-toast.ds-glass-surface) {
+        .ds-notification:not(.ds-notification--inline), .ds-dock-sort-panel) {
         --ds-surface-tint: var(--ds-menu-tint);
         --ds-clear-panel-bg: color-mix(in srgb, var(--bg-panel) var(--ds-surface-tint), transparent);
         --ds-panel-blur: 18px;
@@ -675,7 +675,7 @@
         color: var(--ds-theme-text);
         text-shadow: var(--ds-card-surface-text-shadow);
       }
-      .ds-desktop[data-liquid-glass] :is([data-glass-regular], .ds-notification, .ds-toast) {
+      .ds-desktop[data-liquid-glass] :is([data-glass-regular], .ds-notification) {
         --ds-surface-tint: var(--ds-notice-tint);
       }
       .ds-desktop[data-liquid-glass] [data-glass-adaptive]:not([data-glass-sampled]) {

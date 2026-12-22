@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ToastProvider, useToast } from '@xyzos/desk-ui';
+import { Button, Desktop, ToastProvider, ToastViewport, useToast } from '@xyzos/desk-ui';
 
 function ToastActions() {
   const toast = useToast();
@@ -15,11 +15,21 @@ function ToastActions() {
     <Button onClick={() => { for (let index = 1; index <= 4; index++) toast.notify({ title: `排队消息 ${index}`, duration: 3000 }); }}>
       连续加入四条
     </Button>{' '}
+    <Button onClick={() => toast.notify({ title: '请留意保存状态', tone: 'warning' })}>警告消息</Button>{' '}
     <Button onClick={toast.clear}>清空</Button>
     <p role="status">{last}</p>
   </div>;
 }
 
 export function ToastDemo() {
-  return <ToastProvider maxVisible={2}><ToastActions /></ToastProvider>;
+  const [liquid, setLiquid] = useState(true);
+  return (
+    <ToastProvider desktopViewport maxVisible={2}>
+      <Button onClick={() => setLiquid(!liquid)}>切换到{liquid ? '毛玻璃' : '液态玻璃'}</Button>
+      <ToastActions />
+      <Desktop wallpaper="sonoma" cardStyle={liquid ? 'liquid' : 'frosted'} style={{ height: 260, transform: 'translateZ(0)' }}>
+        <ToastViewport />
+      </Desktop>
+    </ToastProvider>
+  );
 }
