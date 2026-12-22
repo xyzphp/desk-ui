@@ -531,6 +531,17 @@ export function DocsDesktop() {
       ) : (
         <MenuBar
           data-compact={phone || undefined}
+          island={phone ? {
+            label: menu.systemMenu,
+            status: <MenuBarIconButton
+              ref={notificationsRef}
+              icon="bell"
+              label={menu.notifications}
+              aria-haspopup="dialog"
+              aria-expanded={popover === 'notifications'}
+              onClick={() => togglePopover('notifications')}
+            />,
+          } : undefined}
           data-desktop-mode={tabletDock ? 'pad' : 'pc'}
           onTouchStartCapture={(event) => {
             if (!phone) return;
@@ -644,16 +655,6 @@ export function DocsDesktop() {
                 aria-expanded={popover === 'control'}
                 onClick={() => togglePopover('control')}
               />
-              {phone && (
-                <MenuBarIconButton
-                  ref={notificationsRef}
-                  icon="bell"
-                  label={docs.menu.notifications}
-                  aria-haspopup="dialog"
-                  aria-expanded={popover === 'notifications'}
-                  onClick={() => togglePopover('notifications')}
-                />
-              )}
               {tabletDock && (
                 <MenuBarIconButton icon="log-out" label={docs.menu.signOut} aria-haspopup="dialog"
                   onClick={() => { setPopover(null); setSignOutOpen(true); }} />

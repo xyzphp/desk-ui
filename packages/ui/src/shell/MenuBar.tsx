@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { useDesktop } from './Desktop';
 import { useLatest } from '../foundation/useLatest';
 import { cx } from '../foundation/cx';
@@ -11,6 +11,7 @@ export interface MenuBarProps extends ComponentProps<'header'> {
   left?: ReactNode;
   center?: ReactNode;
   right?: ReactNode;
+  island?: { label: string; status: ReactNode };
 }
 
 export interface ShowDesktopButtonProps {
@@ -65,16 +66,52 @@ export function ShowDesktopButton({ label, onActivate }: ShowDesktopButtonProps)
 }
 
 /** 顶部菜单栏（Windows 风格下为底部任务栏的左右控件）。左：标志与当前应用名；中：模式切换；右：控件与时钟。 */
-export function MenuBar({ left, center, right, className, ref, style, ...rest }: MenuBarProps) {
+export function MenuBar({ left, center, right, island, className, ref, style, ...rest }: MenuBarProps) {
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => root.current!, []);
   const refraction = useGlassRefraction(root);
   return (
-    <header ref={root} className={cx('ds-menubar', className)} style={withRefraction(style, refraction)} {...rest}>
+    <header ref={root} className={cx('ds-menubar', className)} data-island={island ? true : undefined} style={withRefraction(style, refraction)} {...rest}>
       <div className="ds-menubar-left">{left}</div>
       <div className="ds-menubar-center">{center}</div>
-      <div className="ds-menubar-right">{right}</div>
+      {island ? <PhoneIsland {...island}>{right}</PhoneIsland> : <div className="ds-menubar-right">{right}</div>}
     </header>
+  );
+}
+
+function PhoneIsland({ label, status, children }: { label: string; status: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
+    };
+  }, [open]);
+  return (
+    <div ref={root} className="ds-menubar-right ds-phone-island" data-open={open || undefined}
+      onKeyDown={(event) => {
+        if (open && event.key === 'Escape') {
+          event.stopPropagation();
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}>
+      <MenuBarIconButton ref={toggle} icon="chevron-down" label={label} aria-expanded={open}
+        aria-controls={id} onClick={() => setOpen(value => !value)} />
+      <div className="ds-island-actions" id={id} inert={!open}>
+        <div>{children}</div>
+      </div>
+      {status}
+    </div>
   );
 }
 

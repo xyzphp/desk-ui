@@ -247,7 +247,7 @@ export const menubarDoc: ComponentDoc = {
     '菜单栏图标按钮使用 MenuBarIconButton，必须提供 label。',
     'ShowDesktopButton 放在 Desktop 内，与 MenuBar 同级。Windows 点击任务栏右侧窄条，macOS 在右下角 24 × 24 像素的弧形区域停留 350 毫秒或点击。宿主可在窗口最大化时卸载触发角，并负责保存和还原可见窗口。',
     '点击标志展开系统菜单；使用 Popover variant="system" 复刻原站强调色悬停、纯文字项与分隔线，应用启动入口留在桌面与 Dock。',
-    '电脑窄屏可分两行。手机在 Desktop 上设置 data-phone，MenuBar 上设置 data-compact，左侧留空，右侧放常用操作。液态玻璃根据操作区下方的壁纸亮度调整蒙层。',
+    '电脑窄屏可分两行。手机在 Desktop 上设置 data-phone，MenuBar 上设置 data-compact，传入 island={{ label, status }} 后，顶部居中显示玻璃胶囊。status 放常驻通知按钮，点箭头展开 right 中的快捷操作，点外部或按 Esc 收起。',
   ],
   demos: [
     {
@@ -343,7 +343,7 @@ export const dockDoc: ComponentDoc = {
     },
     {
       title: '平板 / 手机悬浮胶囊',
-      description: '移除悬停放大，采用按压轻缩、宽松触控热区与横向滚动；在窄屏下自动切换为紧凑手机尺寸。手机桌面右上角集中显示常用操作，有可见应用窗口时收起程序坞，返回桌面时恢复原设置。',
+      description: '移除悬停放大，采用按压轻缩、宽松触控热区与横向滚动；在窄屏下自动切换为紧凑手机尺寸。手机桌面顶部居中显示可展开的玻璃胶囊，有可见应用窗口时收起程序坞，返回桌面时恢复原设置。',
       code: `<Desktop dockStyle="macos" data-dock-variant="tablet"><Dock variant="tablet">…</Dock></Desktop>`,
       layout: 'stage',
       render: () => <DockDemo variant="tablet" />,
