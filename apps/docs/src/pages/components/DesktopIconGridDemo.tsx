@@ -30,11 +30,20 @@ const placementOptions: SegmentedOption<DesktopIconPlacementMode>[] = [
   { value: 'grid', label: '网格对齐' },
   { value: 'free', label: '自由摆放' },
 ];
-const clock: DesktopIconGridItem = {
-  id: 'clock', label: '时钟', kind: 'widget', width: 2, height: 1,
-  content: <DesktopWidgetFrame title="时钟"><strong>10:08</strong></DesktopWidgetFrame>,
-};
+function useClock(): DesktopIconGridItem {
+  const [size, setSize] = useState({ width: 2, height: 1 });
+  return {
+    id: 'clock', label: '时钟', kind: 'widget', ...size,
+    resize: {
+      label: '调整尺寸',
+      sizes: [{ cols: 2, rows: 1 }, { cols: 3, rows: 1 }, { cols: 2, rows: 2 }, { cols: 3, rows: 2 }],
+      onChange: (width, height) => setSize({ width, height }),
+    },
+    content: <DesktopWidgetFrame title="时钟"><strong>10:08</strong></DesktopWidgetFrame>,
+  };
+}
 export function DesktopIconGridDemo() {
+  const clock = useClock();
   const [placementMode, setPlacementMode] = useState<DesktopIconPlacementMode>('grid');
   const [autoArrange, setAutoArrange] = useState(false);
   const [layout, setLayout] = useState<GridPlacement[]>([
@@ -94,6 +103,7 @@ export function DesktopIconGridDemo() {
 }
 
 export function DesktopPagerDemo() {
+  const clock = useClock();
   const { pager: actions, context, open, setContext, entries, dialog } = usePageMenu();
   const [pages, setPages] = useState<DesktopPageLayout>();
   const [apps] = useState(() =>

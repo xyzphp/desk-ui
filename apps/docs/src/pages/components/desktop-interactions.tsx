@@ -111,7 +111,7 @@ export const desktopIconGridDoc: ComponentDoc = {
     },
     {
       title: '平板分页桌面',
-      description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。拖动底部短条可移动整组或小组件。',
+      description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。底部短条移动整组或小组件，右下角弧线按 resize.sizes 调整小组件尺寸，松手触发 resize.onChange。',
       layout: 'stack',
       code: iconSource,
       render: () => <DesktopPagerDemo />,

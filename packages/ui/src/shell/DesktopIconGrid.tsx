@@ -1,3 +1,4 @@
+import { WidgetResizeGrip } from './WidgetResizeGrip';
 import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
@@ -22,6 +23,11 @@ export interface DesktopIconGridItem {
   height?: number;
   /** Custom content when kind === 'widget'. */
   content?: ReactNode;
+  resize?: {
+    label: string;
+    sizes: readonly { cols: number; rows: number }[];
+    onChange: (cols: number, rows: number) => void;
+  };
   app?: AppIconAppearance;
   unreadCount?: number;
   attention?: boolean;
@@ -202,6 +208,7 @@ export function DesktopIconGrid({
                     }}
                   >
                     {item.content}
+                    {!unavailable && <WidgetResizeGrip item={item} />}
                     {!unavailable && <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />}
                   </div>
                 );

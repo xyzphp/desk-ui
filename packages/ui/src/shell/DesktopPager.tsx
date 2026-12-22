@@ -1,3 +1,4 @@
+import { WidgetResizeGrip } from './WidgetResizeGrip';
 import { useImperativeHandle, type Ref, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { AppIcon } from './AppIcon';
 import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
@@ -609,7 +610,10 @@ export function DesktopPager({
                   <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />
                 )}
                 {widget ? (
-                  item.content
+                  <>
+                    {item.content}
+                    {!item.disabled && <WidgetResizeGrip item={item} />}
+                  </>
                 ) : expanded && icons ? (
                   <div
                     className="ds-pager-folder ds-pager-folder-large ds-widget-frame"

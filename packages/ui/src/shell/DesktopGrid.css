@@ -53,6 +53,33 @@
     .ds-desktop-grip::after { transition: transform .15s ease; }
     .ds-desktop-grip:hover::after, [data-dragging] > .ds-desktop-grip::after { transform: scaleX(1.2); }
   }
+  .ds-widget-resize {
+    position: absolute; right: 0; bottom: 0; z-index: 11; width: 32px; height: 32px;
+    display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--ds-radius-lg);
+    background: transparent; color: var(--ds-desktop-foreground, var(--text)); opacity: .68;
+    cursor: nwse-resize; touch-action: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .ds-pager-cell > .ds-widget-resize { right: 8px; bottom: 8px; }
+  .ds-widget-resize svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 2px var(--ds-shade)); pointer-events: none; }
+  .ds-widget-resize:is(:hover, :active, :focus-visible) { opacity: 1; }
+  .ds-widget-resize:focus-visible { outline: 2px solid var(--ds-focus-ring); }
+  .ds-grid-desktop-widget-slot:has(> .ds-widget-resize-preview) { z-index: 10002; }
+  .ds-widget-resize-preview {
+    position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none; z-index: 12;
+    display: grid; place-items: center; border: 2px solid var(--accent); border-radius: var(--ds-radius-xxl);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .ds-widget-resize-preview span {
+    padding: 4px 10px; border-radius: var(--ds-radius-lg); font-size: 13px;
+    background: var(--bg-panel); color: var(--ds-theme-text); box-shadow: var(--ds-picker-shadow);
+  }
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    .ds-grid-desktop-widget-slot:not(:hover, :focus-within) > .ds-widget-resize { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-widget-resize { transition: opacity .15s ease; }
+    .ds-widget-resize-preview { transition: width .12s ease, height .12s ease; }
+  }
   .ds-grid-widget-slot { overflow: hidden; }
   .ds-grid-widget-slot > .ds-desktop-card { height: 100%; display: flex; flex-direction: column; }
   .ds-grid-widget-slot > .ds-desktop-card > div { flex: 1; min-height: 0; overflow: auto; }
