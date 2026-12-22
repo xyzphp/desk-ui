@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
   AccentPicker,
   SettingsLayout,
@@ -11,6 +11,10 @@ import {
   softLightDefaults,
   HelpTip,
   NavItem,
+  NavGroupLabel,
+  useDesktop,
+  matchesSearch,
+  SearchField,
   NavSidebar,
   Notice,
   Range,
@@ -90,6 +94,12 @@ export function AppearanceWindow({
   const wallpaperLabels = useLabels('wallpaperPicker');
   const [section, setSection] = useState<AppearanceSection>('all');
 
+  const { phone } = useDesktop();
+  const [query, setQuery] = useState('');
+  const categories = [
+    ['all', 'sliders-horizontal'], ['general', 'palette'], ['desktop', 'monitor'], ['admin', 'columns-3'],
+  ] as const;
+  const visible = categories.filter(([key]) => !phone || matchesSearch(t.sections[key], query));
   const dockStyle = resolveChrome(prefs.dock);
   const accentPickerProps = buildAccentPicker(docs.accents, prefs, onChange);
 
@@ -156,18 +166,22 @@ export function AppearanceWindow({
           </Button>
         }
       >
-        <NavItem icon="sliders-horizontal" current={section === 'all'} onClick={() => setSection('all')}>
-          {t.sections.all}
-        </NavItem>
-        <NavItem icon="palette" current={section === 'general'} onClick={() => setSection('general')}>
-          {t.sections.general}
-        </NavItem>
-        <NavItem icon="monitor" current={section === 'desktop'} onClick={() => setSection('desktop')}>
-          {t.sections.desktop}
-        </NavItem>
-        <NavItem icon="columns-3" current={section === 'admin'} onClick={() => setSection('admin')}>
-          {t.sections.admin}
-        </NavItem>
+        {phone && <SearchField value={query} placeholder={t.searchSections} aria-label={t.searchSections}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === 'Escape') setQuery('');
+            if (event.key === 'Enter') event.currentTarget.closest('.ds-nav')?.querySelector<HTMLButtonElement>('.ds-nav-item')?.click();
+          }} />}
+        {!visible.length && <p role="status">{t.noSections}</p>}
+        {visible.map(([key, icon]) => (
+          <Fragment key={key}>
+            {phone && !query && key === 'desktop' && <NavGroupLabel>{docs.menu.layoutMode}</NavGroupLabel>}
+            <NavItem icon={icon} current={!phone && section === key} onClick={() => setSection(key)}>
+              {t.sections[key]}
+            </NavItem>
+          </Fragment>
+        ))}
       </NavSidebar>
       <AppMain>
         <div className="docs-window-scroll ds-scrollable">

@@ -133,6 +133,8 @@ export const enUS: typeof zhCN = {
     appearance: {
       title: 'Appearance Settings',
       summary: 'Theme, accent color, font, skin presets, dock, and admin layout',
+      searchSections: 'Search settings',
+      noSections: 'No matching settings',
       sectionsAria: 'Appearance sections',
       sections: {
         all: 'All settings',

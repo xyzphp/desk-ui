@@ -142,7 +142,7 @@ export function NavItem({ icon, current, className, children, type = 'button', .
   return (
     <button type={type} aria-current={current ? 'page' : undefined} className={cx('ds-nav-item', className)} {...rest}>
       {icon && (
-        <span className="ds-nav-glyph">
+        <span className="ds-nav-glyph" data-glyph={icon}>
           <Icon name={icon} />
         </span>
       )}

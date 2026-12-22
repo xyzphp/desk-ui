@@ -131,6 +131,8 @@ export const zhCN = {
     appearance: {
       title: '外观设置',
       summary: '主题、强调色、字体、皮肤预设、程序坞与后台布局',
+      searchSections: '搜索设置项',
+      noSections: '没有匹配的设置项',
       sectionsAria: '外观设置分组',
       sections: {
         all: '全部设置',
