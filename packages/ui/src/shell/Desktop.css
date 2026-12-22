@@ -896,6 +896,10 @@
   .ds-desktop[data-phone] > .ds-menubar[data-compact][data-island] {
     grid-template-columns: 1fr auto 1fr;
   }
+  .ds-desktop[data-phone][data-liquid-glass] > .ds-menubar[data-island] {
+    --ds-system-bar-tint: var(--ds-island-tint, 12%);
+    --ds-system-bar-filter: blur(5px);
+  }
   .ds-menubar[data-island] > .ds-menubar-center { display: none; }
   .ds-menubar[data-island] > .ds-phone-island.ds-menubar-right {
     grid-column: 2; grid-row: 1; padding-inline: 8px; gap: 0;

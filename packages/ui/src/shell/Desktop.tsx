@@ -193,6 +193,7 @@ export function Desktop({
           ...(clarity === undefined ? {} : {
             '--ds-bar-tint': tint(90),
             '--ds-system-bar-tint': tint(65),
+            '--ds-island-tint': tint(88),
             '--ds-dock-tint': tint(85),
             '--ds-widget-tint': tint(70),
             '--ds-form-tint': tint(75),
