@@ -21,7 +21,7 @@ export function PhoneInbox({ open, onClose }: { open: boolean; onClose: () => vo
       if (event.target === event.currentTarget) close();
     }} onKeyDown={event => { if (event.key === 'Escape') close(); }}>
       <aside ref={panel} tabIndex={-1} data-phone-notices="" role="dialog" aria-label={title}>
-        <DesktopCard title={title} headerless tilt={false} collapsible={false} data-glass-regular="" data-glass-adaptive="">
+        <DesktopCard title={title} headerless variant="solid" collapsible={false}>
           <div className="ds-inbox-header" data-glass-region="">
             <PopoverTitle>{title}</PopoverTitle>
             <IconButton variant="quiet" icon={settings ? 'arrow-left' : 'settings'}

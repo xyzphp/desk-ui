@@ -738,7 +738,7 @@ export function DocsDesktop() {
         align="right"
         variant="control"
         data-phone-control={phone || undefined}
-        glass
+        glass={!phone}
         onClose={() => setPopover(null)}
         aria-label={menu.controlCenter}
       >

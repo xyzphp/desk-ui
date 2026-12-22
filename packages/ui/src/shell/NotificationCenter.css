@@ -4,10 +4,14 @@
     position: fixed; z-index: 9501; box-sizing: border-box; outline: none;
     inset: calc(var(--menubar-h) + 6px) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     width: auto; min-height: 0; border-radius: var(--ds-radius-xxl); animation: none;
+    padding: 0; background: var(--bg-panel); color: var(--ds-theme-text);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   .ds-desktop [data-phone-notices] > .ds-desktop-card {
     --ds-card-body-max-height: none; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
     padding: 10px 14px 14px; border-radius: inherit; min-height: 0;
+    border: 0; box-shadow: none;
   }
   .ds-desktop [data-phone-notices] :is(.ds-desktop-card-content, .ds-desktop-card-body, .ds-inbox-body) {
     display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; padding: 0; overflow: hidden;
