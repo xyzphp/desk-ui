@@ -93,13 +93,17 @@ function PhoneIsland({ label, status, home, children }: NonNullable<MenuBarProps
   const id = useId();
   useEffect(() => {
     if (!open) return;
+    // Collapsing the island moves the app. Let the tapped control receive its click first.
+    const inApp = !!root.current?.closest('[data-phone-app]');
+    const dismissEvent = inApp ? 'click' : 'pointerdown';
     const outside = (event: Event) => {
+      if (inApp && event.type === 'focusin' && event.target instanceof Element && !event.target.matches(':focus-visible')) return;
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
     };
-    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener(dismissEvent, outside, true);
     document.addEventListener('focusin', outside, true);
     return () => {
-      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener(dismissEvent, outside, true);
       document.removeEventListener('focusin', outside, true);
     };
   }, [open]);

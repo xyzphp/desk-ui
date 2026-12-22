@@ -86,7 +86,7 @@ export const desktopIconGridDoc: ComponentDoc = {
       'Auto arrangement, grid alignment, free placement, rubber-band selection, and group dragging for app icons.',
   },
   usage: [
-    '手机桌面固定四列。拖动时钟右下角手柄可调整到整行宽度。三列小组件在手机上占四列，行数不变，应用组可选 1×1 至 4×4。',
+    '手机桌面固定四列正方形网格，行数随可用高度调整。应用组从 1×1 到 4×4 都保持正方形。拖动时钟右下角手柄可调整到整行宽度，三列小组件在手机上占四列，行数不变。',
     '触屏上从图标、小组件标题或正文左右轻扫翻页。列表内上下滑动滚动内容，拖动底部短条移动小组件，右下角弧线调整大小。',
     '分页桌面用 DesktopPager，复用 items 和 onOpen，按容器大小从左到右分页。单击打开，横滑、拖动空白处或方向键翻页，长按拖动排序。',
     '手机上按住图标约 0.32 秒，看到图标放大后拖动。靠近屏幕边缘停留可跨页，原地松手打开菜单。',

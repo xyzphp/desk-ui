@@ -64,7 +64,9 @@
   .ds-pager-cell .ds-desktop-icon { cursor: pointer; width: 100%; height: 100%; padding: 0; max-width: 126px; justify-content: center; }
   .ds-pager-cell .ds-desktop-icon > span:last-child { min-height: 0; }
   .ds-pager-cell[data-dragging]:where(:not([data-grouping])) { pointer-events: none; opacity: .85; z-index: 2; }
-  [data-phone='true'] .ds-pager-cell { padding: 4px; }
+  [data-phone='true'] .ds-pager-cell,
+  [data-phone='true'] .ds-pager-cell[data-widget-grid-item] { padding: 4px; }
+  [data-phone='true'] .ds-pager-preview::before { inset: 4px; }
   [data-phone='true'] .ds-desktop-pager .ds-desktop-icon {
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }

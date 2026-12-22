@@ -133,9 +133,12 @@ export function DesktopPager({
   const areaHeight = Math.max(1, size.height - 40);
   const unit = size.unit || 116;
   const columns = phone ? 4 : Math.max(3, Math.min(12, Math.floor(size.width / Math.max(96, unit + 16))));
-  const rows = Math.max(phone ? 4 : 3, Math.min(8, Math.floor(areaHeight / Math.max(96, unit))));
-  const dx = size.width / columns;
-  const dy = areaHeight / rows;
+  // Keep four full rows available for a 4×4 folder even in landscape.
+  const dx = phone ? Math.min(size.width / columns, areaHeight / 4) : size.width / columns;
+  const rows = phone
+    ? Math.max(4, Math.floor(areaHeight / Math.max(1, dx)))
+    : Math.max(3, Math.min(8, Math.floor(areaHeight / Math.max(96, unit))));
+  const dy = phone ? dx : areaHeight / rows;
   const iconSize = phone ? Math.min(preferredSize, Math.max(32, Math.floor(Math.min(dx - 12, dy - 32)))) : preferredSize;
   const insetX = (size.width - dx * columns) / 2;
   const insetY = (areaHeight - dy * rows) / 2;
