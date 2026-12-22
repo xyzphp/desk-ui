@@ -693,6 +693,22 @@
         --ds-shell-glass-active-bg: var(--ds-ink);
         --ds-shell-glass-active-text: var(--ds-ink-halo);
       }
+      .ds-desktop[data-liquid-glass] [data-glass-white] {
+        --ds-ink: var(--ds-highlight);
+        --ds-ink-halo: var(--ds-shade);
+        --ds-shell-glass-text: var(--ds-highlight);
+        --ds-shell-glass-text-2: var(--ds-highlight);
+        --ds-shell-glass-active-text: var(--ds-highlight);
+        --ds-shell-glass-active-bg: color-mix(in srgb, var(--ds-shade) 38%, transparent);
+        --ds-white-panel-bg: linear-gradient(to bottom,
+          color-mix(in srgb, var(--ds-shade) var(--ds-veil-top, 55%), transparent) 16.67%,
+          color-mix(in srgb, var(--ds-shade) var(--ds-veil-middle, 55%), transparent) 50%,
+          color-mix(in srgb, var(--ds-shade) var(--ds-veil-bottom, 55%), transparent) 83.33%);
+        --ds-card-surface-bg: var(--ds-white-panel-bg);
+        --ds-refraction-tint: var(--ds-white-panel-bg);
+        background: var(--ds-white-panel-bg);
+        color: var(--ds-highlight);
+      }
       [data-glass-ink="light"] { --ds-ink: var(--ds-highlight); --ds-ink-halo: var(--ds-shade); }
       [data-glass-ink="dark"] { --ds-ink: var(--ds-shade); --ds-ink-halo: var(--ds-highlight); }
       .ds-desktop[data-liquid-glass] [data-glass-ink] {

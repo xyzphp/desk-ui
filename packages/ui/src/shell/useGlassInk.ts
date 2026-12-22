@@ -5,10 +5,12 @@ const linear = Array.from({ length: 256 }, (_, byte) => {
   const v = byte / 255;
   return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 });
+const whitePanel = '[data-glass-white]';
 const adaptive = '[data-glass-adaptive]';
 const floating = `${adaptive}, .ds-start-menu`;
 const localInk = `${adaptive} :is([data-glass-region], .ds-notification-center-fields > :is(.ds-inline, .ds-notification-center-count, .ds-empty))`;
 const panels = [
+  whitePanel,
   adaptive,
   '.ds-start-menu',
   localInk,
@@ -30,7 +32,7 @@ function isWidget(node: HTMLElement) {
 }
 
 function usesLightInk(node: HTMLElement) {
-  return isWidget(node) || node.matches(tray) || node.matches('.ds-start-menu') ||
+  return !!node.closest(whitePanel) || isWidget(node) || node.matches(tray) || node.matches('.ds-start-menu') ||
     node.matches('.ds-desktop[data-card-style="liquid"] .ds-glass-bar .ds-segmented--overlay');
 }
 
@@ -261,7 +263,8 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
           if (node.dataset.glassInk !== 'light') changes.set(node, 'light');
           continue;
         }
-        if (widget || startMenu || panel === node) {
+        const fixedWhite = node.matches(whitePanel);
+        if (fixedWhite || widget || startMenu || panel === node) {
           const bands = sampleBands(pixels, width, left, firstRow, end, bottom);
           if (panel === node) {
             const stops = bands.map(({ mean }, index) => {
@@ -274,6 +277,10 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
             continue;
           }
           shades.set(node, bands.map(({ mean, spread }) => {
+            if (fixedWhite) {
+              const brightness = Math.max(1, mean + spread);
+              return Math.min(65, Math.max(6, Math.ceil((1 - 104 / brightness) * 20) * 5));
+            }
             const light = Math.max(1, mean + spread * (startMenu ? 1 : .65));
             const shade = Math.ceil((1 - (startMenu ? 108 : 124) / light) * 20) * 5;
             return startMenu ? Math.min(60, Math.max(12, shade)) : Math.min(50, Math.max(0, shade));

@@ -171,6 +171,7 @@ export const desktopCardDoc: ComponentDoc = {
   },
   usage: [
     '壁纸上的表单可用 variant="overlay"，采用 10% 白色底色、20px 背景模糊、白色主文字和渐隐边缘高光，字形配暗色阴影。输入框和实色按钮使用当前主题的底色与文字。',
+    '液态玻璃表单可设置 data-glass-white，使用白字并按背景上、中、下三段亮度调整深灰蒙层。',
     'Desktop 的 wallpaperDim="auto" 根据可见壁纸亮度自动调节全局蒙版（0%–24%），暗色主题、暗色壁纸和无法采样时为 0%，onWallpaperDimChange 返回实际强度。wallpaperContrast="enhanced" 为普通毛玻璃的浅色白字工作区采用 10% 壁纸蒙版、48% 深灰面板和 96% 白色次要文字。overlay 固定为轻毛玻璃；切换 Desktop 材质不会改变它。非卡片侧栏可使用公共 ds-frosted-overlay 类，共享底色、背景滤镜、文字和表单令牌，容器负责宽度、边框与圆角。',
     '默认毛玻璃（frosted）的卡片、时钟、卡片便签和工具条共用 overlay 的 10% 白色底色、20px 背景模糊、白色文字与渐隐边缘高光。显式指定 frosted 时在当前卡片边界重新应用材质。',
     '液态玻璃使用透明底色和轻微柔化。菜单栏和 Windows 任务栏柔化 8px，图标 Dock 柔化 2px，小组件柔化 8px。卡片与开始菜单默认柔化 6px，通知和文字浮层柔化 18px。',

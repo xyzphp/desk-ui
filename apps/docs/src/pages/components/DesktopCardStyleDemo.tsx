@@ -123,6 +123,9 @@ export function GlassSurfaceDemo() {
         <div
           style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 12 }}
         >
+          <DesktopCard title="登录" collapsible={false} data-glass-white={material === 'liquid' ? '' : undefined}>
+            <Input aria-label="账号" placeholder="账号" />
+          </DesktopCard>
           <DesktopCard title="桌面卡片" collapsible={false}>
             <Text>今日计划</Text>
             <Text as="p" tone="muted">
