@@ -169,6 +169,10 @@ export function DesktopCategoryIcons({
     const finishEdit = () => {
       const layout = pager.current?.snapshot;
       if (!active || !layout || !draft) return;
+      if (active.name === draft.name.trim() && active.span === draft.span) {
+        setDraft(undefined);
+        return;
+      }
       saveLayout(
         layout,
         groups.map((group) => (group === active ? { ...group, name: draft.name.trim(), span: draft.span } : group)),
