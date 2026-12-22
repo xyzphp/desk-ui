@@ -113,7 +113,7 @@ export const desktopIconGridDoc: ComponentDoc = {
       render: () => <DesktopIconGridDemo />,
     },
     {
-      title: '平板分页桌面',
+      title: '手机与平板分页桌面',
       description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。底部短条移动整组或小组件，拖动右下角弧线可调整小组件或应用组大小，应用组支持 1×1、2×2、3×3。',
       layout: 'stack',
       code: iconSource,
@@ -121,6 +121,12 @@ export const desktopIconGridDoc: ComponentDoc = {
     },
   ],
   api: [
+    {
+      component: 'usePhoneDesktop()',
+      props: [
+        { name: '返回值', type: 'boolean', description: '手机浏览器或小尺寸触屏返回 true。直接启用分页桌面，隐藏布局切换，保留原有电脑偏好。' },
+      ],
+    },
     {
       component: 'DesktopPager',
       props: [

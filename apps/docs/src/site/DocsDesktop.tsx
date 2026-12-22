@@ -1,5 +1,5 @@
 import { PhoneInbox } from './PhoneInbox';
-import { softLightMotion } from '@xyzos/desk-ui';
+import { softLightMotion, usePhoneDesktop } from '@xyzos/desk-ui';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
   AccentPicker,
@@ -126,7 +126,7 @@ export function DocsDesktop() {
   const [bootPreviewToken, setBootPreviewToken] = useState(0);
   const [initialBoot, setInitialBoot] = useState(true);
   const [capsuleOrigin, setCapsuleOrigin] = useState<{ to: string; rect: ModeCapsuleRect } | null>(null);
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px) and (max-width: 1024px)').matches);
+  const phone = usePhoneDesktop();
   const pad = !phone && prefs.desktopMode === 'pad';
   const tabletDock = phone || pad;
   const workareaRef = useRef<HTMLDivElement>(null);
@@ -335,14 +335,6 @@ export function DocsDesktop() {
   const dockRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const pullOrigin = useRef<{ x: number; y: number } | null>(null);
   const suppressTap = useRef(false);
-
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px) and (max-width: 1024px)');
-    const sync = () => setPhone(media.matches);
-    sync();
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
 
   const previewBootAnimation = useCallback(() => {
     setBootPreviewToken((current) => current + 1);
