@@ -366,7 +366,11 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       childList: true,
     });
     const layout = new ResizeObserver(schedule);
-    const positions = new MutationObserver(schedule);
+    const positions = new MutationObserver((records) => {
+      // Sample again on drop instead of resampling all glass surfaces on each touch frame.
+      if (records.some(({ target }) => !(target instanceof Element &&
+        target.matches('[data-phone] .ds-pager-cell[data-dragging]')))) schedule();
+    });
     function trackPanels() {
       if (!desktop) return;
       for (const card of desktop.querySelectorAll<HTMLElement>('[data-glass-ink]')) {
@@ -383,7 +387,7 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       for (const card of desktop.querySelectorAll(panels)) {
         layout.observe(card);
         const slot = card.closest('.ds-grid-desktop-widget-slot') ?? card.closest('[data-widget-container]');
-        if (slot) positions.observe(slot, { attributes: true, attributeFilter: ['style', 'hidden'] });
+        if (slot) positions.observe(slot, { attributes: true, attributeFilter: ['style', 'hidden', 'data-dragging'] });
       }
       if (desktop.querySelector(floating)) {
         for (const win of desktop.querySelectorAll('.ds-window')) {

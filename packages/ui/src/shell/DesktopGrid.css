@@ -40,6 +40,9 @@
   }
   /* Paged cells include an 8px gutter around the actual card. */
   .ds-pager-cell > .ds-desktop-grip { bottom: 4px; height: 24px; }
+  [data-phone] .ds-pager-cell[data-widget-grid-item] > .ds-desktop-grip {
+    bottom: 0; height: 32px; width: min(80px, 60%); -webkit-touch-callout: none;
+  }
   .ds-grid-desktop-widget-slot .ds-widget-frame > .ds-desktop-grip { display: none; }
   .ds-desktop-grip:hover, [data-dragging] > .ds-desktop-grip { opacity: 1; }
   .ds-desktop-grip:active, [data-dragging] > .ds-desktop-grip { cursor: grabbing; }

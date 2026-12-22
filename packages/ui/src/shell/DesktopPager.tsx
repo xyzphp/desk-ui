@@ -1,5 +1,5 @@
 import { WidgetResizeGrip } from './WidgetResizeGrip';
-import { useImperativeHandle, type Ref, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useImperativeHandle, type Ref, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { AppIcon } from './AppIcon';
 import { useDesktop } from './Desktop';
 import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
@@ -43,6 +43,16 @@ export interface DesktopPagerProps extends Pick<
 }
 
 type Gesture = {
+  widget?: {
+    node: HTMLElement;
+    rect: DOMRect;
+    handle: boolean;
+    frame?: number;
+    x: number;
+    y: number;
+    column: number;
+    row: number;
+  };
   phoneIcon: boolean;
   holdX: number;
   holdY: number;
@@ -89,7 +99,7 @@ export function DesktopPager({
   const [size, setSize] = useState({ width: 0, height: 0, unit: 0 });
   const [index, setIndex] = useState<number | null>(null);
   const [offset, setOffset] = useState(0);
-  const [drag, setDrag] = useState<{ id: string; x: number; y: number }>();
+  const [drag, setDrag] = useState<{ id: string; x: number; y: number; live?: boolean }>();
   const [dragMember, setDragMember] = useState<{
     groupId: string;
     item: DesktopIconGridItem;
@@ -108,7 +118,10 @@ export function DesktopPager({
   const dy = areaHeight / rows;
   const insetX = (size.width - dx * columns) / 2;
   const insetY = (areaHeight - dy * rows) / 2;
-  const { cells, pages, home } = arrangePages(items, columns, rows, pageLayout);
+  const { cells, pages, home } = useMemo(
+    () => arrangePages(items, columns, rows, pageLayout),
+    [items, columns, rows, pageLayout],
+  );
   const positions = pageLayout?.positions;
   const count = pages.length;
   function bounds(cell: (typeof cells)[number]) {
@@ -141,6 +154,11 @@ export function DesktopPager({
   }, []);
 
   function cancel() {
+    const widget = gesture.current?.widget;
+    if (widget) {
+      if (widget.frame !== undefined) window.cancelAnimationFrame(widget.frame);
+      widget.node.style.removeProperty('translate');
+    }
     window.clearTimeout(gesture.current?.timer);
     window.clearInterval(gesture.current?.edge);
     gesture.current = null;
@@ -221,7 +239,14 @@ export function DesktopPager({
           }
         : undefined;
     const surface = event.currentTarget;
+    const slot = phone && canDrag && event.pointerType === 'touch' && item?.kind === 'widget'
+      ? target.closest<HTMLElement>('[data-widget-grid-item]')
+      : null;
     const state: Gesture = {
+      widget: slot && viewportRect ? {
+        node: slot, rect: viewportRect, handle: !!target.closest('[data-widget-drag-handle]'),
+        x: 0, y: 0, column: 0, row: 0,
+      } : undefined,
       phoneIcon: !!phone && event.pointerType === 'touch' && canDrag && !!item && item.kind !== 'widget',
       holdX: event.clientX,
       holdY: event.clientY,
@@ -272,16 +297,18 @@ export function DesktopPager({
         state.holdY = event.clientY;
         return;
       }
-      if (Math.hypot(x, y) < (state.phoneIcon && state.mode === 'held' ? 5 : 9)) return;
+      const direct = state.widget?.handle;
+      if (Math.hypot(x, y) < (direct ? 4 : state.phoneIcon && state.mode === 'held' ? 5 : 9)) return;
       window.clearTimeout(state.timer);
       blockClick.current = true;
-      if (state.item && !state.dragLocked && canDrag && (event.pointerType === 'mouse' || state.mode === 'held'))
+      if (state.item && !state.dragLocked && canDrag && (direct || event.pointerType === 'mouse' || state.mode === 'held'))
         state.mode = 'drag';
       else if (Math.abs(x) > Math.abs(y) * 1.15) state.mode = 'swipe';
       else if (!state.item && event.pointerType === 'touch' && onBackgroundSwipe && Math.abs(y) > Math.abs(x) * 1.15)
         state.mode = 'vertical';
       else if (Math.hypot(x, y) < 22) return;
       else return cancel();
+      if (state.widget && state.mode === 'drag') setDrag({ id: state.item!.id, x: 0, y: 0 });
       if (state.mode === 'drag' && state.groupId && state.memberOrigin && !dragMember)
         setDragMember({ groupId: state.groupId, item: state.item!, ...state.memberOrigin });
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -292,10 +319,11 @@ export function DesktopPager({
       setOffset(Math.sign(x) * Math.min(size.width, Math.abs(x)) * (boundary ? 0.15 : 1));
       return;
     }
-    const rect = viewport.current!.getBoundingClientRect();
+    const widget = state.widget;
+    const rect = widget?.rect ?? viewport.current!.getBoundingClientRect();
     const hit = state.grid && memberAt(state.grid, event.clientX, event.clientY);
     if (state.grid) setSortTarget(hit);
-    const edge = state.phoneIcon ? Math.min(24, dx * 0.3) : 36;
+    const edge = state.phoneIcon || widget ? Math.min(24, dx * 0.3) : 36;
     const direction = hit !== undefined ? 0 : event.clientX < rect.left + edge ? -1 : event.clientX > rect.right - edge ? 1 : 0;
     if (direction !== state.direction) {
       window.clearInterval(state.edge);
@@ -307,7 +335,21 @@ export function DesktopPager({
           );
         }, 650);
     }
-    setDrag({ id: state.item!.id, x, y });
+    if (!widget) return setDrag({ id: state.item!.id, x, y });
+    // Keep the card under the finger. React only needs the snapped position for the preview.
+    widget.x = x;
+    widget.y = y;
+    if (widget.frame !== undefined) return;
+    widget.frame = window.requestAnimationFrame(() => {
+      widget.frame = undefined;
+      widget.node.style.translate = `${widget.x}px ${widget.y}px`;
+      const column = Math.round(widget.x / dx);
+      const row = Math.round(widget.y / dy);
+      if (widget.column === column && widget.row === row) return;
+      widget.column = column;
+      widget.row = row;
+      setDrag({ id: state.item!.id, x: widget.x, y: widget.y, live: true });
+    });
   }
 
   function snap(id: string, x: number, y: number) {
@@ -505,7 +547,7 @@ export function DesktopPager({
       aria-label={label}
       tabIndex={0}
       onContextMenuCapture={(event) => {
-        if (gesture.current?.phoneIcon) {
+        if (gesture.current?.phoneIcon || gesture.current?.widget?.handle) {
           event.preventDefault();
           event.stopPropagation();
         }
@@ -620,7 +662,11 @@ export function DesktopPager({
                 aria-label={widget ? item.label : undefined}
                 style={{
                   ...bounds(cell),
-                  transform: moving ? `translate(${drag.x + (page - p) * size.width}px, ${drag.y}px)` : undefined,
+                  transform: moving
+                    ? drag.live
+                      ? `translate3d(${(page - p) * size.width}px, 0, 0)`
+                      : `translate(${drag.x + (page - p) * size.width}px, ${drag.y}px)`
+                    : undefined,
                 }}
                 onContextMenu={(event) => {
                   if (
