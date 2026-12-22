@@ -417,8 +417,8 @@ export const desktopNoteDoc: ComponentDoc = {
 export const clockCardDoc: ComponentDoc = {
   name: { 'zh-CN': '时钟卡片', 'en-US': 'Clock card' },
   summary: {
-    'zh-CN': '世界时钟的数字、表盘与日期展示，使用公共卡片壳和明确时区。',
-    'en-US': 'World clock display with digits, dial, and date, using the shared card shell and explicit time zones.',
+    'zh-CN': '世界时钟的数字、表盘与日期展示，使用公共卡片壳和明确时区。手机网格用 ds-phone-clock 包裹无标题时钟，按容器尺寸调整表盘和日期位置。',
+    'en-US': 'World clock display with digits, dial, and date, using the shared card shell and explicit time zones. Wrap a headerless clock in ds-phone-clock to fit the dial and date to a phone widget.',
   },
   usage: [
     '独立桌面从现有世界时钟配置读取可见时区，复用卡片标题栏拖动、排序和折叠。clockZoneInfo 按传入的界面语言给出时区名称（缺省中文），并给出随夏令时变化的 UTC 偏移。',

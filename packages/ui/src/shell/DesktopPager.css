@@ -67,6 +67,11 @@
   [data-phone='true'] .ds-pager-cell,
   [data-phone='true'] .ds-pager-cell[data-widget-grid-item] { padding: 4px; }
   [data-phone='true'] .ds-pager-preview::before { inset: 4px; }
+  /* Keep vertical touch scrolling for long lists without a permanent rail beside the resize grip. */
+  [data-phone] .ds-pager-cell[data-widget-grid-item] :is(.ds-desktop-card-body, .ds-widget-frame-body) {
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
   [data-phone='true'] .ds-desktop-pager .ds-desktop-icon {
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
