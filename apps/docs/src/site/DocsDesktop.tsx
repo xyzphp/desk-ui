@@ -655,7 +655,7 @@ export function DocsDesktop() {
                 aria-expanded={popover === 'control'}
                 onClick={() => togglePopover('control')}
               />
-              {tabletDock && (
+              {pad && (
                 <MenuBarIconButton icon="log-out" label={docs.menu.signOut} aria-haspopup="dialog"
                   onClick={() => { setPopover(null); setSignOutOpen(true); }} />
               )}
@@ -740,6 +740,9 @@ export function DocsDesktop() {
         onClose={() => setPopover(null)}
         aria-label={menu.controlCenter}
       >
+        {phone && (
+          <MenuItem onClick={() => { setPopover(null); setSignOutOpen(true); }}>{menu.signOut}</MenuItem>
+        )}
         <PopoverTitle>{menu.appearance}</PopoverTitle>
         <ThemePicker value={prefs.theme} onChange={(theme) => setPrefs({ theme })} />
         {!admin && !phone && (

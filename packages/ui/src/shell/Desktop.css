@@ -868,7 +868,7 @@
   .ds-desktop[data-phone] > .ds-menubar[data-compact]::before,
   .ds-desktop[data-phone] > .ds-menubar[data-compact]::after { content: none; }
   .ds-menubar[data-compact] > .ds-menubar-right {
-    position: relative; isolation: isolate; --ds-system-bar-tint: 14%;
+    position: relative; isolation: isolate;
     color: var(--ds-theme-text, var(--text));
   }
   .ds-menubar[data-compact] > .ds-menubar-right[data-glass-ink] {
@@ -877,17 +877,15 @@
   .ds-menubar[data-compact] > .ds-menubar-right:not(:empty)::before {
     content: ""; position: absolute; inset: 5px 0; z-index: -1; pointer-events: none;
     border-radius: var(--ds-radius-pill, 999px);
-    background: linear-gradient(155deg, color-mix(in srgb, var(--ds-highlight) 16%, transparent), transparent 60%),
-      color-mix(in srgb, var(--bg-win) 72%, transparent);
-    backdrop-filter: blur(14px) saturate(145%); -webkit-backdrop-filter: blur(14px) saturate(145%);
+    background: var(--menubar-background, var(--bg-glass));
+    backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%));
+    -webkit-backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%));
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 42%, transparent),
       inset 0 0 0 1px color-mix(in srgb, var(--ds-highlight) 18%, transparent),
       0 2px 8px color-mix(in srgb, var(--ds-shade) 12%, transparent);
   }
   .ds-menubar[data-compact] > .ds-menubar-right[data-glass-ink]:not(:empty)::before {
-    background: linear-gradient(150deg, color-mix(in srgb, var(--ds-highlight) 12%, transparent), transparent 55%),
-      color-mix(in srgb, var(--ds-shade) calc(14% + var(--ds-tray-shade, 34%) * .86), transparent);
-    backdrop-filter: blur(7px) saturate(150%); -webkit-backdrop-filter: blur(7px) saturate(150%);
+    background: linear-gradient(var(--ds-tray-veil), var(--ds-tray-veil)), var(--menubar-background, var(--bg-glass));
   }
   .ds-menubar[data-compact] .ds-menubar-item {
     min-width: 44px; height: 44px; color: inherit; background: transparent; touch-action: manipulation;
@@ -900,13 +898,7 @@
   }
   .ds-menubar[data-island] > .ds-menubar-center { display: none; }
   .ds-menubar[data-island] > .ds-phone-island.ds-menubar-right {
-    grid-column: 2; grid-row: 1; padding-inline: 8px; gap: 0; color: var(--ds-highlight);
-  }
-  .ds-menubar[data-island] > .ds-phone-island.ds-menubar-right:not(:empty)::before {
-    background: linear-gradient(165deg, color-mix(in srgb, var(--ds-highlight) 8%, transparent), transparent 52%),
-      color-mix(in srgb, var(--ds-shade) calc(82% + var(--ds-tray-shade, 25%) * .24), transparent);
-    box-shadow: inset 0 1px 1px color-mix(in srgb, var(--ds-highlight) 24%, transparent),
-      0 3px 10px color-mix(in srgb, var(--ds-shade) 20%, transparent);
+    grid-column: 2; grid-row: 1; padding-inline: 8px; gap: 0;
   }
   .ds-phone-island .ds-island-actions {
     display: grid; grid-template-columns: 0fr; opacity: 0;
