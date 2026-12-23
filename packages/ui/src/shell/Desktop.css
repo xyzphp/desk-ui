@@ -678,6 +678,9 @@
       .ds-desktop[data-liquid-glass] :is([data-glass-regular], .ds-notification) {
         --ds-surface-tint: var(--ds-notice-tint);
       }
+      .ds-desktop[data-liquid-glass] .ds-notification:not(.ds-notification--inline) {
+        --ds-surface-tint: max(88%, var(--ds-notice-tint));
+      }
       .ds-desktop[data-liquid-glass] [data-glass-adaptive]:not([data-glass-sampled]) {
         --ds-surface-tint: max(82%, var(--ds-notice-tint));
       }
