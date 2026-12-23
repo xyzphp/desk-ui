@@ -4,7 +4,7 @@ import { AppIcon } from './AppIcon';
 import { useDesktop } from './Desktop';
 import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
 import type { DesktopIconGridItem, DesktopIconGridProps } from './DesktopIconGrid';
-import { arrangePages, desktopPages, dropOnPage, type DesktopPageLayout } from './desktopPages';
+import { arrangePages, desktopPages, dropOnPage, pruneEmptyPages, type DesktopPageLayout } from './desktopPages';
 
 export interface DesktopPagerHandle {
   page: number;
@@ -52,6 +52,17 @@ type Gesture = {
     y: number;
     column: number;
     row: number;
+  };
+  icon?: {
+    node: HTMLElement | null;
+    rect: DOMRect;
+    frame?: number;
+    x: number;
+    y: number;
+    column: number;
+    row: number;
+    candidate?: string;
+    page: number;
   };
   phoneIcon: boolean;
   holdX: number;
@@ -183,6 +194,11 @@ export function DesktopPager({
       if (widget.frame !== undefined) window.cancelAnimationFrame(widget.frame);
       widget.node.style.removeProperty('translate');
     }
+    const icon = gesture.current?.icon;
+    if (icon) {
+      if (icon.frame !== undefined) window.cancelAnimationFrame(icon.frame);
+      icon.node?.style.removeProperty('translate');
+    }
     window.clearTimeout(gesture.current?.timer);
     window.clearInterval(gesture.current?.edge);
     gesture.current = null;
@@ -277,6 +293,15 @@ export function DesktopPager({
         node: slot, rect: viewportRect, handle: !!target.closest('.ds-desktop-grip'),
         x: 0, y: 0, column: 0, row: 0,
       } : undefined,
+      icon: !slot && !memberId && item && item.kind !== 'widget' && viewportRect ? {
+        node: target.closest<HTMLElement>('[data-pad-id]'),
+        rect: viewportRect,
+        x: 0,
+        y: 0,
+        column: 0,
+        row: 0,
+        page,
+      } : undefined,
       phoneIcon: !!phone && event.pointerType === 'touch' && canDrag && !!item && item.kind !== 'widget',
       holdX: event.clientX,
       holdY: event.clientY,
@@ -344,7 +369,8 @@ export function DesktopPager({
         state.mode = 'vertical';
       else if (distance < 22 || (touch && Math.abs(y) <= Math.abs(x) * 1.5)) return;
       else return cancel();
-      if (state.widget && state.mode === 'drag') setDrag({ id: state.item!.id, x: 0, y: 0 });
+      if ((state.widget || state.icon) && state.mode === 'drag')
+        setDrag({ id: state.item!.id, x: 0, y: 0, live: !!state.icon });
       if (state.mode === 'drag' && state.groupId && state.memberOrigin && !dragMember)
         setDragMember({ groupId: state.groupId, item: state.item!, ...state.memberOrigin });
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -359,7 +385,7 @@ export function DesktopPager({
       return;
     }
     const widget = state.widget;
-    const rect = widget?.rect ?? viewport.current!.getBoundingClientRect();
+    const rect = widget?.rect ?? state.icon?.rect ?? viewport.current!.getBoundingClientRect();
     const hit = state.grid && memberAt(state.grid, event.clientX, event.clientY);
     if (state.grid) setSortTarget(hit);
     const edge = state.phoneIcon || widget ? Math.min(24, dx * 0.3) : 36;
@@ -373,6 +399,33 @@ export function DesktopPager({
             Math.max(0, Math.min(onPageLayoutChange && count < 512 ? count : count - 1, (value ?? home) + direction)),
           );
         }, 650);
+    }
+    if (state.icon) {
+      const icon = state.icon;
+      icon.x = x;
+      icon.y = y;
+      if (icon.frame !== undefined) return;
+      icon.frame = window.requestAnimationFrame(() => {
+        icon.frame = undefined;
+        if (gesture.current !== state || state.mode !== 'drag') return;
+        icon.node?.style.setProperty('translate', `${icon.x}px ${icon.y}px`);
+        const column = Math.round(icon.x / dx);
+        const row = Math.round(icon.y / dy);
+        const nextCandidate = groupTarget(state.item!.id, icon.x, icon.y);
+        if (
+          icon.column === column &&
+          icon.row === row &&
+          icon.candidate === nextCandidate &&
+          icon.page === page
+        )
+          return;
+        icon.column = column;
+        icon.row = row;
+        icon.candidate = nextCandidate;
+        icon.page = page;
+        setDrag({ id: state.item!.id, x: icon.x, y: icon.y, live: true });
+      });
+      return;
     }
     if (!widget) return setDrag({ id: state.item!.id, x, y });
     // Keep the card under the finger. React only needs the snapped position for the preview.
@@ -450,7 +503,9 @@ export function DesktopPager({
     return { pages: next, home, positions: [...anchors, ...hidden] };
   }
   function commitDrop(moved: typeof cells) {
-    onPageLayoutChange?.(snapshot(moved));
+    const pruned = pruneEmptyPages(snapshot(moved), page);
+    if (pruned.page !== page) setIndex(pruned.page);
+    onPageLayoutChange?.(pruned.layout);
   }
 
   function destination(event: PointerEvent<HTMLElement>) {
@@ -474,9 +529,10 @@ export function DesktopPager({
     const ids = next[target]!;
     const at = before ? ids.indexOf(before) : -1;
     ids.splice(at < 0 ? ids.length : at, 0, id);
-    const layout = { pages: next, home, positions: positions?.filter((pos) => pos.id !== id) };
+    const raw = { pages: next, home, positions: positions?.filter((pos) => pos.id !== id) };
+    const { layout } = pruneEmptyPages(raw, target);
     const result = arrangePages(items, columns, rows, layout);
-    setIndex(result.cells.find((cell) => cell.item.id === id)?.page ?? target);
+    setIndex(result.cells.find((cell) => cell.item.id === id)?.page ?? 0);
     onPageLayoutChange(layout);
   }
 
@@ -573,6 +629,14 @@ export function DesktopPager({
         grouping &&
         candidate === groupTarget(state.item.id, travelX, travelY)
       ) {
+        const sourceCell = cells.find((cell) => cell.item.id === state.item!.id);
+        const targetMembers = groupMembers?.get(candidate);
+        if (sourceCell && (!targetMembers || targetMembers.length < 256)) {
+          const emptyBefore = pages
+            .slice(0, page)
+            .filter((ids, i) => ids.length === 0 || (i === sourceCell.page && ids.length === 1)).length;
+          if (emptyBefore > 0) setIndex((value) => Math.max(0, (value ?? home) - emptyBefore));
+        }
         onGroup?.(state.item.id, candidate, snapshot());
         return;
       }

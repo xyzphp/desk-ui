@@ -94,7 +94,41 @@ export function arrangePages(
   return { pages, home: start, cells };
 }
 
-/** Drop at the snapped origin. Only displaced items may move, with the vacated rectangle preferred. */
+/** Remove empty pages after moves while keeping at least one page and remapping home/active page indices. */
+export function pruneEmptyPages(layout: DesktopPageLayout, activePage?: number) {
+  const pages: string[][] = [];
+  let home = 0;
+  let removedBeforeHome = 0;
+  let removedBeforeActive = 0;
+  let keptHome = false;
+  for (let i = 0; i < layout.pages.length; i++) {
+    const ids = layout.pages[i]!;
+    if (ids.length === 0) {
+      if (i < layout.home) removedBeforeHome++;
+      if (activePage !== undefined && i < activePage) removedBeforeActive++;
+      continue;
+    }
+    if (i === layout.home) {
+      home = pages.length;
+      keptHome = true;
+    }
+    pages.push(ids);
+  }
+  if (!pages.length) {
+    return {
+      layout: { ...layout, pages: [[]], home: 0 },
+      page: 0,
+      changed: layout.pages.length !== 1 || layout.home !== 0,
+    };
+  }
+  if (!keptHome) home = Math.max(0, Math.min(layout.home - removedBeforeHome, pages.length - 1));
+  const page =
+    activePage !== undefined ? Math.max(0, Math.min(activePage - removedBeforeActive, pages.length - 1)) : home;
+  const changed = pages.length !== layout.pages.length || home !== layout.home;
+  return { layout: changed ? { ...layout, pages, home } : layout, page, changed };
+}
+
+/** Drop at the snapped origin. Only displaced items may move; cross-page drops prefer staying on the target page. */
 export function dropOnPage(
   cells: Cell[],
   source: Cell,
@@ -109,11 +143,34 @@ export function dropOnPage(
   if (displaced.some((cell) => cell.item.disabled)) return;
   const fixed = cells.filter((cell) => cell !== source && !displaced.includes(cell));
   const moved = [target];
+  const samePage = source.page === page;
   for (const cell of displaced.sort((a, b) => b.width * b.height - a.width * a.height)) {
-    const options = [{ ...cell, page: source.page, column: source.column, row: source.row }];
-    for (const p of new Set([page, source.page])) {
+    const options: Cell[] = [];
+    if (samePage) {
+      // Same-page swap prefers the vacated slot first so swapping two icons stays predictable.
+      options.push({ ...cell, page: source.page, column: source.column, row: source.row });
       for (let y = 0; y <= rows - cell.height; y++) {
-        for (let x = 0; x <= columns - cell.width; x++) options.push({ ...cell, page: p, column: x, row: y });
+        for (let x = 0; x <= columns - cell.width; x++) options.push({ ...cell, page, column: x, row: y });
+      }
+    } else {
+      // Cross-page drop keeps displaced items on the target page (nearest open slot first)
+      // and only falls back to the source page when the target page has no room left.
+      const targetSlots: Cell[] = [];
+      for (let y = 0; y <= rows - cell.height; y++) {
+        for (let x = 0; x <= columns - cell.width; x++) targetSlots.push({ ...cell, page, column: x, row: y });
+      }
+      targetSlots.sort(
+        (a, b) =>
+          Math.abs(a.column - cell.column) +
+            Math.abs(a.row - cell.row) -
+            (Math.abs(b.column - cell.column) + Math.abs(b.row - cell.row)) ||
+          a.row - b.row ||
+          a.column - b.column,
+      );
+      options.push(...targetSlots);
+      options.push({ ...cell, page: source.page, column: source.column, row: source.row });
+      for (let y = 0; y <= rows - cell.height; y++) {
+        for (let x = 0; x <= columns - cell.width; x++) options.push({ ...cell, page: source.page, column: x, row: y });
       }
     }
     const next = options.find(

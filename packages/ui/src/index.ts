@@ -580,7 +580,7 @@ export {
   type CalendarProps,
 } from './shell/Pickers';
 export { SelectionArea, type SelectionAreaProps, type SelectionAreaLabels } from './shell/SelectionArea';
-export type { DesktopPageLayout } from './shell/desktopPages';
+export { pruneEmptyPages, type DesktopPageLayout } from './shell/desktopPages';
 export { DesktopPageMenu, type DesktopPageMenuProps } from './shell/DesktopPageMenu';
 export { DesktopFolder } from './shell/DesktopFolder';
 export { DesktopPager, type DesktopPagerProps, type DesktopPagerHandle } from './shell/DesktopPager';
