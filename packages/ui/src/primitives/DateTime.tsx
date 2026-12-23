@@ -18,6 +18,7 @@ import { useFieldProps, type InputProps } from './Field';
 import { DateRangePanel, DateTimePanel, type DateTimePickerLabels, type TemporalKind } from './DateTimePanel';
 import { useLabels, useLocale } from '../foundation/ConfigProvider';
 import { formatCivilDate, type DateDisplayFormat } from '../foundation/dateFormat';
+import { parseCivilDate } from '../foundation/civilDate';
 import { commitInput } from '../foundation/commitInput';
 import { numberText, numberValue } from '../foundation/number';
 
@@ -36,6 +37,16 @@ export interface DateTimeInputProps extends Omit<InputProps, 'type' | 'value' | 
 export type DatePickerProps = DateTimeInputProps;
 export type TimePickerProps = DateTimeInputProps;
 export type DateTimePickerProps = DateTimeInputProps;
+
+export interface DatePopoverProps
+  extends Pick<DateTimeInputProps, 'min' | 'max' | 'clearable' | 'pickerLabels'> {
+  anchor: RefObject<HTMLElement | null>;
+  open: boolean;
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  onClose: () => void;
+}
 
 function validTemporalValue(input: HTMLInputElement | null, value: string) {
   if (!input) return false;
@@ -239,6 +250,43 @@ function TemporalInput({
 /** 主题日历配合原生日期输入；值为 YYYY-MM-DD，不做时区转换。 */
 export function DatePicker(props: DatePickerProps) {
   return <TemporalInput {...props} type="date" />;
+}
+/** 由外部按钮定位的单日历弹层，点选日期、今天或清空后立即提交并关闭。 */
+export function DatePopover({
+  anchor,
+  open,
+  label,
+  value,
+  min,
+  max,
+  clearable = true,
+  pickerLabels,
+  onValueChange,
+  onClose,
+}: DatePopoverProps) {
+  const labels = useLabels('dateTimePicker', pickerLabels);
+  const validate = (next: string) =>
+    Boolean(next) && Boolean(parseCivilDate(next)) && (!min || next >= min) && (!max || next <= max);
+  const commit = (next: string) => {
+    if (next && !validate(next)) return;
+    if (next !== value) onValueChange(next);
+    onClose();
+  };
+  return (
+    <PickerPopover open={open} anchor={anchor} label={label} onClose={() => onClose()}>
+      <DateTimePanel
+        type="date"
+        value={value}
+        min={min}
+        max={max}
+        clearable={clearable}
+        labels={labels}
+        validate={validate}
+        onCommit={commit}
+        onClose={onClose}
+      />
+    </PickerPopover>
+  );
 }
 /** 主题时间列配合原生时间输入；值为 HH:mm[:ss[.sss]]，step 的单位是秒。 */
 export function TimePicker(props: TimePickerProps) {

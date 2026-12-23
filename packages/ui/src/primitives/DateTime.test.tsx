@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import {
   DatePicker,
+  DatePopover,
   TimePicker,
   DateTimePicker,
   DateRangePicker,
@@ -261,6 +262,52 @@ describe('主题选择面板', () => {
     expect(screen.getByLabelText('开始')).toHaveValue('');
     expect(screen.getByLabelText('结束')).toHaveValue('');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('外部锚点的单日期弹层点选、清空立即提交，Esc 与重复点击当前日期不触发变更', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const close = vi.fn();
+    const anchor = { current: document.createElement('button') };
+    const { rerender } = render(
+      <DatePopover
+        open
+        label="修改截止日期"
+        anchor={anchor}
+        min="2026-11-03"
+        value="2026-11-05"
+        onValueChange={change}
+        onClose={close}
+      />,
+    );
+    const panel = within(screen.getByRole('dialog', { name: '修改截止日期' }));
+    expect(panel.getByRole('gridcell', { name: '2026年11月02日' })).toBeDisabled();
+    await user.keyboard('{Escape}');
+    expect(change).not.toHaveBeenCalled();
+    expect(close).toHaveBeenCalledTimes(1);
+
+    await user.click(panel.getByRole('gridcell', { name: '2026年11月05日' }));
+    expect(change).not.toHaveBeenCalled();
+    expect(close).toHaveBeenCalledTimes(2);
+
+    await user.click(panel.getByRole('gridcell', { name: '2026年11月08日' }));
+    expect(change).toHaveBeenCalledExactlyOnceWith('2026-11-08');
+    expect(close).toHaveBeenCalledTimes(3);
+
+    rerender(
+      <DatePopover
+        open
+        label="修改截止日期"
+        anchor={anchor}
+        min="2026-11-03"
+        value="2026-11-08"
+        onValueChange={change}
+        onClose={close}
+      />,
+    );
+    await user.click(within(screen.getByRole('dialog', { name: '修改截止日期' })).getByRole('button', { name: '清空' }));
+    expect(change).toHaveBeenLastCalledWith('');
+    expect(close).toHaveBeenCalledTimes(4);
   });
 
   it('外部锚点的日期范围只在选完两端后提交，越界日期禁用', async () => {

@@ -245,6 +245,7 @@ export {
 } from './primitives/Field';
 export {
   DatePicker,
+  DatePopover,
   TimePicker,
   DateTimePicker,
   DateRangePicker,
@@ -254,6 +255,7 @@ export {
   NumberRangePicker,
   type DateTimeInputProps,
   type DatePickerProps,
+  type DatePopoverProps,
   type TimePickerProps,
   type DateTimePickerProps,
   type DateRangePickerProps,

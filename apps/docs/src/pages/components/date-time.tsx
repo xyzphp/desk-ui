@@ -1,5 +1,7 @@
 import { DatePicker, DateTimePicker, Field, TimePicker } from '@xyzos/desk-ui';
 import type { ComponentDoc, PropSpec } from '../../blocks/types';
+import { DatePopoverDemo } from './DatePopoverDemo';
+import datePopoverSource from './DatePopoverDemo.tsx?raw';
 import { DateRangePickerDemo } from './DateRangePickerDemo';
 import dateRangeSource from './DateRangePickerDemo.tsx?raw';
 import { DateRangePickerNativeDemo } from './DateRangePickerNativeDemo';
@@ -77,8 +79,24 @@ export const datePickerDoc: ComponentDoc = {
         </>
       ),
     },
+    {
+      title: '外部触发器单日历弹层',
+      code: datePopoverSource,
+      render: () => <DatePopoverDemo />,
+    },
   ],
-  api: [{ component: 'DatePicker', props: inputProps }],
+  api: [
+    { component: 'DatePicker', props: inputProps },
+    {
+      component: 'DatePopover',
+      props: [
+        { name: 'anchor / open / onClose', type: 'RefObject<HTMLElement | null> / boolean / () => void', description: '外部按钮锚点、展开状态与关闭回调；按 Esc 或点击外部关闭时不触发变更。' },
+        { name: 'label', type: 'string', description: '弹层可访问名称。' },
+        { name: 'value / onValueChange', type: 'string / (value: string) => void', description: '当前 YYYY-MM-DD 日期与变更回调；点选新日期、今天或清空后立即提交。' },
+        { name: 'min / max / clearable / pickerLabels', type: 'string / string / boolean / Partial<DateTimePickerLabels>', default: 'clearable = true', description: '日期上下限、清空按钮与日历文案覆盖。' },
+      ],
+    },
+  ],
   a11y: inputA11y,
 };
 
