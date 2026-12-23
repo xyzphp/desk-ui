@@ -818,6 +818,11 @@ export function DesktopPager({
                       : `translate(${drag.x + (page - p) * size.width}px, ${drag.y}px)`
                     : undefined,
                 }}
+                onClick={(event) => {
+                  // Taps inside a sandboxed page never reach the pager; the host replays them as click() on the card.
+                  if (!widget || event.detail || event.defaultPrevented || (event.target as Element).closest(controls)) return;
+                  if (canSelectCell(cell)) setSelectedId(item.id);
+                }}
                 onContextMenu={(event) => {
                   if (
                     event.defaultPrevented ||

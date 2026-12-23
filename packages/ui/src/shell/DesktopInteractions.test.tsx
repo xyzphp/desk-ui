@@ -695,4 +695,33 @@ describe('DesktopPager 缩放手柄选中时机', () => {
     fireEvent.pointerUp(cell, pointer);
     expect(cell).toHaveAttribute('data-selected', 'true');
   });
+
+  it('DesktopPager 把内嵌页面转发的 click() 当作轻点，控件的键盘触发不选中', () => {
+    render(
+      <DesktopPager
+        label="分页桌面"
+        pageLabel={(p, total) => `第 ${p}/${total} 页`}
+        onOrderChange={vi.fn()}
+        items={[
+          {
+            id: 'w-frame',
+            kind: 'widget',
+            label: '内嵌',
+            width: 2,
+            height: 2,
+            content: (
+              <article data-testid="frame-card">
+                <button type="button">刷新</button>
+              </article>
+            ),
+          },
+        ]}
+      />,
+    );
+    const cell = screen.getByLabelText('分页桌面').querySelector<HTMLElement>('[data-pad-id="w-frame"]')!;
+    act(() => screen.getByRole('button', { name: '刷新' }).click());
+    expect(cell).not.toHaveAttribute('data-selected');
+    act(() => screen.getByTestId('frame-card').click());
+    expect(cell).toHaveAttribute('data-selected', 'true');
+  });
 });
