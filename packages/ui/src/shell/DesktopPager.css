@@ -50,8 +50,12 @@
   }
   .ds-pager-cell:has(> .ds-widget-resize) .ds-pager-folder-name { box-sizing: border-box; padding-inline: 24px; }
   .ds-pager-cell[data-pad-group]:has(> .ds-desktop-icon) > .ds-widget-resize { right: -3px; bottom: -3px; }
+  /* An outline leaves each material's own shadow alone; `none` inside a shadow list voids the whole declaration. */
   .ds-pager-cell[data-selected] > :is(.ds-desktop-card, .ds-widget-frame, .ds-pager-folder) {
-    box-shadow: 0 0 0 2px var(--accent), var(--ds-card-surface-shadow, none);
+    outline: 2px solid var(--accent); outline-offset: 0;
+  }
+  @media (forced-colors: active) {
+    .ds-pager-cell[data-selected] > :is(.ds-desktop-card, .ds-widget-frame, .ds-pager-folder) { outline-color: Highlight; }
   }
   .ds-pager-folder-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-pager-folder-name:focus-visible { outline: 2px solid var(--ds-focus-ring); }
