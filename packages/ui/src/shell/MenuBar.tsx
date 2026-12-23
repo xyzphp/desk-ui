@@ -5,7 +5,6 @@ import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
 import { safeImage } from '../foundation/safeImage';
-import { useGlassRefraction, withRefraction } from './useGlassRefraction';
 
 export interface MenuBarProps extends ComponentProps<'header'> {
   left?: ReactNode;
@@ -69,10 +68,9 @@ export function ShowDesktopButton({ label, onActivate }: ShowDesktopButtonProps)
 export function MenuBar({ left, center, right, island, className, ref, style, ...rest }: MenuBarProps) {
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => root.current!, []);
-  const refraction = useGlassRefraction(root);
   return (
     <header ref={root} className={cx('ds-menubar', className)} data-island={island ? true : undefined}
-      style={withRefraction(style, refraction)} {...rest}
+      style={style} {...rest}
       onTouchStartCapture={event => {
         if ((event.target as Element).closest('[data-phone-app] .ds-phone-island > button:first-child')) return;
         rest.onTouchStartCapture?.(event);

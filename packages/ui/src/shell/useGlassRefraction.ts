@@ -28,6 +28,8 @@ export interface GlassRefractionOptions {
   materialKey?: string;
   /** 最外圈的最大位移，单位 px；边缘被压窄时按比例缩小。 */
   strength?: number;
+  /** 贴着桌面边缘的一侧不弯折，用于顶栏和任务栏，默认 true。悬浮面板可能暂时在屏幕外（翻页、自动隐藏），应设为 false。 */
+  attached?: boolean;
   /** 从边缘向内参与折射的宽度，单位 px；最多取短边的 24%。 */
   bezel?: number;
   /** 红光比绿光多弯、蓝光比绿光少弯的位移差，单位 px；0 表示没有色散。 */
@@ -79,6 +81,7 @@ interface Edges {
 
 interface Settings {
   pointer: boolean;
+  attached: boolean;
   strength: number;
   bezel: number;
   dispersion: number;
@@ -96,10 +99,11 @@ interface Look {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DEFAULTS = { strength: 46, bezel: 22, dispersion: 2.4, highlight: 0.62, glow: 0.17 } as const;
 /**
- * 桌面小组件、卡片和应用组只弯折边缘，高光用 CSS 画，也不做色散：滤镜工序减到最少，
+ * 桌面上的玻璃统一只弯折边缘，高光用 CSS 画，也不做色散：滤镜工序减到最少，
  * 卡片倾斜、拖动和翻页时才来得及逐帧重算。动态壁纸下整体停用，见 Desktop 的 glassLens。
+ * 顶栏和任务栏太窄，弯折几乎看不见；菜单和通知接近实色。它们只共用高光与阴影。
  */
-export const panelRefraction = { dispersion: 0, highlight: 0 } satisfies GlassRefractionOptions;
+export const panelRefraction = { dispersion: 0, highlight: 0, attached: false } satisfies GlassRefractionOptions;
 /** 边缘宽度最多占短边的比例；菜单栏这类窄条也只在边上折一点。 */
 const BEZEL_SHARE = 0.24;
 const MIN_BEZEL = 4;
@@ -355,6 +359,8 @@ function mapKey(width: number, height: number, radius: number, bezel: number, ed
   const flush = (['top', 'right', 'bottom', 'left'] as const).map((side) => (edges[side] ? side[0] : '')).join('');
   return `${width}x${height}r${radius}b${bezel}${flush ? `f${flush}` : ''}`;
 }
+
+const FLOATING: Edges = { top: false, right: false, bottom: false, left: false };
 
 /** 哪些边贴着所在桌面（没有桌面时是视口）的边缘：这些边连着屏幕外面，不是玻璃的边。 */
 function flushEdges(element: HTMLElement, view: Window): Edges {
@@ -612,7 +618,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     if (!width || !height) return;
     const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0;
     const bezel = Math.round(Math.max(MIN_BEZEL, Math.min(settings.bezel, Math.min(width, height) * BEZEL_SHARE)));
-    const edges = flushEdges(element, view);
+    const edges = settings.attached ? flushEdges(element, view) : FLOATING;
     const key = mapKey(width, height, radius, bezel, edges);
     if (key === built) return;
     const maps = refractionMaps(width, height, radius, bezel, edges, lit);
@@ -801,6 +807,7 @@ function useRefractionSetup(options: GlassRefractionOptions) {
   const id = `ds-refraction-${useId().replace(/[^\w-]/g, '')}`;
   const settings: Settings = {
     pointer: !effects.reducedMotion && (options.pointer ?? false),
+    attached: options.attached ?? true,
     strength: options.strength ?? DEFAULTS.strength,
     bezel: options.bezel ?? DEFAULTS.bezel,
     dispersion: options.dispersion ?? DEFAULTS.dispersion,

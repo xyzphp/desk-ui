@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentProps, type Key
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { useDesktop } from './Desktop';
-import { useGlassRefraction, withRefraction } from './useGlassRefraction';
+import { panelRefraction, useGlassRefraction } from './useGlassRefraction';
 
 export interface DockProps extends Omit<ComponentProps<'footer'>, 'children'> {
   /** Dock 形态：desktop（默认）为桌面程序坞/任务栏，tablet 为平板与手机共用的悬浮触控胶囊 Dock。 */
@@ -73,9 +73,8 @@ export function Dock({
   const pointerOnDock = useRef(false);
   const pointerInteracting = useRef(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // macOS 风格的玻璃在 Dock 上，Windows 风格在整条任务栏上；没有玻璃的那个元素不会启用。
-  const wrapRefraction = useGlassRefraction(footerRef, { pointer: true });
-  const dockRefraction = useGlassRefraction(dock, { pointer: true });
+  // Windows 风格的玻璃在整条任务栏上，Dock 自身没有玻璃，不会启用。
+  const dockRefraction = useGlassRefraction(dock, { ...panelRefraction, enabled: desktop.glassLens });
   useEffect(() => {
     const clearPointer = () => {
       pointerInteracting.current = false;
@@ -238,7 +237,7 @@ export function Dock({
       <footer
         {...rest}
         ref={footerRef}
-        style={withRefraction(style, wrapRefraction)}
+        style={style}
         className={cx('ds-dock-wrap', isVisuallyHidden && 'is-hidden', autoReveal && 'is-auto-hide', className)}
         data-variant={isTablet ? 'tablet' : undefined}
         aria-label={labels.label}

@@ -4,7 +4,8 @@ import { AnchorPopover } from '../foundation/AnchorPopover';
 import { useMenuKeyboard } from '../foundation/useMenuKeyboard';
 import { Icon, type IconName } from '../foundation/Icon';
 import { AppIcon, type AppIconGraphicProps } from './AppIcon';
-import { useGlassRefraction, withRefraction } from './useGlassRefraction';
+import { useDesktop } from './Desktop';
+import { panelRefraction, useGlassRefraction, withRefraction } from './useGlassRefraction';
 
 export interface PopoverProps extends Omit<ComponentProps<'div'>, 'role'> {
   open: boolean;
@@ -24,7 +25,8 @@ export function Popover({
   open, anchor, align = 'left', initialFocus, variant = 'menu', glass = false, onClose, className, children, onKeyDown, onClick, onMouseMove, style, ...rest
 }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const refraction = useGlassRefraction(ref, { pointer: glass });
+  const { glassLens } = useDesktop();
+  const refraction = useGlassRefraction(ref, { ...panelRefraction, enabled: glass && glassLens });
   const keyboard = useMenuKeyboard(ref, onClose, anchor);
   const menu = variant === 'menu' || variant === 'system';
   return (
@@ -85,13 +87,9 @@ export interface NotificationProps {
 
 /** 系统通知卡片：应用图标 + 标题 + 正文，点击可定位到来源。 */
 export function Notification({ title, message, app, onActivate, disabled, variant = 'toast' }: NotificationProps) {
-  const root = useRef<HTMLButtonElement>(null);
-  const refraction = useGlassRefraction(root);
   return (
     <button
-      ref={root}
       type="button"
-      style={refraction.style}
       className={cx('ds-notification', variant === 'inline' && 'ds-notification--inline')}
       disabled={disabled}
       onClick={onActivate}

@@ -293,9 +293,8 @@
   --ds-refractive-fallback-glow-b: rgba(120, 210, 255, 0.18);
   --ds-refractive-fallback-glow-c: rgba(182, 146, 255, 0.16);
   --ds-refractive-fallback-glow-d: rgba(124, 240, 198, 0.14);
-  /* 折射玻璃中间的模糊；菜单、弹层这类文字密集的表面用 strong。 */
+  /* 折射玻璃中间的模糊；文字密集的表面在各自的材质里加大。 */
   --ds-refraction-blur: 6px;
-  --ds-refraction-blur-strong: 12px;
   --ds-wallpaper-scrim-color: rgb(32 34 38);
   --ds-wallpaper-contrast-scrim: transparent;
   --ds-wallpaper-contrast-bg: rgba(255, 255, 255, 0.62);

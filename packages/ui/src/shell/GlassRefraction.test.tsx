@@ -1,8 +1,9 @@
 import { render, renderHook } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, useRef, type CSSProperties } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.resetModules();
 });
@@ -81,5 +82,32 @@ describe('glass refraction support', () => {
     expect(withoutBlur('blur(calc(4px + var(--x, 0px))) saturate(135%)')).toBe('saturate(135%)');
     expect(withoutBlur('saturate(112%) blur(6px) brightness(.9)')).toBe('saturate(112%)  brightness(.9)');
     expect(withoutBlur('blur(4px)')).toBe('');
+  });
+
+  it('bends every side of a floating panel even while it is off-screen', async () => {
+    vi.resetModules();
+    await loadWith(true, 'Mozilla/5.0 Chrome/140.0', ['Chromium']);
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const drawn: ImageData[] = [];
+    const context = {
+      createImageData: (width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
+      putImageData: (image: ImageData) => drawn.push(image),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:,');
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(window.innerWidth + 50, 100, 200, 200));
+    const { useGlassRefraction } = await import('./useGlassRefraction');
+    const Panel = ({ attached }: { attached: boolean }) => {
+      const root = useRef<HTMLDivElement>(null);
+      useGlassRefraction(root, { enabled: true, highlight: 0, attached });
+      return <div ref={root} style={{ '--ds-refraction-surface': 'blur(4px)' } as CSSProperties} />;
+    };
+    const rightEdge = (image: ImageData) => image.data[((image.height / 2) * image.width + image.width - 1) * 4];
+    render(<Panel attached />);
+    expect(rightEdge(drawn.at(-1)!)).toBe(128);
+    render(<Panel attached={false} />);
+    expect(rightEdge(drawn.at(-1)!)).toBeLessThan(40);
   });
 });

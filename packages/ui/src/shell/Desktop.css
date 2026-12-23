@@ -536,7 +536,8 @@
         --ds-surface-tint: var(--ds-dock-tint);
         --ds-clear-panel-bg: color-mix(in srgb, var(--ds-clear-panel-base) var(--ds-surface-tint), transparent);
         --dock-background: var(--ds-clear-panel-bg);
-        --dock-backdrop: blur(2px) saturate(112%);
+        --dock-backdrop: blur(3px) saturate(135%);
+        --ds-refraction-blur: 3px;
       }
       .ds-desktop[data-liquid-glass] {
         --ds-clear-panel-base: var(--ds-highlight);
@@ -625,6 +626,44 @@
         --ds-lock-account-bg: var(--ds-clear-panel-bg);
         --ds-lock-account-backdrop: var(--ds-panel-filter);
       }
+      /* Every glass surface shares one light: bright at the top left, its reflection at the bottom right, dim in the
+         other two corners. The corner gradient follows any aspect ratio, from a square widget to the Dock. */
+      .ds-desktop[data-liquid-glass] :where([data-liquid-panel]:not([data-placement="note"]),
+        .ds-glass-surface:not(.ds-glass-surface--inset), .ds-popover, .ds-context-menu, .ds-dock-sort-panel,
+        .ds-notification:not(.ds-notification--inline), .ds-lock-screen[data-surface="card"] .ds-lock-account),
+      .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) :where(.ds-dock) {
+        --ds-glass-depth: 20%;
+        --ds-glass-rim: linear-gradient(to bottom right,
+          color-mix(in srgb, var(--ds-highlight) 92%, transparent),
+          color-mix(in srgb, var(--ds-highlight) 30%, transparent) 18%,
+          color-mix(in srgb, var(--ds-highlight) 10%, transparent) 40% 60%,
+          color-mix(in srgb, var(--ds-highlight) 24%, transparent) 82%,
+          color-mix(in srgb, var(--ds-highlight) 70%, transparent));
+        --ds-glass-bevel: inset 0 0 14px color-mix(in srgb, var(--ds-highlight) 12%, transparent);
+        --ds-glass-shadow:
+          inset 2px 2px 3px -2px color-mix(in srgb, var(--ds-highlight) 60%, transparent),
+          inset -2px -2px 3px -2px color-mix(in srgb, var(--ds-highlight) 38%, transparent),
+          var(--ds-glass-bevel),
+          0 1px 3px color-mix(in srgb, var(--ds-shade) 16%, transparent),
+          0 10px 28px color-mix(in srgb, var(--ds-shade) var(--ds-glass-depth), transparent);
+        --ds-refraction-tint: none;
+        --ds-card-surface-rim: var(--ds-glass-rim);
+        --ds-card-surface-shadow: var(--ds-glass-shadow);
+        --ds-shell-glass-rim: var(--ds-glass-rim);
+        --ds-shell-glass-shadow: var(--ds-glass-shadow);
+        --ds-lock-account-rim-content: "";
+        --ds-lock-account-border: transparent;
+        --ds-lock-account-shadow: var(--ds-glass-shadow);
+        --dock-shadow: var(--ds-glass-shadow);
+        --dock-rim-size: 100% 100%;
+      }
+      /* Without a lens (Safari, Firefox, or a moving wallpaper) shade the bevel instead, lit from the same corner. */
+      .ds-desktop[data-liquid-glass][data-glass-flat] :where([data-liquid-panel], .ds-glass-surface, .ds-lock-account, .ds-dock) {
+        --ds-glass-bevel:
+          inset 9px 9px 13px -10px color-mix(in srgb, var(--ds-highlight) 38%, transparent),
+          inset -9px -9px 13px -10px color-mix(in srgb, var(--ds-highlight) 24%, transparent),
+          inset 0 0 26px 2px color-mix(in srgb, var(--ds-shade) 20%, transparent);
+      }
       .ds-desktop[data-liquid-glass] :where([data-liquid-panel]:is(.ds-widget-frame, .ds-desktop-card):not(
         [data-glass-regular], [data-glass-scene] *, [data-placement="note"])) {
         --ds-clear-panel-base: var(--ds-shade);
@@ -638,39 +677,9 @@
         --ds-panel-filter: blur(calc(4px + var(--ds-detail-blur, 0px))) saturate(135%);
         --ds-refraction-surface: var(--ds-panel-filter);
         --ds-refraction-blur: 4px;
-        --ds-widget-depth: 20%;
         --ds-card-surface-border: color-mix(in srgb, var(--ds-highlight) 10%, transparent);
         --ds-card-surface-border-hover: color-mix(in srgb, var(--ds-highlight) 16%, transparent);
-        /* One light at the top left and its reflection at the bottom right; the other two corners stay dim. */
-        --ds-card-surface-rim: conic-gradient(from -45deg,
-          color-mix(in srgb, var(--ds-highlight) 92%, transparent),
-          color-mix(in srgb, var(--ds-highlight) 26%, transparent) 14%,
-          color-mix(in srgb, var(--ds-highlight) 8%, transparent) 26%,
-          color-mix(in srgb, var(--ds-highlight) 22%, transparent) 38%,
-          color-mix(in srgb, var(--ds-highlight) 68%, transparent) 50%,
-          color-mix(in srgb, var(--ds-highlight) 22%, transparent) 62%,
-          color-mix(in srgb, var(--ds-highlight) 8%, transparent) 74%,
-          color-mix(in srgb, var(--ds-highlight) 26%, transparent) 86%,
-          color-mix(in srgb, var(--ds-highlight) 92%, transparent));
-        --ds-card-surface-shadow:
-          inset 2px 2px 3px -2px color-mix(in srgb, var(--ds-highlight) 60%, transparent),
-          inset -2px -2px 3px -2px color-mix(in srgb, var(--ds-highlight) 38%, transparent),
-          inset 0 0 14px color-mix(in srgb, var(--ds-highlight) 12%, transparent),
-          0 1px 3px color-mix(in srgb, var(--ds-shade) 16%, transparent),
-          0 10px 28px color-mix(in srgb, var(--ds-shade) var(--ds-widget-depth), transparent);
         --ds-widget-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 64%, transparent);
-      }
-      /* Without a lens (Safari, Firefox, or a moving wallpaper) shade the bevel instead, lit from the same corner. */
-      .ds-desktop[data-liquid-glass][data-glass-flat] :where([data-liquid-panel]:is(.ds-widget-frame, .ds-desktop-card):not(
-        [data-glass-regular], [data-glass-scene] *, [data-placement="note"])) {
-        --ds-card-surface-shadow:
-          inset 2px 2px 3px -2px color-mix(in srgb, var(--ds-highlight) 60%, transparent),
-          inset -2px -2px 3px -2px color-mix(in srgb, var(--ds-highlight) 38%, transparent),
-          inset 9px 9px 13px -10px color-mix(in srgb, var(--ds-highlight) 38%, transparent),
-          inset -9px -9px 13px -10px color-mix(in srgb, var(--ds-highlight) 24%, transparent),
-          inset 0 0 26px 2px color-mix(in srgb, var(--ds-shade) 20%, transparent),
-          0 1px 3px color-mix(in srgb, var(--ds-shade) 16%, transparent),
-          0 10px 28px color-mix(in srgb, var(--ds-shade) var(--ds-widget-depth), transparent);
       }
       .ds-desktop[data-liquid-glass] .ds-start-menu {
         --ds-start-offset: max(0%, var(--ds-start-tint) - 30%);
@@ -683,13 +692,14 @@
       }
       .ds-desktop[data-liquid-glass] [data-glass-busy] { --ds-detail-blur: 3px; }
       /* Detailed backdrops need more separation: soften the centre and deepen the shadow. */
-      .ds-desktop[data-liquid-glass] [data-liquid-panel][data-glass-busy] { --ds-refraction-blur: 7px; --ds-widget-depth: 32%; }
+      .ds-desktop[data-liquid-glass] :is([data-liquid-panel], .ds-start-menu)[data-glass-busy] { --ds-refraction-blur: 7px; --ds-glass-depth: 32%; }
       /* 浮层可能盖在窗口上，壁纸像素无法代表实际背景。 */
       .ds-desktop[data-liquid-glass] :where([data-glass-regular], .ds-popover:not(.ds-start-menu), .ds-context-menu,
         .ds-notification:not(.ds-notification--inline), .ds-dock-sort-panel) {
         --ds-surface-tint: var(--ds-menu-tint);
         --ds-clear-panel-bg: color-mix(in srgb, var(--bg-panel) var(--ds-surface-tint), transparent);
         --ds-panel-blur: 18px;
+        --ds-refraction-blur: 18px;
         --text: var(--ds-theme-text);
         --text-2: color-mix(in srgb, var(--ds-theme-text) 80%, var(--bg-panel));
         --ds-card-surface-text: var(--ds-theme-text);
@@ -742,7 +752,7 @@
           color-mix(in srgb, var(--ds-shade) var(--ds-veil-middle, 55%), transparent) 50%,
           color-mix(in srgb, var(--ds-shade) var(--ds-veil-bottom, 55%), transparent) 83.33%);
         --ds-card-surface-bg: var(--ds-white-panel-bg);
-        --ds-refraction-tint: var(--ds-white-panel-bg);
+        --ds-refraction-surface: var(--ds-card-surface-backdrop);
         background: var(--ds-white-panel-bg);
         color: var(--ds-highlight);
       }
@@ -879,17 +889,9 @@
     --ds-shell-glass-chip-bg: initial;
     --ds-shell-glass-border: initial;
   }
-  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）：macOS 风格的玻璃在 Dock 上，Windows 风格在整条任务栏上。 */
-  .ds-menubar {
-    --ds-refraction-surface: var(--menubar-backdrop, blur(30px) saturate(180%));
-    --ds-refraction-tint: var(--ds-shell-glass-bg, var(--bg-glass));
-  }
+  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）。 */
   .ds-dock {
     --ds-refraction-surface: var(--dock-backdrop, blur(30px) saturate(180%));
-    --ds-refraction-tint: var(--ds-shell-glass-bg, var(--bg-glass));
-  }
-  .ds-dock-wrap {
-    --ds-refraction-surface: var(--dock-wrap-backdrop, none);
     --ds-refraction-tint: var(--ds-shell-glass-bg, var(--bg-glass));
   }
   .ds-menubar { position: fixed; top: var(--menubar-top, 0); bottom: var(--menubar-bottom, auto); left: 0; right: 0; height: var(--system-bar-height, var(--menubar-h)); display: var(--menubar-display, grid); grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-content: space-between; align-items: center; padding: 0 10px; background: var(--menubar-background, var(--bg-glass)); color: var(--ds-shell-glass-text, var(--text)); backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); -webkit-backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); box-shadow: var(--menubar-shadow, none); z-index: 9000; font-size: 13px; pointer-events: var(--menubar-pointer-events, auto); }
@@ -1096,7 +1098,7 @@
     border-radius: inherit;
     padding: 1px;
     background: var(--ds-shell-glass-rim, none);
-    background-size: 220% 220%;
+    background-size: var(--dock-rim-size, 220% 220%);
     background-position: 0% 0%;
     transition: background-position .6s cubic-bezier(.22, 1, .36, 1);
     -webkit-mask: var(--ds-liquid-glass-rim-mask) content-box, var(--ds-liquid-glass-rim-mask);

@@ -15,7 +15,8 @@ import type { LabelOverrides, StartMenuLabels } from '../foundation/locale';
 import { Avatar } from '../primitives/Display';
 import { IconButton } from '../primitives/Button';
 import { SearchField } from '../layout/Layout';
-import { useGlassRefraction } from './useGlassRefraction';
+import { panelRefraction, useGlassRefraction } from './useGlassRefraction';
+import { useDesktop } from './Desktop';
 
 /** 开始按钮：Windows 11 风格的四个方块，24px 画布上 11px 方块、整数坐标、直角、自上而下略微变亮的渐变，保证在 1x / 2x 屏幕上边缘清晰。 */
 export function StartButton({ active, className, ...rest }: ComponentProps<'button'> & { active?: boolean }) {
@@ -97,7 +98,7 @@ export function StartMenu({
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const refraction = useGlassRefraction(menu, { pointer: true });
+  const refraction = useGlassRefraction(menu, { ...panelRefraction, enabled: useDesktop().glassLens });
   const [query, setQuery] = useState('');
   const keyword = query.trim().toLocaleLowerCase();
   const locale = useLocale();

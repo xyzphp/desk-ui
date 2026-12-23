@@ -1,14 +1,5 @@
 /* 弹层、菜单、右键菜单、通知、系统弹窗、外观选择器、日历。 */
 @layer ds {
-  /* 折射玻璃按这些变量取材质（见 useGlassRefraction）；非玻璃卡片弹层文字密集，中间多模糊一些。 */
-  .ds-popover:not(.ds-glass-surface), .ds-context-menu, .ds-notification {
-    --ds-refraction-blur: var(--ds-refraction-blur-strong);
-    --ds-refraction-tint: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong));
-  }
-  .ds-popover:not(.ds-glass-surface) { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px) saturate(180%))); }
-  .ds-context-menu { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(24px) saturate(150%))); }
-  .ds-notification { --ds-refraction-surface: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px))); }
-  .ds-notification--inline { --ds-refraction-surface: none; }
   .ds-popover {
     min-width: min(220px, calc(100vw - 16px)); padding: 6px;
     border-radius: var(--ds-shell-panel-radius, var(--radius));

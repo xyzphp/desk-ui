@@ -5,7 +5,8 @@ import { useBusyFocus } from '../foundation/useBusyFocus';
 import { Avatar, type AvatarProps } from '../primitives/Display';
 import { Button } from '../primitives/Button';
 import { PasswordInput } from '../primitives/PasswordInput';
-import { useGlassRefraction } from './useGlassRefraction';
+import { useDesktop } from './Desktop';
+import { panelRefraction, useGlassRefraction } from './useGlassRefraction';
 
 export interface LockScreenLabels {
   locked: string;
@@ -36,7 +37,7 @@ export interface LockScreenProps extends Omit<ComponentProps<'section'>, 'childr
 export function LockScreen({ label, name, time, date, dateTime, avatar, requiresPassword, unlockFields, onUnlock, onSignOut,
   surface = 'card', busy, error, labels: overrides, className, ref, ...rest }: LockScreenProps) {
   const root = useRef<HTMLElement>(null), account = useRef<HTMLDivElement>(null), id = useId();
-  const refraction = useGlassRefraction(account, { pointer: true, materialKey: surface });
+  const refraction = useGlassRefraction(account, { ...panelRefraction, enabled: useDesktop().glassLens, materialKey: surface });
   const labels = useLabels('lockScreen', overrides);
   const description = [rest['aria-describedby'], `${id}-state`].filter(Boolean).join(' ');
   const fields = unlockFields ?? (requiresPassword ? <PasswordInput
