@@ -75,4 +75,11 @@ describe('glass refraction support', () => {
     const style = { opacity: 0.5 };
     expect(withRefraction(style, result.current)).toBe(style);
   });
+
+  it('separates blur from the other filters, including nested calc()', async () => {
+    const { withoutBlur } = await import('./glassSupport');
+    expect(withoutBlur('blur(calc(4px + var(--x, 0px))) saturate(135%)')).toBe('saturate(135%)');
+    expect(withoutBlur('saturate(112%) blur(6px) brightness(.9)')).toBe('saturate(112%)  brightness(.9)');
+    expect(withoutBlur('blur(4px)')).toBe('');
+  });
 });

@@ -1,10 +1,21 @@
 import { WidgetResizeGrip } from './WidgetResizeGrip';
-import { useImperativeHandle, type Ref, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type PointerEvent,
+  type Ref,
+} from 'react';
 import { AppIcon } from './AppIcon';
 import { useDesktop } from './Desktop';
 import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
 import type { DesktopIconGridItem, DesktopIconGridProps } from './DesktopIconGrid';
 import { arrangePages, desktopPages, dropOnPage, pruneEmptyPages, type DesktopPageLayout } from './desktopPages';
+import { panelRefraction, useGlassRefraction, withRefraction } from './useGlassRefraction';
 
 export interface DesktopPagerHandle {
   page: number;
@@ -84,6 +95,14 @@ type Gesture = {
 
 const controls =
   'button, input, textarea, select, a, iframe, audio, video, [contenteditable], [data-widget-interactive]';
+
+/** Expanded app group; it shares the refracting edge of desktop widgets. Icon-sized groups stay plain. */
+function FolderPanel({ liquid, style, ...rest }: ComponentProps<'div'> & { liquid: boolean }) {
+  const root = useRef<HTMLDivElement>(null);
+  const { glassLens } = useDesktop();
+  const refraction = useGlassRefraction(root, { ...panelRefraction, enabled: liquid && glassLens });
+  return <div {...rest} ref={root} data-liquid-panel={liquid || undefined} style={withRefraction(style, refraction)} />;
+}
 
 // Display a three-column widget at full phone width without changing its provider contract.
 function phoneItem(item: DesktopIconGridItem): DesktopIconGridItem {
@@ -844,9 +863,9 @@ export function DesktopPager({
                 {widget ? (
                   item.content
                 ) : expanded && icons ? (
-                  <div
+                  <FolderPanel
                     className="ds-pager-folder ds-pager-folder-large ds-widget-frame"
-                    data-liquid-panel={liquid || undefined}
+                    liquid={liquid}
                     data-card-material={glassMaterial}
                     role="group"
                     aria-label={item.label}
@@ -893,7 +912,7 @@ export function DesktopPager({
                     >
                       <span>{item.label}</span>
                     </div>
-                  </div>
+                  </FolderPanel>
                 ) : (
                   <AppIcon
                     {...item.app}

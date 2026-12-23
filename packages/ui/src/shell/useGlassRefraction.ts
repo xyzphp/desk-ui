@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { useVisualEffectsPreferences } from '../foundation/useVisualEffectsPreferences';
 import { useDesktop } from './Desktop';
-import { supportsGlassRefraction } from './glassSupport';
+import { supportsGlassRefraction, withoutBlur } from './glassSupport';
 export { supportsGlassRefraction } from './glassSupport';
 
 /**
@@ -28,7 +28,7 @@ export interface GlassRefractionOptions {
   materialKey?: string;
   /** 最外圈的最大位移，单位 px；边缘被压窄时按比例缩小。 */
   strength?: number;
-  /** 从边缘向内参与折射的宽度，单位 px；最多取短边的 40%。 */
+  /** 从边缘向内参与折射的宽度，单位 px；最多取短边的 24%。 */
   bezel?: number;
   /** 红光比绿光多弯、蓝光比绿光少弯的位移差，单位 px；0 表示没有色散。 */
   dispersion?: number;
@@ -65,6 +65,7 @@ interface Surface {
 
 interface Maps {
   map: string;
+  /** 只有计算高光的表面才生成。 */
   normals: string;
 }
 
@@ -93,15 +94,23 @@ interface Look {
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const DEFAULTS = { strength: 26, bezel: 36, dispersion: 1.8, highlight: 0.42, glow: 0.17 } as const;
+const DEFAULTS = { strength: 46, bezel: 22, dispersion: 2.4, highlight: 0.62, glow: 0.17 } as const;
+/**
+ * 桌面小组件、卡片和应用组只弯折边缘，高光用 CSS 画，也不做色散：滤镜工序减到最少，
+ * 卡片倾斜、拖动和翻页时才来得及逐帧重算。动态壁纸下整体停用，见 Desktop 的 glassLens。
+ */
+export const panelRefraction = { dispersion: 0, highlight: 0 } satisfies GlassRefractionOptions;
 /** 边缘宽度最多占短边的比例；菜单栏这类窄条也只在边上折一点。 */
 const BEZEL_SHARE = 0.24;
 const MIN_BEZEL = 4;
 /** 边缘只留一点模糊做抗锯齿，弯折画面保持清楚；中间模糊较重时边缘跟着加一点，两边接得上。 */
-const RIM_BLUR = 1;
+const RIM_BLUR = 0.8;
 const RIM_BLUR_SHARE = 0.16;
+const rimBlur = (blur: number) => Math.max(RIM_BLUR, blur * RIM_BLUR_SHARE);
 /** 离桌面边缘这么近（px）就算贴边。 */
 const FLUSH_TOLERANCE = 1;
+/** 弯折曲线的指数：越大，弯折越集中在最外圈。 */
+const BEND_EXPONENT = 2.2;
 /** 边缘最外圈的倾斜角；越靠外越陡，高光落在外圈。 */
 const MAX_TILT = (50 * Math.PI) / 180;
 /** 高光的锐利程度，越大高光带越细。 */
@@ -128,6 +137,11 @@ const RAINBOW_SATURATION = 0.38;
 /** 尺寸连续变化（Dock 放大图标、拖动改变窗口）时，先拉伸旧图，停下这么久后再重新生成。 */
 const RESIZE_SETTLE_MS = 140;
 const MAP_CACHE_LIMIT = 32;
+/**
+ * 贴图相对表面的比例。背景重绘时浏览器会逐帧上传整张贴图，这是滤镜里最贵的一步；
+ * 弯折本身平滑，半尺寸放大后看不出差别。高光需要清晰的法线，仍用原尺寸。
+ */
+const MAP_SCALE = 0.5;
 /** 只保留一个颜色通道、透明度不变的颜色矩阵，三路相加后还原成完整画面。 */
 const CHANNEL = {
   red: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
@@ -185,7 +199,7 @@ function readSurface(element: HTMLElement, blur: number | undefined): Surface | 
   return {
     contrast: style.getPropertyValue('--ds-refraction-contrast').trim(),
     blur: blur ?? (Number.isFinite(token) ? token : own ? Number(own[1]) : 0),
-    tone: value.replace(/blur\([^)]*\)/g, '').trim(),
+    tone: withoutBlur(value),
     tint: tint && CSS.supports('color', tint) ? tint : null,
   };
 }
@@ -264,13 +278,23 @@ function spotImage() {
  * - 位移图：R / G 编码 x / y 位移（128 表示不动），越靠外越向内侧取样；B 是边缘权重。
  * - 法线图：把边缘当作向外倾斜的凸面，记录每个像素的法线，供滤镜按任意光源方向算高光。
  */
-function refractionMaps(width: number, height: number, radius: number, bezel: number, edges: Edges): Maps | null {
-  const key = mapKey(width, height, radius, bezel, edges);
+function refractionMaps(
+  width: number,
+  height: number,
+  radius: number,
+  bezel: number,
+  edges: Edges,
+  lit: boolean,
+): Maps | null {
+  const key = `${mapKey(width, height, radius, bezel, edges)}${lit ? 'n' : ''}`;
   const cached = mapCache.get(key);
   if (cached) return cached;
-  const displacement = canvasImage(width, height);
-  const normals = canvasImage(width, height);
-  if (!displacement || !normals) return null;
+  const scale = lit ? 1 : MAP_SCALE;
+  const columns = Math.max(1, Math.round(width * scale));
+  const rows = Math.max(1, Math.round(height * scale));
+  const displacement = canvasImage(columns, rows);
+  const normals = lit ? canvasImage(columns, rows) : null;
+  if (!displacement || (lit && !normals)) return null;
   // 贴边的一侧把圆角矩形向外延长，延长到边缘带和圆角都落在画面外，这一侧就是平的。
   const extend = bezel + radius + 1;
   const top = edges.top ? extend : 0;
@@ -281,10 +305,10 @@ function refractionMaps(width: number, height: number, radius: number, bezel: nu
   // 弯折方向按一个至少和边缘带一样圆的角来算：圆角比边缘带小时，四角内侧的方向会沿对角线突然从横转竖，
   // 留下一道楔形接缝；按大圆角算，方向在角上连续转过去。深度仍按真实圆角，外圈贴合元素轮廓。
   const round = Math.min(Math.max(radius, bezel), halfWidth, halfHeight);
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const px = x + left + 0.5 - halfWidth;
-      const py = y + top + 0.5 - halfHeight;
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < columns; x += 1) {
+      const px = ((x + 0.5) * width) / columns + left - halfWidth;
+      const py = ((y + 0.5) * height) / rows + top - halfHeight;
       const qx = Math.abs(px) - (halfWidth - corner);
       const qy = Math.abs(py) - (halfHeight - corner);
       const depth = qx > 0 && qy > 0 ? corner - Math.hypot(qx, qy) : corner - Math.max(qx, qy);
@@ -303,12 +327,15 @@ function refractionMaps(width: number, height: number, radius: number, bezel: nu
       }
       // edge：边缘带最外为 1、内侧为 0。
       const edge = depth >= 0 && depth < bezel ? 1 - depth / bezel : 0;
-      const offset = (y * width + x) * 4;
-      const bend = edge * edge * (2 - edge);
+      const offset = (y * columns + x) * 4;
+      // 边缘像凸透镜的侧壁：越靠外，取样越深入内侧，画面被压缩并翻转进这一圈。
+      // 位移必须明显大于带宽，否则同一小段画面会被放大、抹成条纹。
+      const bend = edge ** BEND_EXPONENT;
       displacement.image.data[offset] = 128 - nx * bend * 127;
       displacement.image.data[offset + 1] = 128 - ny * bend * 127;
-      displacement.image.data[offset + 2] = smoothstep(0.25, 0.95, edge) * 255;
+      displacement.image.data[offset + 2] = smoothstep(0, 0.4, edge) * 255;
       displacement.image.data[offset + 3] = 255;
+      if (!normals) continue;
       const tilt = MAX_TILT * edge ** 3;
       normals.image.data[offset] = ((nx * Math.sin(tilt) + 1) / 2) * 255;
       normals.image.data[offset + 1] = ((ny * Math.sin(tilt) + 1) / 2) * 255;
@@ -317,8 +344,8 @@ function refractionMaps(width: number, height: number, radius: number, bezel: nu
     }
   }
   displacement.context.putImageData(displacement.image, 0, 0);
-  normals.context.putImageData(normals.image, 0, 0);
-  const maps = { map: displacement.canvas.toDataURL(), normals: normals.canvas.toDataURL() };
+  normals?.context.putImageData(normals.image, 0, 0);
+  const maps = { map: displacement.canvas.toDataURL(), normals: normals?.canvas.toDataURL() ?? '' };
   if (mapCache.size >= MAP_CACHE_LIMIT) mapCache.delete(mapCache.keys().next().value!);
   mapCache.set(key, maps);
   return maps;
@@ -445,6 +472,9 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     return [spot, spotMask];
   };
 
+  /** 关掉高光和指针光效时只保留弯折：每道工序都要一次离屏渲染，动态壁纸下逐帧重算。 */
+  const lit = settings.highlight > 0 || settings.pointer;
+
   /** 边缘按短边收窄时，位移与色散同比缩小，窄条不会被扭得太厉害。 */
   const build = (maps: Maps, bezelScale: number) => {
     const strength = settings.strength * bezelScale;
@@ -456,7 +486,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     };
     const bend = (scale: number, result: string) =>
       primitive(doc, 'feDisplacementMap', {
-        in: 'soft',
+        in: 'SourceGraphic',
         in2: 'map',
         scale: scale * 2,
         xChannelSelector: 'R',
@@ -508,12 +538,11 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
             sum('redGreen', 'blue', 'bent'),
           ]
         : [bend(strength, 'bent')];
-    keyDot = only('normals', shineMatrix(RESTING_LIGHT), 'keyDot');
-    fillDot = only('normals', shineMatrix({ x: -RESTING_LIGHT.x, y: -RESTING_LIGHT.y }), 'fillDot');
+    keyDot = undefined;
+    fillDot = undefined;
     glowNodes = [];
     filter.replaceChildren(
       image(maps.map, 'map'),
-      image(maps.normals, 'normals'),
       // 中间：模糊。
       primitive(doc, 'feGaussianBlur', {
         in: 'SourceGraphic',
@@ -521,23 +550,25 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
         edgeMode: 'duplicate',
         result: 'blurred',
       }),
-      // 边缘：只轻微模糊的弯折画面，按边缘权重盖在中间上，再一起铺底色。
-      primitive(doc, 'feGaussianBlur', {
-        in: 'SourceGraphic',
-        stdDeviation: Math.max(RIM_BLUR, surface.blur * RIM_BLUR_SHARE),
-        edgeMode: 'duplicate',
-        result: 'soft',
-      }),
+      // 边缘：弯折画面按边缘权重盖在中间上，再一起铺底色。
       ...bent,
+      // 位移图只有 8 位精度，且按像素取样；弯折后轻轻抹平，去掉圆角处的彩色噪点。
+      primitive(doc, 'feGaussianBlur', { in: 'bent', stdDeviation: rimBlur(surface.blur), edgeMode: 'duplicate', result: 'bentSmooth' }),
       only('map', RING, 'ring'),
-      primitive(doc, 'feComposite', { in: 'bent', in2: 'ring', operator: 'in', result: 'rim' }),
+      primitive(doc, 'feComposite', { in: 'bentSmooth', in2: 'ring', operator: 'in', result: 'rim' }),
       primitive(doc, 'feMerge', { result: adaptive ? 'scene' : base }, [
         primitive(doc, 'feMergeNode', { in: 'blurred' }),
         primitive(doc, 'feMergeNode', { in: 'rim' }),
       ]),
       ...correction,
       ...tint,
-      // 高光：法线 · 半角向量取幂得到细高光带，主光与对侧补光相加后滤色叠加。
+    );
+    if (!lit) return;
+    // 高光：法线 · 半角向量取幂得到细高光带，主光与对侧补光相加后滤色叠加。
+    keyDot = only('normals', shineMatrix(RESTING_LIGHT), 'keyDot');
+    fillDot = only('normals', shineMatrix({ x: -RESTING_LIGHT.x, y: -RESTING_LIGHT.y }), 'fillDot');
+    filter.append(
+      image(maps.normals, 'normals'),
       keyDot,
       sharpen('keyDot', SHINE_EXPONENT, 'key'),
       fillDot,
@@ -584,7 +615,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     const edges = flushEdges(element, view);
     const key = mapKey(width, height, radius, bezel, edges);
     if (key === built) return;
-    const maps = refractionMaps(width, height, radius, bezel, edges);
+    const maps = refractionMaps(width, height, radius, bezel, edges, lit);
     if (!maps) return;
     const first = !built;
     built = key;
@@ -722,15 +753,24 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
   resize(element.offsetWidth, element.offsetHeight);
   refresh();
   observer.observe(element);
-  // 拖动透明度只更新着色层，复用折射贴图和当前指针光晕。
+  // 透明度与模糊变化只更新对应图层，复用折射贴图和当前指针光晕。
   const desktop = element.closest('.ds-desktop');
-  const tintObserver = desktop && surface.tint ? new MutationObserver(() => {
-    const tint = readSurface(element, settings.blur)?.tint;
-    if (!tint) return;
-    surface.tint = tint;
-    filter.querySelector('[result="tint"]')?.setAttribute('flood-color', tint);
-  }) : null;
-  if (desktop) tintObserver?.observe(desktop, { attributes: true, attributeFilter: ['data-glass-clarity'] });
+  const surfaceObserver = new MutationObserver(() => {
+    const next = readSurface(element, settings.blur);
+    if (!next) return;
+    if (surface.tint && next.tint && next.tint !== surface.tint) {
+      surface.tint = next.tint;
+      filter.querySelector('[result="tint"]')?.setAttribute('flood-color', next.tint);
+    }
+    if (next.blur !== surface.blur) {
+      surface.blur = next.blur;
+      filter.querySelector('[result="blurred"]')?.setAttribute('stdDeviation', String(next.blur));
+      filter.querySelector('[result="bentSmooth"]')?.setAttribute('stdDeviation', String(rimBlur(next.blur)));
+    }
+  });
+  if (desktop) surfaceObserver.observe(desktop, { attributes: true, attributeFilter: ['data-glass-clarity'] });
+  // 背景纹理较多时 useGlassInk 会标记 data-glass-busy，中间的柔化跟着加重。
+  surfaceObserver.observe(element, { attributes: true, attributeFilter: ['data-glass-busy'] });
   // Windows 任务栏这类 pointer-events: none 的表面只有图标接收鼠标，在元素上监听时光效会在图标之间忽有忽无；
   // 改为在页面上跟踪鼠标，按元素范围判断是否在上面。
   const passive = getComputedStyle(element).pointerEvents === 'none';
@@ -742,7 +782,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
   }
   return () => {
     observer.disconnect();
-    tintObserver?.disconnect();
+    surfaceObserver.disconnect();
     view.clearTimeout(settle);
     view.cancelAnimationFrame(frame);
     tracker.removeEventListener('pointermove', move as EventListener);

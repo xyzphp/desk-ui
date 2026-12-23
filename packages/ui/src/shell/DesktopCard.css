@@ -2,8 +2,9 @@
 @layer ds {
   /* 折射玻璃按这些变量取材质（见 useGlassRefraction）；实色卡片与纸张便签没有玻璃，不折射。 */
   .ds-desktop-card {
-    --ds-refraction-surface: var(--ds-card-surface-backdrop, none);
-    --ds-refraction-tint: var(--ds-card-background, var(--ds-card-surface-bg, var(--bg-glass)));
+    /* 只有桌面里的小组件材质声明折射（Desktop.css）；底色是渐变蒙层，保留 CSS 背景。 */
+    --ds-refraction-surface: none;
+    --ds-refraction-tint: none;
   }
   .ds-desktop-card-toolbar {
     --ds-refraction-surface: var(--ds-card-surface-backdrop, blur(26px) saturate(155%));

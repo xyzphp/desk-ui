@@ -28,3 +28,14 @@ export function supportsGlassRefraction() {
   supportCache = Boolean(chromiumBrand || chromiumUA);
   return supportCache;
 }
+
+/** 从 backdrop-filter 里去掉 blur()，其余滤镜原样保留；参数可能是 calc()，按括号配对截取。 */
+export function withoutBlur(value: string) {
+  let rest = value;
+  for (let start = rest.search(/\bblur\(/); start >= 0; start = rest.search(/\bblur\(/)) {
+    let end = start + 5;
+    for (let depth = 1; depth && end < rest.length; end += 1) depth += rest[end] === '(' ? 1 : rest[end] === ')' ? -1 : 0;
+    rest = rest.slice(0, start) + rest.slice(end);
+  }
+  return rest.trim();
+}

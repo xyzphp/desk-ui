@@ -18,6 +18,7 @@ import { usePointerGesture, type PointerPoint } from '../foundation/usePointerGe
 import { clockZoneInfo, formatMenuClock, type MenuClockSettings } from './clockFormat';
 import { desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
+import { panelRefraction, useGlassRefraction, withRefraction } from './useGlassRefraction';
 import { useValueReel } from '../primitives/RollingNumber';
 
 export type DesktopCardDrag =
@@ -131,6 +132,13 @@ export function DesktopCard({
   const material = variant === 'overlay' ? 'frosted' : desktopGlassMaterial(preferred, dark);
   const tiltEnabled = variant !== 'solid' && (tilt ?? liquid);
   useDesktopCardTilt(root, tiltEnabled);
+  // Paper notes share this component; the placement switches their surface, so it restarts the filter.
+  const placement = (rest as { 'data-placement'?: string })['data-placement'];
+  const refraction = useGlassRefraction(root, {
+    ...panelRefraction,
+    enabled: liquid && desktop.glassLens && placement !== 'note',
+    materialKey: placement,
+  });
   const [folded, setFolded] = useControllable(collapsed, defaultCollapsed, onCollapsedChange);
   const id = useId();
   const gesture = usePointerGesture<PointerPoint>(
@@ -161,7 +169,7 @@ export function DesktopCard({
       {...rest}
       {...(headerless ? headerProps : {})}
       ref={root}
-      style={surfaceStyle}
+      style={withRefraction(surfaceStyle, refraction)}
       className={cx(
         'ds-desktop-card',
         tiltEnabled && 'ds-glass-tilt',

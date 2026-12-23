@@ -5,6 +5,7 @@ import { useElementDark } from '../foundation/useElementDark';
 import { desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
 import type { DesktopCardAction } from './DesktopCard';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
+import { panelRefraction, useGlassRefraction, withRefraction } from './useGlassRefraction';
 
 export interface DesktopWidgetFrameProps extends Omit<ComponentProps<'article'>, 'title'> {
   title: string;
@@ -17,7 +18,7 @@ export interface DesktopWidgetFrameProps extends Omit<ComponentProps<'article'>,
   /** Shows a subtle bottom drag grip in frameless mode. */
   showDragHandle?: boolean;
   dragHandleLabel?: string;
-  /** Disables 3D tilt (useful when hosting sandboxed iframes). */
+  /** Disables edge refraction and 3D tilt. */
   disableRefraction?: boolean;
   actions?: readonly DesktopCardAction[];
   cardStyle?: DesktopCardStyle;
@@ -51,11 +52,16 @@ export function DesktopWidgetFrame({
   const material = desktopGlassMaterial(preferred, dark);
   const tiltEnabled = !disableRefraction && (tilt ?? (liquid || material === 'clear'));
   useDesktopCardTilt(root, tiltEnabled);
+  const refraction = useGlassRefraction(root, {
+    ...panelRefraction,
+    enabled: liquid && desktop.glassLens && !disableRefraction,
+  });
 
   return (
     <article
       {...rest}
       ref={root}
+      style={withRefraction(rest.style, refraction)}
       aria-label={rest['aria-label'] ?? title}
       className={cx(
         'ds-desktop-card',

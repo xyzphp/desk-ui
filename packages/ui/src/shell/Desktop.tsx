@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 import { useGlassInk } from './useGlassInk';
+import { supportsGlassRefraction } from './glassSupport';
 import { useGlassGlint } from './useGlassGlint';
 import { cx } from '../foundation/cx';
 import { useLatest } from '../foundation/useLatest';
@@ -75,6 +76,8 @@ interface DesktopContextValue {
   cardStyle: DesktopCardStyle;
   /** 表面实际使用的 CSS 玻璃，见 desktopGlassMaterial。 */
   glassMaterial: DesktopGlassMaterial;
+  /** 小组件与卡片的边缘弯折背景；浏览器不支持或动态壁纸播放时为 false，改用 CSS 侧壁明暗。 */
+  glassLens?: boolean;
   dark?: boolean;
 }
 
@@ -172,9 +175,12 @@ export function Desktop({
   useGlassInk(root, clarity !== undefined, wallpaperImage(wallpaperUrl) ? wallpaperUrl : undefined,
     wallpaperDim === 'auto' ? setAutoDim : undefined, dark);
   useGlassGlint(root, effective === 'liquid');
+  const [refracts] = useState(supportsGlassRefraction);
+  // A moving wallpaper would rerun the filter of every widget on every frame.
+  const glassLens = effective === 'liquid' && refracts && !wallpaperMotion;
   return (
     <DesktopContext.Provider
-      value={{ phone: rest['data-phone'], windowPlatform: platform, dockStyle, cardStyle: effective, glassMaterial: material, dark }}
+      value={{ phone: rest['data-phone'], windowPlatform: platform, dockStyle, cardStyle: effective, glassMaterial: material, glassLens, dark }}
     >
       <div
         ref={root}
@@ -185,6 +191,7 @@ export function Desktop({
         data-card-style={material}
         data-glass-clarity={clarity}
         data-liquid-glass={effective === 'liquid' || undefined}
+        data-glass-flat={(effective === 'liquid' && !glassLens) || undefined}
         data-wallpaper-contrast={wallpaperContrast === 'enhanced' ? 'enhanced' : undefined}
         data-auto-dim={wallpaperDim === 'auto' || undefined}
         style={wallpaperDim === undefined && clarity === undefined ? style : {

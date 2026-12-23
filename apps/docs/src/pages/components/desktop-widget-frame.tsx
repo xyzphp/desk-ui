@@ -10,7 +10,7 @@ export const doc: ComponentDoc = {
   usage: [
     '容器填满父级网格单元；尺寸、位置、授权和持久化由宿主管理。',
     '交互正文使用 data-widget-interactive 标记；拖动只由宿主识别 data-widget-drag-handle 的区域触发。',
-    '承载 iframe 时可用 disableRefraction 关闭折射与倾斜；frameless 隐藏标题，showDragHandle 在底部居中显示拖动短条。',
+    '液态玻璃默认弯折边缘背景，disableRefraction 可关闭折射与倾斜；frameless 隐藏标题，showDragHandle 在底部居中显示拖动短条。',
   ],
   demos: [
     {

@@ -106,6 +106,7 @@ describe('Desktop material availability', () => {
     expect(screen.getByTestId('material')).toHaveTextContent('liquid');
     expect(root).toHaveAttribute('data-card-style', 'frosted');
     expect(root).toHaveAttribute('data-liquid-glass', 'true');
+    expect(root).toHaveAttribute('data-glass-flat', 'true');
     expect(card).toHaveAttribute('data-card-material', 'frosted');
     expect(card).toHaveAttribute('data-liquid-panel', 'true');
     expect(card).toHaveAttribute('data-card-tilt', 'true');
