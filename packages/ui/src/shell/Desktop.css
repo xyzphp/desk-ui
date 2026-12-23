@@ -1012,7 +1012,6 @@
   .ds-desktop-icon.is-selected > span:last-child {
     text-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) 95%, transparent), 0 0 4px color-mix(in srgb, var(--ds-shade) 72%, transparent);
   }
-  .ds-desktop-icon.is-selected > span:last-child { font-weight: 650; }
 
   .ds-app-icon { display: flex; width: var(--ds-app-icon-size, 56px); height: var(--ds-app-icon-size, 56px); flex-shrink: 0; align-items: center; justify-content: center; border-radius: 22%; background-clip: padding-box; color: var(--ds-desktop-foreground); font-size: clamp(12px, var(--ds-app-icon-symbol-size, calc(var(--ds-app-icon-size, 56px) / 2 * var(--ds-app-icon-symbol-scale, 1))), var(--ds-app-icon-size, 56px)); box-shadow: 0 4px 10px color-mix(in srgb, var(--ds-shade) calc(22% * var(--ds-shadow-strength)), transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 12%, transparent); }
   .ds-app-icon--marked { position: relative; overflow: visible; }
