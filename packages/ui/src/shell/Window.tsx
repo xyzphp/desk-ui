@@ -164,7 +164,7 @@ export function WindowControls({
           open={picker}
           role="dialog"
           aria-label={labels.layout}
-          className="ds-popover ds-window-layout"
+          className="ds-window-layout"
           onClose={closePicker}
         >
           {windowTiles.map((side) => (

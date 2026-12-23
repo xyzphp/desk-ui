@@ -109,6 +109,9 @@ describe('WindowControls', () => {
     expect(screen.getAllByRole('button')).toHaveLength(3);
     trigger.focus();
     await userEvent.keyboard('{ArrowDown}');
+    const layoutMenu = screen.getByRole('dialog', { name: '窗口布局' });
+    expect(layoutMenu).toHaveClass('ds-window-layout');
+    expect(layoutMenu).not.toHaveClass('ds-popover');
     expect(screen.getByRole('button', { name: '左侧分屏' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     expect(onTileChange).toHaveBeenCalledWith('left');
