@@ -53,8 +53,8 @@ export function WidgetResizeGrip({ item }: { item: DesktopIconGridItem }) {
       }}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M 4 20 A 16 16 0 0 0 20 4" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+      <svg viewBox="0 0 26 26" aria-hidden="true">
+        <path d="M 9 23.5 A 20 20 0 0 0 23.5 9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
       </svg>
     </button>
     {preview && <div className="ds-widget-resize-preview" aria-hidden="true"

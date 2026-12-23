@@ -199,6 +199,17 @@ describe('AnchorPopover', () => {
     expect(screen.getByRole('dialog', { name: '外层' })).toBeInTheDocument();
     expect(screen.getByText('内层入口')).toHaveFocus();
   });
+
+  it('小数锚点坐标在定位时按像素网格对齐，避免浮层文字亚像素发虚', () => {
+    render(
+      <AnchorPopover open point={{ x: 20.4, y: 31.6 }} role="dialog" aria-label="对齐浮层">
+        <button type="button">确定</button>
+      </AnchorPopover>,
+    );
+    const panel = screen.getByRole('dialog', { name: '对齐浮层' });
+    expect(panel.style.left).toBe('20px');
+    expect(panel.style.top).toBe('32px');
+  });
 });
 
 describe('floating safe area', () => {

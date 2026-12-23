@@ -83,8 +83,10 @@ export function useAnchoredLayer<T extends HTMLElement>(panel: RefObject<T | nul
         pointX !== undefined && pointY !== undefined ? 0 : gap,
         readFloatingSafeArea(doc),
       );
-      node.style.left = `${position.left}px`;
-      node.style.top = `${position.top}px`;
+      const dpr = view.devicePixelRatio || 1;
+      const snap = (value: number) => Math.round(value * dpr) / dpr;
+      node.style.left = `${snap(position.left)}px`;
+      node.style.top = `${snap(position.top)}px`;
       node.style.visibility = 'visible';
     };
     place();

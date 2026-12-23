@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DesktopIconGrid } from './DesktopIconGrid';
+import { DesktopPager } from './DesktopPager';
 import { SelectionArea } from './SelectionArea';
 import { WidgetLayout } from './WidgetLayout';
 import { DockWorkspace } from './DockWorkspace';
@@ -613,5 +614,55 @@ describe('DockWorkspace', () => {
     expect(screen.getByRole('button', { name: '前移：设置' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: '后移：设置' }));
     expect(order).toHaveBeenCalledExactlyOnceWith(['outside', 'a', 'b', 'd', 'c']);
+  });
+});
+
+describe('DesktopPager 缩放手柄选中时机', () => {
+  it('移动端或分页桌面轻点可缩放组件时标记 data-selected，点空白或按 Esc 清除', () => {
+    const onResize = vi.fn();
+    render(
+      <DesktopPager
+        label="分页桌面"
+        pageLabel={(p, total) => `第 ${p}/${total} 页`}
+        items={[
+          {
+            id: 'w1',
+            kind: 'widget',
+            label: '时钟',
+            width: 2,
+            height: 2,
+            content: <div>时钟内容</div>,
+            resize: {
+              label: '调整大小',
+              sizes: [
+                { cols: 2, rows: 2 },
+                { cols: 4, rows: 2 },
+              ],
+              onChange: onResize,
+            },
+          },
+        ]}
+      />,
+    );
+    const pager = screen.getByLabelText('分页桌面');
+    const cell = pager.querySelector<HTMLElement>('[data-pad-id="w1"]')!;
+    expect(cell).not.toHaveAttribute('data-selected');
+
+    const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, clientX: 20, clientY: 20 };
+    fireEvent.pointerDown(cell, pointer);
+    fireEvent.pointerUp(cell, pointer);
+    expect(cell).toHaveAttribute('data-selected', 'true');
+    expect(within(cell).getByRole('button', { name: /调整大小/ })).toBeInTheDocument();
+
+    fireEvent.keyDown(pager, { key: 'Escape' });
+    expect(cell).not.toHaveAttribute('data-selected');
+
+    fireEvent.pointerDown(cell, pointer);
+    fireEvent.pointerUp(cell, pointer);
+    expect(cell).toHaveAttribute('data-selected', 'true');
+
+    fireEvent.pointerDown(pager, pointer);
+    fireEvent.pointerUp(pager, pointer);
+    expect(cell).not.toHaveAttribute('data-selected');
   });
 });

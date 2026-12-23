@@ -49,7 +49,10 @@
     font-size: 14px; font-weight: 600; text-shadow: 0 1px 3px var(--ds-shade);
   }
   .ds-pager-cell:has(> .ds-widget-resize) .ds-pager-folder-name { box-sizing: border-box; padding-inline: 24px; }
-  .ds-pager-cell[data-pad-group]:has(> .ds-desktop-icon) > .ds-widget-resize { right: 0; bottom: 0; }
+  .ds-pager-cell[data-pad-group]:has(> .ds-desktop-icon) > .ds-widget-resize { right: -3px; bottom: -3px; }
+  .ds-pager-cell[data-selected] > :is(.ds-desktop-card, .ds-widget-frame, .ds-pager-folder) {
+    box-shadow: 0 0 0 2px var(--accent), var(--ds-card-surface-shadow, none);
+  }
   .ds-pager-folder-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-pager-folder-name:focus-visible { outline: 2px solid var(--ds-focus-ring); }
   .ds-pager-cell[data-grouping='target'] .ds-pager-folder { outline: 2px solid var(--ds-desktop-foreground); outline-offset: 4px; }
@@ -66,6 +69,9 @@
   .ds-pager-cell[data-dragging]:where(:not([data-grouping])) { pointer-events: none; opacity: .85; z-index: 2; will-change: translate, transform; }
   [data-phone='true'] .ds-pager-cell,
   [data-phone='true'] .ds-pager-cell[data-widget-grid-item] { padding: 4px; }
+  [data-phone='true'] .ds-pager-cell[data-widget-grid-item] > .ds-widget-resize {
+    right: -1px; bottom: -1px; width: 38px; height: 38px;
+  }
   [data-phone='true'] .ds-pager-preview::before { inset: 4px; }
   /* Keep vertical touch scrolling for long lists without a permanent rail beside the resize grip. */
   [data-phone] .ds-pager-cell[data-widget-grid-item] :is(.ds-desktop-card-body, .ds-widget-frame-body) {

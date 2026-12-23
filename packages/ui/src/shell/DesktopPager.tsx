@@ -139,6 +139,7 @@ export function DesktopPager({
   }>();
   const [ready, setReady] = useState<string>();
   const [sortTarget, setSortTarget] = useState<string>();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { phone, glassMaterial, cardStyle } = useDesktop();
   const items = useMemo(() => phone ? sourceItems.map(phoneItem) : sourceItems, [phone, sourceItems]);
   const areaHeight = Math.max(1, size.height - 40);
@@ -234,6 +235,8 @@ export function DesktopPager({
         blockClick.current = true;
         cancel();
       }
+      const target = event.target;
+      if (target instanceof Node && !node.contains(target)) setSelectedId(null);
     }
     window.addEventListener('pointerdown', interruptTouch, true);
     node.addEventListener('wheel', wheel, { passive: false });
@@ -252,6 +255,22 @@ export function DesktopPager({
     const dots = selected?.parentElement;
     if (selected && dots) dots.scrollLeft = selected.offsetLeft - (dots.clientWidth - selected.offsetWidth) / 2;
   }, [index, page, count]);
+
+  const activeSelectedId = useMemo(() => {
+    if (!selectedId || drag) return null;
+    const match = cells.find((cell) => cell.item.id === selectedId);
+    if (!match || match.page !== page || match.item.disabled) return null;
+    const resizable = (match.item.resize?.sizes.length ?? 0) >= 2;
+    return resizable && (match.item.kind === 'widget' || groupMembers?.has(match.item.id)) ? selectedId : null;
+  }, [cells, drag, groupMembers, page, selectedId]);
+
+  useEffect(() => {
+    setSelectedId(null);
+  }, [page]);
+
+  useEffect(() => {
+    if (drag) setSelectedId(null);
+  }, [drag]);
 
   function down(event: PointerEvent<HTMLElement>) {
     if (!event.isPrimary || event.button !== 0 || event.defaultPrevented) return;
@@ -647,6 +666,14 @@ export function DesktopPager({
         const target = destination(event);
         if (target) reorder(state.item.id, cells.indexOf(target));
       }
+    } else if (state.mode === 'pending') {
+      const targetItem = state.item;
+      const selectable =
+        !!targetItem &&
+        !targetItem.disabled &&
+        (targetItem.resize?.sizes.length ?? 0) >= 2 &&
+        (targetItem.kind === 'widget' || groupMembers?.has(targetItem.id));
+      setSelectedId(selectable ? targetItem.id : null);
     }
   }
   return (
@@ -690,7 +717,11 @@ export function DesktopPager({
       }}
       onKeyDown={(event) => {
         if (event.defaultPrevented || event.nativeEvent.isComposing) return;
-        if (event.key === 'Escape' && gesture.current) return cancel();
+        if (event.key === 'Escape') {
+          if (gesture.current) return cancel();
+          if (activeSelectedId) setSelectedId(null);
+          return;
+        }
         const target = event.target as HTMLElement;
         if (target.closest(controls) && !target.matches('[data-page-dot]')) return;
         if (event.ctrlKey || event.metaKey) return;
@@ -770,6 +801,7 @@ export function DesktopPager({
                 inert={p !== page && !moving}
                 className={widget ? 'ds-pager-cell ds-grid-desktop-widget-slot' : 'ds-pager-cell'}
                 data-widget-grid-item={widget || undefined}
+                data-selected={activeSelectedId === item.id || undefined}
                 data-desktop-interactive=""
                 data-dragging={moving || undefined}
                 data-grouping={target ? 'target' : moving && grouping ? 'source' : undefined}
