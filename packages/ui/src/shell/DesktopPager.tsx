@@ -256,13 +256,21 @@ export function DesktopPager({
     if (selected && dots) dots.scrollLeft = selected.offsetLeft - (dots.clientWidth - selected.offsetWidth) / 2;
   }, [index, page, count]);
 
-  const activeSelectedId = useMemo(() => {
+  const canSelectCell = (cell: (typeof cells)[number] | undefined) => {
+    if (!cell || cell.item.disabled) return false;
+    const isWidget = cell.item.kind === 'widget';
+    const isGroup = Boolean(groupMembers?.has(cell.item.id));
+    const expanded = isGroup && (cell.width > 1 || cell.height > 1);
+    const hasResize = (cell.item.resize?.sizes.length ?? 0) >= 2 && (isWidget || isGroup);
+    const hasGrip = canDrag && (isWidget || expanded);
+    return hasResize || hasGrip;
+  };
+  const activeSelectedId = (() => {
     if (!selectedId || drag) return null;
     const match = cells.find((cell) => cell.item.id === selectedId);
-    if (!match || match.page !== page || match.item.disabled) return null;
-    const resizable = (match.item.resize?.sizes.length ?? 0) >= 2;
-    return resizable && (match.item.kind === 'widget' || groupMembers?.has(match.item.id)) ? selectedId : null;
-  }, [cells, drag, groupMembers, page, selectedId]);
+    if (!match || match.page !== page) return null;
+    return canSelectCell(match) ? selectedId : null;
+  })();
 
   useEffect(() => {
     setSelectedId(null);
@@ -667,13 +675,8 @@ export function DesktopPager({
         if (target) reorder(state.item.id, cells.indexOf(target));
       }
     } else if (state.mode === 'pending') {
-      const targetItem = state.item;
-      const selectable =
-        !!targetItem &&
-        !targetItem.disabled &&
-        (targetItem.resize?.sizes.length ?? 0) >= 2 &&
-        (targetItem.kind === 'widget' || groupMembers?.has(targetItem.id));
-      setSelectedId(selectable ? targetItem.id : null);
+      const targetCell = state.item ? cells.find((cell) => cell.item.id === state.item!.id) : undefined;
+      setSelectedId(canSelectCell(targetCell) ? targetCell!.item.id : null);
     }
   }
   return (

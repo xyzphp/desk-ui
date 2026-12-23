@@ -29,8 +29,10 @@
   .ds-grid-icon[data-dragging] { transition: none; }
   .ds-desktop-grip {
     position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 10;
-    display: grid; place-items: center; width: min(64px, 60%); height: 16px;
-    cursor: grab; touch-action: none; user-select: none; opacity: .68;
+    display: grid; align-items: end; justify-items: center; padding-bottom: 2px;
+    width: min(64px, 60%); height: 16px; box-sizing: border-box;
+    cursor: grab; touch-action: none; user-select: none;
+    opacity: 0; pointer-events: none;
   }
   .ds-desktop-grip::after {
     content: ''; width: 30px; max-width: 80%; height: 4px; border-radius: var(--ds-radius-sm);
@@ -39,18 +41,21 @@
       0 0 0 1px color-mix(in srgb, var(--ds-highlight) 30%, transparent);
   }
   /* Paged cells include an 8px gutter around the actual card. */
-  .ds-pager-cell > .ds-desktop-grip { bottom: 4px; height: 24px; }
+  .ds-pager-cell > .ds-desktop-grip { bottom: 8px; height: 22px; padding-bottom: 2px; }
   [data-phone] .ds-pager-cell[data-widget-grid-item] > .ds-desktop-grip {
-    bottom: 0; height: 32px; width: min(80px, 60%); -webkit-touch-callout: none;
+    bottom: 4px; height: 28px; padding-bottom: 2px; width: min(80px, 60%); -webkit-touch-callout: none;
   }
   .ds-grid-desktop-widget-slot .ds-widget-frame > .ds-desktop-grip { display: none; }
-  .ds-desktop-grip:hover, [data-dragging] > .ds-desktop-grip { opacity: 1; }
-  .ds-desktop-grip:active, [data-dragging] > .ds-desktop-grip { cursor: grabbing; }
-  @media (hover: hover) and (not (any-pointer: coarse)) {
-    :where(.ds-grid-desktop-widget-slot, .ds-pager-cell, .ds-widget-frame):not(:hover, :focus-within, [data-dragging]) > .ds-desktop-grip {
-      opacity: 0;
+  :is(.ds-grid-desktop-widget-slot, .ds-pager-cell, .ds-widget-frame):is(.is-selected, [data-selected], :focus-within, [data-dragging]) > .ds-desktop-grip {
+    opacity: .68; pointer-events: auto;
+  }
+  @media (hover: hover) {
+    :is(.ds-grid-desktop-widget-slot, .ds-pager-cell, .ds-widget-frame):hover > .ds-desktop-grip {
+      opacity: .68; pointer-events: auto;
     }
   }
+  .ds-desktop-grip:hover, [data-dragging] > .ds-desktop-grip { opacity: 1; pointer-events: auto; }
+  .ds-desktop-grip:active, [data-dragging] > .ds-desktop-grip { cursor: grabbing; }
   @media (prefers-reduced-motion: no-preference) {
     .ds-desktop-grip { transition: opacity .15s ease; }
     .ds-desktop-grip::after { transition: transform .15s ease; }

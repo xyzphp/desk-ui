@@ -665,4 +665,34 @@ describe('DesktopPager 缩放手柄选中时机', () => {
     fireEvent.pointerUp(pager, pointer);
     expect(cell).not.toHaveAttribute('data-selected');
   });
+
+  it('DesktopPager 点按仅可拖动的固定尺寸小组件也会选中以显现底部拖拽条', () => {
+    const onOrderChange = vi.fn();
+    render(
+      <DesktopPager
+        label="分页桌面"
+        pageLabel={(p, total) => `第 ${p}/${total} 页`}
+        onOrderChange={onOrderChange}
+        items={[
+          {
+            id: 'w-fixed',
+            kind: 'widget',
+            label: '状态',
+            width: 2,
+            height: 2,
+            content: <div>状态内容</div>,
+          },
+        ]}
+      />,
+    );
+    const pager = screen.getByLabelText('分页桌面');
+    const cell = pager.querySelector<HTMLElement>('[data-pad-id="w-fixed"]')!;
+    expect(cell.querySelector('.ds-desktop-grip')).toBeInTheDocument();
+    expect(cell).not.toHaveAttribute('data-selected');
+
+    const pointer = { pointerId: 2, pointerType: 'touch', isPrimary: true, button: 0, clientX: 24, clientY: 24 };
+    fireEvent.pointerDown(cell, pointer);
+    fireEvent.pointerUp(cell, pointer);
+    expect(cell).toHaveAttribute('data-selected', 'true');
+  });
 });
