@@ -111,10 +111,20 @@
     text-shadow: none;
   }
   .ds-notification-center-item .ds-notification-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
     color: var(--text);
     font-weight: 600;
   }
   .ds-notification-center-item .ds-notification-message {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
     color: var(--text-2);
   }
   .ds-notification-center-item:nth-child(2) { animation-delay: 38ms; }

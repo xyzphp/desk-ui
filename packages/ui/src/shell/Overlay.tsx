@@ -98,8 +98,8 @@ export function Notification({ title, message, app, onActivate, disabled, varian
     >
       <AppIcon {...app} />
       <div className="ds-notification-copy">
-        <h4 className="ds-notification-title">{title}</h4>
-        {message && <p className="ds-notification-message">{message}</p>}
+        <h4 className="ds-notification-title" title={title}>{title}</h4>
+        {message && <p className="ds-notification-message" title={message}>{message}</p>}
       </div>
     </button>
   );
