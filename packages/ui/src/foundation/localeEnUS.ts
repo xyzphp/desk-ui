@@ -332,10 +332,10 @@ export const enUS: ComponentLabels = {
   },
   wallpaperPicker: {
     label: 'Wallpaper',
-    sequoia: 'Sequoia',
-    sonoma: 'Sonoma',
+    sequoia: 'Purple Peak',
+    sonoma: 'Distant Ridges',
     aurora: 'Aurora',
-    dusk: 'Dusk',
+    dusk: 'Dusk Sea',
     aquarium: 'Aquarium',
     forest: 'Forest',
     grassland: 'Grassland',

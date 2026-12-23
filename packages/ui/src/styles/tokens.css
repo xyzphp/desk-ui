@@ -125,41 +125,39 @@
   --ds-widget-state-error: #d43731;
   /* 应用图形默认原色，与原站 .app-ico 一致；需要压暗时由 brightness 属性单独调节。 */
   --ds-app-icon-brightness: 1;
-  /* 固定平台色与壁纸素材集中管理；壁纸渐变同时作为四张内置抽象渐变底图的加载托底，不跟随主题重新配色。 */
+  /* 固定平台色与壁纸素材集中管理；壁纸渐变同时作为四张内置照片壁纸的加载托底，不跟随主题重新配色。 */
   --ds-wallpaper-sequoia:
-    radial-gradient(ellipse at 66% 52%, #d8a274 0%, transparent 48%),
-    radial-gradient(ellipse at 36% 36%, #317574 0%, transparent 54%),
-    radial-gradient(ellipse at 46% 80%, #5e332c 0%, transparent 50%),
-    linear-gradient(140deg, #072229, #123e42 46%, #2a3435 72%, #0a1f24);
+    radial-gradient(ellipse at 56% 46%, #cbb8cb 0%, transparent 30%),
+    radial-gradient(ellipse at 40% 78%, #5b3a4d 0%, transparent 52%),
+    linear-gradient(100deg, transparent 40%, #a7a7c166),
+    linear-gradient(180deg, #7fa8b9 0%, #8fa2b6 46%, #5d4458 64%, #33232f);
   --ds-wallpaper-sonoma:
-    radial-gradient(ellipse at 72% 48%, #e6bf86 0%, transparent 50%),
-    radial-gradient(ellipse at 68% 18%, #75a6c7 0%, transparent 48%),
-    radial-gradient(ellipse at 32% 86%, #60827f 0%, transparent 50%),
-    linear-gradient(155deg, #274c72, #5787a8 34%, #cfa472 62%, #4a6b6c 88%, #2e484e);
+    radial-gradient(ellipse at 74% 26%, #f3dba9 0%, transparent 42%),
+    radial-gradient(ellipse at 34% 40%, #2f7c80 0%, transparent 54%),
+    linear-gradient(172deg, #d9c99c 0%, #5f938c 30%, #17546f 58%, #07274c);
   --ds-wallpaper-aurora:
-    radial-gradient(ellipse at 72% 36%, #6cb6c2 0%, transparent 48%),
-    radial-gradient(ellipse at 34% 64%, #624b9e 0%, transparent 48%),
-    radial-gradient(ellipse at 76% 78%, #3c2454 0%, transparent 46%),
-    linear-gradient(160deg, #060d20, #10243d 45%, #192142 74%, #080d1e);
+    radial-gradient(ellipse at 42% 26%, #a3b795 0%, transparent 40%),
+    radial-gradient(ellipse at 60% 62%, #5ea544 0%, transparent 36%),
+    radial-gradient(ellipse at 84% 20%, #2f7a48 0%, transparent 34%),
+    linear-gradient(170deg, #1c3a3a, #1a3336 52%, #101a1d);
   --ds-wallpaper-dusk:
-    radial-gradient(ellipse at 76% 52%, #df9792 0%, transparent 50%),
-    radial-gradient(ellipse at 34% 58%, #6d4978 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 88%, #2c1d34 0%, transparent 48%),
-    linear-gradient(155deg, #1d2041, #3f315d 44%, #6a4466 72%, #241b33);
+    radial-gradient(ellipse at 52% 40%, #ecc3a6 0%, transparent 28%),
+    radial-gradient(ellipse at 34% 12%, #a6a1d2 0%, transparent 48%),
+    linear-gradient(180deg, #6f679f 0%, #9a8d9c 42%, #55617d 60%, #2f3a51);
   /* 动态壁纸的柔光层：取自各内置壁纸自身的氛围色，叠在底图上形成缓慢流动的光感。 */
-  --ds-wallpaper-sequoia-glow-a: #e2b282;
-  --ds-wallpaper-sequoia-glow-b: #348280;
-  --ds-wallpaper-sequoia-glow-c: #c67c54;
-  --ds-wallpaper-sonoma-glow-a: #ebc78f;
-  --ds-wallpaper-sonoma-glow-b: #649ec4;
-  --ds-wallpaper-sonoma-glow-c: #6d9692;
-  --ds-wallpaper-aurora-glow-a: #68c6cf;
-  --ds-wallpaper-aurora-glow-b: #7358bd;
-  --ds-wallpaper-aurora-glow-c: #4c86b8;
-  --ds-wallpaper-dusk-glow-a: #e69d96;
-  --ds-wallpaper-dusk-glow-b: #785696;
-  --ds-wallpaper-dusk-glow-c: #f0beb0;
-  /* 动态壁纸的细颗粒噪点：静态 SVG 分形噪声贴图，叠加模式消除色带并保留丝绸微颗粒质感。 */
+  --ds-wallpaper-sequoia-glow-a: #e7c9dc;
+  --ds-wallpaper-sequoia-glow-b: #7fb4c4;
+  --ds-wallpaper-sequoia-glow-c: #b69ad0;
+  --ds-wallpaper-sonoma-glow-a: #f3dba9;
+  --ds-wallpaper-sonoma-glow-b: #3f9a98;
+  --ds-wallpaper-sonoma-glow-c: #2c6f96;
+  --ds-wallpaper-aurora-glow-a: #7fd06a;
+  --ds-wallpaper-aurora-glow-b: #c79ac0;
+  --ds-wallpaper-aurora-glow-c: #3a9a7a;
+  --ds-wallpaper-dusk-glow-a: #f0c2a4;
+  --ds-wallpaper-dusk-glow-b: #8d82c8;
+  --ds-wallpaper-dusk-glow-c: #d79ab8;
+  /* 动态壁纸的细颗粒噪点：静态 SVG 分形噪声贴图，叠加模式消除柔光层的色带。 */
   --ds-wallpaper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --ds-wallpaper-grain-opacity: 0.045;
   --ds-on-accent: #fff;

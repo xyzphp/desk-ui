@@ -230,7 +230,7 @@ describe('WallpaperPicker', () => {
     render(<WallpaperPicker value="aurora" onChange={onChange} />);
     expect(screen.getAllByRole('button')).toHaveLength(8);
     expect(screen.getByRole('button', { name: '极光' })).toHaveAttribute('aria-pressed', 'true');
-    await userEvent.click(screen.getByRole('button', { name: '暮色' }));
+    await userEvent.click(screen.getByRole('button', { name: '暮海' }));
     expect(onChange).toHaveBeenCalledWith('dusk');
     await userEvent.click(screen.getByRole('button', { name: '水族馆' }));
     expect(onChange).toHaveBeenLastCalledWith('aquarium');
@@ -251,7 +251,7 @@ describe('WallpaperPicker', () => {
       </ConfigProvider>,
     );
     expect(screen.getByRole('button', { name: 'Sequoia' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: '索诺玛' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '远山' })).toBeInTheDocument();
   });
 
   it('settings are an independent keyboard action with the same labelled tile and disabled state', async () => {
@@ -265,11 +265,11 @@ describe('WallpaperPicker', () => {
         additional={{ options, onChange: select }} />
     );
     const { rerender } = render(picker());
-    const preset = screen.getByRole('button', { name: '红杉' });
+    const preset = screen.getByRole('button', { name: '紫峰' });
     const lake = screen.getByRole('button', { name: 'Lake' });
     expect(preset).toHaveClass('ds-wallpaper-option');
     expect(lake).toHaveClass('ds-wallpaper-option');
-    expect(preset).toHaveTextContent('红杉');
+    expect(preset).toHaveTextContent('紫峰');
     expect(lake).toHaveTextContent('Lake');
     const gear = screen.getByRole('button', { name: 'Lake设置' });
     expect(gear.closest('.ds-wallpaper-option')).toBeNull();
@@ -307,7 +307,7 @@ describe('WallpaperPicker', () => {
     expect(lake).toHaveAttribute('aria-pressed', 'true');
     expect(lake.style.getPropertyValue('--ds-wallpaper-option-light')).toBe('url("/wallpapers/day.jpg")');
     expect(lake.style.getPropertyValue('--ds-wallpaper-option-dark')).toBe('url("/wallpapers/night.jpg")');
-    expect(screen.getByRole('button', { name: '红杉' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: '紫峰' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: '使用自定义壁纸' })).toHaveAttribute('aria-pressed', 'false');
 
     lake.focus();

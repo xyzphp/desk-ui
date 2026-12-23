@@ -12,7 +12,7 @@ A React 19 + TypeScript component library for admin apps and browser desktops �
 
 `DesktopPager` 支持图标与小组件按行分页、空白处上下滑动、触摸和键鼠翻页、跨页排序和多格应用组。2×2 和 3×3 应用组自动排布全部成员，支持组内拖动排序和拖出。示例见桌面图标网格文档。
 
-文档站的桌面首次打开时使用 Sequoia 渐变，并关闭壁纸动态。在控制中心可切换壁纸和主题。内容区默认使用慢速多彩柔光，外观设置和取色器示例可调整光斑数量、大小、分布与动效。
+文档站的桌面首次打开时使用「紫峰」壁纸，并关闭壁纸动态。在控制中心可切换壁纸和主题。内容区默认使用慢速多彩柔光，外观设置和取色器示例可调整光斑数量、大小、分布与动效。
 
 设置 `Desktop wallpaperDim="auto"` 可按壁纸亮度调节全局蒙版（0%–24%），暗色主题、暗色壁纸和无法采样时为 0%。通过 `onWallpaperDimChange` 同步镜像页，仍支持传入固定百分比。液态玻璃的 `glassTransparency` 默认为 80。小组件采用 4px 基础模糊，按局部亮度调节深色蒙层（0%–50%），保留壁纸色彩、边缘高光和柔影。
 
@@ -129,6 +129,7 @@ pnpm check           # 类型检查、lint、测试、元数据测试与两个�
 
 ## 许可证与第三方说明
 
-- **本仓库**：[MIT](LICENSE)。壁纸场景及其图片素材为 AI 生成，随组件库以同一许可证提供。
+- **本仓库**：[MIT](LICENSE)。动态壁纸场景及其图片素材为 AI 生成，随组件库以同一许可证提供。
+- **内置照片壁纸**：以 CC0 1.0 发布，取自 Wikimedia Commons 收录的 Unsplash 作品，已裁剪压缩：[Purple peak](https://commons.wikimedia.org/wiki/File:Purple_peak_(Unsplash).jpg)（Esaias Tan）、[Hazy mountaintops at dusk](https://commons.wikimedia.org/wiki/File:Hazy_mountaintops_at_dusk_(Unsplash).jpg)（Fré Sonneveld）、[Lofoten, Norway](https://commons.wikimedia.org/wiki/File:Lofoten,_Norway_(Unsplash).jpg)（Johannes Groll）、[Sunset over a sea in Flø](https://commons.wikimedia.org/wiki/File:Sunset_over_a_sea_in_Fl%C3%B8_(Unsplash).jpg)（Janko Ferlič）。
 - **图标依赖**：矢量图标使用 [Lucide](https://lucide.dev/)（`lucide-react`，[ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE)；其中部分图标衍生自 [Feather Icons](https://feathericons.com/)，MIT License，Copyright (c) 2013-present Cole Bemis）。
 - **设计参考**：部分表单选择与层次细节参考了 [Naive UI](https://www.naiveui.com/)（MIT License）的视觉风格，未引入其代码或依赖。

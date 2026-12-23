@@ -511,10 +511,10 @@ export const zhCN: ComponentLabels = {
   },
   wallpaperPicker: {
     label: '桌面壁纸',
-    sequoia: '红杉',
-    sonoma: '索诺玛',
+    sequoia: '紫峰',
+    sonoma: '远山',
     aurora: '极光',
-    dusk: '暮色',
+    dusk: '暮海',
     aquarium: '水族馆',
     forest: '森林',
     grassland: '草原',
