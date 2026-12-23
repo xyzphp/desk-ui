@@ -681,6 +681,10 @@
       .ds-desktop[data-liquid-glass] .ds-notification:not(.ds-notification--inline) {
         --ds-surface-tint: max(88%, var(--ds-notice-tint));
       }
+      .ds-desktop[data-liquid-glass] .ds-context-menu {
+        --ds-surface-tint: max(86%, var(--ds-menu-tint));
+        --ds-panel-blur: 24px;
+      }
       .ds-desktop[data-liquid-glass] [data-glass-adaptive]:not([data-glass-sampled]) {
         --ds-surface-tint: max(82%, var(--ds-notice-tint));
       }
