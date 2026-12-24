@@ -9,6 +9,8 @@
   .ds-command-indicator.ds-glass-surface--inset {
     border-color: var(--ds-glass-chip-border); background: var(--ds-glass-chip-bg);
   }
+  /* 玻璃材质自带 relative 定位，这里提高优先级，避免高亮条在列表里多占一行。 */
+  .ds-command-results > .ds-command-indicator { position: absolute; }
   .ds-command-indicator.is-animated {
     transition: transform .22s cubic-bezier(.22, 1, .36, 1), width .2s cubic-bezier(.22, 1, .36, 1), height .2s cubic-bezier(.22, 1, .36, 1), opacity .14s ease;
   }
