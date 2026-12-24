@@ -23,9 +23,15 @@ export interface DesktopIconGridItem {
   height?: number;
   /** Custom content when kind === 'widget'. */
   content?: ReactNode;
+  /** 只有一条的小组件（如搜索框）：内容垂直居中，手柄、选中框和落点都贴着这一条，而不是整格。 */
+  shape?: 'bar';
+  /** 占满所在行的空余列，随屏幕宽度变化；width 作为最小列数。 */
+  fill?: boolean;
   resize?: {
     label: string;
     sizes: readonly { cols: number; rows: number }[];
+    /** 除 sizes 外，还可以拖到屏幕右侧边缘以内的任意整列宽度。 */
+    anyWidth?: boolean;
     onChange: (cols: number, rows: number) => void;
   };
   app?: AppIconAppearance;
@@ -122,7 +128,12 @@ export function DesktopIconGrid({
         {(previewIds) => (
           <div ref={root} className="ds-grid-canvas" style={{ height: grid.height }}>
             {grid.preview && (
-              <div className="ds-grid-ghost" style={grid.styleOf(grid.preview)} aria-hidden="true" />
+              <div
+                className="ds-grid-ghost"
+                style={grid.styleOf(grid.preview)}
+                data-widget-shape={byId.get(grid.preview.id)?.shape}
+                aria-hidden="true"
+              />
             )}
             {grid.entries.map((entry) => {
               const item = byId.get(entry.id)!;
@@ -148,6 +159,7 @@ export function DesktopIconGrid({
                     data-selection-disabled={unavailable || undefined}
                     data-dragging={offset ? true : undefined}
                     data-widget-grid-item="true"
+                    data-widget-shape={item.shape}
                     tabIndex={unavailable ? -1 : 0}
                     aria-label={item.label}
                     aria-describedby={unavailable ? undefined : instructions}
@@ -208,7 +220,7 @@ export function DesktopIconGrid({
                     }}
                   >
                     {item.content}
-                    {!unavailable && <WidgetResizeGrip item={item} />}
+                    {!unavailable && <WidgetResizeGrip item={item} cols={entry.width} maxCols={Math.floor(grid.columns - entry.column)} />}
                     {!unavailable && <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />}
                   </div>
                 );

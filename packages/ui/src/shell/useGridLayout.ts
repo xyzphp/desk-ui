@@ -14,6 +14,7 @@ import { gridBounds, movePlacement, normalizeLayout, type GridPlacement } from '
 import {
   desktopGridGeometry,
   desktopIconRect,
+  fillDesktopRows,
   moveDesktopIcon,
   moveWidgetWithAutoArrangedIcons,
   normalizeAutoArrangedDesktop,
@@ -62,7 +63,14 @@ interface DragSession {
 const dragThreshold = 4;
 /** 图标与卡片共用布局模型。拖动只修改预览，取消不触发宿主回调。 */
 export function useGridLayout(
-  items: readonly { id: string; disabled?: boolean; width?: number; height?: number; kind?: 'icon' | 'widget' }[],
+  items: readonly {
+    id: string;
+    disabled?: boolean;
+    width?: number;
+    height?: number;
+    kind?: 'icon' | 'widget';
+    fill?: boolean;
+  }[],
   options: GridLayoutOptions,
   root: RefObject<HTMLElement | null>,
   overlap: boolean,
@@ -106,14 +114,14 @@ export function useGridLayout(
         sizeMap.set(item.id, { width: item.width, height: item.height });
       }
     });
-    if (geometry && autoArrange) {
-      const iconIds = ids.filter((id) => !widgetIds.has(id));
-      const widgets = ids.filter((id) => widgetIds.has(id));
-      return normalizeAutoArrangedDesktop(iconIds, widgets, source, geometry, sizeMap);
-    }
-    return geometry
-      ? normalizeDesktopIcons(ids, source, geometry, sizeMap)
-      : normalizeLayout(ids, source, bounds, overlap);
+    if (!geometry) return normalizeLayout(ids, source, bounds, overlap);
+    const iconIds = ids.filter((id) => !widgetIds.has(id));
+    const widgets = ids.filter((id) => widgetIds.has(id));
+    const placed = autoArrange
+      ? normalizeAutoArrangedDesktop(iconIds, widgets, source, geometry, sizeMap)
+      : normalizeDesktopIcons(ids, source, geometry, sizeMap);
+    const filling = new Set(items.filter((item) => item.fill).map((item) => item.id));
+    return filling.size ? fillDesktopRows(placed, filling, geometry) : placed;
   }, [items, source, geometry, bounds, overlap, autoArrange, widgetIds]);
   const layoutKey = JSON.stringify(entries);
   const signature = JSON.stringify([entries, [...locked], geometry]);
@@ -426,6 +434,7 @@ export function useGridLayout(
   };
   return {
     entries,
+    columns: bounds.columns,
     preview,
     drag,
     wasDragged: (id: string) => draggedId.current === id,

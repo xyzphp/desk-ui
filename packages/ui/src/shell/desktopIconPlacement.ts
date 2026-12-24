@@ -242,6 +242,33 @@ export function normalizeDesktopIcons(
   return placed.slice(reserved.length);
 }
 
+/** 占满一行的小组件向两侧扩到相邻项目或屏幕边缘，其他项目不动。 */
+export function fillDesktopRows(
+  entries: GridPlacement[],
+  ids: ReadonlySet<string>,
+  geometry: DesktopGridGeometry,
+): GridPlacement[] {
+  const result = [...entries];
+  result.forEach((entry, index) => {
+    if (!ids.has(entry.id)) return;
+    const occupied = result.filter((other) => other !== entry).map((other) => desktopIconRect(other, geometry));
+    const fits = (next: GridPlacement) => !overlapsAny(desktopIconRect(next, geometry), occupied);
+    let current = entry;
+    for (;;) {
+      const next = { ...current, column: current.column - 1, width: (current.width ?? 1) + 1 };
+      if (next.column < 0 || !fits(next)) break;
+      current = next;
+    }
+    for (;;) {
+      const next = { ...current, width: (current.width ?? 1) + 1 };
+      if (next.column + next.width > geometry.columns || !fits(next)) break;
+      current = next;
+    }
+    result[index] = current;
+  });
+  return result;
+}
+
 export function moveDesktopIcon(
   layout: readonly GridPlacement[],
   id: string,

@@ -42,6 +42,7 @@
   .ds-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 10px; border: 0; border-radius: var(--ds-radius-xs); background: transparent; color: var(--ds-shell-glass-text, var(--text)); font: inherit; text-align: left; cursor: pointer; transition: background-color .16s ease, color .16s ease; }
   .ds-popover.ds-glass-surface .ds-menu-item { border-radius: var(--ds-radius-sm); color: var(--text); }
   .ds-menu-item .ds-icon { width: 15px; height: 15px; }
+  .ds-menu-check { margin-left: auto; color: var(--accent); }
   .ds-menu-item:focus-visible { outline: 2px solid var(--focus-outline); outline-offset: -2px; }
   .ds-menu-item:where(:hover, :focus-visible):not(:disabled) { background: var(--ds-menu-active-bg, var(--ds-selection-bg)); color: var(--ds-menu-active-color, var(--accent)); }
   .ds-popover.ds-glass-surface .ds-menu-item:where(:hover, :focus-visible):not(:disabled) { background: var(--ds-menu-active-bg, var(--ds-glass-chip-bg)); color: var(--ds-menu-active-color, var(--text)); }

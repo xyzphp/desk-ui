@@ -30,6 +30,12 @@ function NestedMenu({ onPick, onClose }: { onPick?: () => void; onClose?: () => 
 }
 
 describe('Popover', () => {
+  it('互斥选项只有选中项带对勾', () => {
+    render(<Popover anchor={anchor} open aria-label="引擎"><MenuItem checked>甲</MenuItem><MenuItem checked={false}>乙</MenuItem></Popover>);
+    expect(screen.getByRole('menuitemradio', { name: '甲' })).toBeChecked();
+    expect(screen.getByRole('menuitemradio', { name: '乙' })).not.toBeChecked();
+  });
+
   it('系统变体沿用菜单键盘、禁用跳过与动作关闭', async () => {
     const close = vi.fn();
     const pick = vi.fn();

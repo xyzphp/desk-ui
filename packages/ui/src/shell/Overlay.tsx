@@ -54,14 +54,18 @@ export function PopoverTitle({ className, ...rest }: ComponentProps<'div'>) {
 export interface MenuItemProps extends Omit<ComponentProps<'button'>, 'role'> {
   icon?: IconName;
   textValue?: string;
+  /** 传入后作为单选项，选中时在末尾显示对勾。 */
+  checked?: boolean;
 }
 
 /** 菜单项：悬停与键盘焦点使用浅色强调背景。 */
-export function MenuItem({ icon, textValue, className, children, type = 'button', ...rest }: MenuItemProps) {
+export function MenuItem({ icon, textValue, checked, className, children, type = 'button', ...rest }: MenuItemProps) {
   return (
-    <button type={type} role="menuitem" tabIndex={-1} data-text-value={textValue} className={cx('ds-menu-item', className)} {...rest}>
+    <button type={type} role={checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={checked} tabIndex={-1}
+      data-text-value={textValue} className={cx('ds-menu-item', className)} {...rest}>
       {icon && <Icon name={icon} />}
       {children}
+      {checked && <Icon name="check" className="ds-menu-check" />}
     </button>
   );
 }

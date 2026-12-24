@@ -87,6 +87,8 @@
     opacity: 1; pointer-events: auto;
   }
   .ds-widget-resize:focus-visible { outline: 2px solid var(--ds-focus-ring); }
+  /* 拖动时已有尺寸预览，不再给手柄加焦点框。 */
+  :has(> .ds-widget-resize-preview) > .ds-widget-resize { outline: none; }
   :is(.ds-grid-desktop-widget-slot, .ds-pager-cell[data-pad-group]):has(> .ds-widget-resize-preview) { z-index: 10002; }
   .ds-widget-resize-preview {
     position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none; z-index: 12;
@@ -100,6 +102,39 @@
   @media (prefers-reduced-motion: no-preference) {
     .ds-widget-resize { transition: opacity .15s ease; }
     .ds-widget-resize-preview { transition: width .12s ease, height .12s ease; }
+  }
+  /* 条形小组件：格子比内容高，所有反馈都贴着中间这一条。 */
+  [data-widget-shape="bar"] { --ds-widget-bar-height: 52px; --ds-widget-bar-inset: calc(50% - var(--ds-widget-bar-height) / 2); }
+  .ds-grid-desktop-widget-slot[data-widget-shape="bar"] > .ds-widget-frame {
+    align-self: center; height: var(--ds-widget-bar-height); border-radius: 999px;
+  }
+  .ds-grid-desktop-widget-slot[data-widget-shape="bar"] > .ds-desktop-grip {
+    bottom: calc(var(--ds-widget-bar-inset) - 8px); height: 18px; padding-bottom: 6px;
+  }
+  [data-phone] .ds-pager-cell[data-widget-grid-item][data-widget-shape="bar"] > .ds-desktop-grip {
+    bottom: calc(var(--ds-widget-bar-inset) - 12px); height: 28px; padding-bottom: 10px;
+  }
+  .ds-grid-desktop-widget-slot[data-widget-shape="bar"] > .ds-widget-resize {
+    top: var(--ds-widget-bar-inset); right: -8px; bottom: auto; width: 26px; height: var(--ds-widget-bar-height);
+    align-items: center; padding: 0 2px 0 0; cursor: ew-resize;
+  }
+  /* 分页桌面的格子四周留了 8px，手柄仍贴着内容。 */
+  .ds-pager-cell[data-widget-shape="bar"] > .ds-widget-resize { right: 0; }
+  [data-widget-shape="bar"] > .ds-widget-resize svg { width: 12px; height: 40px; }
+  [data-widget-shape="bar"] > .ds-widget-resize-preview {
+    top: var(--ds-widget-bar-inset); max-height: var(--ds-widget-bar-height); border-radius: 999px;
+  }
+  .ds-grid-ghost[data-widget-shape="bar"] { border: 0; box-shadow: none; }
+  .ds-grid-ghost[data-widget-shape="bar"]::before {
+    content: ''; position: absolute; inset: var(--ds-widget-bar-inset) 0; border-radius: 999px;
+    border: 1px dashed color-mix(in srgb, var(--ds-highlight) 58%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-shade) 18%, transparent);
+  }
+  /* 透明描边在强制配色模式下仍会显示。 */
+  .ds-grid-desktop-widget-slot[data-widget-shape="bar"]:is(.is-selected, :focus-visible) { box-shadow: none; outline: 2px solid transparent; }
+  .ds-grid-desktop-widget-slot[data-widget-shape="bar"]:is(.is-selected, :focus-visible)::after {
+    content: ''; position: absolute; inset: var(--ds-widget-bar-inset) 0; z-index: 9; border-radius: 999px; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent);
   }
   .ds-grid-widget-slot { overflow: hidden; }
   .ds-grid-widget-slot > .ds-desktop-card { height: 100%; display: flex; flex-direction: column; }

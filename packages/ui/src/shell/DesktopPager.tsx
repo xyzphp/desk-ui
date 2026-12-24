@@ -160,7 +160,11 @@ export function DesktopPager({
   const [sortTarget, setSortTarget] = useState<string>();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { phone, glassMaterial, cardStyle } = useDesktop();
-  const items = useMemo(() => phone ? sourceItems.map(phoneItem) : sourceItems, [phone, sourceItems]);
+  const items = useMemo(() => {
+    // 分页桌面的列数由屏幕决定，占满一行的小组件取足够大的宽度，由排布收到整行。
+    const sized = sourceItems.map((item) => (item.fill ? { ...item, width: 12 } : item));
+    return phone ? sized.map(phoneItem) : sized;
+  }, [phone, sourceItems]);
   const areaHeight = Math.max(1, size.height - 40);
   const unit = size.unit || 116;
   const columns = phone ? 4 : Math.max(3, Math.min(12, Math.floor(size.width / Math.max(96, unit + 16))));
@@ -363,7 +367,8 @@ export function DesktopPager({
     };
     state.dragLocked = (widgetTouch && !state.widget?.handle) || (!!target.closest('.ds-pager-folder-large') && !memberId);
     gesture.current = state;
-    if (widgetTouch && control) return;
+    // 条形小组件几乎全是控件，长按两端的按钮也能打开操作菜单。
+    if (widgetTouch && control && item?.shape !== 'bar') return;
     if (!item && onBackgroundHold) {
       state.timer = window.setTimeout(() => {
         gesture.current = null;
@@ -731,6 +736,10 @@ export function DesktopPager({
       onDragStart={(event) => {
         if (gesture.current) event.preventDefault();
       }}
+      onMouseDownCapture={(event) => {
+        // 触屏松手后补发的 mousedown 会把焦点移回控件，长按打开的菜单随即失焦关闭。
+        if (blockClick.current) event.preventDefault();
+      }}
       onClickCapture={(event) => {
         if (blockClick.current && event.detail) {
           event.preventDefault();
@@ -823,6 +832,7 @@ export function DesktopPager({
                 inert={p !== page && !moving}
                 className={widget ? 'ds-pager-cell ds-grid-desktop-widget-slot' : 'ds-pager-cell'}
                 data-widget-grid-item={widget || undefined}
+                data-widget-shape={widget ? item.shape : undefined}
                 data-selected={activeSelectedId === item.id || undefined}
                 data-desktop-interactive=""
                 data-dragging={moving || undefined}
@@ -847,7 +857,11 @@ export function DesktopPager({
                     event.defaultPrevented ||
                     item.disabled ||
                     !onItemContextMenu ||
-                    (event.target as Element).closest(controls)
+                    (item.shape === 'bar'
+                      ? // 触屏长按输入框保留系统的粘贴菜单。
+                        (event.nativeEvent as globalThis.PointerEvent).pointerType === 'touch' &&
+                        (event.target as Element).closest('input')
+                      : (event.target as Element).closest(controls))
                   )
                     return;
                   event.preventDefault();
@@ -859,7 +873,7 @@ export function DesktopPager({
                 {(widget || expanded) && canDrag && !item.disabled && (
                   <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />
                 )}
-                {(widget || members) && !item.disabled && item.resize && <WidgetResizeGrip item={item} />}
+                {(widget || members) && !item.disabled && item.resize && <WidgetResizeGrip item={item} cols={cell.width} maxCols={columns - cell.column} />}
                 {widget ? (
                   item.content
                 ) : expanded && icons ? (
