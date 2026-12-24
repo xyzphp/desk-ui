@@ -1,6 +1,8 @@
 import type { ComponentDoc } from '../../blocks/types';
 import { StatisticDemo, StatCardDemo } from './StatisticDemo';
 import source from './StatisticDemo.tsx?raw';
+import { RollingNumberDemo } from './RollingNumberDemo';
+import rollingSource from './RollingNumberDemo.tsx?raw';
 import { FormatBytesDemo } from './FormatBytesDemo';
 import formatSource from './FormatBytesDemo.tsx?raw';
 
@@ -17,8 +19,12 @@ export const statisticDoc: ComponentDoc = {
     '趋势方向与业务好坏分开提供，不能只靠颜色说明趋势；加载时复用 Skeleton。',
     '文件大小复用 formatBytes，默认 1024 基数与原系统 KB / MB 单位，可显式覆盖单位、精度、语言和空值；无效或负大小不显示为零。'],
   demos: [{ title: '格式化、零值与空值', layout: 'stack', code: source, render: () => <StatisticDemo /> },
+    { title: '数字滚动', layout: 'stack', code: rollingSource, render: () => <RollingNumberDemo /> },
     { title: '文件大小格式化', layout: 'stack', code: formatSource, render: () => <FormatBytesDemo /> }],
-  api: [{ component: 'Statistic', props: statisticProps }, { component: 'formatBytes', props: [
+  api: [{ component: 'Statistic', props: statisticProps }, { component: 'RollingNumber', props: [
+    { name: 'value', type: 'string | number', description: '数值或含数字的文本，例如 12/34、85%。按数位对齐比较，只有变化的数字滚动，增加时向上、减少时向下。' },
+    { name: 'disabled', type: 'boolean', default: 'false', description: '不播放滚动。系统开启减少动态效果时也不播放。' },
+  ] }, { component: 'formatBytes', props: [
     { name: 'formatBytes(bytes, options?)', type: '(number | null | undefined, FormatBytesOptions?) => string', description: '纯展示辅助函数，不读取存储或发请求。' },
     { name: 'base / units', type: '1000 | 1024 / readonly string[]', default: '1024 / B、KB、MB、GB、TB、PB、EB', description: '基数和按量级排列的单位。' },
     { name: 'precision / locale / empty', type: 'number / Intl.LocalesArgument / string', default: '1 / 运行环境 / —',

@@ -73,6 +73,13 @@
   .ds-rolling-digit.is-rolling {
     animation: ds-reel-up 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .ds-rolling-digit.is-rolling.is-down {
+    animation-name: ds-reel-down;
+  }
+  /* 多出一位时逐渐让出宽度，后面的内容不会突然跳开。 */
+  .ds-rolling-slot.is-new {
+    animation: ds-reel-grow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
   .ds-rolling-char {
     display: inline-block;
   }
@@ -90,6 +97,20 @@
     from {
       opacity: 0.2;
       transform: translate3d(0, 62%, 0);
+    }
+  }
+  @keyframes ds-reel-down {
+    from {
+      opacity: 0.2;
+      transform: translate3d(0, -62%, 0);
+    }
+  }
+  @keyframes ds-reel-grow {
+    from {
+      max-width: 0;
+    }
+    to {
+      max-width: 1ch;
     }
   }
 
@@ -125,6 +146,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .ds-rolling-digit.is-rolling,
+    .ds-rolling-slot.is-new,
     .ds-unblur-reveal,
     .ds-settle-enter {
       animation: none;

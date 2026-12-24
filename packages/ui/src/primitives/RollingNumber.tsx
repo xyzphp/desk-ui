@@ -76,37 +76,64 @@ export interface RollingNumberProps extends Omit<ComponentProps<'span'>, 'childr
   disabled?: boolean;
 }
 
-/** 按位滚轮数字组件：仅对实际发生变化的数字位播放垂直翻牌过渡，保持等宽不抖动。 */
+interface RollingChar {
+  char: string;
+  /** 数位：第几组数字的第几位；整数部分从个位数起，所以 9 变 10 时个位仍与个位比较。 */
+  place?: string;
+}
+
+/** 把文本拆成字符，并给每个数字标上数位。组从右往左编号，“12”变成“3/12”时总数不动。 */
+function rollingChars(text: string): RollingChar[] {
+  const parts = text.split(/(\d+)/);
+  const groups = (parts.length - 1) / 2;
+  return parts.flatMap((part, index) => {
+    if (index % 2 === 0) return Array.from(part, (char) => ({ char }));
+    const group = groups - (index + 1) / 2;
+    const fraction = index > 1 && parts[index - 1] === '.';
+    return Array.from(part, (char, at) => ({
+      char,
+      place: fraction ? `${group}.${at}` : `${group}:${part.length - 1 - at}`,
+    }));
+  });
+}
+
+/** 文本里的数字，忽略千位分隔；日期里的连字符不当作负号。 */
+const numbersIn = (text: string) =>
+  (text.replace(/(\d)[,\s](?=\d{3})/g, '$1').replace(/(\d)-/g, '$1 ').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+function decreased(previous: string, next: string) {
+  const before = numbersIn(previous);
+  const after = numbersIn(next);
+  const at = before.length === after.length ? before.findIndex((value, index) => value !== after[index]) : -1;
+  return at >= 0 && after[at]! < before[at]!;
+}
+
+const digitsByPlace = (text: string) =>
+  new Map(rollingChars(text).flatMap(({ char, place }) => (place ? [[place, char] as const] : [])));
+
+/** 按位滚轮数字组件：同一数位的数字变化才滚动，增加时向上、减少时向下，保持等宽不抖动。 */
 export function RollingNumber({ value, disabled = false, className, ...rest }: RollingNumberProps) {
   const text = String(value);
-  const [state, setState] = useState<{ prev: string; mask: string; tick: number }>({
-    prev: text,
-    mask: '',
-    tick: 0,
-  });
-  if (state.prev !== text) {
-    const prevChars = Array.from(state.prev);
-    const nextChars = Array.from(text);
-    const mask = nextChars.map((ch, idx) => (/\d/.test(ch) && ch !== prevChars[idx] ? '1' : '0')).join('');
-    setState({ prev: text, mask, tick: state.tick + 1 });
-  }
-  const chars = Array.from(text);
+  const [state, setState] = useState({ text, previous: text, tick: 0 });
+  if (state.text !== text) setState({ text, previous: state.text, tick: state.tick + 1 });
+  const before = digitsByPlace(state.previous);
+  const down = decreased(state.previous, state.text);
   return (
     <span {...rest} className={cx('ds-rolling-number', className)}>
-      {chars.map((char, index) => {
-        const rolling = !disabled && state.mask[index] === '1';
-        if (!/\d/.test(char)) {
+      {rollingChars(text).map(({ char, place }, index) => {
+        if (!place) {
           return (
             <span key={`s-${index}`} className="ds-rolling-char">
               {char}
             </span>
           );
         }
+        const rolling = !disabled && before.get(place) !== char;
         return (
-          <span key={`d-${index}`} className="ds-rolling-slot">
+          <span key={place} className={cx('ds-rolling-slot', rolling && !before.has(place) && 'is-new')}>
             <span
               key={rolling ? `r-${state.tick}-${char}` : `k-${char}`}
-              className={cx('ds-rolling-digit', rolling && 'is-rolling')}
+              className={cx('ds-rolling-digit', rolling && 'is-rolling', rolling && down && 'is-down')}
             >
               {char}
             </span>
