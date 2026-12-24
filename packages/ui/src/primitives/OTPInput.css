@@ -6,7 +6,8 @@
   .ds-otp--block { --ds-otp-width: 100%; }
   .ds-otp-control {
     position: relative; display: grid; grid-template-columns: repeat(var(--ds-otp-length), minmax(0, 1fr)); gap: var(--ds-space-sm);
-    width: var(--ds-otp-width, min(100%, calc(var(--ds-otp-length) * 34px + (var(--ds-otp-length) - 1) * var(--ds-space-sm))));
+    /* 上限写在 max-width：放进横向排列时，宽度里的百分比会让整组缩成一团。 */
+    width: var(--ds-otp-width, calc(var(--ds-otp-length) * 34px + (var(--ds-otp-length) - 1) * var(--ds-space-sm))); max-width: 100%;
   }
   .ds-otp-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; }
   .ds-otp-cell {

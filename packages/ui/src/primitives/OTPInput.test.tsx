@@ -47,6 +47,49 @@ describe('OTPInput', () => {
     expect(screen.getByRole('textbox')).toHaveValue('123456');
   });
 
+  it('填满后提交所在表单，修改已填满的内容不会再次提交', async () => {
+    const submitted = vi.fn();
+    render(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submitted(new FormData(event.currentTarget).get('code'));
+        }}
+      >
+        <OTPInput aria-label="code" name="code" submitOnComplete />
+      </form>,
+    );
+    const input = screen.getByRole('textbox') as HTMLInputElement;
+    await userEvent.type(input, '12345');
+    expect(submitted).not.toHaveBeenCalled();
+    await userEvent.type(input, '6');
+    expect(submitted.mock.calls).toEqual([['123456']]);
+    input.setSelectionRange(0, 1);
+    paste(input, '9');
+    expect(input).toHaveValue('923456');
+    expect(submitted).toHaveBeenCalledTimes(1);
+    paste(input, '654321');
+    expect(submitted).toHaveBeenLastCalledWith('654321');
+  });
+
+  it('宿主没有收下这次输入时不提交', () => {
+    const submitted = vi.fn();
+    const view = (value: string) => (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submitted();
+        }}
+      >
+        <OTPInput aria-label="code" value={value} submitOnComplete onValueChange={() => {}} />
+      </form>
+    );
+    const { rerender } = render(view('12345'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '123456' } });
+    rerender(view('123456'));
+    expect(submitted).not.toHaveBeenCalled();
+  });
+
   it('keeps one form field in block layout and resets the active segment after clearing', async () => {
     const onValueChange = vi.fn();
     const { container, rerender } = render(

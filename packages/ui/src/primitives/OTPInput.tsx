@@ -11,11 +11,13 @@ export interface OTPInputProps extends Omit<ComponentProps<'input'>, 'type' | 'v
   length?: number;
   /** Stretch all segments evenly across the available width. */
   block?: boolean;
+  /** 输入、粘贴或自动填充补满最后一位后提交所在表单；没有离开页面时，焦点回到输入框。 */
+  submitOnComplete?: boolean;
   labels?: Partial<{ input: string }>;
 }
 /** 一个原生输入承接粘贴与自动填充，分段格只负责视觉，避免多输入的表单与辅助技术负担。 */
 export function OTPInput(props: OTPInputProps) {
-  const { value, defaultValue, onValueChange, length, block, labels: overrides, ref, className, style,
+  const { value, defaultValue, onValueChange, length, block, submitOnComplete: _submit, labels: overrides, ref, className, style,
     onChange, onCompositionStart, onCompositionEnd, onPaste, onSelect, onPointerDown, onInvalid, ...rest } = props;
   const { input, composing, ...state } = useOTPInput(props);
   const labels = useLabels('otpInput', overrides);
@@ -48,7 +50,7 @@ export function OTPInput(props: OTPInputProps) {
           const input = event.currentTarget;
           const start = input.selectionStart ?? 0, end = input.selectionEnd ?? start;
           const next = pasted.length === state.length ? pasted : state.value.slice(0, start) + pasted + state.value.slice(end);
-          state.update(next);
+          state.update(next, pasted.length === state.length);
           const caret = Math.min(state.length, pasted.length === state.length ? state.length : start + pasted.length);
           input.setSelectionRange(caret, caret); state.setPosition(caret);
         }} onSelect={(event) => { state.setPosition(event.currentTarget.selectionStart ?? 0); onSelect?.(event); }}

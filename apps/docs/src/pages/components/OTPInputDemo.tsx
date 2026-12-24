@@ -16,9 +16,9 @@ export function OTPInputDemo() {
           <Field
             label="六位验证码"
             required
-            tip="支持整段粘贴、数字自动填充、方向键定位和退格。填写完整后点击读取验证码。"
+            tip="支持整段粘贴、数字自动填充、方向键定位和退格。填满后自动提交表单。"
           >
-            <OTPInput name="code" block required />
+            <OTPInput name="code" block required submitOnComplete />
           </Field>
           <FormActions>
             <Button type="reset">清空</Button>

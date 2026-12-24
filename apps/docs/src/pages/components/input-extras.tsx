@@ -77,9 +77,11 @@ export const otpInputDoc: ComponentDoc = {
   demos: [{ title: '输入、粘贴与原生校验', layout: 'stack', code: otpSource, render: () => <OTPInputDemo /> }],
   api: [{ component: 'OTPInput', props: [
     { name: 'value / defaultValue / onValueChange', type: 'string / string / (value) => void', default: '— / 空串 / —',
-      description: '仅提交规范后的数字字符串，输入完成不会自动触发业务操作。' },
+      description: '仅提交规范后的数字字符串；默认不会自动触发业务操作。' },
     { name: 'length', type: 'number', default: '6', description: '段数与合法长度，取 1～12 的整数。' },
     { name: 'block', type: 'boolean', default: 'false', description: '将分段格均分铺满容器，适合登录表单，窄容器内各格自动收缩。' },
+    { name: 'submitOnComplete', type: 'boolean', default: 'false',
+      description: '补满最后一位后提交所在表单。只用于验证码是最后一步、且提交不会创建账号或删除数据的表单。' },
     { name: 'labels', type: 'Partial<ComponentLabels["otpInput"]>', description: '没有 Field 或显式名称时的默认可访问名称。' },
     { name: '…input 属性', type: 'ComponentProps<input>', description: 'name、form、required、disabled、readOnly、ref 和事件；外框接收 className / style。' },
   ] }],
