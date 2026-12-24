@@ -127,6 +127,8 @@ describe('Toast 队列', () => {
     const swipe = (to: number, pointerType: string) => {
       fireEvent.pointerDown(button, { button: 0, isPrimary: true, pointerId: 1, pointerType, clientX: 0, clientY: 0 });
       fireEvent.pointerMove(document, { pointerId: 1, pointerType, clientX: to, clientY: 0 });
+      // 真实触屏会在改由消息捕获指针时，从子元素冒泡出失去捕获的事件。
+      fireEvent.lostPointerCapture(button, { pointerId: 1, pointerType });
       fireEvent.pointerUp(document, { pointerId: 1, pointerType, clientX: to, clientY: 0 });
     };
     swipe(40, 'touch');

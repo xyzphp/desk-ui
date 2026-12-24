@@ -58,11 +58,15 @@ export function usePointerGesture<T>(callbacks: GestureCallbacks<T>, threshold =
       const abort = (next: PointerEvent) => {
         if (matches(next)) cancel();
       };
+      // 触屏按下时浏览器先捕获到子元素，改由手柄捕获后子元素会报告失去捕获，这不是取消。
+      const lost = (next: PointerEvent) => {
+        if (next.target === target) abort(next);
+      };
       const cleanup = () => {
         doc.removeEventListener('pointermove', move);
         doc.removeEventListener('pointerup', finish);
         doc.removeEventListener('pointercancel', abort);
-        target.removeEventListener('lostpointercapture', abort);
+        target.removeEventListener('lostpointercapture', lost);
         view?.removeEventListener('blur', cancel);
         try {
           if (target.hasPointerCapture?.(pointerId)) target.releasePointerCapture(pointerId);
@@ -74,7 +78,7 @@ export function usePointerGesture<T>(callbacks: GestureCallbacks<T>, threshold =
       doc.addEventListener('pointermove', move, { passive: false });
       doc.addEventListener('pointerup', finish);
       doc.addEventListener('pointercancel', abort);
-      target.addEventListener('lostpointercapture', abort);
+      target.addEventListener('lostpointercapture', lost);
       view?.addEventListener('blur', cancel);
       if (moved) {
         capture();
