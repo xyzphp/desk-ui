@@ -55,7 +55,7 @@
     to { transform: translate3d(-8vmax, -16vmax, 0) rotate(-10deg) scale(.95, .75); }
   }
   /* 细颗粒噪点：消除大面积渐变的色带断层，也让流动的颜色更有质感；静态贴图，只绘制一次。画作场景不需要。 */
-  .ds-wallpaper.is-animated:not(.has-image, .ds-wp-aquarium, .ds-wp-forest, .ds-wp-grassland, .ds-wp-galaxy)::after {
+  .ds-wallpaper.is-animated:not(.has-image, .ds-wp-sequoia, .ds-wp-sonoma, .ds-wp-aurora, .ds-wp-dusk, .ds-wp-aquarium, .ds-wp-forest, .ds-wp-grassland, .ds-wp-galaxy)::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--ds-wallpaper-grain-opacity); mix-blend-mode: overlay;
     background-image: var(--ds-wallpaper-grain);
   }

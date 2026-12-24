@@ -6,7 +6,16 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const wallpaperAssets = fileURLToPath(new URL('./src/shell/wallpapers/assets/', import.meta.url));
-const imageTypes: Record<string, string> = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+const imageTypes: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+};
+
+function normalizeSvgMarkup(svg: string): string {
+  return svg.replace(/'/g, '"').replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim();
+}
 
 /**
  * 库模式会把 CSS 里的 url() 图片也内联进 ui.css，壁纸背景因此让样式表膨胀到数 MB 并在首屏加载。
@@ -21,17 +30,37 @@ function externalCSSImages(): Plugin {
     writeBundle(options, bundle) {
       const outDir = options.dir ?? 'dist';
       const files = readdirSync(wallpaperAssets).filter((name) => imageTypes[extname(name)]);
+      const svgByMarkup = new Map<string, { name: string; data: Buffer }>();
+      for (const name of files) {
+        if (extname(name) !== '.svg') continue;
+        const data = readFileSync(join(wallpaperAssets, name));
+        svgByMarkup.set(normalizeSvgMarkup(data.toString('utf8')), { name, data });
+      }
       for (const output of Object.values(bundle)) {
         if (output.type !== 'asset' || !output.fileName.endsWith('.css')) continue;
         const target = join(outDir, output.fileName);
         let css = readFileSync(target, 'utf8');
         for (const name of files) {
+          const ext = extname(name);
           const data = readFileSync(join(wallpaperAssets, name));
-          const inline = `data:${imageTypes[extname(name)]};base64,${data.toString('base64')}`;
+          const inline = `data:${imageTypes[ext]};base64,${data.toString('base64')}`;
           if (!css.includes(inline)) continue;
           css = css.split(inline).join(`./assets/${name}`);
           mkdirSync(join(outDir, 'assets'), { recursive: true });
           writeFileSync(join(outDir, 'assets', name), data);
+        }
+        if (svgByMarkup.size > 0) {
+          css = css.replace(/url\("data:image\/svg\+xml,([^"]+)"\)/g, (match, encoded: string) => {
+            try {
+              const found = svgByMarkup.get(normalizeSvgMarkup(decodeURIComponent(encoded)));
+              if (!found) return match;
+              mkdirSync(join(outDir, 'assets'), { recursive: true });
+              writeFileSync(join(outDir, 'assets', found.name), found.data);
+              return `url(./assets/${found.name})`;
+            } catch {
+              return match;
+            }
+          });
         }
         writeFileSync(target, css);
       }

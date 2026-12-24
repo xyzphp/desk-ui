@@ -375,10 +375,10 @@
     .ds-wallpaper-media video { transition: none; }
     .ds-wallpaper-rain { display: none; }
   }
-  .ds-wp-sequoia { background: var(--ds-wallpaper-sequoia) center / cover no-repeat; --ds-wallpaper-dark-filter: brightness(.74) saturate(1.06) contrast(1.04); }
-  .ds-wp-sonoma { background: var(--ds-wallpaper-sonoma) center / cover no-repeat; --ds-wallpaper-dark-filter: brightness(.68) saturate(1.06) contrast(1.04); }
-  .ds-wp-aurora { background: var(--ds-wallpaper-aurora) center / cover no-repeat; --ds-wallpaper-dark-filter: brightness(.86) saturate(1.08); }
-  .ds-wp-dusk { background: var(--ds-wallpaper-dusk) center / cover no-repeat; --ds-wallpaper-dark-filter: brightness(.74) saturate(1.06) contrast(1.04); }
+  .ds-wp-sequoia { background: var(--ds-wallpaper-sequoia) center / cover no-repeat; --ds-wallpaper-dark-filter: none; }
+  .ds-wp-sonoma { background: var(--ds-wallpaper-sonoma) center / cover no-repeat; --ds-wallpaper-dark-filter: none; }
+  .ds-wp-aurora { background: var(--ds-wallpaper-aurora) center / cover no-repeat; --ds-wallpaper-dark-filter: none; }
+  .ds-wp-dusk { background: var(--ds-wallpaper-dusk) center / cover no-repeat; --ds-wallpaper-dark-filter: none; }
   /* 动态壁纸：内置预设的氛围光流动层见 WallpaperScene.css，画作场景见 wallpapers/wallpapers.css；这里映射各预设的光晕主色。 */
   .ds-wallpaper.is-animated { overflow: hidden; }
   .ds-wp-sequoia { --ds-wallpaper-glow-a: var(--ds-wallpaper-sequoia-glow-a); --ds-wallpaper-glow-b: var(--ds-wallpaper-sequoia-glow-b); --ds-wallpaper-glow-c: var(--ds-wallpaper-sequoia-glow-c); }

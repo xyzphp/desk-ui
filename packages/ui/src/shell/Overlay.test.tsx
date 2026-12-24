@@ -69,18 +69,18 @@ describe('Popover', () => {
 describe('ContextMenu', () => {
   it('壁纸缩略图为装饰，未选项保留右侧勾选槽', () => {
     render(<ContextMenu x={12} y={34} aria-label="桌面背景">
-      <ContextMenuItem wallpaper="sequoia" checked checkRole="radio">紫峰</ContextMenuItem>
-      <ContextMenuItem wallpaper="sonoma" checked={false} checkRole="radio">远山</ContextMenuItem>
+      <ContextMenuItem wallpaper="sequoia" checked checkRole="radio">流光绸影</ContextMenuItem>
+      <ContextMenuItem wallpaper="sonoma" checked={false} checkRole="radio">光境棱镜</ContextMenuItem>
     </ContextMenu>);
-    const redwood = screen.getByRole('menuitemradio', { name: '紫峰', checked: true });
+    const redwood = screen.getByRole('menuitemradio', { name: '流光绸影', checked: true });
     expect(redwood.querySelector('.ds-context-wallpaper')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByRole('menuitemradio', { name: '远山', checked: false }).querySelector('.ds-context-check')).toBeEmptyDOMElement();
+    expect(screen.getByRole('menuitemradio', { name: '光境棱镜', checked: false }).querySelector('.ds-context-check')).toBeEmptyDOMElement();
   });
   it('复用随主题切换的缩略图，并把键盘选项滚动到视口内', async () => {
     const user = userEvent.setup();
     render(
       <ContextMenu x={12} y={34} aria-label="桌面背景">
-        <ContextMenuItem wallpaper="sequoia" checked checkRole="radio">紫峰</ContextMenuItem>
+        <ContextMenuItem wallpaper="sequoia" checked checkRole="radio">流光绸影</ContextMenuItem>
         <ContextMenuItem wallpaper={{ light: '/wallpapers/day.jpg', dark: '/wallpapers/night.jpg' }} checked={false} checkRole="radio">
           湖景
         </ContextMenuItem>
@@ -232,7 +232,7 @@ describe('WallpaperPicker', () => {
     rerender(<WallpaperPicker value="sequoia" disabled onChange={onChange} custom={{ url: '/wallpaper.jpg', onClick: open }} />);
     const picker = within(screen.getByRole('group', { name: '桌面壁纸' }));
     expect(picker.getByRole('button', { name: '使用自定义壁纸', pressed: true })).toBeDisabled();
-    expect(picker.getByRole('button', { name: '紫峰', pressed: false })).toBeDisabled();
+    expect(picker.getByRole('button', { name: '海角灯塔', pressed: false })).toBeDisabled();
     expect(picker.getAllByRole('button', { pressed: true })).toHaveLength(1);
     rerender(<WallpaperPicker onChange={onChange} custom={{ url: '/wallpaper.jpg', selected: false, onClick: open }} />);
     expect(picker.getByRole('button', { name: '使用自定义壁纸', pressed: false })).toBeEnabled();

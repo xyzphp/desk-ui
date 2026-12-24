@@ -92,23 +92,23 @@ const colors: Swatch[] = [
   { token: '--ds-theme-swatch-auto', label: 'Auto theme preview', note: 'Static preview split between light and dark' },
   {
     token: '--ds-wallpaper-sequoia',
-    label: 'Purple Peak fallback',
-    note: 'Matching gradient shown before the default Purple Peak photo loads',
+    label: 'Silk Horizon fallback',
+    note: 'Matching gradient shown before the default Silk Horizon wallpaper loads',
   },
   {
     token: '--ds-wallpaper-sonoma',
-    label: 'Distant Ridges fallback',
-    note: 'Matching gradient shown before the Distant Ridges photo loads',
+    label: 'Prism Studio fallback',
+    note: 'Matching gradient shown before the Prism Studio wallpaper loads',
   },
   {
     token: '--ds-wallpaper-aurora',
-    label: 'Aurora fallback',
-    note: 'Matching gradient shown before the Aurora photo loads',
+    label: 'Alpine Aurora fallback',
+    note: 'Matching gradient shown before the Alpine Aurora wallpaper loads',
   },
   {
     token: '--ds-wallpaper-dusk',
-    label: 'Dusk Sea fallback',
-    note: 'Matching gradient shown before the Dusk Sea photo loads',
+    label: 'Cape Lighthouse fallback',
+    note: 'Matching gradient shown before the Cape Lighthouse wallpaper loads',
   },
   { token: '--accent', label: 'Accent', note: 'Primary actions, selection, focus' },
   {

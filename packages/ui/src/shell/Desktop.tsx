@@ -274,7 +274,7 @@ export function Wallpaper({ name = 'sequoia', url, media, motion, onReady, class
     >
       {source && <MediaWallpaper key={mediaKey} media={source} motion={!!motion} onReady={onReady} />}
       {!source && !image && isSceneWallpaper(name) && <SceneWallpaper name={name} animated={!!motion} />}
-      {!source && !image && !isDynamicWallpaper(name) && motion && <WallpaperFlow />}
+      {!source && !image && !isDynamicWallpaper(name) && motion && <WallpaperFlow name={name} />}
     </div>
   );
 }

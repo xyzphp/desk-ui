@@ -127,36 +127,48 @@
   --ds-app-icon-brightness: 1;
   /* 固定平台色与壁纸素材集中管理；壁纸渐变同时作为四张内置照片壁纸的加载托底，不跟随主题重新配色。 */
   --ds-wallpaper-sequoia:
-    radial-gradient(ellipse at 56% 46%, #cbb8cb 0%, transparent 30%),
-    radial-gradient(ellipse at 40% 78%, #5b3a4d 0%, transparent 52%),
-    linear-gradient(100deg, transparent 40%, #a7a7c166),
-    linear-gradient(180deg, #7fa8b9 0%, #8fa2b6 46%, #5d4458 64%, #33232f);
+    radial-gradient(ellipse at 52% 48%, #f5ab8466 0%, transparent 42%),
+    radial-gradient(ellipse at 26% 30%, #7cb2e866 0%, transparent 48%),
+    linear-gradient(155deg, #3c7ac9 0%, #7ba4db 45%, #c9a2c8 76%, #d99f98);
+  --ds-wallpaper-sequoia-dark:
+    radial-gradient(ellipse at 54% 48%, #f27c5448 0%, transparent 42%),
+    radial-gradient(ellipse at 30% 34%, #4f46a855 0%, transparent 48%),
+    linear-gradient(155deg, #071026 0%, #15214d 45%, #2f1b4d 78%, #1d1030);
   --ds-wallpaper-sonoma:
-    radial-gradient(ellipse at 74% 26%, #f3dba9 0%, transparent 42%),
-    radial-gradient(ellipse at 34% 40%, #2f7c80 0%, transparent 54%),
-    linear-gradient(172deg, #d9c99c 0%, #5f938c 30%, #17546f 58%, #07274c);
+    radial-gradient(ellipse at 50% 48%, #779ab5 0%, transparent 46%),
+    linear-gradient(180deg, #3c5c75 0%, #5b7e99 52%, #4a6b84 78%, #345169);
+  --ds-wallpaper-sonoma-dark:
+    radial-gradient(ellipse at 50% 50%, #1c3862 0%, transparent 46%),
+    linear-gradient(180deg, #060d1c 0%, #0d1c36 52%, #0a162b 78%, #050b18);
   --ds-wallpaper-aurora:
-    radial-gradient(ellipse at 42% 26%, #a3b795 0%, transparent 40%),
-    radial-gradient(ellipse at 60% 62%, #5ea544 0%, transparent 36%),
-    radial-gradient(ellipse at 84% 20%, #2f7a48 0%, transparent 34%),
-    linear-gradient(170deg, #1c3a3a, #1a3336 52%, #101a1d);
+    radial-gradient(ellipse at 50% 48%, #2effbe66 0%, transparent 48%),
+    radial-gradient(ellipse at 44% 26%, #9254ff48 0%, transparent 42%),
+    linear-gradient(172deg, #12336e 0%, #2157a3 36%, #498fcd 70%, #b8dcf0);
+  --ds-wallpaper-aurora-dark:
+    radial-gradient(ellipse at 50% 48%, #36ffb655 0%, transparent 48%),
+    radial-gradient(ellipse at 44% 26%, #b84dff44 0%, transparent 42%),
+    linear-gradient(172deg, #02040e 0%, #040c1f 36%, #071730 70%, #030b1a);
   --ds-wallpaper-dusk:
-    radial-gradient(ellipse at 52% 40%, #ecc3a6 0%, transparent 28%),
-    radial-gradient(ellipse at 34% 12%, #a6a1d2 0%, transparent 48%),
-    linear-gradient(180deg, #6f679f 0%, #9a8d9c 42%, #55617d 60%, #2f3a51);
+    radial-gradient(ellipse at 54% 26%, #fff1d480 0%, transparent 38%),
+    radial-gradient(ellipse at 50% 80%, #2c7eb0 0%, transparent 56%),
+    linear-gradient(180deg, #1b569e 0%, #86bee0 56%, #f5cfa6 62%, #1a5a8c 64%, #103c66);
+  --ds-wallpaper-dusk-dark:
+    radial-gradient(ellipse at 50% 34%, #ffe08a44 0%, transparent 36%),
+    radial-gradient(ellipse at 50% 80%, #0a2342 0%, transparent 56%),
+    linear-gradient(180deg, #040a1c 0%, #112f57 60%, #113559 64%, #030d1f);
   /* 动态壁纸的柔光层：取自各内置壁纸自身的氛围色，叠在底图上形成缓慢流动的光感。 */
-  --ds-wallpaper-sequoia-glow-a: #e7c9dc;
-  --ds-wallpaper-sequoia-glow-b: #7fb4c4;
-  --ds-wallpaper-sequoia-glow-c: #b69ad0;
-  --ds-wallpaper-sonoma-glow-a: #f3dba9;
-  --ds-wallpaper-sonoma-glow-b: #3f9a98;
-  --ds-wallpaper-sonoma-glow-c: #2c6f96;
-  --ds-wallpaper-aurora-glow-a: #7fd06a;
-  --ds-wallpaper-aurora-glow-b: #c79ac0;
-  --ds-wallpaper-aurora-glow-c: #3a9a7a;
-  --ds-wallpaper-dusk-glow-a: #f0c2a4;
-  --ds-wallpaper-dusk-glow-b: #8d82c8;
-  --ds-wallpaper-dusk-glow-c: #d79ab8;
+  --ds-wallpaper-sequoia-glow-a: #f59e7a;
+  --ds-wallpaper-sequoia-glow-b: #8f74d8;
+  --ds-wallpaper-sequoia-glow-c: #e07ca8;
+  --ds-wallpaper-sonoma-glow-a: #8fd2f5;
+  --ds-wallpaper-sonoma-glow-b: #6894d8;
+  --ds-wallpaper-sonoma-glow-c: #b8a4e3;
+  --ds-wallpaper-aurora-glow-a: #4fe3c1;
+  --ds-wallpaper-aurora-glow-b: #9f7aea;
+  --ds-wallpaper-aurora-glow-c: #38bdf8;
+  --ds-wallpaper-dusk-glow-a: #ffe09a;
+  --ds-wallpaper-dusk-glow-b: #5caad4;
+  --ds-wallpaper-dusk-glow-c: #2b73a8;
   /* 动态壁纸的细颗粒噪点：静态 SVG 分形噪声贴图，叠加模式消除柔光层的色带。 */
   --ds-wallpaper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --ds-wallpaper-grain-opacity: 0.045;

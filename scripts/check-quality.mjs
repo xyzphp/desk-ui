@@ -17,6 +17,14 @@ const HEX_ALLOWED = new Set([
   'shell/wallpapers/ForestScene.tsx',
   'shell/wallpapers/GrasslandScene.tsx',
   'shell/wallpapers/GalaxyScene.tsx',
+  'shell/wallpapers/DuskSilkScene.tsx',
+  'shell/wallpapers/duskSilkData.ts',
+  'shell/wallpapers/CapeLighthouseScene.tsx',
+  'shell/wallpapers/lighthouseData.ts',
+  'shell/wallpapers/PrismCubeScene.tsx',
+  'shell/wallpapers/prismCubeData.ts',
+  'shell/wallpapers/AlpineAuroraScene.tsx',
+  'shell/wallpapers/auroraData.ts',
 ]);
 // 相对仓库根目录登记的数据常量文件。
 const ROOT_HEX_ALLOWED = new Set([]);
