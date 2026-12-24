@@ -263,6 +263,9 @@ export const pages: DocPage[] = [
   component('markdown-view', 'forms', 'book-open', docs37.markdownViewDoc!, () =>
     import('./pages/components/markdown-view').then((module) => module.markdownViewDoc),
   ),
+  component('markdown-visual-editor', 'forms', 'pencil', docs49.markdownVisualEditorDoc!, () =>
+    import('./pages/components/markdown-visual-editor').then((module) => module.markdownVisualEditorDoc),
+  ),
   component('sortable-list', 'layout', 'grip-vertical', docs14.sortableListDoc!, () =>
     import('./pages/components/sortable').then((module) => module.sortableListDoc),
   ),
@@ -709,3 +712,4 @@ export function pagesOf(category: string): DocPage[] {
 }
 import docs36 from './pages/components/desktop-interactions?metadata';
 import docs37 from './pages/components/markdown-view?metadata';
+import docs49 from './pages/components/markdown-visual-editor?metadata';

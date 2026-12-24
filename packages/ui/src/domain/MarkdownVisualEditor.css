@@ -1,0 +1,68 @@
+@layer ds {
+  .ds-markdown-visual[contenteditable='true'] {
+    cursor: text;
+    outline: 0;
+  }
+  .ds-markdown-visual[contenteditable='true']:empty::before {
+    color: var(--text-2);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
+  .ds-markdown-visual.is-resizing-image {
+    cursor: ew-resize;
+    user-select: none;
+  }
+  .ds-markdown-visual .markdown-image:focus-visible {
+    outline: 2px solid var(--focus-outline);
+    outline-offset: 3px;
+  }
+  .ds-markdown-visual .md-editor-image-resize {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    display: none;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 2px solid var(--bg-panel);
+    border-radius: var(--ds-radius-xs);
+    background: var(--accent);
+    box-shadow: var(--ds-switch-thumb-shadow);
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .ds-markdown-visual .markdown-image:focus-within > .md-editor-image-resize {
+    display: block;
+  }
+  .ds-markdown-empty {
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .ds-markdown-image-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 10px 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--ds-radius-sm);
+    background: var(--bg-panel);
+    color: var(--text-2);
+    font-size: 12px;
+  }
+  .ds-markdown-image-settings strong {
+    color: var(--text);
+  }
+  .ds-markdown-image-settings label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .ds-markdown-image-settings input {
+    width: 88px;
+  }
+  .ds-markdown-image-settings > .ds-button:last-child {
+    margin-left: auto;
+  }
+}

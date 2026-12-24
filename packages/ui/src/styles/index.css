@@ -56,6 +56,7 @@
 @import '../domain/ImageCropper.css';
 @import '../domain/MarkdownView.css';
 @import '../domain/MarkdownEditor.css';
+@import '../domain/MarkdownVisualEditor.css';
 @import '../domain/MessageComposer.css';
 @import '../domain/MessageThread.css';
 @import '../domain/Chart.css';

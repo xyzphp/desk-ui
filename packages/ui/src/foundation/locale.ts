@@ -99,6 +99,20 @@ export interface MarkdownViewLabels {
   resizeImage: string;
 }
 
+export interface MarkdownVisualEditorLabels {
+  image: string;
+  imageSettings: string;
+  width: string;
+  imageWidth: string;
+  widthRange: string;
+  layout: string;
+  perRowLabel: string;
+  perRow: (count: number) => string;
+  originalSize: string;
+  closeSettings: string;
+  empty: string;
+}
+
 /** 原站结构（nativeStructure）下权限树自带的可访问名称。 */
 export interface PermissionTreeNativeLabels {
   expandSection: string;
@@ -214,6 +228,7 @@ export interface ComponentLabels {
   sidebar: { add: string };
   languageSwitcher: LanguageSwitcherLabels;
   markdownView: MarkdownViewLabels;
+  markdownVisualEditor: MarkdownVisualEditorLabels;
   permissionTree: PermissionTreeNativeLabels;
   fileCollection: FileCollectionLabels;
   imagePreview: ImagePreviewLabels;
@@ -564,6 +579,19 @@ export const zhCN: ComponentLabels = {
     image: '图片',
     imageHint: (alt) => `${alt}，选择后可调整尺寸和排列`,
     resizeImage: '调整图片宽度',
+  },
+  markdownVisualEditor: {
+    image: '图片',
+    imageSettings: '图片设置',
+    width: '宽度',
+    imageWidth: '图片宽度',
+    widthRange: '图片宽度需要在 80 至 1200 像素之间',
+    layout: '排列',
+    perRowLabel: '每行图片数量',
+    perRow: (count) => `每行 ${count} 张`,
+    originalSize: '原始尺寸',
+    closeSettings: '收起图片设置',
+    empty: '还没有正文。',
   },
   permissionTree: {
     expandSection: '展开', collapseSection: '收起', searchSection: '搜索本表',

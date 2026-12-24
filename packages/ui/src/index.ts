@@ -86,6 +86,13 @@ export type { ImageCropResult } from './domain/cropImage';
 export { MarkdownView, type MarkdownViewProps } from './domain/MarkdownView';
 export type { MarkdownMedia } from './domain/markdownRender';
 export { MarkdownEditor } from './domain/MarkdownEditor';
+export {
+  MarkdownVisualEditor,
+  type MarkdownVisualEditorHandle,
+  type MarkdownVisualEditorProps,
+  type MarkdownVisualMode,
+} from './domain/MarkdownVisualEditor';
+export type { MarkdownVisualSelection } from './domain/markdownVisual';
 export type {
   MarkdownEditorProps,
   MarkdownEditorHandle,
