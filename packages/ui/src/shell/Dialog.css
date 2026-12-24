@@ -12,6 +12,8 @@
   }
   .ds-dialog-layer[open] {
     display: grid;
+    /* 自动列会被面板的固定宽度撑开，面板的 max-width 就不再受屏幕限制。 */
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     animation: ds-backdrop-in .18s ease-out;
   }
