@@ -22,6 +22,7 @@
 - **圆角**只用 `--ds-radius-xs` / `sm` / `md` / `lg` / `xl` / `xxl`（默认 4 / 7 / 9 / 12 / 16 / 20px，随 `--ds-radius-scale` 缩放）或 `--radius`；另可用 `0`、百分比和 `999px` 胶囊。内联写成 `borderRadius: 'var(--ds-radius-md)'`。
 - **颜色**只在 `styles/tokens.css` 定义，其他样式与代码引用令牌；半透明用 `color-mix(in srgb, var(--令牌) N%, transparent)`，黑白分别用 `--ds-shade` / `--ds-highlight`。色板预设、导出底色等数据常量确需字面色值时，在 `check-quality.mjs` 的白名单登记并注明原因。
 - **不用 `!important`**，样式表与代码字符串都检查。
+- **带前缀的模糊写在前面**：先 `-webkit-backdrop-filter`，后 `backdrop-filter`。顺序反了，压缩样式时标准写法会被删掉，Chromium 不再显示模糊。
 
 ```css
 /* 错误 */

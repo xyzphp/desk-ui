@@ -35,8 +35,8 @@
     background: var(--bg-panel);
     color: var(--text);
     text-shadow: none;
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow:
       0 12px 32px color-mix(in srgb, var(--ds-shade) calc(18% * var(--ds-shadow-strength)), transparent),
       0 2px 8px color-mix(in srgb, var(--ds-shade) calc(10% * var(--ds-shadow-strength)), transparent),
@@ -49,8 +49,8 @@
         --ds-card-surface-bg: color-mix(in srgb, var(--bg-panel) 92%, transparent);
         --ds-card-surface-backdrop: blur(24px) saturate(140%);
         background: var(--ds-card-surface-bg);
-        backdrop-filter: var(--ds-card-surface-backdrop);
         -webkit-backdrop-filter: var(--ds-card-surface-backdrop);
+        backdrop-filter: var(--ds-card-surface-backdrop);
       }
     }
   }

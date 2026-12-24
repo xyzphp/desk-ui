@@ -117,6 +117,16 @@ describe('!important', () => {
   });
 });
 
+describe('带前缀的模糊写法', () => {
+  it('-webkit- 写在标准写法后面时拦截', () => {
+    assert.match(
+      css('backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);')[0],
+      /写在 backdrop-filter 前面/,
+    );
+    assert.deepEqual(css('-webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);'), []);
+  });
+});
+
 describe('内联样式', () => {
   it('字号按档位检查，数字按 px 计', () => {
     assert.match(code('const a = { fontSize: 11 };')[0], /小于 12px/);

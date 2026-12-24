@@ -6,7 +6,7 @@
     width: auto; min-height: 0; border-radius: var(--ds-radius-xxl); animation: none;
     padding: 0; background: var(--bg-win) var(--ds-phone-panel, none); color: var(--ds-theme-text);
     border: 1px solid var(--border); box-shadow: var(--shadow);
-    backdrop-filter: none; -webkit-backdrop-filter: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   .ds-desktop [data-phone-notices] > .ds-desktop-card {
     --ds-card-body-max-height: none; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;

@@ -29,8 +29,8 @@
     background: var(--ds-card-surface-bg, var(--ds-frosted-overlay-bg));
     color: var(--text);
     box-shadow: var(--ds-card-surface-shadow, var(--ds-frosted-overlay-shadow));
-    backdrop-filter: var(--ds-card-surface-backdrop, var(--ds-frosted-overlay-filter));
     -webkit-backdrop-filter: var(--ds-card-surface-backdrop, var(--ds-frosted-overlay-filter));
+    backdrop-filter: var(--ds-card-surface-backdrop, var(--ds-frosted-overlay-filter));
     text-shadow: var(--ds-card-surface-text-shadow, var(--ds-frosted-overlay-text-shadow));
   }
   .ds-glass-surface::before {
@@ -50,8 +50,8 @@
     border-color: var(--ds-glass-chip-border);
     background: var(--ds-glass-chip-bg);
     box-shadow: none;
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .ds-glass-surface--inset::before { content: none; }
   @media (forced-colors: active) {
@@ -60,8 +60,8 @@
       background: Canvas;
       color: CanvasText;
       box-shadow: none;
-      backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
     .ds-glass-surface::before { content: none; }
   }
@@ -72,8 +72,8 @@
     border-radius: var(--ds-radius-lg);
     background: var(--ds-card-surface-bg, var(--bg-glass)); color: var(--text); font: 12px var(--font);
     box-shadow: var(--ds-card-surface-shadow, none);
-    backdrop-filter: var(--ds-card-surface-backdrop, blur(26px) saturate(155%));
     -webkit-backdrop-filter: var(--ds-card-surface-backdrop, blur(26px) saturate(155%));
+    backdrop-filter: var(--ds-card-surface-backdrop, blur(26px) saturate(155%));
     transition: border-color .22s ease, box-shadow .24s cubic-bezier(.22, 1, .36, 1), background-color .22s ease;
     contain: layout style;
     text-shadow: var(--ds-card-surface-text-shadow, none);
@@ -90,8 +90,8 @@
     border-radius: var(--ds-radius-xxl);
     background: var(--ds-card-background, var(--ds-card-surface-bg, var(--bg-glass))); color: var(--text);
     box-shadow: var(--ds-card-surface-shadow, var(--ds-widget-shadow));
-    backdrop-filter: var(--ds-card-surface-backdrop, none);
     -webkit-backdrop-filter: var(--ds-card-surface-backdrop, none);
+    backdrop-filter: var(--ds-card-surface-backdrop, none);
     transition: border-color .22s ease, box-shadow .24s cubic-bezier(.22, 1, .36, 1), background-color .22s ease;
     contain: layout style;
     font: 13px var(--font);
@@ -164,8 +164,8 @@
   .ds-frosted-overlay {
     position: relative;
     background: var(--ds-frosted-overlay-bg);
-    backdrop-filter: var(--ds-frosted-overlay-filter);
     -webkit-backdrop-filter: var(--ds-frosted-overlay-filter);
+    backdrop-filter: var(--ds-frosted-overlay-filter);
     box-shadow: var(--ds-frosted-overlay-shadow);
     color: var(--ds-frosted-overlay-text);
     text-shadow: var(--ds-frosted-overlay-text-shadow);
@@ -284,8 +284,8 @@
   }
   .ds-desktop-card.is-solid {
     background: var(--bg-panel);
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .ds-desktop-card:where(:hover) { border-color: var(--ds-card-surface-border-hover, color-mix(in srgb, var(--text) 24%, transparent)); }
   .ds-desktop-card.is-solid:where(:hover) { border-color: color-mix(in srgb, var(--text) 24%, transparent); }
@@ -349,7 +349,7 @@
     --ds-card-footer-padding: 6px 10px 10px; --ds-card-summary-padding: 8px 12px 11px; --ds-card-summary-margin: 0px;
     border-color: color-mix(in srgb, var(--text) 13%, transparent);
     border-radius: var(--radius); box-shadow: 0 7px 22px color-mix(in srgb, var(--ds-shade) calc(16% * var(--ds-shadow-strength)), transparent);
-    backdrop-filter: none; -webkit-backdrop-filter: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   .ds-desktop-note[data-color="blue"], .ds-note-color[data-color="blue"] { --ds-note-paper: var(--ds-note-blue); }
   .ds-desktop-note[data-color="green"], .ds-note-color[data-color="green"] { --ds-note-paper: var(--ds-note-green); }
@@ -461,7 +461,7 @@
       --ds-clear-glass-text-shadow: none;
     }
     .ds-desktop-card, .ds-desktop-card-toolbar {
-      border-color: CanvasText; background: Canvas; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+      border-color: CanvasText; background: Canvas; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     }
     .ds-desktop-card::before, .ds-desktop-card::after, .ds-desktop-card-toolbar::before { content: none; }
     .ds-note-color[aria-pressed="true"] { border: 2px solid Highlight; }

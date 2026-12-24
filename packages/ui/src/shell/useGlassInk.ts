@@ -31,7 +31,7 @@ const regions = [
 ].join(',');
 
 function isWidget(node: HTMLElement) {
-  return node.matches('[data-liquid-panel]:is(.ds-desktop-card, .ds-widget-frame)') &&
+  return node.matches('[data-liquid-panel]:is(.ds-desktop-card, .ds-widget-frame, .ds-glass-surface)') &&
     !node.closest('[data-glass-scene], [data-glass-regular]');
 }
 
@@ -487,6 +487,14 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       if (event.target instanceof Element && (event.target.matches(panels + ',.ds-start-menu') || event.target.querySelector(adaptive))) schedule();
     };
     desktop.addEventListener('animationend', opened);
+    // Panels in a scrolling page move over the wallpaper; sample again once the page rests.
+    let rest = 0;
+    const scrolled = (event: Event) => {
+      if (!(event.target instanceof Element) || !event.target.querySelector('.ds-glass-surface[data-liquid-panel]')) return;
+      window.clearTimeout(rest);
+      rest = window.setTimeout(schedule, 120);
+    };
+    desktop.addEventListener('scroll', scrolled, { capture: true, passive: true });
     const settled = (event: TransitionEvent) => {
       if (event.propertyName === 'filter' || event.propertyName === 'opacity') schedule();
     };
@@ -501,6 +509,8 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       menus.disconnect();
       layout.disconnect();
       desktop.removeEventListener('animationend', opened);
+      desktop.removeEventListener('scroll', scrolled, true);
+      window.clearTimeout(rest);
       wall.removeEventListener('transitionend', settled);
       desktop.removeEventListener('load', schedule, true);
       document.removeEventListener('visibilitychange', schedule);

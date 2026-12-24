@@ -544,13 +544,17 @@
         --ds-surface-tint: var(--ds-bar-tint);
       }
       .ds-desktop[data-liquid-glass][data-card-style="liquid"] { --ds-clear-panel-base: var(--ds-refractive-dark-base); }
-      .ds-desktop[data-liquid-glass] .ds-menubar,
+      .ds-desktop[data-liquid-glass] :is(.ds-menubar, .ds-glass-bar),
       .ds-desktop[data-liquid-glass][data-dock-style="windows"] .ds-dock-wrap {
         --ds-surface-tint: var(--ds-system-bar-tint);
         --ds-system-bar-filter: blur(8px);
       }
       .ds-desktop[data-liquid-glass][data-card-style="liquid"][data-dock-style="windows"] .ds-dock-wrap {
         --ds-system-bar-filter: blur(8px) brightness(.64);
+      }
+      .ds-desktop[data-liquid-glass] .ds-glass-bar { --ds-system-bar-filter: blur(8px) saturate(135%); }
+      .ds-desktop[data-liquid-glass][data-card-style="liquid"] .ds-glass-bar {
+        --ds-system-bar-filter: blur(8px) saturate(135%) brightness(.84);
       }
       .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) .ds-menubar,
       .ds-desktop[data-liquid-glass][data-dock-style="windows"] .ds-dock-wrap,
@@ -561,11 +565,27 @@
         --dock-wrap-background: var(--ds-clear-panel-bg);
         --dock-wrap-backdrop: var(--ds-system-bar-filter, blur(1px));
         --ds-shell-glass-bg: var(--ds-clear-panel-bg);
-        --ds-shell-glass-backdrop: blur(1px);
+        --ds-shell-glass-backdrop: var(--ds-system-bar-filter, blur(1px));
       }
       .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) .ds-menubar,
       .ds-desktop[data-liquid-glass] .ds-glass-bar {
         box-shadow: 0 3px 9px color-mix(in srgb, var(--ds-shade) 11%, transparent);
+      }
+      /* The strip only carries the mode tabs, so its edges have to show that it is glass: lit along the bottom, with a
+         soft bevel inside and the same shadow below as a widget. */
+      .ds-desktop[data-liquid-glass] .ds-glass-bar {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 30%, transparent),
+          inset 0 -1px 0 color-mix(in srgb, var(--ds-highlight) 72%, transparent),
+          inset 0 -9px 12px -9px color-mix(in srgb, var(--ds-highlight) 55%, transparent),
+          0 1px 3px color-mix(in srgb, var(--ds-shade) 16%, transparent),
+          0 8px 20px color-mix(in srgb, var(--ds-shade) 18%, transparent);
+      }
+      .ds-desktop[data-liquid-glass] .ds-glass-bar .ds-segmented--overlay {
+        box-shadow:
+          inset 1px 1px 1px -1px color-mix(in srgb, var(--ds-highlight) 90%, transparent),
+          inset -1px -1px 1px -1px color-mix(in srgb, var(--ds-highlight) 60%, transparent),
+          0 1px 4px color-mix(in srgb, var(--ds-shade) 16%, transparent);
       }
       .ds-desktop[data-liquid-glass]:not([data-dock-style="windows"]) .ds-menubar::before,
       .ds-desktop[data-liquid-glass] .ds-glass-bar::before {
@@ -664,7 +684,7 @@
           inset -9px -9px 13px -10px color-mix(in srgb, var(--ds-highlight) 24%, transparent),
           inset 0 0 26px 2px color-mix(in srgb, var(--ds-shade) 20%, transparent);
       }
-      .ds-desktop[data-liquid-glass] :where([data-liquid-panel]:is(.ds-widget-frame, .ds-desktop-card):not(
+      .ds-desktop[data-liquid-glass] :where([data-liquid-panel]:is(.ds-widget-frame, .ds-desktop-card, .ds-glass-surface):not(
         [data-glass-regular], [data-glass-scene] *, [data-placement="note"])) {
         --ds-clear-panel-base: var(--ds-shade);
         --ds-widget-offset: max(0%, var(--ds-widget-tint) - 30%);
@@ -893,14 +913,14 @@
     --ds-refraction-surface: var(--dock-backdrop, blur(30px) saturate(180%));
     --ds-refraction-tint: var(--ds-shell-glass-bg, var(--bg-glass));
   }
-  .ds-menubar { position: fixed; top: var(--menubar-top, 0); bottom: var(--menubar-bottom, auto); left: 0; right: 0; height: var(--system-bar-height, var(--menubar-h)); display: var(--menubar-display, grid); grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-content: space-between; align-items: center; padding: 0 10px; background: var(--menubar-background, var(--bg-glass)); color: var(--ds-shell-glass-text, var(--text)); backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); -webkit-backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); box-shadow: var(--menubar-shadow, none); z-index: 9000; font-size: 13px; pointer-events: var(--menubar-pointer-events, auto); }
+  .ds-menubar { position: fixed; top: var(--menubar-top, 0); bottom: var(--menubar-bottom, auto); left: 0; right: 0; height: var(--system-bar-height, var(--menubar-h)); display: var(--menubar-display, grid); grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-content: space-between; align-items: center; padding: 0 10px; background: var(--menubar-background, var(--bg-glass)); color: var(--ds-shell-glass-text, var(--text)); -webkit-backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%)); box-shadow: var(--menubar-shadow, none); z-index: 9000; font-size: 13px; pointer-events: var(--menubar-pointer-events, auto); }
   .ds-menubar-left, .ds-menubar-center, .ds-menubar-right { display: flex; align-items: center; min-width: 0; height: 100%; pointer-events: auto; }
   .ds-menubar-center { justify-content: center; }
   .ds-desktop[data-phone] { --menubar-h: calc(44px + env(safe-area-inset-top, 0px)); }
   .ds-desktop[data-phone] > .ds-menubar[data-compact] {
     box-sizing: border-box; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 44px;
     padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
-    background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     user-select: none; touch-action: pinch-zoom;
   }
   .ds-desktop[data-phone] > .ds-menubar[data-compact]::before,
@@ -916,8 +936,8 @@
     content: ""; position: absolute; inset: 5px 0; z-index: -1; pointer-events: none;
     border-radius: var(--ds-radius-pill, 999px);
     background: var(--menubar-background, var(--bg-glass));
-    backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%));
     -webkit-backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%));
+    backdrop-filter: var(--menubar-backdrop, blur(30px) saturate(180%));
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 42%, transparent),
       inset 0 0 0 1px color-mix(in srgb, var(--ds-highlight) 18%, transparent),
       0 2px 8px color-mix(in srgb, var(--ds-shade) 12%, transparent);
@@ -994,7 +1014,7 @@
       color: var(--ds-theme-text, var(--text)); text-shadow: none;
     }
     .ds-desktop[data-phone] .ds-menubar[data-compact] > .ds-menubar-right:not(:empty)::before {
-      background: var(--bg-win); backdrop-filter: none; -webkit-backdrop-filter: none;
+      background: var(--bg-win); -webkit-backdrop-filter: none; backdrop-filter: none;
     }
   }
   .ds-desktop[data-phone][data-dock-hidden] .ds-dock-wrap.is-hidden { visibility: hidden; }
@@ -1080,7 +1100,7 @@
 
   /* Dock */
   .ds-dock-edge-trigger { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: var(--dock-wrap-z-index, 8000); background: transparent; pointer-events: auto; }
-  .ds-dock-wrap { position: fixed; left: 0; right: 0; bottom: var(--dock-bottom, 6px); display: flex; justify-content: var(--dock-wrap-justify, center); align-items: var(--dock-wrap-align, stretch); height: var(--dock-wrap-height, auto); padding: var(--dock-wrap-padding, 0); background: var(--dock-wrap-background, transparent); backdrop-filter: var(--dock-wrap-backdrop, none); -webkit-backdrop-filter: var(--dock-wrap-backdrop, none); box-shadow: var(--dock-wrap-shadow, none); z-index: var(--dock-wrap-z-index, 8000); pointer-events: none; transform: translateY(0); will-change: transform; transition: transform .36s cubic-bezier(.22, .86, .34, 1), opacity 0s; }
+  .ds-dock-wrap { position: fixed; left: 0; right: 0; bottom: var(--dock-bottom, 6px); display: flex; justify-content: var(--dock-wrap-justify, center); align-items: var(--dock-wrap-align, stretch); height: var(--dock-wrap-height, auto); padding: var(--dock-wrap-padding, 0); background: var(--dock-wrap-background, transparent); -webkit-backdrop-filter: var(--dock-wrap-backdrop, none); backdrop-filter: var(--dock-wrap-backdrop, none); box-shadow: var(--dock-wrap-shadow, none); z-index: var(--dock-wrap-z-index, 8000); pointer-events: none; transform: translateY(0); will-change: transform; transition: transform .36s cubic-bezier(.22, .86, .34, 1), opacity 0s; }
   .ds-dock-wrap.is-hidden { transform: var(--dock-hidden-transform, translateY(calc(100% + 48px))); opacity: var(--dock-hidden-opacity, 0); transition: transform .26s cubic-bezier(.4, 0, .7, 1), opacity 0s .26s; }
   @starting-style {
     .ds-dock-wrap {
@@ -1089,7 +1109,7 @@
     }
   }
   .ds-dock-wrap.is-hidden .ds-dock { visibility: var(--dock-hidden-visibility, visible); pointer-events: none; }
-  .ds-dock { pointer-events: auto; position: var(--dock-position, static); display: flex; flex: 0 1 auto; align-items: var(--dock-align, flex-end); gap: 4px; width: max-content; min-width: 0; max-width: var(--dock-max-width, calc(100% - 16px)); padding: var(--dock-padding, 6px 8px); height: var(--dock-height, 70px); border-radius: var(--dock-radius, var(--ds-radius-xxl)); overflow-x: var(--dock-overflow-x, visible); overflow-y: var(--dock-overflow-y, visible); background: var(--dock-background, var(--bg-glass)); backdrop-filter: var(--dock-backdrop, blur(30px) saturate(180%)); -webkit-backdrop-filter: var(--dock-backdrop, blur(30px) saturate(180%)); box-shadow: var(--dock-shadow, 0 10px 30px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent), inset 0 0 0 .5px color-mix(in srgb, var(--ds-highlight) 30%, transparent)); }
+  .ds-dock { pointer-events: auto; position: var(--dock-position, static); display: flex; flex: 0 1 auto; align-items: var(--dock-align, flex-end); gap: 4px; width: max-content; min-width: 0; max-width: var(--dock-max-width, calc(100% - 16px)); padding: var(--dock-padding, 6px 8px); height: var(--dock-height, 70px); border-radius: var(--dock-radius, var(--ds-radius-xxl)); overflow-x: var(--dock-overflow-x, visible); overflow-y: var(--dock-overflow-y, visible); background: var(--dock-background, var(--bg-glass)); -webkit-backdrop-filter: var(--dock-backdrop, blur(30px) saturate(180%)); backdrop-filter: var(--dock-backdrop, blur(30px) saturate(180%)); box-shadow: var(--dock-shadow, 0 10px 30px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent), inset 0 0 0 .5px color-mix(in srgb, var(--ds-highlight) 30%, transparent)); }
   .ds-dock::before {
     content: var(--dock-rim-content, none);
     position: absolute;
@@ -1115,7 +1135,7 @@
   @keyframes ds-dock-bounce { 50% { transform: translateY(-18px); } }
   .ds-dock-dot { position: absolute; bottom: var(--dock-dot-bottom, -5px); width: var(--dock-dot-width, 4px); height: var(--dock-dot-height, 4px); border-radius: var(--ds-radius-xs); background: var(--dock-dot-color, var(--text)); opacity: 0; }
   .ds-dock-item.is-running .ds-dock-dot { opacity: .8; }
-  .ds-dock-tip { display: var(--dock-tip-display, block); position: absolute; bottom: calc(100% + 14px); padding: 4px 10px; border: 1px solid var(--ds-shell-glass-border, transparent); border-radius: var(--ds-radius-sm); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); color: var(--ds-shell-glass-text, var(--text)); white-space: nowrap; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s; box-shadow: var(--ds-shell-glass-shadow-sm, 0 2px 10px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent)); }
+  .ds-dock-tip { display: var(--dock-tip-display, block); position: absolute; bottom: calc(100% + 14px); padding: 4px 10px; border: 1px solid var(--ds-shell-glass-border, transparent); border-radius: var(--ds-radius-sm); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); color: var(--ds-shell-glass-text, var(--text)); white-space: nowrap; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s; box-shadow: var(--ds-shell-glass-shadow-sm, 0 2px 10px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent)); }
   .ds-dock-item:hover .ds-dock-tip, .ds-dock-item:focus-visible .ds-dock-tip { opacity: 1; }
   .ds-dock-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--dock-item-radius, var(--ds-radius-lg)); }
   .ds-dock-separator { flex: 0 0 1px; width: 1px; height: var(--dock-sep-height, 48px); margin: 0 6px 3px; background: var(--border); align-self: var(--dock-align, flex-end); }
@@ -1225,8 +1245,8 @@
     .ds-menubar, .ds-dock-wrap, .ds-dock, .ds-dock-tip {
       background: Canvas;
       color: CanvasText;
-      backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       box-shadow: none;
     }
     .ds-dock::before { display: none; }

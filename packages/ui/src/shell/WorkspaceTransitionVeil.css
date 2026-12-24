@@ -14,13 +14,13 @@
   @keyframes ds-veil-fade-out {
     from {
       opacity: 1;
-      backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
     }
     to {
       opacity: 0;
-      backdrop-filter: blur(0px);
       -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
     }
   }
   @keyframes ds-veil-sidebar-out {

@@ -4,8 +4,8 @@
     position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
     margin: 0; padding: 0; border: 0; overflow: hidden; box-sizing: border-box;
     background: var(--ds-preview-bg); color: var(--ds-preview-text); font: 13px var(--font);
-    backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
   }
   .ds-image-preview[open] { display: flex; flex-direction: column; animation: ds-preview-fade .18s ease-out; }
   @keyframes ds-preview-fade { from { opacity: 0; } }

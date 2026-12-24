@@ -204,8 +204,13 @@ const RADIUS_PROPERTY = /^border(-(top|bottom|start|end)-(left|right|start|end))
  */
 export function checkStyleSheet(text, { colors = true } = {}) {
   const problems = [];
+  let previous = '';
   for (const { property, value, line, important } of declarations(text)) {
     const report = (message) => message && problems.push({ line, message });
+    // 压缩样式时同一属性只留最后一种写法，带前缀的放在后面会让 Chrome 失去模糊。
+    if (property === '-webkit-backdrop-filter' && previous === 'backdrop-filter')
+      report('-webkit-backdrop-filter 应写在 backdrop-filter 前面，否则打包后标准写法会被删掉');
+    previous = property;
     if (important) report('禁止 !important：收窄选择器作用域、调整规则顺序或改用组件属性 / 令牌');
     const custom = property.startsWith('--');
     if (property === 'font-size' || (custom && /font-size$/.test(property))) report(fontSizeProblem(value));

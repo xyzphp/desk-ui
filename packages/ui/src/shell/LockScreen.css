@@ -16,8 +16,8 @@
     background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong));
     color: var(--text);
     box-shadow: var(--ds-shell-glass-shadow, var(--shadow));
-    backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px)));
     -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px)));
+    backdrop-filter: var(--ds-shell-glass-backdrop-strong, var(--ds-shell-glass-backdrop, blur(40px)));
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
@@ -31,15 +31,15 @@
     position: relative; z-index: 1; display: flex; justify-content: center; box-sizing: border-box; width: 100%; height: 100%;
     overflow: auto; padding: clamp(20px, 5vh, 48px) 24px; container-type: inline-size;
     background: var(--ds-lock-veil-bg, linear-gradient(180deg, color-mix(in srgb, var(--ds-glass-ink) 8%, transparent), color-mix(in srgb, var(--ds-glass-ink) 16%, transparent) 55%, color-mix(in srgb, var(--ds-glass-ink) 26%, transparent)));
-    backdrop-filter: var(--ds-lock-veil-backdrop, blur(1.5px));
     -webkit-backdrop-filter: var(--ds-lock-veil-backdrop, blur(1.5px));
+    backdrop-filter: var(--ds-lock-veil-backdrop, blur(1.5px));
     color: var(--ds-desktop-foreground); font: 13px var(--font); text-align: center;
   }
   .ds-lock-screen:where([data-surface="fullscreen"]) {
     background: var(--ds-lock-fullscreen-bg, linear-gradient(180deg, color-mix(in srgb, var(--ds-glass-ink) 8%, transparent), color-mix(in srgb, var(--ds-glass-ink) 20%, transparent)),
       var(--ds-shell-glass-bg-soft, color-mix(in srgb, var(--ds-glass-ink) 22%, transparent)));
-    backdrop-filter: var(--ds-lock-fullscreen-backdrop, var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%)));
     -webkit-backdrop-filter: var(--ds-lock-fullscreen-backdrop, var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%)));
+    backdrop-filter: var(--ds-lock-fullscreen-backdrop, var(--ds-shell-glass-backdrop-soft, blur(12px) saturate(125%)));
     box-shadow: inset 0 1px 0 var(--ds-shell-glass-border-hover, color-mix(in srgb, var(--ds-highlight) 24%, transparent)),
       inset 0 -1px 0 var(--ds-shell-glass-border, color-mix(in srgb, var(--ds-highlight) 14%, transparent));
   }
@@ -61,8 +61,8 @@
   :where(.ds-lock-screen[data-surface="card"]) .ds-lock-account {
     border: 1px solid var(--ds-lock-account-border, color-mix(in srgb, var(--ds-highlight) 24%, transparent));
     border-radius: var(--ds-radius-xxl); background: var(--ds-lock-account-bg, color-mix(in srgb, var(--ds-glass-ink) 54%, transparent));
-    backdrop-filter: var(--ds-lock-account-backdrop, blur(20px) saturate(125%));
     -webkit-backdrop-filter: var(--ds-lock-account-backdrop, blur(20px) saturate(125%));
+    backdrop-filter: var(--ds-lock-account-backdrop, blur(20px) saturate(125%));
     box-shadow: var(--ds-lock-account-shadow, 0 12px 32px color-mix(in srgb, var(--ds-shade) calc(16% * var(--ds-shadow-strength)), transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 16%, transparent));
   }
   :where(.ds-lock-screen[data-surface="card"]) .ds-lock-account::before {
@@ -96,7 +96,7 @@
     --bg-win: var(--ds-lock-field-bg);
     --hover: color-mix(in srgb, var(--ds-highlight) 12%, transparent);
     border-radius: var(--ds-radius-lg);
-    backdrop-filter: var(--ds-lock-glass-backdrop, none); -webkit-backdrop-filter: var(--ds-lock-glass-backdrop, none);
+    -webkit-backdrop-filter: var(--ds-lock-glass-backdrop, none); backdrop-filter: var(--ds-lock-glass-backdrop, none);
     box-shadow: var(--ds-lock-glass-shadow, none); transition: background .15s, box-shadow .15s;
   }
   .ds-lock-password:focus-within {
@@ -111,7 +111,7 @@
   .ds-lock-unlock {
     min-height: 40px; border-color: var(--ds-lock-unlock-border, color-mix(in srgb, var(--ds-highlight) 36%, transparent));
     border-radius: var(--ds-radius-lg); background: var(--ds-lock-unlock-bg, color-mix(in srgb, var(--ds-highlight) 90%, transparent));
-    backdrop-filter: var(--ds-lock-glass-backdrop, none); -webkit-backdrop-filter: var(--ds-lock-glass-backdrop, none);
+    -webkit-backdrop-filter: var(--ds-lock-glass-backdrop, none); backdrop-filter: var(--ds-lock-glass-backdrop, none);
     box-shadow: var(--ds-lock-glass-shadow, none);
     color: var(--ds-glass-ink-soft); font-size: 14px; font-weight: 600; white-space: normal;
     transition: background .15s, transform .15s;
@@ -135,11 +135,11 @@
   }
   @media (forced-colors: active) {
     .ds-lock-screen {
-      --ds-lock-focus: Highlight; background: Canvas; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; color: CanvasText;
+      --ds-lock-focus: Highlight; background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: CanvasText;
     }
     .ds-lock-countdown, .ds-lock-account, .ds-lock-password, .ds-lock-unlock, .ds-lock-avatar {
-      backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       box-shadow: none;
     }
     :where(.ds-lock-screen[data-surface="card"]) .ds-lock-account { background: Canvas; border-color: CanvasText; }
