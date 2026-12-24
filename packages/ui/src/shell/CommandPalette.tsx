@@ -2,7 +2,7 @@ import { useId, useImperativeHandle, useRef, type ComponentProps, type ReactNode
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
 import { useLabels } from '../foundation/ConfigProvider';
-import { matchesSearch } from '../foundation/search';
+import { searchRank } from '../foundation/search';
 import { useControllable } from '../foundation/useControllable';
 import { useChoiceNavigation } from '../foundation/useChoiceNavigation';
 import { useSlidingIndicator } from '../foundation/useSlidingIndicator';
@@ -20,6 +20,8 @@ export interface CommandItem {
   shortcut?: string;
   keywords?: readonly string[];
   disabled?: boolean;
+  /** 兜底项，例如“用搜索引擎搜索”：始终排在其他结果后面。 */
+  fallback?: boolean;
 }
 export interface CommandPaletteLabels {
   search: string;
@@ -70,11 +72,18 @@ export function CommandPalette({
   const id = useId();
   const labels = useLabels('commandPalette', overrides);
   const [search, changeSearch] = useControllable(query, defaultQuery, onQueryChange);
+  // 命中程度相同的保持宿主给出的顺序；没有关键词时顺序不变。
   const filtered = items
-    .filter((item) =>
-      matchesSearch([item.label, item.description, item.group, ...(item.keywords ?? [])].join(' '), search),
-    )
-    .map((item) => ({ ...item, disabled: disabled || loading || item.disabled }));
+    .flatMap((item) => {
+      const rank = searchRank(
+        item.label,
+        search,
+        [item.description, item.group, ...(item.keywords ?? [])].filter(Boolean).join(' '),
+      );
+      return rank === undefined ? [] : [{ item, rank: item.fallback ? Infinity : rank }];
+    })
+    .sort((left, right) => (left.rank === right.rank ? 0 : left.rank - right.rank))
+    .map(({ item }) => ({ ...item, disabled: disabled || loading || item.disabled }));
   const navigation = useChoiceNavigation(filtered, root, { virtual: true, onChoose: onExecute });
   const { indicatorRef, hasIndicator } = useSlidingIndicator(resultsRef, {
     selector: '.ds-command-option[aria-selected="true"]',

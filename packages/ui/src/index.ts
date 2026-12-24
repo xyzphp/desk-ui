@@ -31,7 +31,7 @@ export { usePointerSpotlight } from './foundation/usePointerSpotlight';
 export { useSlidingIndicator, type SlidingIndicatorOptions } from './foundation/useSlidingIndicator';
 export { useVisualEffectsPreferences, type VisualEffectsPreferences } from './foundation/useVisualEffectsPreferences';
 export { dateFormatForYear, formatCivilDate, type DateDisplayFormat } from './foundation/dateFormat';
-export { matchesSearch } from './foundation/search';
+export { matchesSearch, searchRank } from './foundation/search';
 export { LockScreen, type LockScreenProps, type LockScreenLabels } from './shell/LockScreen';
 export { LockCountdown, type LockCountdownProps, type LockCountdownLabels } from './shell/LockCountdown';
 export { clockZoneInfo, formatMenuClock, defaultMenuClock, type MenuClockSettings } from './shell/clockFormat';

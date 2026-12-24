@@ -13,6 +13,7 @@ export const commandPaletteDoc: ComponentDoc = {
   usage: ['组件展示命令内容，不创建弹窗。宿主需要临时窗口时可组合 Modal；文档站搜索仍在侧栏直接筛选。',
     'items 使用稳定唯一 id，注入标题、说明、分组、快捷键和搜索别名；不内置业务动作或注册全局快捷键。',
     '查询支持受控 / 非受控，按名称、说明、分组和别名匹配，保留 NFKC / 大小写归一化与多关键词交集。',
+    '有搜索词时按命中程度排序：名称相同、名称开头、单词开头、名称包含、说明与别名；程度相同时保持 items 的顺序，最近使用的命令放在前面即可。',
     'filters 在搜索框下方插入分类控件，宿主按当前分类过滤 items。切换分类保留搜索词，结果变化时更新键盘定位。',
     '加载时保留搜索草稿，冻结命令执行；禁用项仍展示但不参与键盘定位。执行和取消只触发宿主回调。',
     '玻璃面板组合 DesktopCard 与 Desktop，材质跟随主题及 cardStyle。tilt={false} 关闭指针倾斜，液态材质提供局部高光。',
@@ -24,7 +25,8 @@ export const commandPaletteDoc: ComponentDoc = {
   ],
   api: [{ component: 'CommandPalette', props: [
     { name: 'label / items / onExecute', type: 'string / readonly CommandItem[] / (item) => void', description: '必填区域名称、命令快照与执行回调。' },
-    { name: 'CommandItem', type: '{ id, label, description?, icon?, group?, shortcut?, keywords?, disabled? }', description: '命令文字与装饰信息，快捷键仅展示。' },
+    { name: 'CommandItem', type: '{ id, label, description?, icon?, group?, shortcut?, keywords?, disabled?, fallback? }',
+      description: '命令文字与装饰信息，快捷键仅展示；fallback 是兜底项，始终排在最后。' },
     { name: 'query / defaultQuery / onQueryChange', type: 'string / string / (query) => void', default: '— / 空串 / —', description: '搜索值，不联网或持久化。' },
     { name: 'loading / disabled / error / onCancel', type: 'boolean / boolean / string / () => void', description: '加载、禁用、宿主错误与可选取消回调。' },
     { name: 'filters', type: 'ReactNode', description: '搜索框与结果之间的分类控件插槽，可组合 SegmentedControl，由宿主筛选 items。' },

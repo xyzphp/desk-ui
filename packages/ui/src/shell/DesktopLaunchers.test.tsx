@@ -56,6 +56,20 @@ describe('CommandPalette', () => {
     expect(input).toHaveAttribute('aria-activedescendant', screen.getByRole('option').id);
     await userEvent.keyboard('{Escape}'); expect(cancel).toHaveBeenCalledTimes(1);
   });
+  it('按匹配程度排序，命中程度相同时保持原顺序，兜底项始终最后', async () => {
+    render(<CommandPalette label="命令" onExecute={vi.fn()} items={[
+      { id: 'web', label: '设置', fallback: true },
+      { id: 'keyword', label: '主题', keywords: ['设置'] },
+      { id: 'inside', label: '系统设置' },
+      { id: 'inside-2', label: '桌面设置' },
+      { id: 'start', label: '设置中心' },
+    ]} />);
+    const names = () => screen.getAllByRole('option').map((option) => option.textContent);
+    expect(names()).toEqual(['主题', '系统设置', '桌面设置', '设置中心', '设置']);
+    await userEvent.type(screen.getByRole('combobox'), '设置');
+    expect(names()).toEqual(['设置中心', '系统设置', '桌面设置', '主题', '设置']);
+    expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true');
+  });
   it('受控查询拒绝时恢复，加载冻结执行，空结果保留搜索入口', async () => {
     const execute = vi.fn(), query = vi.fn();
     const { rerender } = render(<CommandPalette label="命令" items={items} query="note" onQueryChange={query} onExecute={execute} />);
