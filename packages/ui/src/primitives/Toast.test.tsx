@@ -86,6 +86,81 @@ describe('Toast 队列', () => {
     expect(close).toHaveBeenCalledTimes(2);
   });
 
+  it('相同 id 原地更新：处理中不计时，完成后重新计时', () => {
+    vi.useFakeTimers();
+    const { api } = setup();
+    const open = vi.fn();
+    act(() => { api.notify({ id: 'download', title: '正在下载', busy: true, onOpen: open }); });
+    const toast = screen.getByText('正在下载').closest('article')!;
+    expect(toast).toHaveAttribute('aria-busy', 'true');
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(screen.getByText('正在下载')).toBeInTheDocument();
+    act(() => { api.notify({ id: 'download', title: '已下载', tone: 'success', onOpen: open }); });
+    expect(screen.getByText('已下载').closest('article')).toBe(toast);
+    expect(toast).not.toHaveAttribute('aria-busy');
+    expect(screen.queryByText('正在下载')).not.toBeInTheDocument();
+    expect(open).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(4999));
+    expect(screen.getByText('已下载')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByText('已下载')).not.toBeInTheDocument();
+  });
+  it('操作按钮关闭消息后执行一次，文案相同也不与其他消息合并', () => {
+    const { api } = setup();
+    const undo = vi.fn();
+    const close = vi.fn();
+    act(() => {
+      api.notify({ title: '已删除', action: { label: '撤销', onAction: undo }, onClose: close });
+      api.notify({ title: '已删除' });
+    });
+    fireEvent.click(screen.getByRole('button', { name: '撤销' }));
+    expect(undo).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledExactlyOnceWith('action');
+    expect(screen.getByText('已删除')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '撤销' })).not.toBeInTheDocument();
+  });
+  it('触屏向右滑动足够距离才关闭，滑动后不会触发整条消息的点击', () => {
+    const { api } = setup();
+    const activate = vi.fn();
+    act(() => { api.notify({ title: '滑动', duration: 0, onActivate: activate }); });
+    const button = screen.getByRole('button', { name: '滑动' });
+    const swipe = (to: number, pointerType: string) => {
+      fireEvent.pointerDown(button, { button: 0, isPrimary: true, pointerId: 1, pointerType, clientX: 0, clientY: 0 });
+      fireEvent.pointerMove(document, { pointerId: 1, pointerType, clientX: to, clientY: 0 });
+      fireEvent.pointerUp(document, { pointerId: 1, pointerType, clientX: to, clientY: 0 });
+    };
+    swipe(40, 'touch');
+    fireEvent.click(button);
+    expect(activate).not.toHaveBeenCalled();
+    expect(button).toBeInTheDocument();
+    swipe(120, 'mouse');
+    expect(button).toBeInTheDocument();
+    swipe(120, 'touch');
+    expect(button).not.toBeInTheDocument();
+    expect(activate).not.toHaveBeenCalled();
+  });
+  it('关闭时先播放离场动画再移除，后面的消息立即补上', () => {
+    const animation = { onfinish: null as (() => void) | null, cancel: vi.fn() };
+    const animate = vi.fn(() => animation);
+    Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
+    try {
+      const { api } = setup();
+      let first = '';
+      act(() => {
+        first = api.notify({ title: '第一条', duration: 0 });
+        api.notify({ title: '第二条', duration: 0 });
+      });
+      act(() => api.dismiss(first));
+      expect(screen.getByText('第一条').closest('article')).toHaveAttribute('inert');
+      expect(screen.getByText('第二条')).toBeInTheDocument();
+      expect(animate).toHaveBeenCalledOnce();
+      act(() => animation.onfinish?.());
+      expect(screen.queryByText('第一条')).not.toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+    }
+  });
+
   it('队列中存在相同文案的错误或警告消息时不重复入队，关闭后可再次提示', () => {
     let api!: ToastController;
     render(

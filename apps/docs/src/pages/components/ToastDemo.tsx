@@ -16,6 +16,14 @@ function ToastActions() {
       连续加入四条
     </Button>{' '}
     <Button onClick={() => toast.notify({ title: '请留意保存状态', tone: 'warning' })}>警告消息</Button>{' '}
+    <Button onClick={() => {
+      toast.notify({ id: 'demo-export', title: '正在导出', message: '报表.xlsx', busy: true });
+      window.setTimeout(() => toast.notify({ id: 'demo-export', title: '已导出', message: '报表.xlsx', tone: 'success' }), 2000);
+    }}>处理中到完成</Button>{' '}
+    <Button onClick={() => toast.notify({
+      title: '已移入回收站', message: '报表.xlsx',
+      action: { label: '撤销', onAction: () => setLast('已撤销') },
+    })}>带撤销按钮</Button>{' '}
     <Button onClick={toast.clear}>清空</Button>
     <p role="status">{last}</p>
   </div>;

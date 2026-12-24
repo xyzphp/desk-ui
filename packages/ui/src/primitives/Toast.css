@@ -9,10 +9,12 @@
   .ds-toast {
     position: relative; display: flex; flex-shrink: 0; align-items: flex-start; gap: 10px; padding: 12px 14px;
     border-radius: var(--ds-radius-lg);
-    color: var(--text); font: 13px var(--font); pointer-events: auto;
+    color: var(--text); font: 13px var(--font); pointer-events: auto; touch-action: pan-y;
     animation: ds-toast-enter .28s cubic-bezier(.16, 1, .3, 1);
     transition: transform .22s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
   }
+  .ds-toast[data-toast-swiping] { transform: translate3d(var(--ds-toast-slide), 0, 0); transition: none; }
+  .ds-toast[inert] { pointer-events: none; }
   @keyframes ds-toast-enter {
     from { opacity: 0; transform: translate3d(24px, -6px, 0) scale(.96); }
   }
@@ -64,6 +66,8 @@
   .ds-toast--success > .ds-icon { color: var(--ds-success); }
   .ds-toast--warning > .ds-icon { color: var(--ds-warning); }
   .ds-toast--error > .ds-icon { color: var(--ds-danger); }
+  .ds-toast > .ds-toast-busy { animation: ds-spin .8s linear infinite; }
+  .ds-toast-action { position: relative; z-index: 1; flex-shrink: 0; align-self: center; }
   .ds-toast-content { flex: 1; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
   .ds-toast-content > strong {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
@@ -81,5 +85,8 @@
   }
   .ds-toast-close:hover { background: var(--hover); color: var(--text); }
   .ds-toast-close:focus-visible { outline: 2px solid var(--ds-focus-ring); }
-  @media (prefers-reduced-motion: reduce) { .ds-toast { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-toast { animation: none; }
+    .ds-toast > .ds-toast-busy { animation-duration: 2s; }
+  }
 }

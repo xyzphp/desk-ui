@@ -210,7 +210,9 @@ export const toastDoc: ComponentDoc = {
     '在桌面或工作区根部挂 ToastProvider，通过 useToast().notify 入队；OS.notify 的接入由宿主负责。',
     '队列在桌面外层时，启用 desktopViewport，并在当前 Desktop 内放置一个 ToastViewport，让消息使用桌面卡片材质。',
     '默认同时显示 3 条，后续排队；队列最多 50 条，超出移除最早消息并回调 overflow。计时从显示后开始。',
-    '默认 5 秒，duration=0 持续显示。悬停、内部焦点与标签页隐藏暂停；重要错误优先持续展示。',
+    '默认 5 秒，带操作按钮时 8 秒，duration=0 持续显示。悬停、内部焦点与标签页隐藏暂停；重要错误优先持续展示。',
+    '耗时操作先用固定 id 与 busy 提示，完成后以同一 id 再次 notify，消息原地变成结果并重新计时。失败时用 dismiss(id) 撤下。',
+    'action 只放一个能立即反悔或继续的操作，例如“撤销”。点击后先关闭消息再执行回调；其他入口仍要保留同样的能力。',
     '锁屏 / 退出时调用 clear 或卸载 Provider。卸载不调用业务生命周期回调；未显示消息不触发 onOpen。',
   ],
   demos: [{ title: '自动关闭、暂停与排队', layout: 'stage', code: toastSource, render: () => <ToastDemo /> }],
@@ -233,7 +235,7 @@ export const toastDoc: ComponentDoc = {
         {
           name: 'notify(options)',
           type: '(ToastOptions) => string',
-          description: '返回 ID，传 title、message、tone、duration、onOpen、onClose、onActivate。',
+          description: '返回 ID，传 id、title、message、tone、busy、action、duration、onOpen、onClose、onActivate。id 相同时原地更新。',
         },
         {
           name: 'dismiss(id) / clear()',
