@@ -2,7 +2,9 @@ import { act, createEvent, fireEvent, render, screen } from '@testing-library/re
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SortableList, type SortableListItem } from './SortableList';
-import { insertionIndex, reorderIds } from './sortableModel';
+import { insertionIndex, reorderIds, sortOffsets } from './sortableModel';
+import { edgeStep } from './sortMotion';
+import { useSortableRows } from './useSortableRows';
 
 const items: readonly SortableListItem[] = [
   { id: 'a', label: '甲' },
@@ -199,6 +201,118 @@ describe('SortableList', () => {
     expect(changed).not.toHaveBeenCalled();
     rerender(<SortableList label="排序" items={items} onOrderChange={changed} readOnly />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
+describe('让位与滚动', () => {
+  /** 每行高 20、间隔 10，位移计入位置，和浏览器一致。 */
+  const layout = () =>
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const row = this.closest<HTMLElement>('[data-sort-id]');
+      if (!row) return new DOMRect(0, 0, 100, 200);
+      const index = Array.from(row.parentElement!.children).indexOf(row);
+      const shift = Number(/translate\(0px, (-?\d+)px\)/.exec(row.style.transform)?.[1] ?? 0);
+      return new DOMRect(0, index * 30 + shift, 100, 20);
+    });
+
+  it('键盘定位时经过的条目让出位置，被移动的条目停在目标处，确认后清除位移', async () => {
+    const rects = layout();
+    try {
+      render(<SortableList label="排序" items={items.slice(0, 2)} onOrderChange={vi.fn()} dragMode="row" />);
+      const [first, second] = screen.getAllByRole('listitem');
+      first!.focus();
+      await userEvent.keyboard(' {ArrowDown}');
+      expect(first!.style.transform).toBe('translate(0px, 30px)');
+      expect(second!.style.transform).toBe('translate(0px, -30px)');
+      expect(screen.getByRole('list')).toHaveAttribute('data-sorting');
+      await userEvent.keyboard('{Enter}');
+      expect(first!.style.transform).toBe('');
+      expect(second!.style.transform).toBe('');
+      expect(screen.getByRole('list')).not.toHaveAttribute('data-sorting');
+    } finally {
+      rects.mockRestore();
+    }
+  });
+
+  it('条目尺寸不同时按被移动条目的尺寸让位，换行的网格移到相邻格子', () => {
+    const column = [0, 50, 80].map((top, index) => ({ left: 0, top, width: 100, height: [40, 20, 30][index]! }));
+    expect(sortOffsets(column, 0, 2)).toEqual([
+      { x: 0, y: 70 },
+      { x: 0, y: -50 },
+      { x: 0, y: -50 },
+    ]);
+    expect(sortOffsets(column, 2, 0)).toEqual([
+      { x: 0, y: 40 },
+      { x: 0, y: 40 },
+      { x: 0, y: -80 },
+    ]);
+    const grid = [0, 1, 2, 3].map((index) => ({
+      left: (index % 2) * 60,
+      top: Math.floor(index / 2) * 60,
+      width: 50,
+      height: 50,
+    }));
+    expect(sortOffsets(grid, 0, 2)).toEqual([
+      { x: 0, y: 60 },
+      { x: -60, y: 0 },
+      { x: 60, y: -60 },
+      { x: 0, y: 0 },
+    ]);
+    expect(sortOffsets(grid, 1, 1).every(({ x, y }) => !x && !y)).toBe(true);
+  });
+
+  it('只在靠近边缘时滚动，越近越快', () => {
+    expect(edgeStep(200, 0, 400)).toBe(0);
+    expect(edgeStep(390, 0, 400)).toBeGreaterThan(edgeStep(360, 0, 400));
+    expect(edgeStep(5, 0, 400)).toBeLessThan(0);
+    expect(edgeStep(5, 10, 10)).toBe(0);
+  });
+});
+
+describe('useSortableRows', () => {
+  function Table({ onMove, disabled }: { onMove: (from: number, to: number) => void; disabled?: boolean }) {
+    const rows = useSortableRows({ items: items.slice(0, 2), onMove, disabled });
+    return (
+      <>
+        <table>
+          <tbody {...rows.listProps}>
+            {items.slice(0, 2).map((item) => (
+              <tr key={item.id} {...rows.rowProps(item.id)}>
+                <td>{item.label}</td>
+                <td>
+                  <input aria-label={`备注：${item.label}`} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {rows.announcer}
+      </>
+    );
+  }
+
+  it('表格行用 Alt 加方向键移动并播报，从行内控件按下时不开始拖动', async () => {
+    const move = vi.fn();
+    const { rerender } = render(<Table onMove={move} />);
+    const [first] = screen.getAllByRole('row');
+    first!.focus();
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(move.mock.calls).toEqual([[0, 1]]);
+    expect(screen.getByRole('status')).toHaveTextContent('甲');
+    const transfer = { setData: vi.fn(), effectAllowed: '' };
+    fireEvent.pointerDown(screen.getByRole('textbox', { name: '备注：甲' }));
+    const blocked = createEvent.dragStart(first!, { dataTransfer: transfer });
+    fireEvent(first!, blocked);
+    expect(blocked.defaultPrevented).toBe(true);
+    expect(first).not.toHaveClass('is-dragging');
+    fireEvent.pointerDown(screen.getByText('甲'));
+    fireEvent.dragStart(first!, { dataTransfer: transfer });
+    expect(first).toHaveClass('is-dragging', 'is-drag-source');
+    fireEvent.dragEnd(first!, { dataTransfer: transfer });
+    expect(first).not.toHaveClass('is-dragging');
+    rerender(<Table onMove={move} disabled />);
+    expect(first).toHaveAttribute('draggable', 'false');
+    expect(first).toHaveAttribute('tabindex', '-1');
   });
 });
 

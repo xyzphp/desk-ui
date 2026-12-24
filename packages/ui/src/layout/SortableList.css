@@ -7,10 +7,14 @@
   .ds-sortable-row + .ds-sortable-row { margin-top: var(--ds-space-sm); }
   .ds-sortable-row.is-dragging { border-color: var(--ds-selection-border); background: var(--ds-selection-bg); }
   /* 指针 / HTML5 拖动时原位只留淡化的占位（同原站 .is-dragging { opacity: .45 }），影子或浏览器拖动图像跟随指针。 */
-  .ds-sortable-row.is-drag-source { opacity: var(--ds-drag-source-opacity); }
-  .ds-sortable-row.is-before::before, .ds-sortable-row.is-after::after { content: ''; position: absolute; background: var(--accent); }
-  .ds-sortable-row.is-before::before { height: 2px; top: -5px; left: 0; right: 0; }
-  .ds-sortable-row.is-after::after { height: 2px; bottom: -5px; left: 0; right: 0; }
+  .ds-sort-item.is-drag-source { opacity: var(--ds-drag-source-opacity); }
+  /* 只在排序期间过渡；松手后位移立即清除，由脚本从当前位置滑到新位置。 */
+  [data-sorting] > .ds-sort-item { transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
+  @media (prefers-reduced-motion: reduce) { [data-sorting] > .ds-sort-item { transition: none; } }
+  .ds-sort-tablerow[draggable="true"] { cursor: grab; }
+  .ds-sort-tablerow :is(input, select, textarea, button, label, summary) { cursor: auto; }
+  .ds-sort-tablerow.is-dragging { background: var(--ds-selection-bg); }
+  .ds-sort-tablerow:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: -2px; }
   .ds-sortable-row[data-sort-handle]:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; }
   .ds-sortable-row[aria-disabled="true"] { background: var(--bg-win); color: var(--text-2); }
   .ds-sortable-handle { touch-action: none; cursor: grab; }
@@ -28,6 +32,4 @@
   .ds-sortable-empty { padding: var(--ds-space-md); color: var(--text-2); font-size: 13px; }
   .ds-sortable--horizontal { display: flex; flex-wrap: wrap; gap: var(--ds-space-md); }
   .ds-sortable--horizontal > .ds-sortable-row { flex: 1 1 180px; margin: 0; }
-  .ds-sortable--horizontal > .is-before::before { width: 2px; height: auto; top: 0; bottom: 0; left: -7px; right: auto; }
-  .ds-sortable--horizontal > .is-after::after { width: 2px; height: auto; top: 0; bottom: 0; right: -7px; left: auto; }
 }

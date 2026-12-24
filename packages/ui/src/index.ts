@@ -106,6 +106,7 @@ export {
   type SortableListItem,
   type SortableListLabels,
 } from './layout/SortableList';
+export { useSortableRows, type SortableRowsOptions } from './layout/useSortableRows';
 export {
   useSortableBoard,
   type SortableBoardMove,

@@ -89,6 +89,7 @@ export function SortableList(props: SortableListProps) {
         {...rest}
         ref={root}
         data-sort-list={state.id}
+        data-sorting={state.active ? '' : undefined}
         aria-label={label}
         aria-disabled={disabled || undefined}
         className={cx('ds-sortable', horizontal && 'ds-sortable--horizontal', className)}
@@ -113,8 +114,6 @@ export function SortableList(props: SortableListProps) {
         {items.length === 0 && !trailing && <li className="ds-sortable-empty">{labels.empty}</li>}
         {items.map((item, index) => {
           const blocked = state.blocked || !!item.disabled;
-          const from = state.active ? state.order.indexOf(state.active.id) : -1;
-          const target = state.active && state.active.to !== from && state.active.to === index;
           const canMove = (offset: number) =>
             !blocked && reorderIds(state.order, item.id, index + offset, state.locked) !== state.order;
           const rowDraggable = dragMode === 'row' && !readOnly;
@@ -137,11 +136,11 @@ export function SortableList(props: SortableListProps) {
               aria-roledescription={rowDraggable ? labels.roleDescription : undefined}
               tabIndex={rowDraggable ? (blocked || item.disabled ? -1 : 0) : undefined}
               className={cx(
-                'ds-sortable-row',
+                'ds-sortable-row ds-sort-item',
                 state.active?.id === item.id && 'is-dragging',
                 state.active?.id === item.id && state.active.kind !== 'keyboard' && 'is-drag-source',
-                target && (index > from ? 'is-after' : 'is-before'),
               )}
+              style={state.itemStyle(index)}
               onDragStart={nativeRowDraggable ? (event) => state.dragStart(event, item.id) : undefined}
               onPointerDown={pointerRowDraggable ? (event) => state.rowPointerDown(event, item.id) : undefined}
               onPointerMove={pointerRowDraggable ? state.rowPointerMove : undefined}

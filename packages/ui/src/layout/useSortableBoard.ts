@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { createDragGhost, type DragGhost } from '../foundation/dragGhost';
 import { useLabels } from '../foundation/ConfigProvider';
 import { cx } from '../foundation/cx';
+import { edgeStep, reducedMotion, SLIDE } from './sortMotion';
 
 /** 一次移动：条目移到某列某条目之前（before 为 null 时放到列尾），或整列移到某列之前。 */
 export type SortableBoardMove =
@@ -54,10 +55,7 @@ const HANDLE = '[data-board-column-handle]';
 const BLOCKED =
   'input, textarea, select, option, [contenteditable]:not([contenteditable="false"]), [data-board-no-drag]';
 const FOCUSABLE = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
-const SLIDE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const SPRING = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
-const EDGE = 56;
-const MAX_SPEED = 18;
 /** 宿主没有在这段时间内更新版本时，不再等待，直接收起影子。 */
 const PENDING_LIMIT = 1200;
 
@@ -117,19 +115,6 @@ function stripBoardAttributes(root: HTMLElement) {
   }
 }
 
-function edgeSpeed(position: number, start: number, end: number) {
-  const zone = Math.min(EDGE, (end - start) / 4);
-  if (zone <= 0) return 0;
-  const ease = (depth: number) => MAX_SPEED * Math.min(1, depth / zone) ** 2;
-  if (position < start + zone) return -ease(start + zone - position);
-  if (position > end - zone) return ease(position - (end - zone));
-  return 0;
-}
-
-function step(speed: number) {
-  return speed ? Math.sign(speed) * Math.max(1, Math.round(Math.abs(speed))) : 0;
-}
-
 function createBoardController(
   root: HTMLElement,
   latest: RefObject<Latest>,
@@ -152,7 +137,7 @@ function createBoardController(
       : view.setTimeout(callback, 16);
   const cancelFrame = (handle: number) =>
     typeof view.cancelAnimationFrame === 'function' ? view.cancelAnimationFrame(handle) : view.clearTimeout(handle);
-  const motion = () => !view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const motion = () => !reducedMotion(view);
   const animate = (element: Element, keyframes: Keyframe[], timing: KeyframeAnimationOptions) =>
     typeof element.animate === 'function' && motion() ? element.animate(keyframes, timing) : null;
 
@@ -410,7 +395,7 @@ function createBoardController(
     const { x, y } = current.point;
     if (root.scrollWidth > root.clientWidth + 1) {
       const rect = root.getBoundingClientRect();
-      const speed = step(edgeSpeed(x, rect.left, rect.right));
+      const speed = edgeStep(x, rect.left, rect.right);
       if (speed) {
         const before = root.scrollLeft;
         root.scrollLeft = before + speed;
@@ -423,7 +408,7 @@ function createBoardController(
     const scroller = current.scroller;
     if (scroller) {
       const rect = scroller.getBoundingClientRect();
-      const speed = x >= rect.left && x <= rect.right ? step(edgeSpeed(y, rect.top, rect.bottom)) : 0;
+      const speed = x >= rect.left && x <= rect.right ? edgeStep(y, rect.top, rect.bottom) : 0;
       if (speed) {
         const before = scroller.scrollTop;
         scroller.scrollTop = before + speed;

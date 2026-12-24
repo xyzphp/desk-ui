@@ -9,7 +9,9 @@ import {
   type PointerEvent,
 } from 'react';
 import { createDragGhost, type DragGhost } from '../foundation/dragGhost';
-import { insertionIndex, reorderIds, sameOrder } from './sortableModel';
+import { useLatest } from '../foundation/useLatest';
+import { insertionIndex, reorderIds, sameOrder, sortOffsets, type SortSlot } from './sortableModel';
+import { scrollNearEdge, slideFrom } from './sortMotion';
 import type { SortableListLabels, SortableListProps } from './SortableList';
 
 const transferType = 'application/x-component-sort';
@@ -25,6 +27,8 @@ interface SortSession {
   y?: number;
   handle?: HTMLElement;
   moved?: boolean;
+  /** 开始时各条目相对列表的位置，顺序与 order 相同。 */
+  slots: readonly SortSlot[];
 }
 
 interface RowPress {
@@ -34,17 +38,38 @@ interface RowPress {
   y: number;
   order: readonly string[];
   locked: readonly string[];
-  row: HTMLLIElement;
+  row: HTMLElement;
   timer: number;
   active: boolean;
 }
 
-export function useSortableList(props: SortableListProps, labels: SortableListLabels) {
-  const root = useRef<HTMLUListElement>(null);
+type SortableListOptions<L extends HTMLElement> = Pick<
+  SortableListProps,
+  'items' | 'orientation' | 'dragMode' | 'disabled' | 'readOnly'
+> & {
+  onOrderChange?: SortableListProps['onOrderChange'];
+  /** 移动的条目原来和现在的位置，与 onOrderChange 同时触发。 */
+  onMove?: (from: number, to: number) => void;
+  onKeyDown?: (event: KeyboardEvent<L>) => void;
+};
+
+/** 记录的位置超过这个时间就作废，宿主稍后才更新时不再从旧位置滑动。 */
+const settleLimit = 300;
+
+export function useSortableList<L extends HTMLElement = HTMLUListElement>(
+  props: SortableListOptions<L>,
+  labels: SortableListLabels,
+) {
+  const root = useRef<L>(null);
   const session = useRef<SortSession | null>(null);
   const rowPress = useRef<RowPress | null>(null);
   // 指针拖动（触屏手柄、长按整行）没有浏览器拖动图像，用跟随指针的影子补齐；鼠标手柄走 HTML5 拖拽，由浏览器绘制。
   const ghost = useRef<DragGhost | null>(null);
+  const point = useRef({ x: 0, y: 0 });
+  const scrollFrame = useRef(0);
+  // 松手、取消或直接移动前各条目的位置，下一次渲染后从这里滑到新位置。
+  const settling = useRef<{ at: number; places: Map<string, { left: number; top: number }> } | null>(null);
+  const slides = useRef<Animation[]>([]);
   const suppressClick = useRef(false);
   const suppressRowClick = useRef<string | null>(null);
   const clickTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -55,6 +80,38 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
   const order = props.items.map((item) => item.id);
   const locked = new Set(props.items.filter((item) => item.disabled).map((item) => item.id));
   const blocked = !!props.disabled || !!props.readOnly;
+
+  const rows = () =>
+    Array.from(root.current?.querySelectorAll<HTMLElement>('[data-sort-id]') ?? []).filter(
+      (row) => row.closest('[data-sort-list]') === root.current,
+    );
+
+  /** 相对列表内容的位置，不受列表滚动和页面滚动影响。 */
+  const slotOf = (row: HTMLElement): SortSlot => {
+    const rect = row.getBoundingClientRect();
+    const list = root.current!.getBoundingClientRect();
+    return {
+      left: rect.left - list.left + root.current!.scrollLeft,
+      top: rect.top - list.top + root.current!.scrollTop,
+      width: rect.width,
+      height: rect.height,
+    };
+  };
+
+  const recordPlaces = () => {
+    if (settling.current && performance.now() - settling.current.at < settleLimit) return;
+    const places = new Map(
+      rows().map((row) => {
+        const { left, top } = row.getBoundingClientRect();
+        return [row.dataset.sortId!, { left, top }] as const;
+      }),
+    );
+    if (ghost.current && session.current) {
+      const { left, top } = ghost.current.element.getBoundingClientRect();
+      places.set(session.current.id, { left, top });
+    }
+    settling.current = { at: performance.now(), places };
+  };
 
   const focus = (item: string) => {
     const control = Array.from(root.current?.querySelectorAll<HTMLElement>('[data-sort-handle]') ?? []).find(
@@ -81,7 +138,7 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
         {
           host: root.current ?? undefined,
           className: 'ds-sortable-ghost',
-          removeClasses: ['is-dragging', 'is-drag-source', 'is-before', 'is-after'],
+          removeClasses: ['is-dragging', 'is-drag-source'],
         },
       );
     }
@@ -89,6 +146,8 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
   };
 
   const finish = () => {
+    cancelAnimationFrame(scrollFrame.current);
+    if (session.current) recordPlaces();
     dropGhost();
     const current = session.current;
     session.current = null;
@@ -133,8 +192,21 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     if (session.current && !valid()) cancel();
   });
 
+  useLayoutEffect(() => {
+    const settled = settling.current;
+    settling.current = null;
+    if (settled) slides.current = [];
+    if (!settled || performance.now() - settled.at >= settleLimit) return;
+    for (const row of rows()) {
+      const place = settled.places.get(row.dataset.sortId!);
+      const slide = place && slideFrom(row, place);
+      if (slide) slides.current.push(slide);
+    }
+  });
+
   useLayoutEffect(
     () => () => {
+      cancelAnimationFrame(scrollFrame.current);
       clearTimeout(clickTimer.current);
       clearTimeout(rowClickTimer.current);
       if (rowPress.current) clearRowPress(rowPress.current);
@@ -151,7 +223,16 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
 
   const lift = (item: string, kind: SortSession['kind']) => {
     if (blocked || locked.has(item) || !order.includes(item)) return null;
-    const next: SortSession = { id: item, order, locked: [...locked], to: order.indexOf(item), kind };
+    // 上一次移动还在滑动时先停下，量到的才是最终位置。
+    slides.current.forEach((slide) => slide.cancel());
+    const next: SortSession = {
+      id: item,
+      order,
+      locked: [...locked],
+      to: order.indexOf(item),
+      kind,
+      slots: rows().map(slotOf),
+    };
     session.current = next;
     setActive({ ...next });
     setMessage(labels.lifted(props.items.find((entry) => entry.id === item)!.label));
@@ -173,7 +254,9 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     const next = reorderIds(order, item, to, locked);
     if (next === order) return;
     const label = props.items.find((entry) => entry.id === item)!.label;
-    props.onOrderChange(next);
+    recordPlaces();
+    props.onOrderChange?.(next);
+    props.onMove?.(order.indexOf(item), next.indexOf(item));
     setMessage(labels.moved(label, next.indexOf(item) + 1, next.length));
     queueMicrotask(() => focus(item));
   };
@@ -188,10 +271,17 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     const row = element?.closest<HTMLElement>('[data-sort-id]');
     const current = valid();
     if (!current) return;
-    if (!row || row.closest('[data-sort-list]') !== root.current || row.dataset.sortId === current.id) {
+    if (!root.current?.contains(element)) {
       target(order.indexOf(current.id));
       return;
     }
+    // 停在让出的空位、条目间隙或仍在滑动的条目上时，目标位置不变。
+    if (!row || row.closest('[data-sort-list]') !== root.current || row.dataset.sortId === current.id) return;
+    const place = order.indexOf(row.dataset.sortId!);
+    const slot = current.slots[place];
+    const offset = sortOffsets(current.slots, order.indexOf(current.id), current.to)[place];
+    const visible = slotOf(row);
+    if (slot && offset && Math.hypot(slot.left + offset.x - visible.left, slot.top + offset.y - visible.top) > 1) return;
     const rect = row.getBoundingClientRect();
     const after =
       props.orientation === 'horizontal' ? x >= rect.left + rect.width / 2 : y >= rect.top + rect.height / 2;
@@ -200,6 +290,24 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
       const to = insertionIndex(order, latest.id, row.dataset.sortId, after);
       target(reorderIds(order, latest.id, to, locked) === order ? order.indexOf(latest.id) : to);
     }
+  };
+
+  const pointAt = (x: number, y: number, fallback: Element | null) => {
+    point.current = { x, y };
+    targetAt(root.current?.ownerDocument.elementFromPoint?.(x, y) ?? fallback, x, y);
+  };
+
+  // 鼠标的 HTML5 拖拽由浏览器滚动；指针拖动停在边缘不再有移动事件，逐帧滚动并重新判断位置。
+  const latestPointAt = useLatest(pointAt);
+  const autoScroll = () => {
+    cancelAnimationFrame(scrollFrame.current);
+    const tick = () => {
+      if (session.current?.kind !== 'pointer') return;
+      const { x, y } = point.current;
+      if (scrollNearEdge(root.current, point.current)) latestPointAt.current(x, y, null);
+      scrollFrame.current = requestAnimationFrame(tick);
+    };
+    scrollFrame.current = requestAnimationFrame(tick);
   };
 
   const dragStart = (event: DragEvent<HTMLElement>, item: string) => {
@@ -217,7 +325,7 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     }
   };
 
-  const dragOver = (event: DragEvent<HTMLUListElement>) => {
+  const dragOver = (event: DragEvent<L>) => {
     if (valid()?.kind !== 'native' || !Array.from(event.dataTransfer.types).includes(transferType)) return;
     event.preventDefault();
     event.stopPropagation();
@@ -225,7 +333,7 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     targetAt(event.target as Element, event.clientX, event.clientY);
   };
 
-  const nativeDrop = (event: DragEvent<HTMLUListElement>) => {
+  const nativeDrop = (event: DragEvent<L>) => {
     if (valid()?.kind !== 'native') return;
     event.preventDefault();
     event.stopPropagation();
@@ -258,14 +366,11 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     const current = valid();
     if (!current || current.kind !== 'pointer' || current.pointer !== event.pointerId) return;
     if (!current.moved && Math.hypot(event.clientX - current.x!, event.clientY - current.y!) < 4) return;
+    if (!current.moved) autoScroll();
     current.moved = true;
     suppressClick.current = true;
     follow(current, event.clientX, event.clientY);
-    targetAt(
-      root.current?.ownerDocument.elementFromPoint?.(event.clientX, event.clientY) ?? (event.target as Element),
-      event.clientX,
-      event.clientY,
-    );
+    pointAt(event.clientX, event.clientY, event.target as Element);
   };
 
   const pointerUp = (event: PointerEvent<HTMLButtonElement>, cancelled = false) => {
@@ -279,7 +384,7 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     }, 0);
   };
 
-  const rowPointerDown = (event: PointerEvent<HTMLLIElement>, item: string) => {
+  const rowPointerDown = (event: PointerEvent<HTMLElement>, item: string) => {
     if (props.dragMode !== 'row' || blocked || event.button !== 0) return;
     if (!event.nativeEvent.isPrimary || !['mouse', 'pen'].includes(event.pointerType)) return;
     const target = event.target;
@@ -328,7 +433,7 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     }, 430);
   };
 
-  const rowPointerMove = (event: PointerEvent<HTMLLIElement>) => {
+  const rowPointerMove = (event: PointerEvent<HTMLElement>) => {
     const press = rowPress.current;
     if (!press || press.pointer !== event.pointerId) return;
     if (!press.active) {
@@ -341,17 +446,14 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
       return;
     }
     if (!current.moved && Math.hypot(event.clientX - current.x!, event.clientY - current.y!) < 4) return;
+    if (!current.moved) autoScroll();
     current.moved = true;
     event.preventDefault();
     follow(current, event.clientX, event.clientY);
-    targetAt(
-      root.current?.ownerDocument.elementFromPoint?.(event.clientX, event.clientY) ?? (event.target as Element),
-      event.clientX,
-      event.clientY,
-    );
+    pointAt(event.clientX, event.clientY, event.target as Element);
   };
 
-  const rowPointerUp = (event: PointerEvent<HTMLLIElement>, cancelled = false) => {
+  const rowPointerUp = (event: PointerEvent<HTMLElement>, cancelled = false) => {
     const press = rowPress.current;
     if (!press || press.pointer !== event.pointerId) return;
     clearRowPress(press);
@@ -363,11 +465,7 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     }
     const current = valid();
     if (current?.kind === 'pointer' && current.pointer === event.pointerId && current.moved) {
-      targetAt(
-        root.current?.ownerDocument.elementFromPoint?.(event.clientX, event.clientY) ?? (event.target as Element),
-        event.clientX,
-        event.clientY,
-      );
+      pointAt(event.clientX, event.clientY, event.target as Element);
       drop();
     } else {
       finish();
@@ -379,7 +477,7 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     }, 900);
   };
 
-  const rowClickCapture = (event: ReactMouseEvent<HTMLLIElement>, item: string) => {
+  const rowClickCapture = (event: ReactMouseEvent<HTMLElement>, item: string) => {
     if (suppressRowClick.current !== item) return;
     event.preventDefault();
     event.stopPropagation();
@@ -399,7 +497,7 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     }
   };
 
-  const key = (event: KeyboardEvent<HTMLUListElement>) => {
+  const key = (event: KeyboardEvent<L>) => {
     props.onKeyDown?.(event);
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (event.key === 'Escape' && session.current) {
@@ -431,10 +529,19 @@ export function useSortableList(props: SortableListProps, labels: SortableListLa
     }
   };
 
+  const from = active ? order.indexOf(active.id) : -1;
+  const offsets = active && from >= 0 ? sortOffsets(active.slots, from, active.to) : [];
+  /** 拖动或键盘定位时条目的位移；没有让位时不写 transform，避免影响文字清晰度。 */
+  const itemStyle = (index: number) => {
+    const offset = offsets[index];
+    return offset && (offset.x || offset.y) ? { transform: `translate(${offset.x}px, ${offset.y}px)` } : undefined;
+  };
+
   return {
     root,
     id,
     active,
+    itemStyle,
     message,
     order,
     locked,

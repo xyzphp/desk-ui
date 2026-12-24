@@ -1,6 +1,8 @@
 import type { ComponentDoc } from '../../blocks/types';
 import { SortableListDemo } from './SortableListDemo';
 import source from './SortableListDemo.tsx?raw';
+import { SortableRowsDemo } from './SortableRowsDemo';
+import rowsSource from './SortableRowsDemo.tsx?raw';
 
 export const sortableListDoc: ComponentDoc = {
   name: { 'zh-CN': '排序列表', 'en-US': 'Sortable list' },
@@ -14,13 +16,16 @@ export const sortableListDoc: ComponentDoc = {
     'dragMode="row" 适用于鼠标和触控笔，默认长按开始拖动。设 rowDragActivation="movement" 后按下并移动即可拖动。',
     '行拖动只接受鼠标 / 笔；movement 模式使用原生拖动预览，条目会跟随指针移动，普通点击不会开始排序。触屏 / 笔的手柄模式沿用指针捕获。投放位置按条目前半 / 后半判断，只允许当前实例内排序。',
     '没有浏览器拖动图像的指针拖动（触屏手柄、长按整行）由 createDragGhost 生成跟随指针的影子，挂在列表内、不参与命中测试；拖动中的原位条目带 is-drag-source 并淡化到 --ds-drag-source-opacity，键盘选取只显示选中态。其他宿主的指针拖动可直接复用 createDragGhost；HTML5 拖拽需要同款样式时用 setDragGhostImage。',
+    '拖动或键盘定位时，经过的条目让出位置，原条目淡化停在目标处；松手、取消和按钮移动后滑到最终位置。指针拖动停在滚动容器边缘会自动滚动，鼠标的 HTML5 拖拽由浏览器滚动。',
+    '表格等不能使用 ul 的结构用 useSortableRows：listProps 放在 tbody，rowProps 放在每个 tr，announcer 放在表格外。从行内输入框、按钮按下时不会开始拖动。',
     '禁用项固定且形成边界，可移动项不能跨越；readOnly 隐藏操作，disabled 保留禁用操作。',
     '拖动期间数据顺序、禁用集合或整体状态变化会取消；Esc / pointercancel 取消，行模式下可聚焦条目后按空格、方向键与回车排序。',
     'renderItem 可组合业务内容，手柄和移动按钮可分别配置；不把交互按钮嵌在另一个按钮内。',
     '桌面导航的常用收藏复用整行模式和横向排序。卡片、图标、纯标题的业务底板由导航页面维护；显示设置独立于列表，排序指引通过 aria-describedby 提供，不作为可见说明占据列表布局。',
     'trailing 提供列表末尾的新增入口等操作，随列表排布，但不参与排序、固定项边界或顺序回调。',
   ],
-  demos: [{ title: '拖动、键盘与固定条目', layout: 'stack', code: source, render: () => <SortableListDemo /> }],
+  demos: [{ title: '拖动、键盘与固定条目', layout: 'stack', code: source, render: () => <SortableListDemo /> },
+    { title: '表格行排序', layout: 'stack', code: rowsSource, render: () => <SortableRowsDemo /> }],
   api: [
     {
       component: 'SortableList',
@@ -68,6 +73,27 @@ export const sortableListDoc: ComponentDoc = {
           description: '操作名称、两种模式的指引、空态、目标位置与提交反馈，读取 ConfigProvider。',
         },
         { name: '…ul 属性', type: 'ComponentProps<ul>', description: 'className、style、ref 与原生事件作用于列表。' },
+      ],
+    },
+    {
+      component: 'useSortableRows',
+      props: [
+        {
+          name: 'items',
+          type: 'readonly { id; label; disabled? }[]',
+          description: '按显示顺序给出每一行，label 用于播报。',
+        },
+        {
+          name: 'onMove',
+          type: '(from: number, to: number) => void',
+          description: '把第 from 行移到第 to 行的位置，宿主更新 items 后显示新顺序。',
+        },
+        { name: 'disabled / labels', type: 'boolean / Partial<SortableListLabels>', description: '禁用拖动；文案同 SortableList。' },
+        {
+          name: '返回值',
+          type: '{ listProps, rowProps(id), announcer }',
+          description: '父元素属性、行属性，以及放在表格外的隐藏说明与播报。',
+        },
       ],
     },
   ],
