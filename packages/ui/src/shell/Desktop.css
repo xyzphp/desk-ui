@@ -679,7 +679,6 @@
         --ds-refraction-blur: 4px;
         --ds-card-surface-border: color-mix(in srgb, var(--ds-highlight) 10%, transparent);
         --ds-card-surface-border-hover: color-mix(in srgb, var(--ds-highlight) 16%, transparent);
-        --ds-widget-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 64%, transparent);
       }
       .ds-desktop[data-liquid-glass] .ds-start-menu {
         --ds-start-offset: max(0%, var(--ds-start-tint) - 30%);
@@ -688,7 +687,6 @@
           color-mix(in srgb, var(--ds-shade) min(100%, var(--ds-veil-middle, 60%) + var(--ds-start-offset)), transparent) 50%,
           color-mix(in srgb, var(--ds-shade) min(100%, var(--ds-veil-bottom, 60%) + var(--ds-start-offset)), transparent) 83.33%);
         --ds-glass-chip-bg: color-mix(in srgb, var(--ds-shade) 18%, transparent);
-        --ds-widget-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 70%, transparent);
       }
       .ds-desktop[data-liquid-glass] [data-glass-busy] { --ds-detail-blur: 3px; }
       /* Detailed backdrops need more separation: soften the centre and deepen the shadow. */
@@ -701,12 +699,12 @@
         --ds-panel-blur: 18px;
         --ds-refraction-blur: 18px;
         --text: var(--ds-theme-text);
-        --text-2: color-mix(in srgb, var(--ds-theme-text) 80%, var(--bg-panel));
+        --text-2: color-mix(in srgb, var(--ds-theme-text) 90%, var(--bg-panel));
         --ds-card-surface-text: var(--ds-theme-text);
         --ds-card-surface-text-2: var(--text-2);
         --ds-shell-glass-text: var(--ds-theme-text);
         --ds-shell-glass-text-2: var(--text-2);
-        --ds-card-surface-text-shadow: 0 0 3px var(--bg-panel);
+        --ds-card-surface-text-shadow: none;
         --ds-shell-glass-text-shadow: var(--ds-card-surface-text-shadow);
         --ds-card-chip-bg: color-mix(in srgb, var(--bg-panel) 88%, var(--ds-theme-text));
         --ds-card-chip-border: color-mix(in srgb, var(--ds-theme-text) 20%, transparent);
@@ -777,7 +775,8 @@
         --ds-shell-glass-field-bg: color-mix(in srgb, var(--ds-ink-halo) 18%, transparent);
         --ds-shell-glass-field-bg-hover: color-mix(in srgb, var(--ds-ink-halo) 24%, transparent);
         --ds-shell-glass-field-bg-focus: color-mix(in srgb, var(--ds-ink-halo) 30%, transparent);
-        --ds-ink-shadow: var(--ds-widget-shadow, 0 0 2px var(--ds-ink-halo), 0 1px 5px color-mix(in srgb, var(--ds-ink-halo) 60%, transparent));
+        /* 清晰度由底色保证。模糊的字影在普通屏幕上会让小字发虚，这里只留一圈细边。 */
+        --ds-ink-shadow: 0 0 1px color-mix(in srgb, var(--ds-ink-halo) 45%, transparent);
         --ds-segment-text-shadow: var(--ds-ink-shadow);
         color: var(--ds-ink);
         text-shadow: var(--ds-ink-shadow);
@@ -795,7 +794,7 @@
         --ds-shell-glass-active-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-ink) 32%, transparent);
       }
       .ds-desktop[data-liquid-glass] :is(.ds-menubar, .ds-menubar-right)[data-glass-ink] {
-        --ds-tray-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) 42%, transparent);
+        --ds-tray-shadow: 0 0 1px color-mix(in srgb, var(--ds-shade) 45%, transparent);
         --ds-ink-shadow: var(--ds-tray-shadow);
         --ds-tray-veil: color-mix(in srgb, var(--ds-shade) var(--ds-tray-shade, 40%), transparent);
       }
@@ -808,7 +807,7 @@
         --ds-ink-halo: var(--ds-shade);
         --text: var(--ds-ink);
         --ds-segment-active: var(--ds-ink);
-        --ds-segment-text-shadow: var(--ds-tray-shadow, 0 1px 2px var(--ds-shade));
+        --ds-segment-text-shadow: var(--ds-tray-shadow, 0 0 1px color-mix(in srgb, var(--ds-shade) 45%, transparent));
         --ds-segment-selected-bg: color-mix(in srgb, var(--ds-ink) 18%, transparent);
         background: color-mix(in srgb, var(--ds-ink-halo) 26%, transparent);
       }
@@ -1046,10 +1045,10 @@
   .ds-dock-item.app-attention-flash > .ds-app-icon { animation: ds-app-attention 1.2s ease-in-out infinite; }
   @keyframes ds-app-attention { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
   .ds-desktop-icon-art .ds-app-icon { --ds-app-icon-size: var(--desktop-icon-size, 56px); width: 100%; height: 100%; }
-  .ds-desktop-icon > span:last-child { display: -webkit-box; width: 100%; max-height: 32px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 4px; border-radius: var(--ds-radius-xs); color: var(--ds-desktop-foreground); font-size: 12px; line-height: 16px; text-align: center; text-overflow: ellipsis; text-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) 60%, transparent); overflow-wrap: anywhere; }
+  .ds-desktop-icon > span:last-child { display: -webkit-box; width: 100%; max-height: 32px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 4px; border-radius: var(--ds-radius-xs); color: var(--ds-desktop-foreground); font-size: 12px; line-height: 16px; text-align: center; text-overflow: ellipsis; text-shadow: 0 0 1px color-mix(in srgb, var(--ds-shade) 70%, transparent), 0 1px 2px color-mix(in srgb, var(--ds-shade) 45%, transparent); overflow-wrap: anywhere; }
   .ds-desktop[data-auto-dim] .ds-desktop-icon > span:last-child,
   .ds-desktop-icon.is-selected > span:last-child {
-    text-shadow: 0 1px 2px color-mix(in srgb, var(--ds-shade) 95%, transparent), 0 0 4px color-mix(in srgb, var(--ds-shade) 72%, transparent);
+    text-shadow: 0 0 1px color-mix(in srgb, var(--ds-shade) 80%, transparent), 0 1px 2px color-mix(in srgb, var(--ds-shade) 70%, transparent);
   }
 
   .ds-app-icon { display: flex; width: var(--ds-app-icon-size, 56px); height: var(--ds-app-icon-size, 56px); flex-shrink: 0; align-items: center; justify-content: center; border-radius: 22%; background-clip: padding-box; color: var(--ds-desktop-foreground); font-size: clamp(12px, var(--ds-app-icon-symbol-size, calc(var(--ds-app-icon-size, 56px) / 2 * var(--ds-app-icon-symbol-scale, 1))), var(--ds-app-icon-size, 56px)); box-shadow: 0 4px 10px color-mix(in srgb, var(--ds-shade) calc(22% * var(--ds-shadow-strength)), transparent), inset 0 1px 0 color-mix(in srgb, var(--ds-highlight) 12%, transparent); }

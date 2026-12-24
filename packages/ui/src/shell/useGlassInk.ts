@@ -88,6 +88,17 @@ function currentFrame(wall: HTMLElement, dark: boolean) {
   );
 }
 
+/** 元素用 CSS 画的背景：内置壁纸的 SVG，或登录页默认背景这样的渐变。没有时返回 undefined。 */
+export function backgroundURL(background: string, width: number, height: number) {
+  const file = /^url\("([^"]+)"\)/.exec(background)?.[1];
+  if (file || !background.includes('gradient(')) return file;
+  // 渐变只有浏览器自己能画准，放进 SVG 后就能当作图片读取。
+  const style = `width:100%;height:100%;background:${background}`.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  return 'data:image/svg+xml,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">` +
+    `<div xmlns="http://www.w3.org/1999/xhtml" style="${style}"></div></foreignObject></svg>`);
+}
+
 // 只缩采本地壁纸，按 cover 的居中裁切映射到各段文字。浅色和深色使用不同切换阈值，避免视频闪字。
 export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolean, url?: string,
   setDim?: (percent: number) => void, dark = false) {
@@ -109,6 +120,31 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
     const image = url ? new Image() : undefined;
+    // 内置壁纸含多层模糊，缩小保存一份，之后每次取色都不用重画。
+    const painted = document.createElement('canvas');
+    let paintedURL = '';
+    let paintedReady = false;
+    function paintedBackground(node: HTMLElement, box: DOMRect) {
+      // 尺寸取整，避免缩放窗口时逐像素重画渐变。
+      const next = backgroundURL(getComputedStyle(node).backgroundImage, width, Math.round((width * box.height) / box.width / 8) * 8) ?? '';
+      if (next !== paintedURL) {
+        paintedURL = next;
+        paintedReady = false;
+        if (next) {
+          const picture = new Image();
+          picture.onload = () => {
+            if (paintedURL !== next || !picture.naturalWidth) return;
+            painted.width = width * 2;
+            painted.height = Math.round((painted.width * picture.naturalHeight) / picture.naturalWidth);
+            painted.getContext('2d')?.drawImage(picture, 0, 0, painted.width, painted.height);
+            paintedReady = true;
+            schedule();
+          };
+          picture.src = next;
+        }
+      }
+      return paintedReady ? painted : undefined;
+    }
     const clear = () =>
       desktop.querySelectorAll<HTMLElement>('[data-glass-ink], [data-glass-busy], [data-glass-sampled]').forEach((node) => {
         delete node.dataset.glassSampled;
@@ -143,18 +179,18 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       const scene = desktop.querySelector<HTMLElement>('[data-glass-scene]');
       const backdrop = scene?.querySelector<HTMLElement>('.ds-wallpaper') ?? scene ?? wall;
       const slide = scene?.querySelector<HTMLImageElement>('img[data-glass-image]');
-      const source = slide ?? currentFrame(backdrop, dark) ?? image;
-      if (scene) reportDim(0);
-      if (!source && (!scene || backdrop !== scene)) {
-        // CSS 渐变和绘制场景没有可直接读取的图片。使用深色壁纸预设，并保留反色字影。
-        return fallback();
-      }
-      const video = source instanceof HTMLVideoElement;
-      if ((video && !source.paused) || backdrop.classList.contains('is-animated'))
-        timer = window.setTimeout(schedule, 650);
-      const w = video ? source.videoWidth : (source?.naturalWidth ?? width);
-      const h = video ? source.videoHeight : (source?.naturalHeight ?? height);
       const box = backdrop.getBoundingClientRect();
+      const drawn = scene?.dataset.glassFrom || !box.width || !box.height ? undefined : backdrop;
+      const source = slide ?? currentFrame(backdrop, dark) ?? image ?? (drawn && paintedBackground(drawn, box));
+      if (scene) reportDim(0);
+      // 绘制场景没有可直接读取的图片，图片也可能还没载入。使用深色壁纸预设，并保留反色字影。
+      if (!source && (backdrop !== scene || paintedURL)) return fallback();
+      const video = source instanceof HTMLVideoElement;
+      // 静态底图取一次就够，只有会动的画面需要定时重取。
+      if ((video && !source.paused) || (source !== painted && backdrop.classList.contains('is-animated')))
+        timer = window.setTimeout(schedule, 650);
+      const w = video ? source.videoWidth : source === painted ? painted.width : ((source as HTMLImageElement | undefined)?.naturalWidth ?? width);
+      const h = video ? source.videoHeight : source === painted ? painted.height : ((source as HTMLImageElement | undefined)?.naturalHeight ?? height);
       if (!w || !h || !box.width || !box.height) return fallback();
       const fit = slide && getComputedStyle(slide).objectFit;
       const scale = (fit === 'contain' ? Math.min : Math.max)(box.width / w, box.height / h);
@@ -186,11 +222,13 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
           ctx.fillRect(0, 0, width, height);
         }
         if (source) {
-          ctx.filter = getComputedStyle(slide?.parentElement ?? (source === image ? backdrop : source)).filter;
+          ctx.filter = getComputedStyle(slide?.parentElement ?? (source === image || source === painted ? backdrop : source)).filter;
           if (fit === 'fill') ctx.drawImage(source, 0, 0, width, height);
           else ctx.drawImage(source, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, width, height);
           ctx.filter = 'none';
-          if (setDim && !scene) {
+          // 内置壁纸按原样显示，不自动压暗。
+          if (source === painted) reportDim(0);
+          else if (setDim && !scene) {
             // Use the unmasked frame so the previous dimming never feeds back into the next decision.
             const raw = ctx.getImageData(0, 0, width, height).data;
             let sum = 0;
@@ -283,10 +321,10 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
           shades.set(node, bands.map(({ mean, spread }) => {
             if (fixedWhite) {
               const brightness = Math.max(1, mean + spread);
-              return Math.min(65, Math.max(6, Math.ceil((1 - 104 / brightness) * 20) * 5));
+              return Math.min(65, Math.max(6, Math.ceil((1 - 112 / brightness) * 20) * 5));
             }
-            const light = Math.max(1, mean + spread * (startMenu ? 1 : .65));
-            const shade = Math.ceil((1 - (startMenu ? 108 : 124) / light) * 20) * 5;
+            const light = Math.max(1, mean + spread);
+            const shade = Math.ceil((1 - (startMenu ? 108 : 112) / light) * 20) * 5;
             return startMenu ? Math.min(60, Math.max(12, shade)) : Math.min(50, Math.max(0, shade));
           }));
         }
@@ -356,7 +394,8 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['src', 'data-night', 'data-playing', 'data-pending', 'data-night-tint'],
+      // class：切换内置壁纸只换类名。
+      attributeFilter: ['src', 'class', 'data-night', 'data-playing', 'data-pending', 'data-night-tint'],
     });
     const scene = desktop.querySelector('[data-glass-scene]');
     if (scene) mutations.observe(scene, { attributes: true, attributeFilter: ['style', 'class'] });

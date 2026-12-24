@@ -78,9 +78,9 @@
     background: color-mix(in srgb, var(--ds-display-color) 64%, var(--ds-glass-ink-soft)); color: inherit;
     box-shadow: var(--ds-lock-glass-shadow, 0 6px 24px color-mix(in srgb, var(--ds-shade) calc(14% * var(--ds-shadow-strength)), transparent));
   }
-  .ds-lock-account > h2 { margin: 0 0 20px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; text-shadow: 0 1px 4px color-mix(in srgb, var(--ds-shade) 50%, transparent); }
+  .ds-lock-account > h2 { margin: 0 0 20px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; text-shadow: 0 0 1px color-mix(in srgb, var(--ds-shade) 60%, transparent), 0 1px 2px color-mix(in srgb, var(--ds-shade) 36%, transparent); }
   :where(.ds-lock-screen[data-surface="fullscreen"]) .ds-lock-account :where(.ds-lock-status, .ds-lock-signout, .ds-lock-fields-body > p) {
-    text-shadow: 0 1px 4px color-mix(in srgb, var(--ds-shade) 50%, transparent);
+    text-shadow: 0 0 1px color-mix(in srgb, var(--ds-shade) 60%, transparent), 0 1px 2px color-mix(in srgb, var(--ds-shade) 36%, transparent);
   }
   .ds-lock-fields { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
   .ds-lock-fields-body { display: grid; gap: var(--ds-space-md); min-width: 0; }

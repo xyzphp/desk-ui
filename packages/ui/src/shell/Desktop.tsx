@@ -206,7 +206,7 @@ export function Desktop({
             '--ds-form-tint': tint(75),
             '--ds-start-tint': tint(70),
             '--ds-notice-tint': tint(60, 38),
-            '--ds-menu-tint': tint(55, 40),
+            '--ds-menu-tint': tint(45, 40),
           }),
         } as CSSProperties}
         {...rest}
