@@ -343,16 +343,22 @@ describe('Desktop 动态壁纸', () => {
     expect(container.querySelector('video')).toHaveAttribute('src', '/media/glass.mp4');
   });
 
-  it('渐变预设只在开启动态时渲染流动层（三团光斑与两条色带）', () => {
+  it('纯矢量极光预设只在开启动态时渲染极光动态层（昼夜双层 SVG 与三层帷幕）', async () => {
     const { container, rerender } = render(<Desktop wallpaper="aurora" />);
     expect(wallpaperOf(container)).not.toHaveClass('is-animated');
-    expect(container.querySelector('.ds-wallpaper-flow')).toBeNull();
+    expect(container.querySelector('.ds-aurora-scene')).toBeNull();
     rerender(<Desktop wallpaper="aurora" wallpaperMotion />);
     expect(wallpaperOf(container)).toHaveClass('ds-wp-aurora', 'is-animated');
-    const flow = container.querySelector('.ds-wallpaper-flow')!;
-    expect(flow).toHaveAttribute('aria-hidden', 'true');
-    expect(flow.querySelectorAll('.ds-wf-blob')).toHaveLength(3);
-    expect(flow.querySelectorAll('.ds-wf-ribbon')).toHaveLength(2);
+    const scene = await waitFor(() => {
+      const element = container.querySelector('.ds-aurora-scene');
+      expect(element).not.toBeNull();
+      return element!;
+    });
+    expect(scene).toHaveAttribute('aria-hidden', 'true');
+    expect(scene).toHaveAttribute('data-play');
+    expect(scene.querySelectorAll('.ds-aurora-svg')).toHaveLength(2);
+    expect(scene.querySelectorAll('.ds-aurora-svg[data-kind="day"] .ds-au-curtain')).toHaveLength(3);
+    expect(container.querySelector('.ds-wallpaper-flow')).toBeNull();
   });
 
   it('水族馆使用昼夜底图、光柱、SVG 鱼群与一张 Canvas 气泡层，关闭动态时静止', async () => {

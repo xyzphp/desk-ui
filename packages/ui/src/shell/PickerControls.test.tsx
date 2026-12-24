@@ -265,11 +265,11 @@ describe('WallpaperPicker', () => {
         additional={{ options, onChange: select }} />
     );
     const { rerender } = render(picker());
-    const preset = screen.getByRole('button', { name: '海角灯塔' });
+    const preset = screen.getByRole('button', { name: '流光绸影' });
     const lake = screen.getByRole('button', { name: 'Lake' });
     expect(preset).toHaveClass('ds-wallpaper-option');
     expect(lake).toHaveClass('ds-wallpaper-option');
-    expect(preset).toHaveTextContent('海角灯塔');
+    expect(preset).toHaveTextContent('流光绸影');
     expect(lake).toHaveTextContent('Lake');
     const gear = screen.getByRole('button', { name: 'Lake设置' });
     expect(gear.closest('.ds-wallpaper-option')).toBeNull();
