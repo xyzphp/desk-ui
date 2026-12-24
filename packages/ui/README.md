@@ -74,6 +74,6 @@ pnpm --filter @xyzos/desk-ui build       # 产出 dist/
 ## 许可证与第三方说明
 
 - **组件库**：MIT，见 [LICENSE](LICENSE)。
-- **内置照片壁纸**：以 CC0 1.0 发布，取自 Wikimedia Commons 收录的 Unsplash 作品，已裁剪压缩：[Purple peak](https://commons.wikimedia.org/wiki/File:Purple_peak_(Unsplash).jpg)（Esaias Tan）、[Hazy mountaintops at dusk](https://commons.wikimedia.org/wiki/File:Hazy_mountaintops_at_dusk_(Unsplash).jpg)（Fré Sonneveld）、[Lofoten, Norway](https://commons.wikimedia.org/wiki/File:Lofoten,_Norway_(Unsplash).jpg)（Johannes Groll）、[Sunset over a sea in Flø](https://commons.wikimedia.org/wiki/File:Sunset_over_a_sea_in_Fl%C3%B8_(Unsplash).jpg)（Janko Ferlič）。
+- **内置壁纸**：流光绸影、光境棱镜、雪境极光和海角灯塔为原创矢量画，随组件库以同一许可证提供。
 - **图标依赖**：矢量图标使用 [Lucide](https://lucide.dev/)（`lucide-react`，ISC License；部分图标衍生自 Feather Icons，MIT License，Copyright (c) 2013-present Cole Bemis），作为常规运行时依赖安装，不内联进库产物。
 - **设计参考**：部分表单与选择器细节参考了 Naive UI（MIT License）的轻量视觉层次，未引入其源码或依赖。

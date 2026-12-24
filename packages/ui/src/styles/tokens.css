@@ -125,7 +125,7 @@
   --ds-widget-state-error: #d43731;
   /* 应用图形默认原色，与原站 .app-ico 一致；需要压暗时由 brightness 属性单独调节。 */
   --ds-app-icon-brightness: 1;
-  /* 固定平台色与壁纸素材集中管理；壁纸渐变同时作为四张内置照片壁纸的加载托底，不跟随主题重新配色。 */
+  /* 固定平台色与壁纸素材集中管理；壁纸渐变同时作为四张内置壁纸的加载托底，不跟随主题重新配色。 */
   --ds-wallpaper-sequoia:
     radial-gradient(ellipse at 52% 48%, #f5ab8466 0%, transparent 42%),
     radial-gradient(ellipse at 26% 30%, #7cb2e866 0%, transparent 48%),
