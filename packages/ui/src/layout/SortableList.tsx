@@ -64,6 +64,7 @@ export function SortableList(props: SortableListProps) {
     ref,
     className,
     onKeyDown,
+    onDragEnter,
     onDragOver,
     onDrop,
     onDragEnd,
@@ -97,6 +98,10 @@ export function SortableList(props: SortableListProps) {
         onBlur={(event) => {
           onBlur?.(event);
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) state.leave();
+        }}
+        onDragEnter={(event) => {
+          onDragEnter?.(event);
+          if (!event.defaultPrevented) state.dragOver(event);
         }}
         onDragOver={(event) => {
           onDragOver?.(event);

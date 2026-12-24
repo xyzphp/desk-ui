@@ -63,6 +63,7 @@ export function useSortableRows<L extends HTMLElement = HTMLTableSectionElement>
     onBlur: (event: { currentTarget: L; relatedTarget: EventTarget | null }) => {
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) state.leave();
     },
+    onDragEnter: state.dragOver,
     onDragOver: state.dragOver,
     onDrop: state.nativeDrop,
     onDragEnd: () => void state.finish(),

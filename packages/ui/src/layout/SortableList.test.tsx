@@ -161,13 +161,16 @@ describe('SortableList', () => {
     fireEvent.click(first!);
     expect(changed).not.toHaveBeenCalled();
     fireEvent.dragStart(first!, { dataTransfer: transfer });
-    const dragAt = (type: 'dragOver' | 'drop', target: Element) => {
+    const dragAt = (type: 'dragEnter' | 'dragOver' | 'drop', target: Element) => {
       const event = createEvent[type](target, { dataTransfer: transfer });
       Object.defineProperty(event, 'clientY', { value: 24 });
       fireEvent(target, event);
+      return event.defaultPrevented;
     };
     dragAt('dragOver', second!);
-    dragAt('drop', second!);
+    // 让位后空位移到指针下，浏览器先发 dragenter；接受它，立刻松手才算放下。
+    expect(dragAt('dragEnter', first!)).toBe(true);
+    dragAt('drop', first!);
     expect(changed).toHaveBeenLastCalledWith(['b', 'a']);
   });
   it('原生拖放只接收当前会话；数据变化取消旧拖动，只读隐藏操作', () => {

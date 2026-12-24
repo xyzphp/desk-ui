@@ -325,6 +325,7 @@ export function useSortableList<L extends HTMLElement = HTMLUListElement>(
     }
   };
 
+  // 也用于 dragenter：条目让位后指针下会换成别的条目，浏览器此时只发 dragenter，不接受的话立刻松手会被当成取消。
   const dragOver = (event: DragEvent<L>) => {
     if (valid()?.kind !== 'native' || !Array.from(event.dataTransfer.types).includes(transferType)) return;
     event.preventDefault();
