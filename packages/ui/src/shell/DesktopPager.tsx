@@ -1,5 +1,5 @@
 import { WidgetResizeGrip } from './WidgetResizeGrip';
-import { squareGroupBounds } from './sharedAppGroups';
+import { groupBounds } from './sharedAppGroups';
 import {
   useEffect,
   useImperativeHandle,
@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { AppIcon } from './AppIcon';
 import { useDesktop } from './Desktop';
-import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
+import { adjacentMember, groupMemberGrid, memberAt, type GroupReorder } from './groupOrder';
 import type { DesktopIconGridItem, DesktopIconGridProps } from './DesktopIconGrid';
 import { arrangePages, desktopPages, dropOnPage, pruneEmptyPages, type DesktopPageLayout } from './desktopPages';
 import { FolderPanel } from './FolderPanel';
@@ -186,7 +186,7 @@ export function DesktopPager({
       width: cell.width * dx,
       height: cell.height * dy,
     };
-    return groupMembers?.has(cell.item.id) && cell.width > 1 && cell.height > 1 ? squareGroupBounds(box) : box;
+    return groupMembers?.has(cell.item.id) && cell.width > 1 ? groupBounds(box, cell.width, cell.height) : box;
   }
 
   // Light mode uses a frosted base palette even when liquid glass is enabled.
@@ -838,15 +838,14 @@ export function DesktopPager({
             const moving = drag?.id === item.id;
             const target = grouping && candidate === item.id;
             const members = groupMembers?.get(item.id);
-            const expanded = members && cell.width >= 2 && cell.height >= 2;
+            const expanded = members && (cell.width > 1 || cell.height > 1);
             const current = members ?? [item];
             const icons = target
               ? [...(expanded ? current : current.slice(0, 3)), cells.find((c) => c.item.id === drag?.id)!.item]
               : members;
             // Only the outer footprint is fixed. Include the pending drop in the preview grid.
             const iconCount = icons?.length ?? 0;
-            const groupColumns = Math.max(cell.width, Math.ceil(Math.sqrt(iconCount)));
-            const groupRows = Math.max(cell.height, Math.ceil(iconCount / groupColumns));
+            const { columns: groupColumns, rows: groupRows } = groupMemberGrid(cell.width, cell.height, iconCount);
             return (
               <div
                 key={item.id}
@@ -897,13 +896,14 @@ export function DesktopPager({
                   <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />
                 )}
                 {(widget || members) && !item.disabled && item.resize && (
-                  <WidgetResizeGrip item={item} square={!!members} cols={cell.width} maxCols={columns - cell.column} />
+                  <WidgetResizeGrip item={item} group={!!members} cols={cell.width} maxCols={columns - cell.column} />
                 )}
                 {widget ? (
                   item.content
                 ) : expanded && icons ? (
                   <FolderPanel
                     className="ds-pager-folder ds-pager-folder-large ds-widget-frame"
+                    data-single-row={cell.height === 1 || undefined}
                     liquid={liquid}
                     data-card-material={glassMaterial}
                     role="group"

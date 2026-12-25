@@ -250,7 +250,7 @@ export function DesktopIconGrid({
                   >
                     {item.content}
                     {!unavailable && (
-                      <WidgetResizeGrip item={item} square={grouping?.isGroup(item.id)} cols={entry.width} maxCols={Math.floor(grid.columns - entry.column)} />
+                      <WidgetResizeGrip item={item} group={grouping?.isGroup(item.id)} cols={entry.width} maxCols={Math.floor(grid.columns - entry.column)} />
                     )}
                     {!unavailable && <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />}
                   </div>
@@ -343,7 +343,7 @@ export function DesktopIconGrid({
                     ) : item.content}
                   </AppIcon>
                   {!unavailable && item.resize && (
-                    <WidgetResizeGrip item={item} square={grouping?.isGroup(item.id)} />
+                    <WidgetResizeGrip item={item} group={grouping?.isGroup(item.id)} />
                   )}
                 </div>
               );

@@ -7,9 +7,10 @@ import { DesktopCard } from './DesktopCard';
 import type { DesktopIconGridItem } from './DesktopIconGrid';
 import { Modal } from './Modal';
 import { SegmentedControl } from './Pickers';
-import { groupSpans, type GroupSpan, type useGroupOrder } from './groupOrder';
+import { groupSizes, type GroupSize, type useGroupOrder } from './groupOrder';
 
-type FolderDraft = { name: string; span: GroupSpan };
+type FolderDraft = { name: string } & GroupSize;
+const sizeOptions = groupSizes.map(({ cols, rows }) => ({ value: `${cols}x${rows}`, label: `${cols}×${rows}`, cols, rows }));
 interface DesktopFolderProps {
   name: string;
   draft?: FolderDraft;
@@ -75,9 +76,12 @@ export function DesktopFolder({
             </header>
             {draft && (
               <div className="ds-folder-size">
-                <SegmentedControl aria-label={labels.size} variant="settings" value={String(draft.span)}
-                  options={groupSpans.map((span) => ({ value: String(span), label: `${span}×${span}` }))}
-                  onChange={(value) => onChange({ ...draft, span: groupSpans.find(span => String(span) === value) ?? draft.span })} />
+                <SegmentedControl aria-label={labels.size} variant="settings" value={`${draft.span}x${draft.rows ?? draft.span}`}
+                  options={sizeOptions}
+                  onChange={(value) => {
+                    const size = sizeOptions.find(option => option.value === value);
+                    if (size) onChange({ ...draft, span: size.cols, rows: size.rows });
+                  }} />
               </div>
             )}
             <div className="ds-folder-scroll ds-scrollable">

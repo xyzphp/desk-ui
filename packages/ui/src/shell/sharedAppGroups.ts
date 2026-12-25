@@ -69,7 +69,9 @@ export function transferGroupMember(groups: DesktopAppGroup[], source: string, t
   });
 }
 
-export function squareGroupBounds(box: { left: number; top: number; width: number; height: number }) {
-  const side = Math.min(box.width, box.height);
-  return { left: box.left + (box.width - side) / 2, top: box.top + (box.height - side) / 2, width: side, height: side };
+export function groupBounds(box: { left: number; top: number; width: number; height: number }, cols = 1, rows = 1) {
+  const unit = Math.min(box.width / cols, box.height / rows);
+  const width = unit * cols;
+  const height = unit * rows;
+  return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
 }

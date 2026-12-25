@@ -2,15 +2,29 @@ import { useRef, useState, type HTMLAttributes } from 'react';
 
 export const groupSpans = [1, 2, 3, 4] as const;
 export type GroupSpan = typeof groupSpans[number];
-const groupSizes = groupSpans.map(span => ({ cols: span, rows: span }));
+export type GroupSize = { span: GroupSpan; rows?: GroupSpan };
+export const groupSizes = groupSpans.flatMap(cols =>
+  groupSpans.filter(rows => rows <= cols).map(rows => ({ cols, rows })),
+);
 
-export function groupResize(label: string, save: (span: GroupSpan) => void) {
+export function readGroupSize(width: unknown, height: unknown, fallback: GroupSpan): GroupSize {
+  const span = groupSpans.find(value => value === width) ?? fallback;
+  const rows = groupSpans.find(value => value === height && value < span);
+  return rows ? { span, rows } : { span };
+}
+
+export function groupMemberGrid(width: number, height: number, count: number) {
+  const columns = Math.max(width, Math.ceil(Math.sqrt(count * width / height)));
+  return { columns, rows: Math.max(height, Math.ceil(count / columns)) };
+}
+
+export function groupResize(label: string, save: (span: GroupSpan, rows: GroupSpan) => void) {
   return {
     label,
     sizes: groupSizes,
     onChange(cols: number, rows: number) {
-      const span = groupSpans.find(value => value === cols && value === rows);
-      if (span) save(span);
+      const size = groupSizes.find(size => size.cols === cols && size.rows === rows);
+      if (size) save(size.cols, size.rows);
     },
   };
 }

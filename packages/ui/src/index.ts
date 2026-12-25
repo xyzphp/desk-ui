@@ -603,7 +603,7 @@ export { DesktopPageMenu, type DesktopPageMenuProps } from './shell/DesktopPageM
 export { GroupedDesktopGrid, type DesktopAppGroup, type GroupedDesktopGridProps } from './shell/GroupedDesktopGrid';
 export { DesktopFolder } from './shell/DesktopFolder';
 export { DesktopPager, type DesktopPagerProps, type DesktopPagerHandle } from './shell/DesktopPager';
-export { type GroupSpan, groupResize, useGroupOrder, reorderGroup } from './shell/groupOrder';
+export { type GroupSpan, type GroupSize, groupResize, readGroupSize, useGroupOrder, reorderGroup } from './shell/groupOrder';
 export { DesktopIconGrid, type DesktopIconGridProps, type DesktopIconGridItem } from './shell/DesktopIconGrid';
 export { useDesktopIconViewport } from './shell/useDesktopIconViewport';
 export { FilePaneSwitcher, type FilePane } from './domain/FilePaneSwitcher';

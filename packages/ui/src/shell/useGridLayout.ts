@@ -24,7 +24,7 @@ import {
 } from './desktopIconPlacement';
 import { desktopIconGroup, moveDesktopIconGroup, type DesktopIconGroup } from './desktopIconGroup';
 import { clampDesktopPoint } from './desktopPlacementSearch';
-import { squareGroupBounds } from './sharedAppGroups';
+import { groupBounds } from './sharedAppGroups';
 
 export interface GridLayoutLabels {
   move: (title: string) => string;
@@ -165,8 +165,10 @@ export function useGridLayout(
       const isGroup = grouping.isGroup(entry.id);
       if (sources.size > 1 && !isGroup) return false;
       const box = desktopIconRect(entry, geometry);
-      const radius = isGroup ? Math.min(box.width, box.height) / 2 : box.width * 0.32;
-      if (Math.abs(x - box.x - box.width / 2) > radius || Math.abs(y - box.y - box.height / 2) > radius) return false;
+      const area = isGroup
+        ? groupBounds({ left: box.x, top: box.y, width: box.width, height: box.height }, entry.width, entry.height)
+        : { width: box.width * 0.64, height: box.width * 0.64 };
+      if (Math.abs(x - box.x - box.width / 2) > area.width / 2 || Math.abs(y - box.y - box.height / 2) > area.height / 2) return false;
       return sources.size > 1 ? grouping.canAddMany?.(sources, entry.id) : grouping.canCombine(session.id, entry.id);
     })?.id ?? '';
   }
@@ -485,8 +487,8 @@ export function useGridLayout(
     if (geometry) {
       const { x, y, width, height } = desktopIconRect(entry, geometry);
       const box = { left: x, top: y, width, height };
-      const square = grouping?.isGroup(entry.id) && widgetIds.has(entry.id);
-      return { ...(square ? squareGroupBounds(box) : box), zIndex: entry.zIndex };
+      const group = grouping?.isGroup(entry.id) && widgetIds.has(entry.id);
+      return { ...(group ? groupBounds(box, entry.width, entry.height) : box), zIndex: entry.zIndex };
     }
     return {
       left: `${(entry.column / bounds.columns) * 100}%`,

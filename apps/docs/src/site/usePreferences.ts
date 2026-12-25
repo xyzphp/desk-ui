@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   mergeAppGroups,
+  readGroupSize,
   syncGroupGrid,
   syncGroupPages,
   wallpapers,
@@ -103,6 +104,7 @@ export interface DesktopPadGroup {
   id: string;
   name: string;
   span: import('@xyzos/desk-ui').GroupSpan;
+  rows?: import('@xyzos/desk-ui').GroupSpan;
   appIds: string[];
 }
 
@@ -216,8 +218,8 @@ function readPadGroups(raw: unknown): DesktopPadGroup[] {
     const item = value as Record<string, unknown>;
     const appIds = Array.isArray(item.appIds) ? item.appIds.filter((id): id is string => typeof id === 'string') : [];
     if (typeof item.id !== 'string' || appIds.length < 2) return [];
-    const span = item.span === 4 || item.span === 3 || item.span === 1 ? item.span : 2;
-    return [{ id: item.id, name: typeof item.name === 'string' ? item.name.slice(0, 32) : '', span, appIds }];
+    const size = readGroupSize(item.span, item.rows, 2);
+    return [{ id: item.id, name: typeof item.name === 'string' ? item.name.slice(0, 32) : '', ...size, appIds }];
   });
 }
 

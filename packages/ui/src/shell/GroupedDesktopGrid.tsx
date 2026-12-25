@@ -8,13 +8,12 @@ import { DesktopIconGrid, type DesktopIconGridItem, type DesktopIconGridProps } 
 import { ConfirmDialog } from './Dialog';
 import { FolderPanel } from './FolderPanel';
 import { desktopIconMetrics } from './desktopIconPlacement';
-import { groupResize, reorderGroup, useGroupOrder, type GroupReorder, type GroupSpan } from './groupOrder';
+import { groupMemberGrid, groupResize, reorderGroup, useGroupOrder, type GroupReorder, type GroupSize } from './groupOrder';
 import type { GridPlacement } from './gridPlacement';
 
-export interface DesktopAppGroup {
+export interface DesktopAppGroup extends GroupSize {
   id: string;
   name: string;
-  span: GroupSpan;
   appIds: string[];
 }
 
@@ -34,8 +33,7 @@ function GroupTile({ group, members, title, open, reorder, release }: {
 }) {
   const { cardStyle, glassMaterial } = useDesktop();
   const order = useGroupOrder(group.id, reorder, release);
-  const columns = Math.max(group.span, Math.ceil(Math.sqrt(members.length)));
-  const rows = Math.max(group.span, Math.ceil(members.length / columns));
+  const { columns, rows } = groupMemberGrid(group.span, group.rows ?? group.span, members.length);
   if (group.span === 1) return (
     <div className="ds-pager-folder ds-widget-frame" data-card-material={glassMaterial}>
       {members.slice(0, 4).map((item) => (
@@ -45,7 +43,7 @@ function GroupTile({ group, members, title, open, reorder, release }: {
   );
   return (
     <FolderPanel className="ds-pager-folder ds-pager-folder-large ds-widget-frame" liquid={cardStyle === 'liquid'}
-      data-card-material={glassMaterial} data-widget-interactive="" role="group" aria-label={title}
+      data-single-row={group.rows === 1 || undefined} data-card-material={glassMaterial} data-widget-interactive="" role="group" aria-label={title}
       style={{ gridTemplateColumns: `repeat(${columns},minmax(0,1fr))`, gridTemplateRows: `repeat(${rows},minmax(0,1fr)) auto` }}
       {...order.handlers}>
       <GroupDragPreview items={members} order={order} />
@@ -71,7 +69,7 @@ function GroupTile({ group, members, title, open, reorder, release }: {
 export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], onLayoutChange, onOpen, onItemContextMenu,
   ...grid }: GroupedDesktopGridProps) {
   const [activeId, setActiveId] = useState('');
-  const [draft, setDraft] = useState<Pick<DesktopAppGroup, 'name' | 'span'>>();
+  const [draft, setDraft] = useState<Pick<DesktopAppGroup, 'name' | 'span' | 'rows'>>();
   const [splitting, setSplitting] = useState(false);
   const { cancel } = useLabels('popconfirm');
   const apps = new Map(items.filter((item) => item.kind !== 'widget').map((item) => [item.id, item]));
@@ -98,13 +96,13 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
     if (group) {
       setActiveId(id);
       setSplitting(false);
-      setDraft(edit ? { name: group.name, span: group.span } : undefined);
+      setDraft(edit ? { name: group.name, span: group.span, rows: group.rows } : undefined);
     } else {
       const app = apps.get(id);
       if (app && !app.disabled) onOpen?.(app);
     }
   }
-  function editGroup(group: DesktopAppGroup, patch: Partial<Pick<DesktopAppGroup, 'name' | 'span'>>) {
+  function editGroup(group: DesktopAppGroup, patch: Partial<Pick<DesktopAppGroup, 'name' | 'span' | 'rows'>>) {
     save(groups.map((entry) => entry === group ? { ...entry, ...patch } : entry));
   }
   function create(ids: string[], entries: GridPlacement[]) {
@@ -165,8 +163,8 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
     const title = group.name || folderLabels.title;
     tiles.push({
       id: group.id, label: title, kind: group.span === 1 ? 'icon' : 'widget', app: { size },
-      width: group.span, height: group.span,
-      resize: groupResize(folderLabels.size, (span) => editGroup(group, { span })),
+      width: group.span, height: group.rows ?? group.span,
+      resize: groupResize(folderLabels.size, (span, rows) => editGroup(group, { span, rows })),
       unreadCount: visible.reduce((total, item) => total + (item.unreadCount ?? 0), 0),
       attention: visible.some((item) => item.attention),
       content: <GroupTile group={group} members={visible} title={title} open={open} reorder={reorder}
@@ -196,7 +194,7 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
       <DesktopFolder name={active.name} draft={draft} labels={folderLabels} items={members.get(active.id)!} order={order}
         onChange={setDraft} onEdit={() => open(active.id, true)} onClose={() => setActiveId('')} onOpen={open}
         onDone={() => {
-          if (draft) editGroup(active, { name: draft.name.trim(), span: draft.span });
+          if (draft) editGroup(active, { name: draft.name.trim(), span: draft.span, rows: draft.rows });
           setDraft(undefined);
         }} onRemove={(id) => release(active, id)} onSplit={() => setSplitting(true)} />
       <ConfirmDialog open={splitting} title={folderLabels.split} message={folderLabels.hint} confirmLabel={folderLabels.split}

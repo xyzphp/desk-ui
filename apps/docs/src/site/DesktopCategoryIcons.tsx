@@ -97,7 +97,7 @@ export function DesktopCategoryIcons({
     pager.current?.dropMember(member, groupId, event.clientX, event.clientY);
     setGroupId('');
   });
-  const [draft, setDraft] = useState<{ name: string; span: import('@xyzos/desk-ui').GroupSpan }>();
+  const [draft, setDraft] = useState<Pick<DesktopPadGroup, 'name' | 'span' | 'rows'>>();
   const [splitOpen, setSplitOpen] = useState(false);
   const viewportProps = useDesktopIconViewport(viewport, items.length, size);
 
@@ -116,10 +116,10 @@ export function DesktopCategoryIcons({
         id: group.id,
         label: group.name || docs.menu.folder.title,
         width: group.span,
-        height: group.span,
-        resize: groupResize(docs.menu.folder.size, (span) => {
+        height: group.rows ?? group.span,
+        resize: groupResize(docs.menu.folder.size, (span, rows) => {
           const layout = pager.current?.snapshot;
-          if (layout) onPadPages(layout, groups.map((entry) => entry.id === group.id ? { ...entry, span } : entry));
+          if (layout) onPadPages(layout, groups.map((entry) => entry.id === group.id ? { ...entry, span, rows } : entry));
         }),
       });
     }
@@ -148,7 +148,7 @@ export function DesktopCategoryIcons({
     };
     const openGroup = (id: string, edit = false) => {
       const group = groups.find((entry) => entry.id === id);
-      setDraft(edit && group ? { name: group.name, span: group.span } : undefined);
+      setDraft(edit && group ? { name: group.name, span: group.span, rows: group.rows } : undefined);
       setGroupId(id);
     };
     const release = (group: DesktopPadGroup, app?: string) => {
@@ -174,13 +174,13 @@ export function DesktopCategoryIcons({
     const finishEdit = () => {
       const layout = pager.current?.snapshot;
       if (!active || !layout || !draft) return;
-      if (active.name === draft.name.trim() && active.span === draft.span) {
+      if (active.name === draft.name.trim() && active.span === draft.span && active.rows === draft.rows) {
         setDraft(undefined);
         return;
       }
       saveLayout(
         layout,
-        groups.map((group) => (group === active ? { ...group, name: draft.name.trim(), span: draft.span } : group)),
+        groups.map((group) => (group === active ? { ...group, name: draft.name.trim(), span: draft.span, rows: draft.rows } : group)),
       );
       setDraft(undefined);
     };
