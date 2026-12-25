@@ -20,7 +20,7 @@ export interface DesktopAppGroup {
 
 export interface GroupedDesktopGridProps extends Omit<DesktopIconGridProps, 'grouping' | 'onLayoutChange'> {
   groups: DesktopAppGroup[];
-  folderLabels: ComponentProps<typeof DesktopFolder>['labels'] & { hint: string };
+  folderLabels: ComponentProps<typeof DesktopFolder>['labels'] & { hint: string; create?: string };
   onLayoutChange: (layout: GridPlacement[], groups: DesktopAppGroup[]) => void;
 }
 
@@ -107,16 +107,23 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
   function editGroup(group: DesktopAppGroup, patch: Partial<Pick<DesktopAppGroup, 'name' | 'span'>>) {
     save(groups.map((entry) => entry === group ? { ...entry, ...patch } : entry));
   }
+  function create(ids: string[], entries: GridPlacement[]) {
+    const group = {
+      id: 'group:' + (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)),
+      name: '', span: 2 as const, appIds: ids,
+    };
+    const next = [...groups, group];
+    onLayoutChange(syncGroupGrid(entries, groups, next), next);
+    return group.id;
+  }
   function combine(source: string, target: string, entries: GridPlacement[]) {
     const existing = groups.find((group) => group.id === target);
-    const group = existing ?? {
-      id: `group:${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`,
-      name: '', span: 2 as const, appIds: [target],
-    };
-    const next = { ...group, appIds: [...group.appIds, source] };
-    const positions = entries.filter((entry) => entry.id !== source).map((entry) =>
-      entry.id === target ? { ...entry, id: group.id, width: group.span, height: group.span } : entry);
-    onLayoutChange(positions, [...groups.filter((entry) => entry !== existing), next]);
+    if (!existing) {
+      create([target, source], entries);
+      return;
+    }
+    const next = { ...existing, appIds: [...existing.appIds, source] };
+    onLayoutChange(entries.filter((entry) => entry.id !== source), groups.map((group) => group === existing ? next : group));
   }
   function release(group: DesktopAppGroup, id?: string, event?: PointerEvent<HTMLDivElement>) {
     const area = event?.currentTarget.closest('.ds-grid-canvas') ?? canvas.current?.querySelector('.ds-grid-canvas');
@@ -169,8 +176,12 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
   const rows = Math.max(grid.rows ?? 8, ...tiles.map((tile) => tile.height!), Math.ceil((cells + 1) / (grid.columns ?? 6)));
   return <>
     <DesktopIconGrid {...grid} ref={canvas} rows={rows} items={visible} layout={layout} onLayoutChange={(next) => onLayoutChange(next, groups)}
-      grouping={{ combine, isGroup: (id) => members.has(id), canCombine: (source, target) => apps.has(source) && (apps.has(target) ||
-        groups.some((group) => group.id === target && group.appIds.length < 256)) }}
+      grouping={{
+        create, createLabel: folderLabels.create, combine,
+        isGroup: (id) => members.has(id),
+        canCombine: (source, target) => apps.has(source) && (apps.has(target) ||
+          groups.some((group) => group.id === target && group.appIds.length < 256)),
+      }}
       onOpen={(item) => open(item.id)} onItemContextMenu={(item, point) => {
         if (members.has(item.id)) open(item.id, true);
         else onItemContextMenu?.(item, point);

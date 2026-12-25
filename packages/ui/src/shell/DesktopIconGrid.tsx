@@ -1,5 +1,7 @@
 import { WidgetResizeGrip } from './WidgetResizeGrip';
-import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { ContextMenu, ContextMenuItem } from './ContextMenu';
+import type { GridPlacement } from './gridPlacement';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { useControllable } from '../foundation/useControllable';
@@ -56,7 +58,10 @@ export interface DesktopIconGridProps
   onOpen?: (item: DesktopIconGridItem) => void;
   onItemContextMenu?: (item: DesktopIconGridItem, point: { x: number; y: number }) => void;
   labels?: Partial<GridLayoutLabels>;
-  grouping?: Parameters<typeof useGridLayout>[6];
+  grouping?: NonNullable<Parameters<typeof useGridLayout>[6]> & {
+    createLabel?: string;
+    create: (ids: string[], entries: GridPlacement[]) => string;
+  };
 }
 /** 网格位置和多选只返回受控数据，宿主负责账号隔离、保存与打开授权。 */
 export function DesktopIconGrid({
@@ -96,6 +101,7 @@ export function DesktopIconGrid({
   const blockedDoubleClick = useRef<string | null>(null);
   const instructions = useId();
   const byId = new Map(items.map((item) => [item.id, item]));
+  const [menu, setMenu] = useState<{ x: number; y: number; id: string }>();
   const grid = useGridLayout(
     items,
     { layout, defaultLayout, onLayoutChange, columns, rows, rowHeight, disabled },
@@ -105,6 +111,22 @@ export function DesktopIconGrid({
     { placementMode, autoArrange, iconSize, canvasWidth, minCanvasHeight },
     grouping,
   );
+  function groupSelection(id: string) {
+    if (!grouping?.createLabel || disabled || selected.length < 2 || !selected.includes(id)) return;
+    const selection = new Set(selected);
+    const apps = grid.entries.filter((entry) => {
+      const item = byId.get(entry.id);
+      return selection.has(entry.id) && item && !item.disabled && item.kind !== 'widget' && !grouping.isGroup(entry.id);
+    });
+    if (apps.length < 2 || apps.length > 256 || !apps.some((entry) => entry.id === id)) return;
+    return apps.sort((a, b) => a.column - b.column || a.row - b.row).map((entry) => entry.id);
+  }
+  const selectedApps = menu && groupSelection(menu.id);
+  function iconMenu(item: DesktopIconGridItem, point: { x: number; y: number }) {
+    if (groupSelection(item.id)) {
+      setMenu({ ...point, id: item.id });
+    } else onItemContextMenu?.(item, point);
+  }
   const select = (item: DesktopIconGridItem, additive: boolean) => {
     if (disabled || item.disabled) return;
     const retained = selected.filter((id) => !items.some((candidate) => candidate.id === id && !candidate.disabled));
@@ -290,7 +312,7 @@ export function DesktopIconGrid({
                       event.preventDefault();
                       event.stopPropagation();
                       event.currentTarget.focus({ preventScroll: true });
-                      onItemContextMenu(item, { x: event.clientX, y: event.clientY });
+                      iconMenu(item, { x: event.clientX, y: event.clientY });
                     }}
                     onKeyDown={(event) => {
                       if (unavailable) return;
@@ -300,7 +322,7 @@ export function DesktopIconGrid({
                         event.stopPropagation();
                         if (!event.repeat) {
                           const rect = event.currentTarget.getBoundingClientRect();
-                          onItemContextMenu(item, { x: rect.right, y: rect.top });
+                          iconMenu(item, { x: rect.right, y: rect.top });
                         }
                         return;
                       }
@@ -328,6 +350,16 @@ export function DesktopIconGrid({
           </div>
         )}
       </SelectionArea>
+      {menu && grouping?.createLabel && selectedApps && (
+        <ContextMenu x={menu.x} y={menu.y} aria-label={grouping.createLabel} onClose={() => setMenu(undefined)}>
+          <ContextMenuItem icon="folder" onClick={() => {
+            setMenu(undefined);
+            setSelected([grouping.create(selectedApps, grid.entries)]);
+          }}>
+            {grouping.createLabel}
+          </ContextMenuItem>
+        </ContextMenu>
+      )}
       <span className="ds-visually-hidden" role="status">
         {grid.message}
       </span>

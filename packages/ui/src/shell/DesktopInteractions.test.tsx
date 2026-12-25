@@ -174,6 +174,27 @@ describe('SelectionArea', () => {
   });
 });
 describe('DesktopIconGrid / WidgetLayout', () => {
+  it('多选后右键合组，跳过小组件并按桌面位置排列应用', () => {
+    const change = vi.fn();
+    const labels = {
+      title: '组', rename: '改名', size: '大小', edit: '编辑', done: '完成', remove: '移出', split: '解散', hint: '确认', create: '合成应用组',
+    };
+    const { container } = render(
+      <GroupedDesktopGrid label="桌面" groups={[]} folderLabels={labels} columns={4} rows={4}
+        defaultSelectedIds={['b', 'clock', 'a']} onLayoutChange={change}
+        items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'clock', label: '时钟', kind: 'widget' }]} />,
+    );
+    fireEvent.contextMenu(container.querySelector('[data-selection-id="b"]')!);
+    fireEvent.click(screen.getByRole('menuitem', { name: '合成应用组' }));
+    expect(change).toHaveBeenCalledExactlyOnceWith(
+      expect.arrayContaining([
+        expect.objectContaining({ id: expect.stringMatching(/^group:/), column: 0, row: 0 }),
+        expect.objectContaining({ id: 'clock' }),
+      ]),
+      [expect.objectContaining({ span: 2, appIds: ['a', 'b'] })],
+    );
+  });
+
   it('单图标停留后合组，取消拖动不提交，组沿用目标位置', () => {
     vi.useFakeTimers();
     try {
