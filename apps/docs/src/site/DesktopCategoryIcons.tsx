@@ -33,7 +33,6 @@ interface DesktopCategoryIconsProps {
   onPageMenu: (x: number, y: number, appId?: string) => void;
   desktopMode?: 'pc' | 'pad';
   padPages: DesktopPageLayout;
-  desktopGroups: DesktopPadGroup[];
   padGroups: DesktopPadGroup[];
   iconSize: DesktopIconSize;
   placementMode: DesktopIconPlacementMode;
@@ -53,7 +52,6 @@ export function DesktopCategoryIcons({
   onPageMenu,
   desktopMode = 'pc',
   padPages,
-  desktopGroups,
   padGroups,
   iconSize,
   placementMode,
@@ -278,7 +276,7 @@ export function DesktopCategoryIcons({
       }}
     >
       <GroupedDesktopGrid
-        groups={desktopGroups}
+        groups={padGroups}
         folderLabels={docs.menu.folder}
         className="docs-desktop-grid"
         label={docs.desktopIcons.gridAria}

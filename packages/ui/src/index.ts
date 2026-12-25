@@ -597,6 +597,7 @@ export {
   type CalendarProps,
 } from './shell/Pickers';
 export { SelectionArea, type SelectionAreaProps, type SelectionAreaLabels } from './shell/SelectionArea';
+export { mergeAppGroups, syncGroupPages, syncGroupGrid } from './shell/sharedAppGroups';
 export { pruneEmptyPages, type DesktopPageLayout } from './shell/desktopPages';
 export { DesktopPageMenu, type DesktopPageMenuProps } from './shell/DesktopPageMenu';
 export { GroupedDesktopGrid, type DesktopAppGroup, type GroupedDesktopGridProps } from './shell/GroupedDesktopGrid';

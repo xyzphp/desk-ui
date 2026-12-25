@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
+  mergeAppGroups,
+  syncGroupGrid,
+  syncGroupPages,
   wallpapers,
   softLightDefaults,
   normalizeSoftLight,
@@ -71,7 +74,6 @@ export interface Preferences {
   iconSort: DesktopIconSort;
   iconLayout: GridPlacement[];
   padPages: DesktopPageLayout;
-  desktopGroups: DesktopPadGroup[];
   padGroups: DesktopPadGroup[];
   /** desktop for desktop shell; admin for admin shell; window:<id> for pinned or fullscreen windows. */
   workspaceMode: 'desktop' | 'admin' | `window:${string}`;
@@ -130,7 +132,6 @@ export const defaultPreferences: Preferences = {
   iconSort: 'default',
   iconLayout: [],
   padPages: { pages: [[]], home: 0 },
-  desktopGroups: [],
   padGroups: [],
   workspaceMode: 'desktop',
   pinnedApps: [],
@@ -230,7 +231,9 @@ function readWorkspaceMode(value: unknown): Preferences['workspaceMode'] {
 
 function read(): Preferences {
   try {
-    const raw = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as Partial<Record<keyof Preferences, unknown>>;
+    const raw = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as Partial<Record<keyof Preferences | 'desktopGroups', unknown>>;
+    const legacy = readPadGroups(raw.desktopGroups);
+    const padGroups = mergeAppGroups(readPadGroups(raw.padGroups), legacy);
     const customWallpaper = isLocalWallpaperDataUrl(raw.customWallpaper) ? raw.customWallpaper : '';
     const customWallpaperName =
       customWallpaper && typeof raw.customWallpaperName === 'string' ? raw.customWallpaperName.slice(0, 120) : '';
@@ -256,10 +259,9 @@ function read(): Preferences {
       autoArrange: bool(raw.autoArrange, defaultPreferences.autoArrange),
       iconsVisible: bool(raw.iconsVisible, defaultPreferences.iconsVisible),
       iconSort: oneOf(raw.iconSort, ['default', 'name', 'manual'], defaultPreferences.iconSort),
-      iconLayout: readIconLayout(raw.iconLayout),
-      padPages: readPadPages(raw.padPages),
-      desktopGroups: readPadGroups(raw.desktopGroups),
-      padGroups: readPadGroups(raw.padGroups),
+      iconLayout: syncGroupGrid(readIconLayout(raw.iconLayout), legacy, padGroups),
+      padPages: syncGroupPages(readPadPages(raw.padPages), [], padGroups),
+      padGroups,
       workspaceMode: readWorkspaceMode(raw.workspaceMode),
       pinnedApps: readIds(raw.pinnedApps),
       navigationPins: readIds(raw.navigationPins),

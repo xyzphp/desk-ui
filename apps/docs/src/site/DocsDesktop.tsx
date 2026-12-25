@@ -2,6 +2,8 @@ import { PhoneInbox } from './PhoneInbox';
 import { softLightMotion, usePhoneDesktop } from '@xyzos/desk-ui';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
+  syncGroupGrid,
+  syncGroupPages,
   AccentPicker,
   AlertDialog,
   ConfirmDialog,
@@ -896,15 +898,18 @@ export function DocsDesktop() {
                 }}
                 desktopMode={tabletDock ? 'pad' : 'pc'}
                 padPages={prefs.padPages}
-                desktopGroups={prefs.desktopGroups}
                 padGroups={prefs.padGroups}
                 iconSize={prefs.iconSize}
                 placementMode={prefs.iconPlacement}
                 autoArrange={prefs.autoArrange}
                 sort={prefs.iconSort}
                 layout={prefs.iconLayout}
-                onLayoutChange={(iconLayout, desktopGroups) => setPrefs({ iconLayout, desktopGroups })}
-                onPadPages={(padPages, padGroups = prefs.padGroups) => setPrefs({ padPages, padGroups })}
+                onLayoutChange={(iconLayout, padGroups) => setPrefs({
+                  iconLayout, padGroups, padPages: syncGroupPages(prefs.padPages, prefs.padGroups, padGroups),
+                })}
+                onPadPages={(padPages, padGroups = prefs.padGroups) => setPrefs({
+                  padPages, padGroups, iconLayout: syncGroupGrid(prefs.iconLayout, prefs.padGroups, padGroups),
+                })}
                 selectedIds={selectedIcons}
                 onSelectionChange={setSelectedIcons}
                 onOpen={(id) => {
