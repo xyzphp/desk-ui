@@ -282,6 +282,13 @@ export function DesktopIconGrid({
                       event.stopPropagation();
                     }
                   }}
+                  onContextMenu={(event) => {
+                    if (unavailable || (!onItemContextMenu && !groupSelection(item.id)) || event.defaultPrevented) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.currentTarget.querySelector<HTMLElement>('.ds-grid-icon')?.focus({ preventScroll: true });
+                    iconMenu(item, { x: event.clientX, y: event.clientY });
+                  }}
                 >
                   <AppIcon
                     {...item.app}
@@ -307,13 +314,6 @@ export function DesktopIconGrid({
                     }}
                     onOpen={() => {
                       if (!unavailable) onOpen?.(item);
-                    }}
-                    onContextMenu={(event) => {
-                      if (unavailable || !onItemContextMenu || event.defaultPrevented) return;
-                      event.preventDefault();
-                      event.stopPropagation();
-                      event.currentTarget.focus({ preventScroll: true });
-                      iconMenu(item, { x: event.clientX, y: event.clientY });
                     }}
                     onKeyDown={(event) => {
                       if (unavailable) return;
