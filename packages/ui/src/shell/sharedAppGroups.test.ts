@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { groupBounds, transferGroupMember, mergeAppGroups, syncGroupGrid, syncGroupPages } from './sharedAppGroups';
+import { transferGroupMember, mergeAppGroups, syncGroupGrid, syncGroupPages } from './sharedAppGroups';
 import { groupMemberGrid, groupResize, readGroupSize } from './groupOrder';
 
 const group = { id: 'group:docs', name: 'Docs', span: 2 as const, appIds: ['a', 'b'] };
 
 describe('shared desktop groups', () => {
-  it('centers a square in rectangular grid cells', () => {
-    expect(groupBounds({ left: 10, top: 10, width: 180, height: 220 })).toEqual({ left: 10, top: 30, width: 180, height: 180 });
+  it('normalizes square group sizes and ignores mismatched heights', () => {
     expect(readGroupSize(3, undefined, 1)).toEqual({ span: 3 });
     expect(readGroupSize(2, 4, 1)).toEqual({ span: 2 });
   });
@@ -15,8 +14,6 @@ describe('shared desktop groups', () => {
     groupResize('Size', (width, height) => saved.push(readGroupSize(width, height, 1))).onChange(cols, rows);
     expect(saved).toEqual([{ span: cols, rows }]);
     expect(groupMemberGrid(cols, rows, cols * rows)).toEqual({ columns: cols, rows });
-    const box = groupBounds({ left: 0, top: 0, width: 90 * cols, height: 110 * rows }, cols, rows);
-    expect(box).toEqual({ left: 0, top: 10 * rows, width: 90 * cols, height: 90 * rows });
   });
   it('moves an app directly between groups and restores the last member at the source position', () => {
     const other = { ...group, id: 'group:work', appIds: ['c', 'd'] };

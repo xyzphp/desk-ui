@@ -1,5 +1,4 @@
 import { WidgetResizeGrip } from './WidgetResizeGrip';
-import { groupBounds } from './sharedAppGroups';
 import {
   useEffect,
   useImperativeHandle,
@@ -180,13 +179,12 @@ export function DesktopPager({
   const positions = pageLayout?.positions;
   const count = pages.length;
   function bounds(cell: (typeof cells)[number]) {
-    const box = {
+    return {
       left: cell.page * size.width + insetX + cell.column * dx,
       top: insetY + cell.row * dy,
       width: cell.width * dx,
       height: cell.height * dy,
     };
-    return groupMembers?.has(cell.item.id) && cell.width > 1 ? groupBounds(box, cell.width, cell.height) : box;
   }
 
   // Light mode uses a frosted base palette even when liquid glass is enabled.
@@ -896,7 +894,7 @@ export function DesktopPager({
                   <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />
                 )}
                 {(widget || members) && !item.disabled && item.resize && (
-                  <WidgetResizeGrip item={item} group={!!members} cols={cell.width} maxCols={columns - cell.column} />
+                  <WidgetResizeGrip item={item} cols={cell.width} maxCols={columns - cell.column} />
                 )}
                 {widget ? (
                   item.content

@@ -24,7 +24,6 @@ import {
 } from './desktopIconPlacement';
 import { desktopIconGroup, moveDesktopIconGroup, type DesktopIconGroup } from './desktopIconGroup';
 import { clampDesktopPoint } from './desktopPlacementSearch';
-import { groupBounds } from './sharedAppGroups';
 
 export interface GridLayoutLabels {
   move: (title: string) => string;
@@ -166,7 +165,7 @@ export function useGridLayout(
       if (sources.size > 1 && !isGroup) return false;
       const box = desktopIconRect(entry, geometry);
       const area = isGroup
-        ? groupBounds({ left: box.x, top: box.y, width: box.width, height: box.height }, entry.width, entry.height)
+        ? { width: box.width, height: box.height }
         : { width: box.width * 0.64, height: box.width * 0.64 };
       if (Math.abs(x - box.x - box.width / 2) > area.width / 2 || Math.abs(y - box.y - box.height / 2) > area.height / 2) return false;
       return sources.size > 1 ? grouping.canAddMany?.(sources, entry.id) : grouping.canCombine(session.id, entry.id);
@@ -486,9 +485,7 @@ export function useGridLayout(
   const styleOf = (entry: GridPlacement): CSSProperties => {
     if (geometry) {
       const { x, y, width, height } = desktopIconRect(entry, geometry);
-      const box = { left: x, top: y, width, height };
-      const group = grouping?.isGroup(entry.id) && widgetIds.has(entry.id);
-      return { ...(group ? groupBounds(box, entry.width, entry.height) : box), zIndex: entry.zIndex };
+      return { left: x, top: y, width, height, zIndex: entry.zIndex };
     }
     return {
       left: `${(entry.column / bounds.columns) * 100}%`,

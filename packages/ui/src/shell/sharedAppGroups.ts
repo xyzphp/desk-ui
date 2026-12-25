@@ -68,10 +68,3 @@ export function transferGroupMember(groups: DesktopAppGroup[], source: string, t
     return [group];
   });
 }
-
-export function groupBounds(box: { left: number; top: number; width: number; height: number }, cols = 1, rows = 1) {
-  const unit = Math.min(box.width / cols, box.height / rows);
-  const width = unit * cols;
-  const height = unit * rows;
-  return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
-}

@@ -254,6 +254,21 @@ describe('DesktopIconGrid / WidgetLayout', () => {
     }
   });
 
+  it('多格应用组与同尺寸桌面小组件对齐网格外框', () => {
+    const labels = { title: '组', rename: '改名', size: '大小', edit: '编辑', done: '完成', remove: '移出', split: '解散', hint: '确认' };
+    const group = { id: 'group:tools', name: '运维工具', span: 3 as const, appIds: ['a', 'b'] };
+    const { container } = render(
+      <GroupedDesktopGrid label="桌面" groups={[group]} folderLabels={labels} columns={8} rows={4}
+        items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'card', label: '监控', kind: 'widget', width: 3, height: 3 }]}
+        layout={[{ id: group.id, column: 0, row: 0 }, { id: 'card', column: 3, row: 0 }]}
+        onLayoutChange={() => {}} />,
+    );
+    const groupSlot = container.querySelector<HTMLElement>(`[data-selection-id="${group.id}"]`)!;
+    const widgetSlot = container.querySelector<HTMLElement>('[data-selection-id="card"]')!;
+    expect({ top: groupSlot.style.top, width: groupSlot.style.width, height: groupSlot.style.height })
+      .toEqual({ top: widgetSlot.style.top, width: widgetSlot.style.width, height: widgetSlot.style.height });
+  });
+
   it('显示小组件时保持小图标的纵向间距', () => {
     const icons = ['a', 'b'].map((id) => ({ id, label: id, app: { size: 44 } }));
     const grid = (visible: boolean) => (
