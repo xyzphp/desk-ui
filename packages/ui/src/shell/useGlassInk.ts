@@ -299,9 +299,12 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
           const opacity = parseFloat(getComputedStyle(node).getPropertyValue('--ds-system-bar-tint')) / 100;
           const bands = sampleBands(pixels, width, left, firstRow, end, bottom);
           const bright = Math.max(...bands.map(({ mean, spread }) => mean + spread));
-          const brightness = dark && desktop.dataset.dockStyle === 'windows' ? .64 : 1;
+          const taskbar = desktop.dataset.dockStyle === 'windows';
+          const brightness = dark && taskbar ? .64 : 1;
+          // The light taskbar gets its saturation back, which makes vivid colors read brighter.
+          const target = !dark && taskbar ? 105 : 115;
           const light = bright * brightness * (1 - opacity) + (dark ? 24 : 255) * opacity;
-          trayShades.set(node, Math.min(55, Math.max(0, Math.ceil((1 - 115 / Math.max(1, light)) * 20) * 5)));
+          trayShades.set(node, Math.min(55, Math.max(0, Math.ceil((1 - target / Math.max(1, light)) * 20) * 5)));
           if (node.dataset.glassInk !== 'light') changes.set(node, 'light');
           continue;
         }

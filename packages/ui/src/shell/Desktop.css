@@ -845,6 +845,16 @@
         pointer-events: none;
         background: linear-gradient(to right, transparent, var(--ds-tray-veil) 40px);
       }
+      /* 浅色任务栏带白色底板，再盖黑色蒙层会发灰。托盘改为压低亮度并补回饱和度，颜色与壁纸保持一致。 */
+      .ds-desktop[data-liquid-glass][data-card-style="frosted"][data-dock-style="windows"]
+        .ds-menubar:not([data-compact]) > .ds-menubar-right[data-glass-ink]::before {
+        --ds-tray-filter: brightness(calc(100% - var(--ds-tray-shade, 40%))) saturate(calc(100% + var(--ds-system-bar-tint, 35%) * 1.6));
+        background: none;
+        -webkit-backdrop-filter: var(--ds-tray-filter);
+        backdrop-filter: var(--ds-tray-filter);
+        -webkit-mask-image: linear-gradient(to right, transparent, black 40px);
+        mask-image: linear-gradient(to right, transparent, black 40px);
+      }
       :is(.ds-menubar, .ds-menubar-right)[data-glass-ink] :is(.ds-menubar-item, .ds-menubar-logo, .ds-menubar-app) {
         color: inherit;
         text-shadow: inherit;
