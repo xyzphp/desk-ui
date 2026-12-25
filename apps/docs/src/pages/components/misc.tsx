@@ -585,6 +585,12 @@ export const pickersDoc: ComponentDoc = {
         { name: 'aria-label', type: 'string', description: '必填，分组名称。' },
         { name: 'disabled', type: 'boolean', default: 'false', description: '禁用整组按钮，与单项 disabled 合并。' },
         {
+          name: 'iconOnly',
+          type: 'boolean',
+          default: 'false',
+          description: '只显示图标，label 改为无障碍名称与悬停提示；每个选项都要提供 icon。',
+        },
+        {
           name: 'variant',
           type: "'default' | 'settings' | 'overlay' | 'navigation' | 'panes'",
           description: '可选常规、设置、图片叠放、导航或手机分区。panes 放大触控区域，空间不足时横向滚动并让选中项可见。',

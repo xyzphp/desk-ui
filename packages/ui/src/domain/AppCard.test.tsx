@@ -128,4 +128,47 @@ describe('AppCard / AppCardGrid', () => {
     expect(card).toHaveAttribute('data-reveal-actions', '');
     expect(screen.getByRole('button', { name: '已安装' })).toBeDisabled();
   });
+
+  it.each(['list', 'compact', 'icon'] as const)('%s 排法只保留名称、简介与主要操作', (layout) => {
+    const onOpen = vi.fn();
+    render(
+      <AppCardGrid layout={layout} aria-label="应用">
+        <AppCard
+          name="水族馆"
+          summary="挑选海底鱼群"
+          meta="壁纸"
+          tags={<span>标签</span>}
+          cover="/cover.webp"
+          onOpen={onOpen}
+          actions={<button type="button">安装</button>}
+          headerAction={<button type="button">更多</button>}
+        />
+      </AppCardGrid>,
+    );
+    const card = screen.getByRole('article', { name: '水族馆' });
+    expect(card).toHaveAttribute('data-layout', layout);
+    expect(screen.queryByText('标签')).not.toBeInTheDocument();
+    expect(card.querySelector('.ds-app-card-cover img') !== null).toBe(layout === 'compact');
+    expect(screen.queryByText('挑选海底鱼群') !== null).toBe(layout !== 'icon');
+    expect(screen.queryByText('壁纸') !== null).toBe(layout !== 'icon');
+    const open = screen.getByRole('button', { name: '水族馆' });
+    expect(open).toHaveAttribute('title', layout === 'icon' ? '挑选海底鱼群' : '水族馆');
+    fireEvent.click(screen.getByRole('button', { name: '安装' }));
+    fireEvent.click(screen.getByRole('button', { name: '更多' }));
+    expect(onOpen).not.toHaveBeenCalled();
+    fireEvent.click(open);
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  it('封面加载失败时保留占位，不显示破图', () => {
+    render(
+      <AppCardGrid layout="compact">
+        <AppCard name="水族馆" cover="/missing.webp" />
+      </AppCardGrid>,
+    );
+    const cover = screen.getByRole('article').querySelector('.ds-app-card-cover')!;
+    fireEvent.error(cover.querySelector('img')!);
+    expect(cover).toBeInTheDocument();
+    expect(cover.querySelector('img')).toBeNull();
+  });
 });

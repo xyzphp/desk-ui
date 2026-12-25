@@ -136,6 +136,8 @@
     --ds-segment-radius: var(--ds-radius-xs); --ds-segment-shadow: 0 1px 3px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent);
     display: inline-flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 2px; border-radius: var(--ds-radius-sm);
   }
+  .ds-segmented--icons { --ds-segment-padding: 8px; flex-wrap: nowrap; }
+  .ds-segmented--icons button { display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); }
   .ds-segmented-indicator {
     position: absolute; top: 0; left: 0; z-index: 0; box-sizing: border-box; pointer-events: none;
     border: var(--ds-segment-border, 1px) solid var(--ds-segment-selected-border);

@@ -307,6 +307,116 @@
     background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--ds-accent-cyan)));
   }
 
+  /* 紧凑排法：由 AppCardGrid 的 layout 决定，卡片去掉渐变底与光斑，操作改为浅色胶囊按钮。 */
+  .ds-app-card-grid[data-layout='list'] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 244px), 1fr));
+    gap: var(--ds-space-xs) var(--ds-space-sm);
+  }
+  .ds-app-card-grid[data-layout='compact'] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
+    gap: var(--ds-space-md);
+  }
+  .ds-app-card-grid[data-layout='icon'] {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: var(--ds-space-sm);
+  }
+
+  .ds-app-card[data-layout] {
+    gap: var(--ds-space-sm);
+    min-height: 0;
+    padding: 10px;
+    border-color: transparent;
+    border-radius: var(--ds-radius-lg);
+    background: transparent;
+    box-shadow: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+  }
+  .ds-app-card[data-layout]::before,
+  .ds-app-card[data-layout]::after { content: none; }
+  .ds-app-card[data-layout].is-interactive:is(:hover, :active) {
+    transform: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .ds-app-card:is([data-layout='list'], [data-layout='icon']).is-interactive:hover { background: var(--hover); }
+  .ds-app-card[data-layout] .ds-app-card-head { align-items: center; gap: 10px; }
+  .ds-app-card[data-layout] .ds-app-card-heading { gap: 1px; }
+  .ds-app-card[data-layout] .ds-app-card-title {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ds-app-card[data-layout] .ds-app-card-meta {
+    overflow: hidden;
+    color: var(--text-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ds-app-card[data-layout] .ds-app-card-summary { line-height: 1.45; }
+  .ds-app-card:is([data-layout='compact'], [data-layout='list']:has(.ds-app-card-meta)) .ds-app-card-summary {
+    -webkit-line-clamp: 1;
+  }
+
+  .ds-app-card[data-layout='compact'] {
+    padding: var(--ds-space-md);
+    background: var(--bg-panel);
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--ds-shade) 5%, transparent);
+  }
+  .ds-app-card[data-layout='compact'].is-interactive:hover {
+    border-color: var(--ds-input-border-hover);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--ds-shade) calc(7% * var(--ds-shadow-strength)), transparent);
+  }
+  .ds-app-card-cover {
+    aspect-ratio: 16 / 9;
+    margin: calc(var(--ds-space-md) * -1) calc(var(--ds-space-md) * -1) var(--ds-space-xs);
+    overflow: hidden;
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg-win));
+  }
+  .ds-app-card-cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .ds-app-card[data-layout='icon'] { padding: var(--ds-space-md) 6px 10px; }
+  .ds-app-card[data-layout='icon'] .ds-app-card-head { flex-direction: column; gap: 6px; }
+  .ds-app-card[data-layout='icon'] .ds-app-card-heading { width: 100%; text-align: center; }
+
+  .ds-app-card-side { position: relative; z-index: 2; flex-shrink: 0; }
+  .ds-app-card-side > .ds-button {
+    min-width: 52px;
+    min-height: 26px;
+    padding: 3px 12px;
+    border-color: transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: color-mix(in srgb, var(--accent) 88%, var(--text));
+    font-weight: 600;
+  }
+  .ds-app-card-side > .ds-button--quiet { color: var(--text); }
+  .ds-app-card-side > .ds-button--primary { background: var(--accent); color: var(--ds-on-accent); }
+  .ds-app-card-side > .ds-button:not(.ds-button--primary):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  .ds-app-card-side > .ds-button:focus-visible { outline-offset: 2px; }
+
+  .ds-app-card[data-layout] > .ds-app-card-head-action {
+    position: absolute;
+    top: 2px;
+    inset-inline-end: 2px;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .ds-app-card[data-layout]:is(:hover, :focus-within) > .ds-app-card-head-action,
+  .ds-app-card-head-action:has([aria-expanded='true']) { opacity: 1; }
+
+  @media (hover: none), (pointer: coarse) {
+    .ds-app-card[data-layout] > .ds-app-card-head-action { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-app-card[data-layout],
+    .ds-app-card[data-layout] > .ds-app-card-head-action { transition: none; }
+  }
+
   @media (hover: none), (pointer: coarse) {
     .ds-app-card[data-reveal-actions] .ds-app-card-actions {
       opacity: 1;

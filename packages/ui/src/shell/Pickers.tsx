@@ -45,6 +45,8 @@ export interface SegmentedControlProps<T extends string> {
   className?: string;
   disabled?: boolean;
   variant?: 'default' | 'settings' | 'overlay' | 'navigation' | 'panes';
+  /** 只显示图标，名称改为无障碍名称与悬停提示；每个选项都要提供 icon。 */
+  iconOnly?: boolean;
 }
 
 /** 分段控件（跟随系统 / Windows / macOS）。选项是切换按钮，当前项 aria-pressed。 */
@@ -57,6 +59,7 @@ export function SegmentedControl<T extends string>({
   className,
   variant,
   disabled,
+  iconOnly = false,
   ...rest
 }: SegmentedControlProps<T>) {
   const groupRef = useRef<HTMLDivElement>(null);
@@ -139,7 +142,7 @@ export function SegmentedControl<T extends string>({
     observer.observe(group);
     return () => observer.disconnect();
   }, [variant, value, orderKey]);
-  if (choices && variant === 'settings' && !onReorder && !options.some((option) => option.contextAction)) {
+  if (choices && variant === 'settings' && !iconOnly && !onReorder && !options.some((option) => option.contextAction)) {
     return <PhoneChoice page={choices} title={rest['aria-label']} options={options} disabled={disabled} value={value} onChange={onChange} />;
   }
   const control = (
@@ -148,6 +151,7 @@ export function SegmentedControl<T extends string>({
       className={cx(
         'ds-segmented',
         variant && variant !== 'default' && `ds-segmented--${variant}`,
+        iconOnly && 'ds-segmented--icons',
         hasIndicator && 'has-indicator',
         className,
       )}
@@ -171,8 +175,8 @@ export function SegmentedControl<T extends string>({
           data-dragging={drag?.source === option.value || undefined}
           data-insert={drag?.target === option.value ? (drag.after ? 'after' : 'before') : undefined}
           disabled={disabled || option.disabled}
-          aria-label={option.description}
-          title={option.description}
+          aria-label={option.description ?? (iconOnly ? option.label : undefined)}
+          title={option.description ?? (iconOnly ? option.label : undefined)}
           aria-pressed={option.value === value}
           aria-keyshortcuts={sortable ? 'Control+Shift+ArrowLeft Control+Shift+ArrowRight' : undefined}
           onDragStart={(event) => {
@@ -211,7 +215,7 @@ export function SegmentedControl<T extends string>({
           onClick={() => onChange(option.value)}
         >
           {option.icon && <Icon name={option.icon} size={16} />}
-          {option.label}
+          {!(iconOnly && option.icon) && option.label}
         </button>
       ))}
     </div>

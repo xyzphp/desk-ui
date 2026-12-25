@@ -390,7 +390,14 @@ export {
   type ImagePreviewLabels,
 } from './domain/ImagePreview';
 export { ImageGallery, type ImageGalleryProps, type ImageGalleryLabels } from './domain/ImageGallery';
-export { AppCard, AppCardGrid, type AppCardProps, type AppCardGridProps, type AppCardTint } from './domain/AppCard';
+export {
+  AppCard,
+  AppCardGrid,
+  type AppCardProps,
+  type AppCardGridProps,
+  type AppCardLayout,
+  type AppCardTint,
+} from './domain/AppCard';
 export { MessageComposer, type MessageComposerProps, type MessageComposerLabels } from './domain/MessageComposer';
 export {
   AIToolbar,

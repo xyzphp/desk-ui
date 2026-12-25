@@ -1,5 +1,5 @@
 import type { ComponentDoc } from '../../blocks/types';
-import { AppCardGridDemo, AppCardStatesDemo } from './AppCardDemo';
+import { AppCardGridDemo, AppCardLayoutDemo, AppCardStatesDemo } from './AppCardDemo';
 import source from './AppCardDemo.tsx?raw';
 
 export const appCardDoc: ComponentDoc = {
@@ -18,6 +18,8 @@ export const appCardDoc: ComponentDoc = {
     'href 与 onOpen 二选一：静态站点或路由用 href，同页切换详情用 onOpen。名称是打开动作的可访问名称，点击区铺满整张卡片；tags、headerAction 与 actions 位于点击区之上，各自保持原有动作。',
     'meta 放在底栏左侧（版本号或简短标识），actions 放在底栏右侧；若希望卡片常态更克制，可设置 revealActions 在悬停或聚焦卡片时渐显底栏操作（如商店的「安装」或已禁用的「已安装」），触屏设备会自动常显。',
     'icon 与 AppIcon 的外观属性相同；图片地址只接受可显示的 HTTP(S)、相对路径、blob 与栅格 data URL，不可用时回退为名称首字。',
+    '应用较多时给 AppCardGrid 传 layout：list 是图标、名称与两行简介排成一行，compact 是带面板底的小卡片并可带 16:9 封面，icon 只留大图标、名称与操作。三种排法都不显示 tags，操作改为胶囊按钮，每张卡片只放一个主要操作，其余放进 headerAction 的「更多」菜单（悬停或聚焦时显示，触屏常显）。',
+    'compact 中带封面与不带封面的卡片高度不同，分成两个 AppCardGrid 排列更整齐。',
     '多张卡片放进 AppCardGrid：保留列表语义，列宽 264px 起自适应（宽屏 4 列）；结果较少时卡片保持列宽，不会被拉伸到整行。外层使用 Workspace surface="ambient"（或纯文档页用 DocumentPane surface="ambient"）时，卡片与顶部工具栏将共同落在与商店一致的浅雾微光画布上。',
   ],
   demos: [
@@ -28,6 +30,13 @@ export const appCardDoc: ComponentDoc = {
       layout: 'stack',
       code: source,
       render: () => <AppCardGridDemo />,
+    },
+    {
+      title: '列表、卡片与图标',
+      description: '同一组数据用 layout 切换排法，配合 SegmentedControl 的 iconOnly。',
+      layout: 'stack',
+      code: source,
+      render: () => <AppCardLayoutDemo />,
     },
     {
       title: '链接、右上快捷操作与指定色系',
@@ -48,7 +57,7 @@ export const appCardDoc: ComponentDoc = {
         {
           name: 'icon',
           type: 'AppIconAppearance',
-          description: '图标外观：image、icon、glyph、color 等，尺寸固定 44px。',
+          description: '图标外观：image、icon、glyph、color 等；尺寸由排法决定，默认 44px。',
         },
         {
           name: 'tint',
@@ -61,8 +70,17 @@ export const appCardDoc: ComponentDoc = {
           type: 'string',
           description: 'tint="auto" 时用于选色的稳定种子（如应用 slug）；缺省使用 name。',
         },
+        {
+          name: 'cover',
+          type: 'string',
+          description: 'compact 排法的 16:9 封面图片，加载失败时保留占位底色；其他排法忽略。',
+        },
         { name: 'headerAction', type: 'ReactNode', description: '顶部右侧可选辅助操作按钮，独立于整卡点击区。' },
-        { name: 'tags', type: 'ReactNode', description: '分类、来源、状态等紧凑标签，false 与空值视为未提供。' },
+        {
+          name: 'tags',
+          type: 'ReactNode',
+          description: '分类、来源、状态等紧凑标签，只在默认排法中显示，false 与空值视为未提供。',
+        },
         { name: 'meta / actions', type: 'ReactNode', description: '底栏左侧元信息与右侧操作按钮；不提供时自动省略。' },
         {
           name: 'revealActions',
@@ -82,6 +100,12 @@ export const appCardDoc: ComponentDoc = {
     {
       component: 'AppCardGrid',
       props: [
+        {
+          name: 'layout',
+          type: "'default' | 'list' | 'compact' | 'icon'",
+          default: "'default'",
+          description: '所有卡片的排法：目录卡片、列表、小卡片或图标。',
+        },
         {
           name: 'children',
           type: 'ReactNode',

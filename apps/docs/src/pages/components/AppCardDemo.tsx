@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { AppCard, AppCardGrid, appGradients, Button, IconButton, Notice, Tag } from '@xyzos/desk-ui';
+import {
+  AppCard,
+  AppCardGrid,
+  appGradients,
+  Button,
+  IconButton,
+  Notice,
+  SegmentedControl,
+  Tag,
+  type AppCardLayout,
+} from '@xyzos/desk-ui';
 
 const apps = [
   {
@@ -73,6 +83,57 @@ export function AppCardGridDemo() {
             />
           );
         })}
+      </AppCardGrid>
+    </>
+  );
+}
+
+export function AppCardLayoutDemo() {
+  const [layout, setLayout] = useState<AppCardLayout>('list');
+  const [notice, setNotice] = useState('');
+  return (
+    <>
+      <SegmentedControl
+        iconOnly
+        variant="settings"
+        aria-label="显示方式"
+        value={layout}
+        onChange={setLayout}
+        options={[
+          { value: 'list', label: '列表', icon: 'layout-list' },
+          { value: 'compact', label: '卡片', icon: 'layout-grid' },
+          { value: 'icon', label: '图标', icon: 'grip' },
+        ]}
+      />
+      {notice && <Notice>{notice}</Notice>}
+      <AppCardGrid layout={layout} aria-label="排法示例">
+        {apps.map((app, index) => (
+          <AppCard
+            key={app.id}
+            name={app.name}
+            summary={app.summary}
+            icon={{ icon: app.icon, color: app.color }}
+            meta={layout === 'compact' ? app.category : undefined}
+            onOpen={() => setNotice(`打开「${app.name}」的详情`)}
+            headerAction={
+              <IconButton
+                icon="ellipsis"
+                variant="quiet"
+                label={`「${app.name}」的操作`}
+                onClick={() => setNotice(`「${app.name}」的更多操作`)}
+              />
+            }
+            actions={
+              <Button
+                size="sm"
+                variant={index ? 'default' : 'primary'}
+                onClick={() => setNotice(`安装「${app.name}」`)}
+              >
+                {index ? '安装' : '更新'}
+              </Button>
+            }
+          />
+        ))}
       </AppCardGrid>
     </>
   );

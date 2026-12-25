@@ -318,4 +318,25 @@ describe('WallpaperPicker', () => {
     await user.click(lake);
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
+
+  it('iconOnly 只显示图标，名称作为无障碍名称与悬停提示', () => {
+    const onChange = vi.fn();
+    render(
+      <SegmentedControl
+        iconOnly
+        aria-label="显示方式"
+        value="list"
+        onChange={onChange}
+        options={[
+          { value: 'list', label: '列表', icon: 'layout-list' },
+          { value: 'icon', label: '图标', icon: 'grip' },
+        ]}
+      />,
+    );
+    const option = screen.getByRole('button', { name: '图标' });
+    expect(option).toHaveTextContent('');
+    expect(option).toHaveAttribute('title', '图标');
+    fireEvent.click(option);
+    expect(onChange).toHaveBeenCalledWith('icon');
+  });
 });
