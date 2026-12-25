@@ -23,6 +23,8 @@ const tray = [
   '.ds-desktop:not([data-dock-style="windows"]) .ds-menubar:not([data-compact])',
   '.ds-menubar[data-compact] > .ds-menubar-right',
 ].join(',');
+// The light taskbar keeps one tone from end to end: its text turns dark or white instead of being veiled.
+const lightTray = '[data-card-style="frosted"][data-dock-style="windows"] .ds-menubar:not([data-compact]) > .ds-menubar-right';
 const regions = [
   tray,
   panels,
@@ -36,7 +38,7 @@ function isWidget(node: HTMLElement) {
 }
 
 function usesLightInk(node: HTMLElement) {
-  return !!node.closest(whitePanel) || isWidget(node) || node.matches(tray) || node.matches('.ds-start-menu') ||
+  return !!node.closest(whitePanel) || isWidget(node) || (node.matches(tray) && !node.matches(lightTray)) || node.matches('.ds-start-menu') ||
     node.matches('.ds-desktop[data-card-style="liquid"] .ds-glass-bar .ds-segmented--overlay');
 }
 
@@ -164,7 +166,8 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
           delete node.dataset.glassInk;
           continue;
         }
-        node.dataset.glassInk = pale && !usesLightInk(node) ? 'dark' : 'light';
+        // Without a sample the tray keeps white text on its default veil.
+        node.dataset.glassInk = pale && !usesLightInk(node) && !node.matches(tray) ? 'dark' : 'light';
       }
     };
     let frame = 0;
@@ -294,17 +297,15 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
         const firstRow = Math.max(0, Math.floor(y));
         const left = Math.max(0, Math.floor(x));
         if (left >= end || firstRow >= bottom) continue;
-        if (node.matches(tray)) {
+        if (node.matches(lightTray)) trayShades.set(node, 0);
+        else if (node.matches(tray)) {
           const dark = desktop.dataset.cardStyle === 'liquid';
           const opacity = parseFloat(getComputedStyle(node).getPropertyValue('--ds-system-bar-tint')) / 100;
           const bands = sampleBands(pixels, width, left, firstRow, end, bottom);
           const bright = Math.max(...bands.map(({ mean, spread }) => mean + spread));
-          const taskbar = desktop.dataset.dockStyle === 'windows';
-          const brightness = dark && taskbar ? .64 : 1;
-          // The light taskbar gets its saturation back, which makes vivid colors read brighter.
-          const target = !dark && taskbar ? 105 : 115;
+          const brightness = dark && desktop.dataset.dockStyle === 'windows' ? .64 : 1;
           const light = bright * brightness * (1 - opacity) + (dark ? 24 : 255) * opacity;
-          trayShades.set(node, Math.min(55, Math.max(0, Math.ceil((1 - target / Math.max(1, light)) * 20) * 5)));
+          trayShades.set(node, Math.min(55, Math.max(0, Math.ceil((1 - 115 / Math.max(1, light)) * 20) * 5)));
           if (node.dataset.glassInk !== 'light') changes.set(node, 'light');
           continue;
         }
