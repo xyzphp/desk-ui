@@ -24,6 +24,7 @@ import {
 } from './desktopIconPlacement';
 import { desktopIconGroup, moveDesktopIconGroup, type DesktopIconGroup } from './desktopIconGroup';
 import { clampDesktopPoint } from './desktopPlacementSearch';
+import { squareGroupBounds } from './sharedAppGroups';
 
 export interface GridLayoutLabels {
   move: (title: string) => string;
@@ -78,6 +79,7 @@ export function useGridLayout(
   desktop?: DesktopIconLayoutOptions,
   grouping?: {
     canCombine: (source: string, target: string) => boolean;
+    isGroup: (id: string) => boolean;
     combine: (source: string, target: string, layout: GridPlacement[]) => void;
   },
 ) {
@@ -133,6 +135,7 @@ export function useGridLayout(
   const [drag, setDrag] = useState<{ ids: ReadonlySet<string>; offset: PointerPoint } | null>(null);
   const draggedId = useRef<string | undefined>(undefined);
   const [groupTarget, setGroupTarget] = useState('');
+  const [groupSource, setGroupSource] = useState('');
   const hover = useRef<{ id: string; timer: ReturnType<typeof setTimeout>; ready: boolean } | null>(null);
   useEffect(() => () => {
     if (hover.current) clearTimeout(hover.current.timer);
@@ -158,8 +161,9 @@ export function useGridLayout(
     return entries.find((entry) => {
       if (entry.id === session.id || locked.has(entry.id) || !grouping.canCombine(session.id, entry.id)) return false;
       const box = desktopIconRect(entry, geometry);
-      return Math.abs(x - box.x - box.width / 2) <= box.width * 0.32 &&
-        Math.abs(y - box.y - box.height / 2) <= box.height * 0.32;
+      const radius = grouping.isGroup(entry.id) ? Math.min(box.width, box.height) / 2 : box.width * 0.32;
+      return Math.abs(x - box.x - box.width / 2) <= radius &&
+        Math.abs(y - box.y - box.height / 2) <= radius;
     })?.id ?? '';
   }
   const widgetDrag = useRef<{
@@ -253,11 +257,16 @@ export function useGridLayout(
   const gesture = usePointerGesture<DragSession>({
     move: (session, point) => {
       if (session.widget && session.group && geometry) {
-        if (!moved(session, point)) return;
+        if (!moved(session, point)) {
+          hoverOver('');
+          return;
+        }
+        if (grouping && !widgetIds.has(session.id)) hoverOver(targetAt(session, point));
         if (draggedId.current !== session.id) root.current?.ownerDocument.getSelection()?.removeAllRanges();
         draggedId.current = session.id;
         const group = session.group;
         if (!widgetDrag.current) {
+          if (grouping) setGroupSource(session.id);
           const targets =
             group.ids.size > 1 && root.current
               ? Array.from(root.current.querySelectorAll<HTMLElement>('[data-selection-id]')).filter(
@@ -297,8 +306,9 @@ export function useGridLayout(
           }
           const column = session.column + x / geometry.stepX;
           const row = session.row + y / geometry.stepY;
-          const cell =
-            geometry.mode === 'grid' ? `${Math.round(column)}:${Math.round(row)}` : `${x}:${y}`;
+          const cell = geometry.mode === 'grid'
+            ? `${Math.round(column)}:${Math.round(row)}`
+            : `${Math.round(x / 8)}:${Math.round(y / 8)}`;
           if (cell === pending.cell) return;
           pending.cell = cell;
           const next = candidate(session, offset)?.find((entry) => entry.id === session.id) ?? null;
@@ -314,7 +324,6 @@ export function useGridLayout(
         hoverOver('');
         return;
       }
-      hoverOver(targetAt(session, point));
       const offset = offsetOf(session, point);
       if (session.group) {
         if (draggedId.current !== session.id) root.current?.ownerDocument.getSelection()?.removeAllRanges();
@@ -339,6 +348,7 @@ export function useGridLayout(
     finish: (session, point) => {
       const target = hover.current?.ready ? hover.current.id : '';
       hoverOver('');
+      setGroupSource('');
       endWidgetDrag();
       setPreview(null);
       setDrag(null);
@@ -353,6 +363,7 @@ export function useGridLayout(
     },
     cancel: () => {
       hoverOver('');
+      setGroupSource('');
       endWidgetDrag();
       setPreview(null);
       setDrag(null);
@@ -399,7 +410,9 @@ export function useGridLayout(
         scrollLeft: element.scrollLeft,
         scrollTop: element.scrollTop,
         group: geometry && desktopIconGroup(entries, dragIds, geometry),
-        widget: event.currentTarget.hasAttribute('data-widget-grid-item') ? event.currentTarget : undefined,
+        widget: event.currentTarget.hasAttribute('data-widget-grid-item')
+          ? event.currentTarget
+          : grouping ? event.currentTarget.parentElement ?? undefined : undefined,
       })
     ) {
       event.stopPropagation();
@@ -467,7 +480,9 @@ export function useGridLayout(
   const styleOf = (entry: GridPlacement): CSSProperties => {
     if (geometry) {
       const { x, y, width, height } = desktopIconRect(entry, geometry);
-      return { left: x, top: y, width, height, zIndex: entry.zIndex };
+      const box = { left: x, top: y, width, height };
+      const square = grouping?.isGroup(entry.id) && widgetIds.has(entry.id);
+      return { ...(square ? squareGroupBounds(box) : box), zIndex: entry.zIndex };
     }
     return {
       left: `${(entry.column / bounds.columns) * 100}%`,
@@ -480,6 +495,7 @@ export function useGridLayout(
   return {
     entries,
     groupTarget,
+    groupSource,
     columns: bounds.columns,
     preview,
     drag,

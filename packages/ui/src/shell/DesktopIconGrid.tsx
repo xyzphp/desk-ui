@@ -142,7 +142,7 @@ export function DesktopIconGrid({
               const item = byId.get(entry.id)!;
               const unavailable = disabled || item.disabled;
               const offset = grid.drag?.ids.has(item.id) ? grid.drag.offset : null;
-              const source = grid.groupTarget === item.id && grid.drag ? byId.get([...grid.drag.ids][0]!) : undefined;
+              const source = grid.groupTarget === item.id ? byId.get(grid.groupSource) : undefined;
               const style = grid.styleOf(entry);
               const isWidget = item.kind === 'widget';
               if (isWidget) {
@@ -161,6 +161,7 @@ export function DesktopIconGrid({
                         : style
                     }
                     data-selection-id={item.id}
+                    data-grid-group={grouping?.isGroup(item.id) ? item.id : undefined}
                     data-selection-disabled={unavailable || undefined}
                     data-dragging={offset ? true : undefined}
                     data-widget-grid-item="true"
@@ -225,7 +226,9 @@ export function DesktopIconGrid({
                     }}
                   >
                     {item.content}
-                    {!unavailable && <WidgetResizeGrip item={item} cols={entry.width} maxCols={Math.floor(grid.columns - entry.column)} />}
+                    {!unavailable && (
+                      <WidgetResizeGrip item={item} square={grouping?.isGroup(item.id)} cols={entry.width} maxCols={Math.floor(grid.columns - entry.column)} />
+                    )}
                     {!unavailable && <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />}
                   </div>
                 );
@@ -234,11 +237,12 @@ export function DesktopIconGrid({
                 <div
                   key={item.id}
                   className={cx('ds-grid-slot ds-grid-icon-slot', grid.groupTarget === item.id && 'is-group-target',
-                    grid.groupTarget && offset && 'is-group-source')}
+                    grid.groupTarget && grid.groupSource === item.id && 'is-group-source')}
                   style={
                     offset ? { ...style, transform: `translate(${offset.x}px, ${offset.y}px)`, zIndex: 10002 } : style
                   }
                   data-selection-id={item.id}
+                  data-grid-group={grouping?.isGroup(item.id) ? item.id : undefined}
                   data-selection-disabled={unavailable || undefined}
                   // 指针释放可能生成 click / dblclick；拖动不应选中或打开图标。
                   onClickCapture={(event) => {
@@ -315,7 +319,9 @@ export function DesktopIconGrid({
                       </div>
                     ) : item.content}
                   </AppIcon>
-                  {!unavailable && item.resize && <WidgetResizeGrip item={item} />}
+                  {!unavailable && item.resize && (
+                    <WidgetResizeGrip item={item} square={grouping?.isGroup(item.id)} />
+                  )}
                 </div>
               );
             })}

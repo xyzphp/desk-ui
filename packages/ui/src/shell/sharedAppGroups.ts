@@ -55,3 +55,21 @@ export function syncGroupGrid(layout: readonly GridPlacement[], previous: Deskto
     return ids.length ? { id: ids[0]!, column: entry.column, row: entry.row } : [];
   });
 }
+
+/** Move one member in a single change, collapsing a one-member source. */
+export function transferGroupMember(groups: DesktopAppGroup[], source: string, target: string, member: string) {
+  const from = groups.find((group) => group.id === source);
+  const to = groups.find((group) => group.id === target);
+  if (!from || !to || from === to || !from.appIds.includes(member) || to.appIds.includes(member) || to.appIds.length >= 256) return groups;
+  const remaining = from.appIds.filter((id) => id !== member);
+  return groups.flatMap((group) => {
+    if (group === from) return remaining.length >= 2 ? [{ ...from, appIds: remaining }] : [];
+    if (group === to) return [{ ...to, appIds: [...to.appIds, member] }];
+    return [group];
+  });
+}
+
+export function squareGroupBounds(box: { left: number; top: number; width: number; height: number }) {
+  const side = Math.min(box.width, box.height);
+  return { left: box.left + (box.width - side) / 2, top: box.top + (box.height - side) / 2, width: side, height: side };
+}

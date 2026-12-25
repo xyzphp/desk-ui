@@ -1,4 +1,5 @@
 import { WidgetResizeGrip } from './WidgetResizeGrip';
+import { squareGroupBounds } from './sharedAppGroups';
 import {
   useEffect,
   useImperativeHandle,
@@ -25,6 +26,7 @@ export interface DesktopPagerHandle {
   move: (direction: -1 | 1) => void;
   setHome: () => void;
   removeEmpty: () => void;
+  dropMember: (member: string, source: string, x: number, y: number) => void;
   moveItem: (id: string, target: number) => void;
   snapshot: DesktopPageLayout;
 }
@@ -44,6 +46,7 @@ export interface DesktopPagerProps extends Pick<
   groupMembers?: ReadonlyMap<string, readonly DesktopIconGridItem[]>;
   onGroup?: (source: string, target: string, layout: DesktopPageLayout) => void;
   onGroupReorder?: GroupReorder;
+  onGroupTransfer?: (member: string, source: string, target: string, layout: DesktopPageLayout) => void;
   onGroupMemberMove?: (
     member: string,
     group: string,
@@ -129,6 +132,7 @@ export function DesktopPager({
   groupMembers,
   onGroup,
   onGroupReorder,
+  onGroupTransfer,
   onGroupMemberMove,
 }: DesktopPagerProps) {
   const root = useRef<HTMLElement>(null);
@@ -149,6 +153,7 @@ export function DesktopPager({
   }>();
   const [ready, setReady] = useState<string>();
   const [sortTarget, setSortTarget] = useState<string>();
+  const [transferTarget, setTransferTarget] = useState<string>();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { phone, glassMaterial, cardStyle } = useDesktop();
   const items = useMemo(() => {
@@ -175,12 +180,13 @@ export function DesktopPager({
   const positions = pageLayout?.positions;
   const count = pages.length;
   function bounds(cell: (typeof cells)[number]) {
-    return {
+    const box = {
       left: cell.page * size.width + insetX + cell.column * dx,
       top: insetY + cell.row * dy,
       width: cell.width * dx,
       height: cell.height * dy,
     };
+    return groupMembers?.has(cell.item.id) && cell.width > 1 && cell.height > 1 ? squareGroupBounds(box) : box;
   }
 
   // Light mode uses a frosted base palette even when liquid glass is enabled.
@@ -221,6 +227,7 @@ export function DesktopPager({
     setDrag(undefined);
     setDragMember(undefined);
     setSortTarget(undefined);
+    setTransferTarget(undefined);
     track.current?.removeAttribute('data-swiping');
     track.current?.style.removeProperty('--swipe-x');
   }
@@ -429,7 +436,10 @@ export function DesktopPager({
     const widget = state.widget;
     const rect = widget?.rect ?? state.icon?.rect ?? viewport.current!.getBoundingClientRect();
     const hit = state.grid && memberAt(state.grid, event.clientX, event.clientY);
-    if (state.grid) setSortTarget(hit);
+    if (state.grid) {
+      setSortTarget(hit);
+      setTransferTarget(hit === undefined ? transferAt(event.clientX, event.clientY, state.groupId) : undefined);
+    }
     const edge = state.phoneIcon || widget ? Math.min(24, dx * 0.3) : 36;
     const direction = hit !== undefined ? 0 : event.clientX < rect.left + edge ? -1 : event.clientX > rect.right - edge ? 1 : 0;
     if (direction !== state.direction) {
@@ -550,6 +560,31 @@ export function DesktopPager({
     onPageLayoutChange?.(pruned.layout);
   }
 
+  function transferAt(x: number, y: number, source?: string) {
+    if (!onGroupTransfer || !source || !viewport.current) return;
+    const rect = viewport.current.getBoundingClientRect();
+    return cells.find((cell) => {
+      if (cell.page !== page || cell.item.id === source || !groupMembers?.has(cell.item.id)) return false;
+      const box = bounds(cell);
+      const localX = x - rect.left + page * size.width - box.left;
+      const localY = y - rect.top - box.top;
+      return localX >= 0 && localX < box.width && localY >= 0 && localY < box.height;
+    })?.item.id;
+  }
+
+  function dropMember(member: string, source: string, x: number, y: number) {
+    const rect = viewport.current?.getBoundingClientRect();
+    if (!rect || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+    const other = transferAt(x, y, source);
+    if (other) {
+      onGroupTransfer?.(member, source, other, snapshot());
+      return;
+    }
+    const column = Math.max(0, Math.min(columns - 1, Math.floor((x - rect.left - insetX) / dx)));
+    const row = Math.max(0, Math.min(rows - 1, Math.floor((y - rect.top - insetY) / dy)));
+    onGroupMemberMove?.(member, source, { page, column, row }, snapshot());
+  }
+
   function destination(event: PointerEvent<HTMLElement>) {
     const rect = viewport.current!.getBoundingClientRect();
     const col = (event.clientX - rect.left - insetX) / dx;
@@ -585,6 +620,7 @@ export function DesktopPager({
     empty: pages[page]?.length === 0,
     snapshot: snapshot(),
     moveItem: place,
+    dropMember,
     add(direction) {
       if (count >= 512) return;
       const at = page + (direction > 0 ? 1 : 0);
@@ -659,11 +695,7 @@ export function DesktopPager({
           if (hit && hit !== state.item.id) onGroupReorder?.(state.groupId, state.item.id, hit);
           return;
         }
-        if (!onGroupMemberMove) return;
-        const rect = viewport.current!.getBoundingClientRect();
-        const column = Math.max(0, Math.min(columns - 1, Math.floor((event.clientX - rect.left - insetX) / dx)));
-        const row = Math.max(0, Math.min(rows - 1, Math.floor((event.clientY - rect.top - insetY) / dy)));
-        onGroupMemberMove(state.item.id, state.groupId, { page, column, row }, snapshot());
+        dropMember(state.item.id, state.groupId, event.clientX, event.clientY);
         return;
       }
       if (
@@ -827,7 +859,7 @@ export function DesktopPager({
                 data-selected={activeSelectedId === item.id || undefined}
                 data-desktop-interactive=""
                 data-dragging={moving || undefined}
-                data-grouping={target ? 'target' : moving && grouping ? 'source' : undefined}
+                data-grouping={target || transferTarget === item.id ? 'target' : moving && grouping ? 'source' : undefined}
                 tabIndex={widget ? 0 : undefined}
                 aria-label={widget ? item.label : undefined}
                 style={{
@@ -864,7 +896,9 @@ export function DesktopPager({
                 {(widget || expanded) && canDrag && !item.disabled && (
                   <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />
                 )}
-                {(widget || members) && !item.disabled && item.resize && <WidgetResizeGrip item={item} cols={cell.width} maxCols={columns - cell.column} />}
+                {(widget || members) && !item.disabled && item.resize && (
+                  <WidgetResizeGrip item={item} square={!!members} cols={cell.width} maxCols={columns - cell.column} />
+                )}
                 {widget ? (
                   item.content
                 ) : expanded && icons ? (

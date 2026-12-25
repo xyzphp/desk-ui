@@ -109,7 +109,7 @@ export const desktopIconGridDoc: ComponentDoc = {
   demos: [
     {
       title: '图标排列与应用组',
-      description: '把设置拖到文件中心，等边框亮起后松手。右键应用组可改名、调整大小和解散。框选后可一起移动多个图标。',
+      description: '把设置拖到文件中心，等边框亮起后松手。右键应用组可改名、调整大小和解散。拖动成员到桌面或另一个组即可移出或换组。框选后可一起移动多个图标。',
       layout: 'stack',
       code: iconSource,
       render: () => <DesktopIconGridDemo />,

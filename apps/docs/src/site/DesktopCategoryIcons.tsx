@@ -1,6 +1,8 @@
 import { useRef, useState, type RefObject, type CSSProperties } from 'react';
 import {
   DesktopFolder,
+  transferGroupMember,
+  syncGroupPages,
   groupResize,
   reorderGroup,
   useGroupOrder,
@@ -91,7 +93,10 @@ export function DesktopCategoryIcons({
   function sortGroup(group: string, source: string, target: string) {
     onPadPages(padPages, reorderGroup(padGroups, group, source, target));
   }
-  const order = useGroupOrder(groupId, sortGroup);
+  const order = useGroupOrder(groupId, sortGroup, (member, event) => {
+    pager.current?.dropMember(member, groupId, event.clientX, event.clientY);
+    setGroupId('');
+  });
   const [draft, setDraft] = useState<{ name: string; span: import('@xyzos/desk-ui').GroupSpan }>();
   const [splitOpen, setSplitOpen] = useState(false);
   const viewportProps = useDesktopIconViewport(viewport, items.length, size);
@@ -204,6 +209,10 @@ export function DesktopCategoryIcons({
           items={padItems}
           groupMembers={members}
           onGroupReorder={sortGroup}
+          onGroupTransfer={(id, from, to, layout) => {
+            const next = transferGroupMember(groups, from, to, id);
+            if (next !== groups) onPadPages(syncGroupPages(layout, groups, next), next);
+          }}
           onGroup={combine}
           onGroupMemberMove={(member, group, target, layout) => {
             const source = groups.find((entry) => entry.id === group);

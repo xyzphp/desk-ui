@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Button, IconButton } from '../primitives/Button';
 import { AppIcon } from './AppIcon';
@@ -24,6 +25,17 @@ interface DesktopFolderProps {
   onSplit: () => void;
 }
 
+export function GroupDragPreview({ items, order }: Pick<DesktopFolderProps, 'items' | 'order'>) {
+  const drag = order.preview;
+  const item = drag && items.find((entry) => entry.id === drag.source);
+  if (!drag || !item) return null;
+  return createPortal(
+    <div ref={(node) => order.attachPreview(node)} className="ds-group-drag-preview" aria-hidden="true" style={{ translate: `${drag.x}px ${drag.y}px` }}>
+      <AppIcon {...item.app} size={52} />
+    </div>, document.body,
+  );
+}
+
 export function DesktopFolder({
   name, draft, labels, items, order, onEdit, onChange, onDone, onClose, onOpen, onRemove, onSplit,
 }: DesktopFolderProps) {
@@ -42,6 +54,7 @@ export function DesktopFolder({
     <Modal open title={title} closeOnBackdrop onCancel={dismiss} className="ds-dialog-layer ds-folder-layer"
       renderNative={({ titleId }) => (
         <div className="ds-folder-sheet" data-desktop-interactive="">
+          <GroupDragPreview items={items} order={order} />
           <DesktopCard className="ds-folder-card" title={title} headerless tilt={false}>
             <header className="ds-folder-heading">
               {draft && <Button className="ds-folder-done" variant="quiet" onClick={onDone}>{labels.done}</Button>}

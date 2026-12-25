@@ -1,8 +1,9 @@
-import { useState, type ComponentProps, type PointerEvent } from 'react';
+import { useRef, useState, type ComponentProps, type PointerEvent } from 'react';
+import { syncGroupGrid, transferGroupMember } from './sharedAppGroups';
 import { useLabels } from '../foundation/ConfigProvider';
 import { AppIcon } from './AppIcon';
 import { useDesktop } from './Desktop';
-import { DesktopFolder } from './DesktopFolder';
+import { DesktopFolder, GroupDragPreview } from './DesktopFolder';
 import { DesktopIconGrid, type DesktopIconGridItem, type DesktopIconGridProps } from './DesktopIconGrid';
 import { ConfirmDialog } from './Dialog';
 import { FolderPanel } from './FolderPanel';
@@ -47,6 +48,7 @@ function GroupTile({ group, members, title, open, reorder, release }: {
       data-card-material={glassMaterial} data-widget-interactive="" role="group" aria-label={title}
       style={{ gridTemplateColumns: `repeat(${columns},minmax(0,1fr))`, gridTemplateRows: `repeat(${rows},minmax(0,1fr)) auto` }}
       {...order.handlers}>
+      <GroupDragPreview items={members} order={order} />
       {members.map((item) => (
         <div key={item.id} className="ds-pager-folder-member" {...order.memberProps(item.id)}>
           <AppIcon {...item.app} size={undefined} iconSize={undefined} variant="desktop" label={item.label}
@@ -84,7 +86,12 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
   function reorder(group: string, source: string, target: string) {
     save(reorderGroup(groups, group, source, target));
   }
-  const order = useGroupOrder(activeId, reorder);
+  const canvas = useRef<HTMLElement | null>(null);
+  const order = useGroupOrder(activeId, reorder, (id, event) => {
+    if (!active) return;
+    release(active, id, event);
+    setActiveId('');
+  });
   function open(id: string, edit = false) {
     if (grid.disabled) return;
     const group = groups.find((entry) => entry.id === id);
@@ -112,6 +119,21 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
     onLayoutChange(positions, [...groups.filter((entry) => entry !== existing), next]);
   }
   function release(group: DesktopAppGroup, id?: string, event?: PointerEvent<HTMLDivElement>) {
+    const area = event?.currentTarget.closest('.ds-grid-canvas') ?? canvas.current?.querySelector('.ds-grid-canvas');
+    const rect = area?.getBoundingClientRect();
+    if (event && id && area && rect) {
+      const { clientX: x, clientY: y } = event;
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+      const target = Array.from(area.querySelectorAll<HTMLElement>('[data-grid-group]')).find((node) => {
+        const box = node.getBoundingClientRect();
+        return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      })?.dataset.gridGroup;
+      if (target) {
+        const next = transferGroupMember(groups, group.id, target, id);
+        if (next !== groups) onLayoutChange(syncGroupGrid(layout, groups, next), next);
+        return;
+      }
+    }
     const remaining = id ? group.appIds.filter((member) => member !== id) : [];
     const keep = remaining.length >= 2;
     const next = groups.filter((entry) => entry !== group);
@@ -119,7 +141,6 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
     else setActiveId('');
     const positions = layout.map((entry) => entry.id === group.id && !keep
       ? { ...entry, id: remaining[0] ?? group.appIds[0]!, width: 1, height: 1 } : entry);
-    const rect = event?.currentTarget.closest('.ds-grid-canvas')?.getBoundingClientRect();
     if (rect && event && id) {
       const { stepX, stepY } = desktopIconMetrics(size);
       positions.push({ id, column: Math.max(0, Math.floor((event.clientX - rect.left) / stepX)),
@@ -147,8 +168,8 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
   const cells = visible.reduce((count, item) => count + (item.width ?? 1) * (item.height ?? 1), 0);
   const rows = Math.max(grid.rows ?? 8, ...tiles.map((tile) => tile.height!), Math.ceil((cells + 1) / (grid.columns ?? 6)));
   return <>
-    <DesktopIconGrid {...grid} rows={rows} items={visible} layout={layout} onLayoutChange={(next) => onLayoutChange(next, groups)}
-      grouping={{ combine, canCombine: (source, target) => apps.has(source) && (apps.has(target) ||
+    <DesktopIconGrid {...grid} ref={canvas} rows={rows} items={visible} layout={layout} onLayoutChange={(next) => onLayoutChange(next, groups)}
+      grouping={{ combine, isGroup: (id) => members.has(id), canCombine: (source, target) => apps.has(source) && (apps.has(target) ||
         groups.some((group) => group.id === target && group.appIds.length < 256)) }}
       onOpen={(item) => open(item.id)} onItemContextMenu={(item, point) => {
         if (members.has(item.id)) open(item.id, true);

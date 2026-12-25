@@ -13,8 +13,9 @@ export function widgetResizeSizes({ sizes, anyWidth }: NonNullable<DesktopIconGr
   return Array.from({ length: Math.max(1, maxCols - least + 1) }, (_, index) => ({ cols: least + index, rows }));
 }
 
-export function WidgetResizeGrip({ item, cols = item.width ?? 1, maxCols }: {
+export function WidgetResizeGrip({ item, square, cols = item.width ?? 1, maxCols }: {
   item: DesktopIconGridItem;
+  square?: boolean;
   /** 实际占用的列数；屏幕放不下或占满一行时与 item.width 不同。 */
   cols?: number;
   maxCols?: number;
@@ -76,7 +77,7 @@ export function WidgetResizeGrip({ item, cols = item.width ?? 1, maxCols }: {
       )}
     </button>
     {preview && <div className="ds-widget-resize-preview" aria-hidden="true"
-      style={{ width: preview.cols / cols * 100 + '%', height: preview.rows / rows * 100 + '%' }}>
+      style={{ width: preview.cols / cols * 100 + '%', height: square ? 'auto' : preview.rows / rows * 100 + '%', aspectRatio: square ? 1 : undefined }}>
       <span>{preview.cols} × {preview.rows}</span>
     </div>}
   </>;

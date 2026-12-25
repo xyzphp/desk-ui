@@ -28,10 +28,16 @@
   .ds-grid-icon .ds-desktop-icon-art { max-inline-size: 100%; height: auto; aspect-ratio: 1; }
   .ds-grid-icon[data-dragging] { transition: none; }
   .ds-grid-slot.is-group-source { opacity: .35; pointer-events: none; }
-  .ds-grid-slot.is-group-target {
+  .ds-grid-slot.is-group-target, .ds-grid-slot[data-group-hover] {
     outline: 2px solid var(--ds-desktop-foreground); outline-offset: 2px;
     border-radius: var(--ds-radius-xxl); background: var(--bg-glass);
   }
+  .ds-grid-icon-slot[data-dragging] { will-change: transform; pointer-events: none; }
+  .ds-group-drag-preview {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 2147483647;
+    transform: translate(-50%, -50%); will-change: translate;
+  }
+  .ds-group-drag-preview * { pointer-events: none; }
   .ds-grid-slot .ds-pager-folder-name { padding-inline: 20px; cursor: pointer; background: transparent; border: 0; }
   .ds-grid-icon-slot:is(:hover, :focus-within) > .ds-widget-resize { opacity: .82; pointer-events: auto; }
   .ds-grid-slot .ds-pager-folder-member { position: relative; }
