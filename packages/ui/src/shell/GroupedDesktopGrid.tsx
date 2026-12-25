@@ -116,14 +116,16 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
     onLayoutChange(syncGroupGrid(entries, groups, next), next);
     return group.id;
   }
-  function combine(source: string, target: string, entries: GridPlacement[]) {
+  function combine(source: string, target: string, entries: GridPlacement[], sources: ReadonlySet<string>) {
     const existing = groups.find((group) => group.id === target);
     if (!existing) {
       create([target, source], entries);
       return;
     }
-    const next = { ...existing, appIds: [...existing.appIds, source] };
-    onLayoutChange(entries.filter((entry) => entry.id !== source), groups.map((group) => group === existing ? next : group));
+    const added = entries.filter((entry) => sources.has(entry.id) && apps.has(entry.id))
+      .sort((a, b) => a.column - b.column || a.row - b.row).map((entry) => entry.id);
+    const next = groups.map((group) => group === existing ? { ...group, appIds: [...group.appIds, ...added] } : group);
+    onLayoutChange(syncGroupGrid(entries, groups, next), next);
   }
   function release(group: DesktopAppGroup, id?: string, event?: PointerEvent<HTMLDivElement>) {
     const area = event?.currentTarget.closest('.ds-grid-canvas') ?? canvas.current?.querySelector('.ds-grid-canvas');
@@ -179,6 +181,10 @@ export function GroupedDesktopGrid({ groups, folderLabels, items, layout = [], o
       grouping={{
         create, createLabel: folderLabels.create, combine,
         isGroup: (id) => members.has(id),
+        canAddMany: (sources, target) => {
+          const count = [...sources].filter((id) => apps.has(id)).length;
+          return count > 0 && groups.some((group) => group.id === target && group.appIds.length + count <= 256);
+        },
         canCombine: (source, target) => apps.has(source) && (apps.has(target) ||
           groups.some((group) => group.id === target && group.appIds.length < 256)),
       }}

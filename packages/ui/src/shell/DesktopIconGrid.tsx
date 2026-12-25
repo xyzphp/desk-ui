@@ -164,7 +164,8 @@ export function DesktopIconGrid({
               const item = byId.get(entry.id)!;
               const unavailable = disabled || item.disabled;
               const offset = grid.drag?.ids.has(item.id) ? grid.drag.offset : null;
-              const source = grid.groupTarget === item.id ? byId.get(grid.groupSource) : undefined;
+              const source = grid.groupTarget === item.id && grid.groupSources?.size === 1
+                ? byId.get([...grid.groupSources][0]!) : undefined;
               const style = grid.styleOf(entry);
               const isWidget = item.kind === 'widget';
               if (isWidget) {
@@ -259,7 +260,7 @@ export function DesktopIconGrid({
                 <div
                   key={item.id}
                   className={cx('ds-grid-slot ds-grid-icon-slot', grid.groupTarget === item.id && 'is-group-target',
-                    grid.groupTarget && grid.groupSource === item.id && 'is-group-source')}
+                    grid.groupTarget && grid.groupSources?.has(item.id) && 'is-group-source')}
                   style={
                     offset ? { ...style, transform: `translate(${offset.x}px, ${offset.y}px)`, zIndex: 10002 } : style
                   }

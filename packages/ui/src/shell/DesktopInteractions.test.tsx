@@ -174,6 +174,36 @@ describe('SelectionArea', () => {
   });
 });
 describe('DesktopIconGrid / WidgetLayout', () => {
+  it.each([1, 2] as const)('多选拖入 %s 格应用组，保留原有成员并一次追加全部应用', (span) => {
+    vi.useFakeTimers();
+    try {
+      const change = vi.fn();
+      const labels = { title: '组', rename: '改名', size: '大小', edit: '编辑', done: '完成', remove: '移出', split: '解散', hint: '确认' };
+      const group = { id: 'group:g', name: '工具', span, appIds: ['c', 'd'] };
+      const { container } = render(
+        <GroupedDesktopGrid label="桌面" groups={[group]} folderLabels={labels} columns={4} rows={5}
+          defaultSelectedIds={['b', 'a']} items={['a', 'b', 'c', 'd'].map((id) => ({ id, label: id }))}
+          layout={[{ id: group.id, column: 0, row: 0 }, { id: 'a', column: 0, row: 2 }, { id: 'b', column: 0, row: 3 }]}
+          onLayoutChange={change} />,
+      );
+      const canvas = container.querySelector('.ds-grid-canvas')!;
+      Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 400 });
+      const icon = canvas.querySelector('[data-selection-id="b"] .ds-grid-icon')!;
+      pointer(icon, 'pointerdown', 42, 398);
+      pointer(document, 'pointermove', 42, 44);
+      act(() => { vi.advanceTimersByTime(450); });
+      expect(canvas.querySelector('.is-group-target')).toHaveAttribute('data-selection-id', group.id);
+      expect(canvas.querySelectorAll('.is-group-source')).toHaveLength(2);
+      pointer(document, 'pointerup', 42, 44);
+      expect(change).toHaveBeenCalledExactlyOnceWith(
+        [expect.objectContaining({ id: group.id, column: 0, row: 0 })],
+        [{ ...group, appIds: ['c', 'd', 'a', 'b'] }],
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('多选后右键合组，跳过小组件并按桌面位置排列应用', () => {
     const change = vi.fn();
     const labels = {
