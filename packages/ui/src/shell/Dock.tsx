@@ -291,8 +291,10 @@ export interface DockItemProps extends Omit<ComponentProps<'div'>, 'children' | 
   label: string;
   /** 只让图标图形闪烁，不显示数字角标。 */
   attention?: boolean;
-  /** 按当前未读数扩展辅助名称；提示文字仍使用 label。 */
+  /** 按当前未读数或待办数扩展辅助名称；提示文字仍使用 label。 */
   attentionLabel?: string;
+  /** 右上角的数量，例如可更新的应用数；0 不显示，超过 99 显示 99+。辅助名称用 attentionLabel 说明。 */
+  badge?: number;
   /** 应用正在运行：图标下方显示指示点。 */
   running?: boolean;
   /** 打开应用时是否执行跳动动画（默认 true；刷新页面恢复已有窗口时设为 false）。 */
@@ -310,6 +312,7 @@ export function DockItem({
   label,
   attention,
   attentionLabel,
+  badge = 0,
   running,
   bounceOnLaunch = true,
   bouncing: controlledBouncing,
@@ -362,6 +365,11 @@ export function DockItem({
       onKeyDown={onKeyDown}
     >
       {children}
+      {badge > 0 && (
+        <b className="ds-dock-badge" aria-hidden="true">
+          {badge > 99 ? '99+' : Math.floor(badge)}
+        </b>
+      )}
       <i className="ds-dock-dot" />
       <span className="ds-dock-tip">{label}</span>
     </div>

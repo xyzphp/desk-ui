@@ -57,7 +57,14 @@ function DockDemo({
       ))}
       <DockSeparator />
       {apps.slice(2).map((a) => (
-        <DockItem key={a.id} label={a.label} running={running.has(a.id)} onActivate={() => toggle(a.id)}>
+        <DockItem
+          key={a.id}
+          label={a.label}
+          badge={3}
+          attentionLabel={`${a.label}，3 项更新`}
+          running={running.has(a.id)}
+          onActivate={() => toggle(a.id)}
+        >
           <AppIcon icon={a.icon} color={a.color} />
         </DockItem>
       ))}
@@ -82,7 +89,14 @@ const dockDemoCode = `function DockDemo() {
       ))}
       <DockSeparator />
       {apps.slice(2).map((a) => (
-        <DockItem key={a.id} label={a.label} running={running.has(a.id)} onActivate={() => toggle(a.id)}>
+        <DockItem
+          key={a.id}
+          label={a.label}
+          badge={3}
+          attentionLabel={a.label + '，3 项更新'}
+          running={running.has(a.id)}
+          onActivate={() => toggle(a.id)}
+        >
           <AppIcon icon={a.icon} color={a.color} />
         </DockItem>
       ))}
@@ -319,6 +333,7 @@ export const dockDoc: ComponentDoc = {
     '放在 dockStyle="macos" 的 Desktop 中，窗口与系统菜单仍由各自组件负责。',
     '所在暗色 Desktop 设 cardStyle="liquid" 时，macOS 悬浮 Dock 切换为液态玻璃底板、方向性高光环与悬停提示泡；嵌套示例舞台独立回退默认样式。',
     '图标放在 DockItem 内，running 表示窗口已打开，显示指示点。',
+    '需要显示数量时传 badge：角标跟随图标放大，0 不显示，超过 99 显示 99+；同时用 attentionLabel 说明数量的含义。',
     '用 DockSeparator 分隔常驻应用与其他应用；hidden 可让程序坞滑出屏幕，autoHide 可在 macOS 风格下默认收起并在鼠标移至容器底部边缘时自动上滑显示、离开后延后收起（holdOpen 可在打开图标右键菜单等期间保持展开）。',
     '指针放大沿用原系统参数：静止 54px，指针正下方 84px，150px 内按余弦衰减，离开后恢复；传入 itemSize 时峰值与范围按 54px 基准等比缩放；进入 Dock 时立即响应，移动时按未放大前的位置计算，避免图标变宽后相互挤动；Windows 任务栏不放大。DockItem 的 running 由 false 变为 true 时图标跳动两次（1.2 秒），首次渲染已在运行不跳。开启“减少动态效果”时 Dock 仍响应指针尺寸变化但取消过渡，启动跳动停用。',
     'tablet 形态面向平板与手机触控场景：使用等大图标悬浮胶囊、宽松间距与按压轻缩反馈，禁用悬停放大、提示泡与底边自动显隐；超出屏幕宽度时支持横向滑动并适配 env(safe-area-inset-bottom)，窄屏和横屏手机自动收紧尺寸。配合 Desktop 上的 data-dock-variant="tablet" 可统一预留底部空间并拉开分页圆点间距。',
@@ -379,6 +394,8 @@ export const dockDoc: ComponentDoc = {
       props: [
         { name: 'label', type: 'string', description: '必填，名称，同时作为无障碍名称与提示。' },
         { name: 'running', type: 'boolean', description: '显示运行指示点。' },
+        { name: 'badge', type: 'number', default: '0', description: '右上角的数量，超过 99 显示 99+。' },
+        { name: 'attentionLabel', type: 'string', description: '有数量或提醒时的完整无障碍名称。' },
         { name: 'onActivate', type: '() => void', description: '点击或 Enter / Space。' },
       ],
     },

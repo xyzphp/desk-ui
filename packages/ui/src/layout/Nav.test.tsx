@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { Badge } from '../primitives/Display';
 import { AppLayout, AppMain, NavGroupLabel, NavItem, NavSidebar } from './Nav';
 
 describe('应用导航', () => {
@@ -44,6 +45,17 @@ describe('应用导航', () => {
     await userEvent.click(item);
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('菜单项右侧可以显示数量，没有数量时不留空位', () => {
+    render(
+      <NavSidebar aria-label="页面">
+        <NavItem badge={<Badge value={3} label="3 项更新" />}>更新</NavItem>
+        <NavItem badge={false}>商店</NavItem>
+      </NavSidebar>,
+    );
+    expect(screen.getByRole('button', { name: /^更新\s*3 项更新$/ })).toHaveTextContent('更新3');
+    expect(screen.getByRole('button', { name: '商店' }).querySelector('.ds-nav-item-badge')).toBeNull();
   });
 
   it('没有标题时不渲染标题元素', () => {

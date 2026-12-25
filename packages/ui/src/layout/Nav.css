@@ -118,6 +118,11 @@
   .ds-nav-item[aria-current='page'] .ds-nav-glyph {
     color: var(--accent);
   }
+  .ds-nav-item-badge {
+    display: inline-flex;
+    flex: none;
+    margin-inline-start: auto;
+  }
   .ds-nav.has-footer {
     display: flex;
     flex-direction: column;
@@ -240,6 +245,9 @@
   [data-settings-page='menu'] > .ds-nav .ds-nav-item::after {
     content: ''; flex: none; width: 8px; height: 8px; margin-inline: auto 3px;
     border: solid color-mix(in srgb, var(--text-2) 65%, transparent); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
+  }
+  [data-settings-page='menu'] > .ds-nav .ds-nav-item:has(.ds-nav-item-badge)::after {
+    margin-inline-start: 0;
   }
   [data-settings-page='menu'] > .ds-nav .ds-nav-glyph {
     --ds-nav-icon-size: 18px; flex-basis: 28px; width: 28px; height: 28px;

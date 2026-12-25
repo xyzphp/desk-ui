@@ -1,6 +1,7 @@
 import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../foundation/cx';
 import { Icon, type IconName } from '../foundation/Icon';
+import { isRenderable } from '../foundation/renderable';
 import { useSlidingIndicator } from '../foundation/useSlidingIndicator';
 import type { WorkspaceSurface } from '../foundation/Workspace';
 import { HelpTip } from '../primitives/Feedback';
@@ -134,11 +135,13 @@ export interface NavItemProps extends Omit<ComponentProps<'button'>, 'children'>
   icon?: IconName;
   /** 当前页，渲染为 aria-current="page"。 */
   current?: boolean;
+  /** 右侧的数量或状态，通常是 <Badge />；名称由 Badge 的 label 提供。 */
+  badge?: ReactNode;
   children: ReactNode;
 }
 
 /** 导航项：左侧小图标块 + 文字，当前项为浅色强调背景。 */
-export function NavItem({ icon, current, className, children, type = 'button', ...rest }: NavItemProps) {
+export function NavItem({ icon, current, badge, className, children, type = 'button', ...rest }: NavItemProps) {
   return (
     <button type={type} aria-current={current ? 'page' : undefined} className={cx('ds-nav-item', className)} {...rest}>
       {icon && (
@@ -147,6 +150,7 @@ export function NavItem({ icon, current, className, children, type = 'button', .
         </span>
       )}
       {children}
+      {isRenderable(badge) && <span className="ds-nav-item-badge">{badge}</span>}
     </button>
   );
 }

@@ -59,6 +59,7 @@
     --dock-dot-height: initial;
     --dock-dot-bottom: initial;
     --dock-dot-color: initial;
+    --dock-badge-offset: initial;
     --dock-tip-display: initial;
     --dock-sep-height: initial;
     /* 嵌套的 Desktop（示例舞台）默认回到毛玻璃卡片变量，不继承外层液态玻璃覆盖。 */
@@ -446,6 +447,7 @@
     --dock-dot-height: 3px;
     --dock-dot-bottom: 0px;
     --dock-dot-color: var(--accent);
+    --dock-badge-offset: 0px;
     --dock-tip-display: none;
     --dock-sep-height: 32px;
     --ds-maximize-inset: var(--dock-space);
@@ -1135,6 +1137,7 @@
   @keyframes ds-dock-bounce { 50% { transform: translateY(-18px); } }
   .ds-dock-dot { position: absolute; bottom: var(--dock-dot-bottom, -5px); width: var(--dock-dot-width, 4px); height: var(--dock-dot-height, 4px); border-radius: var(--ds-radius-xs); background: var(--dock-dot-color, var(--text)); opacity: 0; }
   .ds-dock-item.is-running .ds-dock-dot { opacity: .8; }
+  .ds-dock-badge { position: absolute; top: var(--dock-badge-offset, -4px); right: var(--dock-badge-offset, -4px); display: flex; min-width: 20px; height: 20px; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 5px; border: 2px solid var(--bg-panel); border-radius: var(--ds-radius-lg); background: var(--ds-dialog-danger); color: var(--ds-on-accent); font-size: 12px; font-weight: 600; line-height: 16px; pointer-events: none; }
   .ds-dock-tip { display: var(--dock-tip-display, block); position: absolute; bottom: calc(100% + 14px); padding: 4px 10px; border: 1px solid var(--ds-shell-glass-border, transparent); border-radius: var(--ds-radius-sm); background: var(--ds-shell-glass-bg-strong, var(--bg-glass-strong)); -webkit-backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); backdrop-filter: var(--ds-shell-glass-backdrop-soft, none); color: var(--ds-shell-glass-text, var(--text)); white-space: nowrap; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s; box-shadow: var(--ds-shell-glass-shadow-sm, 0 2px 10px color-mix(in srgb, var(--ds-shade) calc(20% * var(--ds-shadow-strength)), transparent)); }
   .ds-dock-item:hover .ds-dock-tip, .ds-dock-item:focus-visible .ds-dock-tip { opacity: 1; }
   .ds-dock-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--dock-item-radius, var(--ds-radius-lg)); }
@@ -1162,6 +1165,7 @@
     --dock-dot-width: 5px;
     --dock-dot-height: 5px;
     --dock-dot-bottom: -8px;
+    --dock-badge-offset: -2px;
     --dock-tip-display: none;
     --dock-sep-height: 36px;
   }

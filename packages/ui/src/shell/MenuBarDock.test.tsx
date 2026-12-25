@@ -114,6 +114,22 @@ describe('Dock', () => {
     expect(screen.getByRole('separator')).toBeInTheDocument();
   });
 
+  it('Dock 项显示数量角标，0 不显示，超过 99 显示 99+', () => {
+    const item = (badge: number) => (
+      <Dock>
+        <DockItem label="应用" badge={badge} attentionLabel={badge ? `应用，${badge} 项更新` : undefined}>
+          <AppIcon icon="folder" />
+        </DockItem>
+      </Dock>
+    );
+    const { rerender } = render(item(3));
+    expect(screen.getByRole('button', { name: '应用，3 项更新' }).querySelector('.ds-dock-badge')).toHaveTextContent('3');
+    rerender(item(120));
+    expect(screen.getByRole('button').querySelector('.ds-dock-badge')).toHaveTextContent('99+');
+    rerender(item(0));
+    expect(screen.getByRole('button', { name: '应用' }).querySelector('.ds-dock-badge')).toBeNull();
+  });
+
   it('macOS 风格指针放大邻近图标，离开后恢复；Windows 任务栏不放大', () => {
     const rects = [0, 60, 120, 400];
     const mock = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (

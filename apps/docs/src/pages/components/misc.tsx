@@ -5,6 +5,7 @@ import {
   SettingsLayout, List, ListItem, SplitLayout, Sidebar, useSettingsDetail, useDesktop,
   AppLayout,
   AppMain,
+  Badge,
   BootAnimationMark,
   BootAnimationPicker,
   Calendar,
@@ -80,7 +81,13 @@ function NavDemo() {
       title={items.find(([id]) => id === current)?.[1] ?? (current === 'roles' ? '角色管理' : '账号管理')}>
       <NavSidebar title="系统设置" aria-label="系统设置">
         {items.map(([id, label, icon]) => (
-          <NavItem key={id} icon={icon} current={current === id} onClick={() => setCurrent(id)}>
+          <NavItem
+            key={id}
+            icon={icon}
+            badge={id === 'apps' && <Badge value={3} label="3 项更新" />}
+            current={current === id}
+            onClick={() => setCurrent(id)}
+          >
             {label}
           </NavItem>
         ))}
@@ -410,6 +417,7 @@ export const navDoc: ComponentDoc = {
   usage: [
     '固定功能入口使用 NavSidebar 与 NavItem；应用窗口内存在分组导航时，NavSidebar 设置 as="aside"，否则默认输出 nav。',
     '当前页用 current 标记，渲染为 aria-current="page"；分组用 NavGroupLabel，图标块由组件统一绘制。',
+    '菜单项需要显示数量时，把 Badge 传给 badge，靠右显示；label 说明数量的含义。',
     '设置类常驻入口可放 footer，固定在侧栏底部，主体内容随之内部滚动。',
     '需要搜索、计数、可新增的数据列表用 SplitLayout + Sidebar，不要另写一套选中态。',
   ],
@@ -419,6 +427,7 @@ export const navDoc: ComponentDoc = {
       code: `<AppLayout>
   <NavSidebar title="系统设置" aria-label="系统设置">
     <NavItem icon="sun-moon" current onClick={…}>外观</NavItem>
+    <NavItem icon="package" badge={<Badge value={3} label="3 项更新" />}>应用管理</NavItem>
     <NavGroupLabel>账号</NavGroupLabel>
     <NavItem icon="users">账号管理</NavItem>
   </NavSidebar>
@@ -451,6 +460,7 @@ export const navDoc: ComponentDoc = {
       props: [
         { name: 'icon', type: 'IconName', description: '左侧图标块。' },
         { name: 'current', type: 'boolean', description: '当前页。' },
+        { name: 'badge', type: 'ReactNode', description: '右侧的数量或状态，通常是 Badge。' },
       ],
     },
   ],
