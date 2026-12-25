@@ -6,7 +6,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentProps,
   type PointerEvent,
   type Ref,
 } from 'react';
@@ -15,7 +14,7 @@ import { useDesktop } from './Desktop';
 import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
 import type { DesktopIconGridItem, DesktopIconGridProps } from './DesktopIconGrid';
 import { arrangePages, desktopPages, dropOnPage, pruneEmptyPages, type DesktopPageLayout } from './desktopPages';
-import { panelRefraction, useGlassRefraction, withRefraction } from './useGlassRefraction';
+import { FolderPanel } from './FolderPanel';
 
 export interface DesktopPagerHandle {
   page: number;
@@ -95,14 +94,6 @@ type Gesture = {
 
 const controls =
   'button, input, textarea, select, a, iframe, audio, video, [contenteditable], [data-widget-interactive]';
-
-/** Expanded app group; it shares the refracting edge of desktop widgets. Icon-sized groups stay plain. */
-function FolderPanel({ liquid, style, ...rest }: ComponentProps<'div'> & { liquid: boolean }) {
-  const root = useRef<HTMLDivElement>(null);
-  const { glassLens } = useDesktop();
-  const refraction = useGlassRefraction(root, { ...panelRefraction, enabled: liquid && glassLens });
-  return <div {...rest} ref={root} data-liquid-panel={liquid || undefined} style={withRefraction(style, refraction)} />;
-}
 
 // Display a three-column widget at full phone width without changing its provider contract.
 function phoneItem(item: DesktopIconGridItem): DesktopIconGridItem {

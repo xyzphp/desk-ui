@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DesktopIconGrid } from './DesktopIconGrid';
+import { GroupedDesktopGrid } from './GroupedDesktopGrid';
 import { DesktopPager } from './DesktopPager';
 import { SelectionArea } from './SelectionArea';
 import { WidgetLayout } from './WidgetLayout';
@@ -173,6 +174,35 @@ describe('SelectionArea', () => {
   });
 });
 describe('DesktopIconGrid / WidgetLayout', () => {
+  it('单图标停留后合组，取消拖动不提交，组沿用目标位置', () => {
+    vi.useFakeTimers();
+    try {
+      const change = vi.fn();
+      const labels = { title: '组', rename: '改名', size: '大小', edit: '编辑', done: '完成', remove: '移出', split: '解散', hint: '确认' };
+      const { container } = render(
+        <GroupedDesktopGrid label="桌面" groups={[]} folderLabels={labels} columns={4} rows={4}
+          items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]} onLayoutChange={change} />,
+      );
+      const canvas = container.querySelector('.ds-grid-canvas')!;
+      Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 400 });
+      const icon = canvas.querySelector('.ds-grid-icon')!;
+      for (const end of ['pointercancel', 'pointerup']) {
+        pointer(icon, 'pointerdown', 42, 44);
+        pointer(document, 'pointermove', 42, 162);
+        act(() => { vi.advanceTimersByTime(450); });
+        expect(canvas.querySelector('.is-group-target')).toHaveAttribute('data-selection-id', 'b');
+        pointer(document, end, 42, 162);
+        if (end === 'pointercancel') expect(change).not.toHaveBeenCalled();
+      }
+      expect(change).toHaveBeenCalledExactlyOnceWith(
+        [expect.objectContaining({ id: expect.stringMatching(/^group:/), column: 0, row: 1 })],
+        [expect.objectContaining({ span: 2, appIds: ['b', 'a'] })],
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('显示小组件时保持小图标的纵向间距', () => {
     const icons = ['a', 'b'].map((id) => ({ id, label: id, app: { size: 44 } }));
     const grid = (visible: boolean) => (

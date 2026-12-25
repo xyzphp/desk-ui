@@ -48,7 +48,7 @@ export function adjacentMember(grid: HTMLElement, source: string, key: string) {
 }
 
 /** The open folder uses the same insertion order as the desktop preview. */
-export function useGroupOrder(group: string, reorder: GroupReorder) {
+export function useGroupOrder(group: string, reorder: GroupReorder, onDropOutside?: (source: string, event: React.PointerEvent<HTMLDivElement>) => void) {
   const pointer = useRef<{ id: number; source: string; x: number; y: number } | null>(null);
   const moved = useRef(false);
   const [drag, setDrag] = useState<{ source: string; target?: string; x: number; y: number }>();
@@ -82,6 +82,7 @@ export function useGroupOrder(group: string, reorder: GroupReorder) {
       if (!moved.current) return;
       const target = memberAt(event.currentTarget, event.clientX, event.clientY);
       if (target && target !== start.source) reorder(group, start.source, target);
+      if (target === undefined) onDropOutside?.(start.source, event);
     },
     onPointerCancel: cancel,
     onLostPointerCapture(event) {
@@ -103,6 +104,7 @@ export function useGroupOrder(group: string, reorder: GroupReorder) {
       const source = (event.target as Element).closest<HTMLElement>('[data-pad-group-member]')?.dataset.padGroupMember;
       if (!source) return;
       event.preventDefault();
+      event.stopPropagation();
       const target = adjacentMember(event.currentTarget, source, event.key);
       if (target) reorder(group, source, target);
     },

@@ -27,6 +27,14 @@
   .ds-grid-icon:not([aria-disabled="true"]) { touch-action: none; }
   .ds-grid-icon .ds-desktop-icon-art { max-inline-size: 100%; height: auto; aspect-ratio: 1; }
   .ds-grid-icon[data-dragging] { transition: none; }
+  .ds-grid-slot.is-group-source { opacity: .35; pointer-events: none; }
+  .ds-grid-slot.is-group-target {
+    outline: 2px solid var(--ds-desktop-foreground); outline-offset: 2px;
+    border-radius: var(--ds-radius-xxl); background: var(--bg-glass);
+  }
+  .ds-grid-slot .ds-pager-folder-name { padding-inline: 20px; cursor: pointer; background: transparent; border: 0; }
+  .ds-grid-icon-slot:is(:hover, :focus-within) > .ds-widget-resize { opacity: .82; pointer-events: auto; }
+  .ds-grid-slot .ds-pager-folder-member { position: relative; }
   .ds-desktop-grip {
     position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 10;
     display: grid; align-items: end; justify-items: center; padding-bottom: 2px;

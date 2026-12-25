@@ -896,13 +896,14 @@ export function DocsDesktop() {
                 }}
                 desktopMode={tabletDock ? 'pad' : 'pc'}
                 padPages={prefs.padPages}
+                desktopGroups={prefs.desktopGroups}
                 padGroups={prefs.padGroups}
                 iconSize={prefs.iconSize}
                 placementMode={prefs.iconPlacement}
                 autoArrange={prefs.autoArrange}
                 sort={prefs.iconSort}
                 layout={prefs.iconLayout}
-                onLayoutChange={(iconLayout) => setPrefs({ iconLayout })}
+                onLayoutChange={(iconLayout, desktopGroups) => setPrefs({ iconLayout, desktopGroups })}
                 onPadPages={(padPages, padGroups = prefs.padGroups) => setPrefs({ padPages, padGroups })}
                 selectedIds={selectedIcons}
                 onSelectionChange={setSelectedIcons}

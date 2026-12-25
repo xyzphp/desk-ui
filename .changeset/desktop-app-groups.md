@@ -1,0 +1,5 @@
+---
+'@xyzos/desk-ui': minor
+---
+
+新增 GroupedDesktopGrid，支持在电脑桌面拖放创建与管理应用组，复用分页桌面的组面板和成员排序。

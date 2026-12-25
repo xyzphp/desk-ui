@@ -71,6 +71,7 @@ export interface Preferences {
   iconSort: DesktopIconSort;
   iconLayout: GridPlacement[];
   padPages: DesktopPageLayout;
+  desktopGroups: DesktopPadGroup[];
   padGroups: DesktopPadGroup[];
   /** desktop for desktop shell; admin for admin shell; window:<id> for pinned or fullscreen windows. */
   workspaceMode: 'desktop' | 'admin' | `window:${string}`;
@@ -129,6 +130,7 @@ export const defaultPreferences: Preferences = {
   iconSort: 'default',
   iconLayout: [],
   padPages: { pages: [[]], home: 0 },
+  desktopGroups: [],
   padGroups: [],
   workspaceMode: 'desktop',
   pinnedApps: [],
@@ -256,6 +258,7 @@ function read(): Preferences {
       iconSort: oneOf(raw.iconSort, ['default', 'name', 'manual'], defaultPreferences.iconSort),
       iconLayout: readIconLayout(raw.iconLayout),
       padPages: readPadPages(raw.padPages),
+      desktopGroups: readPadGroups(raw.desktopGroups),
       padGroups: readPadGroups(raw.padGroups),
       workspaceMode: readWorkspaceMode(raw.workspaceMode),
       pinnedApps: readIds(raw.pinnedApps),

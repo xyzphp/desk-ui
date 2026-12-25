@@ -76,6 +76,10 @@ export function useGridLayout(
   overlap: boolean,
   labels: GridLayoutLabels,
   desktop?: DesktopIconLayoutOptions,
+  grouping?: {
+    canCombine: (source: string, target: string) => boolean;
+    combine: (source: string, target: string, layout: GridPlacement[]) => void;
+  },
 ) {
   const { layout, defaultLayout = [], onLayoutChange, disabled } = options;
   const { columns, rows, rowHeight: requestedRowHeight } = options;
@@ -128,6 +132,36 @@ export function useGridLayout(
   const [preview, setPreview] = useState<GridPlacement | null>(null);
   const [drag, setDrag] = useState<{ ids: ReadonlySet<string>; offset: PointerPoint } | null>(null);
   const draggedId = useRef<string | undefined>(undefined);
+  const [groupTarget, setGroupTarget] = useState('');
+  const hover = useRef<{ id: string; timer: ReturnType<typeof setTimeout>; ready: boolean } | null>(null);
+  useEffect(() => () => {
+    if (hover.current) clearTimeout(hover.current.timer);
+  }, []);
+  function hoverOver(id: string) {
+    if (id === (hover.current?.id ?? '')) return;
+    if (hover.current) clearTimeout(hover.current.timer);
+    hover.current = null;
+    setGroupTarget('');
+    if (!id) return;
+    const timer = setTimeout(() => {
+      if (hover.current?.id !== id) return;
+      hover.current.ready = true;
+      setGroupTarget(id);
+    }, 450);
+    hover.current = { id, timer, ready: false };
+  }
+  function targetAt(session: DragSession, point: PointerPoint) {
+    if (!geometry || !grouping || session.group?.ids.size !== 1 || !root.current) return '';
+    const rect = root.current.getBoundingClientRect();
+    const x = point.x - rect.left;
+    const y = point.y - rect.top;
+    return entries.find((entry) => {
+      if (entry.id === session.id || locked.has(entry.id) || !grouping.canCombine(session.id, entry.id)) return false;
+      const box = desktopIconRect(entry, geometry);
+      return Math.abs(x - box.x - box.width / 2) <= box.width * 0.32 &&
+        Math.abs(y - box.y - box.height / 2) <= box.height * 0.32;
+    })?.id ?? '';
+  }
   const widgetDrag = useRef<{
     nodes: { node: HTMLElement; zIndex: string }[];
     point: PointerPoint;
@@ -276,7 +310,11 @@ export function useGridLayout(
         gesture.cancel();
         return;
       }
-      if (geometry && !moved(session, point)) return;
+      if (geometry && !moved(session, point)) {
+        hoverOver('');
+        return;
+      }
+      hoverOver(targetAt(session, point));
       const offset = offsetOf(session, point);
       if (session.group) {
         if (draggedId.current !== session.id) root.current?.ownerDocument.getSelection()?.removeAllRanges();
@@ -299,15 +337,22 @@ export function useGridLayout(
       }
     },
     finish: (session, point) => {
+      const target = hover.current?.ready ? hover.current.id : '';
+      hoverOver('');
       endWidgetDrag();
       setPreview(null);
       setDrag(null);
       if (geometry && !moved(session, point)) return;
       if (geometry) draggedId.current = session.id;
+      if (target && validSession(session) && target === targetAt(session, point)) {
+        grouping?.combine(session.id, target, entries);
+        return;
+      }
       if (validSession(session))
         commit(candidate(session, offsetOf(session, point)), session.title, session.id, session.group?.ids.size);
     },
     cancel: () => {
+      hoverOver('');
       endWidgetDrag();
       setPreview(null);
       setDrag(null);
@@ -434,6 +479,7 @@ export function useGridLayout(
   };
   return {
     entries,
+    groupTarget,
     columns: bounds.columns,
     preview,
     drag,

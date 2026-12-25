@@ -21,7 +21,7 @@ export interface DesktopIconGridItem {
   width?: number;
   /** Row span on the desktop grid (defaults to 1). */
   height?: number;
-  /** Custom content when kind === 'widget'. */
+  /** Widget content or custom artwork inside the desktop icon. */
   content?: ReactNode;
   /** 只有一条的小组件（如搜索框）：内容垂直居中，手柄、选中框和落点都贴着这一条，而不是整格。 */
   shape?: 'bar';
@@ -56,6 +56,7 @@ export interface DesktopIconGridProps
   onOpen?: (item: DesktopIconGridItem) => void;
   onItemContextMenu?: (item: DesktopIconGridItem, point: { x: number; y: number }) => void;
   labels?: Partial<GridLayoutLabels>;
+  grouping?: Parameters<typeof useGridLayout>[6];
 }
 /** 网格位置和多选只返回受控数据，宿主负责账号隔离、保存与打开授权。 */
 export function DesktopIconGrid({
@@ -77,6 +78,7 @@ export function DesktopIconGrid({
   rowHeight,
   disabled,
   labels: overrides,
+  grouping,
   className,
   ...rest
 }: DesktopIconGridProps) {
@@ -88,7 +90,7 @@ export function DesktopIconGrid({
   const canvasWidth = useDesktopIconWidth(root);
   // 小组件只占用格子，显隐时沿用应用图标的格距。
   const iconSize = items.reduce((size, item) => {
-    if (item.kind === 'widget') return size;
+    if (item.kind === 'widget' && !item.app) return size;
     return Math.max(size, desktopIconPixels(item.app?.size));
   }, 0) || 56;
   const blockedDoubleClick = useRef<string | null>(null);
@@ -101,6 +103,7 @@ export function DesktopIconGrid({
     false,
     labels,
     { placementMode, autoArrange, iconSize, canvasWidth, minCanvasHeight },
+    grouping,
   );
   const select = (item: DesktopIconGridItem, additive: boolean) => {
     if (disabled || item.disabled) return;
@@ -127,7 +130,7 @@ export function DesktopIconGrid({
       >
         {(previewIds) => (
           <div ref={root} className="ds-grid-canvas" style={{ height: grid.height }}>
-            {grid.preview && (
+            {grid.preview && !grid.groupTarget && (
               <div
                 className="ds-grid-ghost"
                 style={grid.styleOf(grid.preview)}
@@ -139,6 +142,7 @@ export function DesktopIconGrid({
               const item = byId.get(entry.id)!;
               const unavailable = disabled || item.disabled;
               const offset = grid.drag?.ids.has(item.id) ? grid.drag.offset : null;
+              const source = grid.groupTarget === item.id && grid.drag ? byId.get([...grid.drag.ids][0]!) : undefined;
               const style = grid.styleOf(entry);
               const isWidget = item.kind === 'widget';
               if (isWidget) {
@@ -148,6 +152,7 @@ export function DesktopIconGrid({
                     className={cx(
                       'ds-grid-slot',
                       'ds-grid-desktop-widget-slot',
+                      grid.groupTarget === item.id && 'is-group-target',
                       previewIds.includes(item.id) && 'is-selected',
                     )}
                     style={
@@ -228,7 +233,8 @@ export function DesktopIconGrid({
               return (
                 <div
                   key={item.id}
-                  className="ds-grid-slot ds-grid-icon-slot"
+                  className={cx('ds-grid-slot ds-grid-icon-slot', grid.groupTarget === item.id && 'is-group-target',
+                    grid.groupTarget && offset && 'is-group-source')}
                   style={
                     offset ? { ...style, transform: `translate(${offset.x}px, ${offset.y}px)`, zIndex: 10002 } : style
                   }
@@ -300,7 +306,16 @@ export function DesktopIconGrid({
                         select(item, event.ctrlKey || event.metaKey || event.shiftKey);
                       }
                     }}
-                  />
+                  >
+                    {source && !item.content ? (
+                      <div className="ds-pager-folder ds-widget-frame">
+                        {[item, source].map((icon) => (
+                          <AppIcon key={icon.id} {...icon.app} cornerMark={undefined} size={undefined} iconSize={undefined} />
+                        ))}
+                      </div>
+                    ) : item.content}
+                  </AppIcon>
+                  {!unavailable && item.resize && <WidgetResizeGrip item={item} />}
                 </div>
               );
             })}

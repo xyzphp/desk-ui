@@ -1,11 +1,14 @@
 import { usePageMenu } from '../../site/usePageMenu';
+import { docsMessages } from '../../site/locale';
 import { useState } from 'react';
 import {
   appGradients,
   ContextMenu,
   ContextMenuItem,
   Desktop,
-  DesktopIconGrid,
+  GroupedDesktopGrid,
+  useMessages,
+  type DesktopAppGroup,
   DesktopWidgetFrame,
   DesktopPager,
   groupResize,
@@ -45,6 +48,8 @@ function useClock(): DesktopIconGridItem {
   };
 }
 export function DesktopIconGridDemo() {
+  const [groups, setGroups] = useState<DesktopAppGroup[]>([]);
+  const labels = useMessages(docsMessages).docs.menu.folder;
   const clock = useClock();
   const [placementMode, setPlacementMode] = useState<DesktopIconPlacementMode>('grid');
   const [autoArrange, setAutoArrange] = useState(false);
@@ -75,14 +80,19 @@ export function DesktopIconGridDemo() {
       </Switch>
       <Desktop style={{ height: 380 }}>
         <div className="ds-scrollable" style={{ padding: 16, height: '100%', overflow: 'auto' }}>
-          <DesktopIconGrid
+          <GroupedDesktopGrid
+            groups={groups}
+            folderLabels={labels}
             label="桌面图标定位示例"
             items={[...items, clock]}
             rows={3}
             placementMode={placementMode}
             autoArrange={autoArrange}
             layout={layout}
-            onLayoutChange={setLayout}
+            onLayoutChange={(next, folders) => {
+              setLayout(next);
+              setGroups(folders);
+            }}
             selectedIds={selected}
             onSelectionChange={setSelected}
             onOpen={(item) => setOpened(`已请求打开：${item.label}`)}

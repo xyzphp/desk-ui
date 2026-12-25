@@ -108,8 +108,8 @@ export const desktopIconGridDoc: ComponentDoc = {
   ],
   demos: [
     {
-      title: '图标排列与成组拖动',
-      description: '拖动已选中的备忘录或文件，试试整组避开设置图标。也可以在空白处框选后再拖。',
+      title: '图标排列与应用组',
+      description: '把设置拖到文件中心，等边框亮起后松手。右键应用组可改名、调整大小和解散。框选后可一起移动多个图标。',
       layout: 'stack',
       code: iconSource,
       render: () => <DesktopIconGridDemo />,
@@ -175,6 +175,16 @@ export const desktopIconGridDoc: ComponentDoc = {
           name: 'onOrderChange',
           type: '(ids: string[]) => void',
           description: '拖动或 Alt + 左右方向键提交新顺序，由宿主保存。',
+        },
+      ],
+    },
+    {
+      component: 'GroupedDesktopGrid',
+      props: [
+        {
+          name: 'groups / folderLabels / onLayoutChange',
+          type: 'DesktopAppGroup[] / labels / (layout, groups) => void',
+          description: '在 DesktopIconGrid 上启用应用组，由宿主一起保存位置和组成员。',
         },
       ],
     },

@@ -5,7 +5,7 @@ import {
   reorderGroup,
   useGroupOrder,
   ConfirmDialog,
-  DesktopIconGrid,
+  GroupedDesktopGrid,
   DesktopIcons,
   DesktopPager,
   useDesktopIconViewport,
@@ -33,13 +33,14 @@ interface DesktopCategoryIconsProps {
   onPageMenu: (x: number, y: number, appId?: string) => void;
   desktopMode?: 'pc' | 'pad';
   padPages: DesktopPageLayout;
+  desktopGroups: DesktopPadGroup[];
   padGroups: DesktopPadGroup[];
   iconSize: DesktopIconSize;
   placementMode: DesktopIconPlacementMode;
   autoArrange: boolean;
   sort: DesktopIconSort;
   layout: readonly GridPlacement[];
-  onLayoutChange: (layout: GridPlacement[]) => void;
+  onLayoutChange: (layout: GridPlacement[], groups: DesktopPadGroup[]) => void;
   onPadPages: (layout: DesktopPageLayout, groups?: DesktopPadGroup[]) => void;
   selectedIds: readonly string[];
   onSelectionChange: (ids: string[]) => void;
@@ -52,6 +53,7 @@ export function DesktopCategoryIcons({
   onPageMenu,
   desktopMode = 'pc',
   padPages,
+  desktopGroups,
   padGroups,
   iconSize,
   placementMode,
@@ -275,7 +277,9 @@ export function DesktopCategoryIcons({
         if (event.target === event.currentTarget && event.button === 0) onSelectionChange([]);
       }}
     >
-      <DesktopIconGrid
+      <GroupedDesktopGrid
+        groups={desktopGroups}
+        folderLabels={docs.menu.folder}
         className="docs-desktop-grid"
         label={docs.desktopIcons.gridAria}
         items={items}
