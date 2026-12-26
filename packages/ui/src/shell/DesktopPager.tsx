@@ -6,16 +6,15 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentProps,
   type PointerEvent,
   type Ref,
 } from 'react';
 import { AppIcon } from './AppIcon';
 import { useDesktop } from './Desktop';
-import { adjacentMember, memberAt, type GroupReorder } from './groupOrder';
+import { adjacentMember, groupMemberGrid, memberAt, type GroupReorder } from './groupOrder';
 import type { DesktopIconGridItem, DesktopIconGridProps } from './DesktopIconGrid';
 import { arrangePages, desktopPages, dropOnPage, pruneEmptyPages, type DesktopPageLayout } from './desktopPages';
-import { panelRefraction, useGlassRefraction, withRefraction } from './useGlassRefraction';
+import { FolderPanel } from './FolderPanel';
 
 export interface DesktopPagerHandle {
   page: number;
@@ -26,6 +25,7 @@ export interface DesktopPagerHandle {
   move: (direction: -1 | 1) => void;
   setHome: () => void;
   removeEmpty: () => void;
+  dropMember: (member: string, source: string, x: number, y: number) => void;
   moveItem: (id: string, target: number) => void;
   snapshot: DesktopPageLayout;
 }
@@ -45,6 +45,7 @@ export interface DesktopPagerProps extends Pick<
   groupMembers?: ReadonlyMap<string, readonly DesktopIconGridItem[]>;
   onGroup?: (source: string, target: string, layout: DesktopPageLayout) => void;
   onGroupReorder?: GroupReorder;
+  onGroupTransfer?: (member: string, source: string, target: string, layout: DesktopPageLayout) => void;
   onGroupMemberMove?: (
     member: string,
     group: string,
@@ -96,14 +97,6 @@ type Gesture = {
 const controls =
   'button, input, textarea, select, a, iframe, audio, video, [contenteditable], [data-widget-interactive]';
 
-/** Expanded app group; it shares the refracting edge of desktop widgets. Icon-sized groups stay plain. */
-function FolderPanel({ liquid, style, ...rest }: ComponentProps<'div'> & { liquid: boolean }) {
-  const root = useRef<HTMLDivElement>(null);
-  const { glassLens } = useDesktop();
-  const refraction = useGlassRefraction(root, { ...panelRefraction, enabled: liquid && glassLens });
-  return <div {...rest} ref={root} data-liquid-panel={liquid || undefined} style={withRefraction(style, refraction)} />;
-}
-
 // Display a three-column widget at full phone width without changing its provider contract.
 function phoneItem(item: DesktopIconGridItem): DesktopIconGridItem {
   if (item.kind !== 'widget') return item;
@@ -138,6 +131,7 @@ export function DesktopPager({
   groupMembers,
   onGroup,
   onGroupReorder,
+  onGroupTransfer,
   onGroupMemberMove,
 }: DesktopPagerProps) {
   const root = useRef<HTMLElement>(null);
@@ -158,6 +152,7 @@ export function DesktopPager({
   }>();
   const [ready, setReady] = useState<string>();
   const [sortTarget, setSortTarget] = useState<string>();
+  const [transferTarget, setTransferTarget] = useState<string>();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { phone, glassMaterial, cardStyle } = useDesktop();
   const items = useMemo(() => {
@@ -230,6 +225,7 @@ export function DesktopPager({
     setDrag(undefined);
     setDragMember(undefined);
     setSortTarget(undefined);
+    setTransferTarget(undefined);
     track.current?.removeAttribute('data-swiping');
     track.current?.style.removeProperty('--swipe-x');
   }
@@ -438,7 +434,10 @@ export function DesktopPager({
     const widget = state.widget;
     const rect = widget?.rect ?? state.icon?.rect ?? viewport.current!.getBoundingClientRect();
     const hit = state.grid && memberAt(state.grid, event.clientX, event.clientY);
-    if (state.grid) setSortTarget(hit);
+    if (state.grid) {
+      setSortTarget(hit);
+      setTransferTarget(hit === undefined ? transferAt(event.clientX, event.clientY, state.groupId) : undefined);
+    }
     const edge = state.phoneIcon || widget ? Math.min(24, dx * 0.3) : 36;
     const direction = hit !== undefined ? 0 : event.clientX < rect.left + edge ? -1 : event.clientX > rect.right - edge ? 1 : 0;
     if (direction !== state.direction) {
@@ -559,6 +558,31 @@ export function DesktopPager({
     onPageLayoutChange?.(pruned.layout);
   }
 
+  function transferAt(x: number, y: number, source?: string) {
+    if (!onGroupTransfer || !source || !viewport.current) return;
+    const rect = viewport.current.getBoundingClientRect();
+    return cells.find((cell) => {
+      if (cell.page !== page || cell.item.id === source || !groupMembers?.has(cell.item.id)) return false;
+      const box = bounds(cell);
+      const localX = x - rect.left + page * size.width - box.left;
+      const localY = y - rect.top - box.top;
+      return localX >= 0 && localX < box.width && localY >= 0 && localY < box.height;
+    })?.item.id;
+  }
+
+  function dropMember(member: string, source: string, x: number, y: number) {
+    const rect = viewport.current?.getBoundingClientRect();
+    if (!rect || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+    const other = transferAt(x, y, source);
+    if (other) {
+      onGroupTransfer?.(member, source, other, snapshot());
+      return;
+    }
+    const column = Math.max(0, Math.min(columns - 1, Math.floor((x - rect.left - insetX) / dx)));
+    const row = Math.max(0, Math.min(rows - 1, Math.floor((y - rect.top - insetY) / dy)));
+    onGroupMemberMove?.(member, source, { page, column, row }, snapshot());
+  }
+
   function destination(event: PointerEvent<HTMLElement>) {
     const rect = viewport.current!.getBoundingClientRect();
     const col = (event.clientX - rect.left - insetX) / dx;
@@ -594,6 +618,7 @@ export function DesktopPager({
     empty: pages[page]?.length === 0,
     snapshot: snapshot(),
     moveItem: place,
+    dropMember,
     add(direction) {
       if (count >= 512) return;
       const at = page + (direction > 0 ? 1 : 0);
@@ -668,11 +693,7 @@ export function DesktopPager({
           if (hit && hit !== state.item.id) onGroupReorder?.(state.groupId, state.item.id, hit);
           return;
         }
-        if (!onGroupMemberMove) return;
-        const rect = viewport.current!.getBoundingClientRect();
-        const column = Math.max(0, Math.min(columns - 1, Math.floor((event.clientX - rect.left - insetX) / dx)));
-        const row = Math.max(0, Math.min(rows - 1, Math.floor((event.clientY - rect.top - insetY) / dy)));
-        onGroupMemberMove(state.item.id, state.groupId, { page, column, row }, snapshot());
+        dropMember(state.item.id, state.groupId, event.clientX, event.clientY);
         return;
       }
       if (
@@ -815,15 +836,14 @@ export function DesktopPager({
             const moving = drag?.id === item.id;
             const target = grouping && candidate === item.id;
             const members = groupMembers?.get(item.id);
-            const expanded = members && cell.width >= 2 && cell.height >= 2;
+            const expanded = members && (cell.width > 1 || cell.height > 1);
             const current = members ?? [item];
             const icons = target
               ? [...(expanded ? current : current.slice(0, 3)), cells.find((c) => c.item.id === drag?.id)!.item]
               : members;
             // Only the outer footprint is fixed. Include the pending drop in the preview grid.
             const iconCount = icons?.length ?? 0;
-            const groupColumns = Math.max(cell.width, Math.ceil(Math.sqrt(iconCount)));
-            const groupRows = Math.max(cell.height, Math.ceil(iconCount / groupColumns));
+            const { columns: groupColumns, rows: groupRows } = groupMemberGrid(cell.width, cell.height, iconCount);
             return (
               <div
                 key={item.id}
@@ -836,7 +856,7 @@ export function DesktopPager({
                 data-selected={activeSelectedId === item.id || undefined}
                 data-desktop-interactive=""
                 data-dragging={moving || undefined}
-                data-grouping={target ? 'target' : moving && grouping ? 'source' : undefined}
+                data-grouping={target || transferTarget === item.id ? 'target' : moving && grouping ? 'source' : undefined}
                 tabIndex={widget ? 0 : undefined}
                 aria-label={widget ? item.label : undefined}
                 style={{
@@ -873,12 +893,15 @@ export function DesktopPager({
                 {(widget || expanded) && canDrag && !item.disabled && (
                   <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />
                 )}
-                {(widget || members) && !item.disabled && item.resize && <WidgetResizeGrip item={item} cols={cell.width} maxCols={columns - cell.column} />}
+                {(widget || members) && !item.disabled && item.resize && (
+                  <WidgetResizeGrip item={item} cols={cell.width} maxCols={columns - cell.column} />
+                )}
                 {widget ? (
                   item.content
                 ) : expanded && icons ? (
                   <FolderPanel
                     className="ds-pager-folder ds-pager-folder-large ds-widget-frame"
+                    data-single-row={cell.height === 1 || undefined}
                     liquid={liquid}
                     data-card-material={glassMaterial}
                     role="group"

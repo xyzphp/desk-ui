@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Button, IconButton } from '../primitives/Button';
 import { AppIcon } from './AppIcon';
@@ -6,9 +7,10 @@ import { DesktopCard } from './DesktopCard';
 import type { DesktopIconGridItem } from './DesktopIconGrid';
 import { Modal } from './Modal';
 import { SegmentedControl } from './Pickers';
-import { groupSpans, type GroupSpan, type useGroupOrder } from './groupOrder';
+import { groupSizes, type GroupSize, type useGroupOrder } from './groupOrder';
 
-type FolderDraft = { name: string; span: GroupSpan };
+type FolderDraft = { name: string } & GroupSize;
+const sizeOptions = groupSizes.map(({ cols, rows }) => ({ value: `${cols}x${rows}`, label: `${cols}×${rows}`, cols, rows }));
 interface DesktopFolderProps {
   name: string;
   draft?: FolderDraft;
@@ -22,6 +24,17 @@ interface DesktopFolderProps {
   onOpen: (id: string) => void;
   onRemove: (id: string) => void;
   onSplit: () => void;
+}
+
+export function GroupDragPreview({ items, order }: Pick<DesktopFolderProps, 'items' | 'order'>) {
+  const drag = order.preview;
+  const item = drag && items.find((entry) => entry.id === drag.source);
+  if (!drag || !item) return null;
+  return createPortal(
+    <div ref={(node) => order.attachPreview(node)} className="ds-group-drag-preview" aria-hidden="true" style={{ translate: `${drag.x}px ${drag.y}px` }}>
+      <AppIcon {...item.app} size={52} />
+    </div>, document.body,
+  );
 }
 
 export function DesktopFolder({
@@ -42,6 +55,7 @@ export function DesktopFolder({
     <Modal open title={title} closeOnBackdrop onCancel={dismiss} className="ds-dialog-layer ds-folder-layer"
       renderNative={({ titleId }) => (
         <div className="ds-folder-sheet" data-desktop-interactive="">
+          <GroupDragPreview items={items} order={order} />
           <DesktopCard className="ds-folder-card" title={title} headerless tilt={false}>
             <header className="ds-folder-heading">
               {draft && <Button className="ds-folder-done" variant="quiet" onClick={onDone}>{labels.done}</Button>}
@@ -62,9 +76,12 @@ export function DesktopFolder({
             </header>
             {draft && (
               <div className="ds-folder-size">
-                <SegmentedControl aria-label={labels.size} variant="settings" value={String(draft.span)}
-                  options={groupSpans.map((span) => ({ value: String(span), label: `${span}×${span}` }))}
-                  onChange={(value) => onChange({ ...draft, span: groupSpans.find(span => String(span) === value) ?? draft.span })} />
+                <SegmentedControl aria-label={labels.size} variant="settings" value={`${draft.span}x${draft.rows ?? draft.span}`}
+                  options={sizeOptions}
+                  onChange={(value) => {
+                    const size = sizeOptions.find(option => option.value === value);
+                    if (size) onChange({ ...draft, span: size.cols, rows: size.rows });
+                  }} />
               </div>
             )}
             <div className="ds-folder-scroll ds-scrollable">

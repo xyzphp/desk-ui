@@ -86,7 +86,7 @@ export const desktopIconGridDoc: ComponentDoc = {
       'Auto arrangement, grid alignment, free placement, rubber-band selection, and group dragging for app icons.',
   },
   usage: [
-    '手机桌面固定四列正方形网格，行数随可用高度调整。应用组从 1×1 到 4×4 都保持正方形。拖动时钟右下角手柄可调整到整行宽度，三列小组件在手机上占四列，行数不变。',
+    '手机桌面固定四列正方形网格，行数随可用高度调整。应用组可选方形或横向尺寸。拖动时钟右下角手柄可调整到整行宽度，三列小组件在手机上占四列，行数不变。',
     '触屏上从图标、小组件标题或正文左右轻扫翻页。列表内上下滑动滚动内容；底部贴边拖拽短条与右下角贴边缩放弧线默认隐藏，桌面端鼠标移入、聚焦或选中显示，移动端轻点选中该组件后显示。',
     '分页桌面用 DesktopPager，复用 items 和 onOpen，按容器大小从左到右分页。单击打开，横滑、拖动空白处或方向键翻页，长按拖动排序。',
     '手机上按住图标约 0.32 秒，看到图标放大后拖动。靠近屏幕边缘停留可跨页，原地松手打开菜单。',
@@ -108,15 +108,15 @@ export const desktopIconGridDoc: ComponentDoc = {
   ],
   demos: [
     {
-      title: '图标排列与成组拖动',
-      description: '拖动已选中的备忘录或文件，试试整组避开设置图标。也可以在空白处框选后再拖。',
+      title: '图标排列与应用组',
+      description: '右键选中的文件，选择合成应用组。也可以把设置拖到文件中心，等边框亮起后松手。框选多个应用可一起拖入已有组。右键应用组可改名、调整大小和解散。拖动成员到桌面或另一个组即可移出或换组。',
       layout: 'stack',
       code: iconSource,
       render: () => <DesktopIconGridDemo />,
     },
     {
       title: '手机与平板分页桌面',
-      description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。底部短条移动整组或小组件，拖动右下角弧线可调整小组件或应用组大小，应用组支持 1×1、2×2、3×3、4×4。',
+      description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。底部短条移动整组或小组件，拖动右下角弧线可调整小组件或应用组大小，应用组支持四种方形和六种横向尺寸。',
       layout: 'stack',
       code: iconSource,
       render: () => <DesktopPagerDemo />,
@@ -147,7 +147,7 @@ export const desktopIconGridDoc: ComponentDoc = {
         {
           name: 'groupMembers / onGroup',
           type: 'ReadonlyMap<string, readonly DesktopIconGridItem[]> / (source, target, layout) => void',
-          description: '2×2、3×3 和 4×4 决定桌面占位，图标随数量缩放并全部显示。1×1 保留缩略图。',
+          description: '横向尺寸有 2×1、3×1、3×2、4×1、4×2、4×3。多格组内图标随数量缩放。1×1 保留缩略图。',
         },
         {
           name: 'onGroupReorder / onGroupMemberMove',
@@ -175,6 +175,16 @@ export const desktopIconGridDoc: ComponentDoc = {
           name: 'onOrderChange',
           type: '(ids: string[]) => void',
           description: '拖动或 Alt + 左右方向键提交新顺序，由宿主保存。',
+        },
+      ],
+    },
+    {
+      component: 'GroupedDesktopGrid',
+      props: [
+        {
+          name: 'groups / folderLabels / onLayoutChange',
+          type: 'DesktopAppGroup[] / labels / (layout, groups) => void',
+          description: '在 DesktopIconGrid 上启用应用组，由宿主一起保存位置和组成员。',
         },
       ],
     },

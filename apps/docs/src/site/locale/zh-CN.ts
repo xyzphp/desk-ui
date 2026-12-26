@@ -92,6 +92,7 @@ export const zhCN = {
       emptyWorkspace: '从左侧选择一个组件分类',
       padPage: (page: number, total: number) => `第 ${page} / ${total} 个桌面`,
       folder: {
+        create: '合成应用组',
         title: '应用组',
         edit: '编辑',
         done: '完成',

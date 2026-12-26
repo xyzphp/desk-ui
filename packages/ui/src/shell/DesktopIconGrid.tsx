@@ -1,5 +1,7 @@
 import { WidgetResizeGrip } from './WidgetResizeGrip';
-import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { ContextMenu, ContextMenuItem } from './ContextMenu';
+import type { GridPlacement } from './gridPlacement';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { useControllable } from '../foundation/useControllable';
@@ -21,7 +23,7 @@ export interface DesktopIconGridItem {
   width?: number;
   /** Row span on the desktop grid (defaults to 1). */
   height?: number;
-  /** Custom content when kind === 'widget'. */
+  /** Widget content or custom artwork inside the desktop icon. */
   content?: ReactNode;
   /** 只有一条的小组件（如搜索框）：内容垂直居中，手柄、选中框和落点都贴着这一条，而不是整格。 */
   shape?: 'bar';
@@ -56,6 +58,10 @@ export interface DesktopIconGridProps
   onOpen?: (item: DesktopIconGridItem) => void;
   onItemContextMenu?: (item: DesktopIconGridItem, point: { x: number; y: number }) => void;
   labels?: Partial<GridLayoutLabels>;
+  grouping?: NonNullable<Parameters<typeof useGridLayout>[6]> & {
+    createLabel?: string;
+    create: (ids: string[], entries: GridPlacement[]) => string;
+  };
 }
 /** 网格位置和多选只返回受控数据，宿主负责账号隔离、保存与打开授权。 */
 export function DesktopIconGrid({
@@ -77,6 +83,7 @@ export function DesktopIconGrid({
   rowHeight,
   disabled,
   labels: overrides,
+  grouping,
   className,
   ...rest
 }: DesktopIconGridProps) {
@@ -88,12 +95,13 @@ export function DesktopIconGrid({
   const canvasWidth = useDesktopIconWidth(root);
   // 小组件只占用格子，显隐时沿用应用图标的格距。
   const iconSize = items.reduce((size, item) => {
-    if (item.kind === 'widget') return size;
+    if (item.kind === 'widget' && !item.app) return size;
     return Math.max(size, desktopIconPixels(item.app?.size));
   }, 0) || 56;
   const blockedDoubleClick = useRef<string | null>(null);
   const instructions = useId();
   const byId = new Map(items.map((item) => [item.id, item]));
+  const [menu, setMenu] = useState<{ x: number; y: number; id: string }>();
   const grid = useGridLayout(
     items,
     { layout, defaultLayout, onLayoutChange, columns, rows, rowHeight, disabled },
@@ -101,7 +109,24 @@ export function DesktopIconGrid({
     false,
     labels,
     { placementMode, autoArrange, iconSize, canvasWidth, minCanvasHeight },
+    grouping,
   );
+  function groupSelection(id: string) {
+    if (!grouping?.createLabel || disabled || selected.length < 2 || !selected.includes(id)) return;
+    const selection = new Set(selected);
+    const apps = grid.entries.filter((entry) => {
+      const item = byId.get(entry.id);
+      return selection.has(entry.id) && item && !item.disabled && item.kind !== 'widget' && !grouping.isGroup(entry.id);
+    });
+    if (apps.length < 2 || apps.length > 256 || !apps.some((entry) => entry.id === id)) return;
+    return apps.sort((a, b) => a.column - b.column || a.row - b.row).map((entry) => entry.id);
+  }
+  const selectedApps = menu && groupSelection(menu.id);
+  function iconMenu(item: DesktopIconGridItem, point: { x: number; y: number }) {
+    if (groupSelection(item.id)) {
+      setMenu({ ...point, id: item.id });
+    } else onItemContextMenu?.(item, point);
+  }
   const select = (item: DesktopIconGridItem, additive: boolean) => {
     if (disabled || item.disabled) return;
     const retained = selected.filter((id) => !items.some((candidate) => candidate.id === id && !candidate.disabled));
@@ -127,7 +152,7 @@ export function DesktopIconGrid({
       >
         {(previewIds) => (
           <div ref={root} className="ds-grid-canvas" style={{ height: grid.height }}>
-            {grid.preview && (
+            {grid.preview && !grid.groupTarget && (
               <div
                 className="ds-grid-ghost"
                 style={grid.styleOf(grid.preview)}
@@ -139,6 +164,8 @@ export function DesktopIconGrid({
               const item = byId.get(entry.id)!;
               const unavailable = disabled || item.disabled;
               const offset = grid.drag?.ids.has(item.id) ? grid.drag.offset : null;
+              const source = grid.groupTarget === item.id && grid.groupSources?.size === 1
+                ? byId.get([...grid.groupSources][0]!) : undefined;
               const style = grid.styleOf(entry);
               const isWidget = item.kind === 'widget';
               if (isWidget) {
@@ -148,6 +175,7 @@ export function DesktopIconGrid({
                     className={cx(
                       'ds-grid-slot',
                       'ds-grid-desktop-widget-slot',
+                      grid.groupTarget === item.id && 'is-group-target',
                       previewIds.includes(item.id) && 'is-selected',
                     )}
                     style={
@@ -156,6 +184,7 @@ export function DesktopIconGrid({
                         : style
                     }
                     data-selection-id={item.id}
+                    data-grid-group={grouping?.isGroup(item.id) ? item.id : undefined}
                     data-selection-disabled={unavailable || undefined}
                     data-dragging={offset ? true : undefined}
                     data-widget-grid-item="true"
@@ -220,7 +249,9 @@ export function DesktopIconGrid({
                     }}
                   >
                     {item.content}
-                    {!unavailable && <WidgetResizeGrip item={item} cols={entry.width} maxCols={Math.floor(grid.columns - entry.column)} />}
+                    {!unavailable && (
+                      <WidgetResizeGrip item={item} cols={entry.width} maxCols={Math.floor(grid.columns - entry.column)} />
+                    )}
                     {!unavailable && <span className="ds-desktop-grip" data-widget-drag-handle="true" aria-hidden="true" />}
                   </div>
                 );
@@ -228,11 +259,13 @@ export function DesktopIconGrid({
               return (
                 <div
                   key={item.id}
-                  className="ds-grid-slot ds-grid-icon-slot"
+                  className={cx('ds-grid-slot ds-grid-icon-slot', grid.groupTarget === item.id && 'is-group-target',
+                    grid.groupTarget && grid.groupSources?.has(item.id) && 'is-group-source')}
                   style={
                     offset ? { ...style, transform: `translate(${offset.x}px, ${offset.y}px)`, zIndex: 10002 } : style
                   }
                   data-selection-id={item.id}
+                  data-grid-group={grouping?.isGroup(item.id) ? item.id : undefined}
                   data-selection-disabled={unavailable || undefined}
                   // 指针释放可能生成 click / dblclick；拖动不应选中或打开图标。
                   onClickCapture={(event) => {
@@ -248,6 +281,13 @@ export function DesktopIconGrid({
                       event.preventDefault();
                       event.stopPropagation();
                     }
+                  }}
+                  onContextMenu={(event) => {
+                    if (unavailable || (!onItemContextMenu && !groupSelection(item.id)) || event.defaultPrevented) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.currentTarget.querySelector<HTMLElement>('.ds-grid-icon')?.focus({ preventScroll: true });
+                    iconMenu(item, { x: event.clientX, y: event.clientY });
                   }}
                 >
                   <AppIcon
@@ -275,13 +315,6 @@ export function DesktopIconGrid({
                     onOpen={() => {
                       if (!unavailable) onOpen?.(item);
                     }}
-                    onContextMenu={(event) => {
-                      if (unavailable || !onItemContextMenu || event.defaultPrevented) return;
-                      event.preventDefault();
-                      event.stopPropagation();
-                      event.currentTarget.focus({ preventScroll: true });
-                      onItemContextMenu(item, { x: event.clientX, y: event.clientY });
-                    }}
                     onKeyDown={(event) => {
                       if (unavailable) return;
                       if (onItemContextMenu && !event.nativeEvent.isComposing && !event.defaultPrevented
@@ -290,7 +323,7 @@ export function DesktopIconGrid({
                         event.stopPropagation();
                         if (!event.repeat) {
                           const rect = event.currentTarget.getBoundingClientRect();
-                          onItemContextMenu(item, { x: rect.right, y: rect.top });
+                          iconMenu(item, { x: rect.right, y: rect.top });
                         }
                         return;
                       }
@@ -300,13 +333,34 @@ export function DesktopIconGrid({
                         select(item, event.ctrlKey || event.metaKey || event.shiftKey);
                       }
                     }}
-                  />
+                  >
+                    {source && !item.content ? (
+                      <div className="ds-pager-folder ds-widget-frame">
+                        {[item, source].map((icon) => (
+                          <AppIcon key={icon.id} {...icon.app} cornerMark={undefined} size={undefined} iconSize={undefined} />
+                        ))}
+                      </div>
+                    ) : item.content}
+                  </AppIcon>
+                  {!unavailable && item.resize && (
+                    <WidgetResizeGrip item={item} />
+                  )}
                 </div>
               );
             })}
           </div>
         )}
       </SelectionArea>
+      {menu && grouping?.createLabel && selectedApps && (
+        <ContextMenu x={menu.x} y={menu.y} aria-label={grouping.createLabel} onClose={() => setMenu(undefined)}>
+          <ContextMenuItem icon="folder" onClick={() => {
+            setMenu(undefined);
+            setSelected([grouping.create(selectedApps, grid.entries)]);
+          }}>
+            {grouping.createLabel}
+          </ContextMenuItem>
+        </ContextMenu>
+      )}
       <span className="ds-visually-hidden" role="status">
         {grid.message}
       </span>

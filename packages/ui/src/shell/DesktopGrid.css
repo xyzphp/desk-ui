@@ -27,6 +27,20 @@
   .ds-grid-icon:not([aria-disabled="true"]) { touch-action: none; }
   .ds-grid-icon .ds-desktop-icon-art { max-inline-size: 100%; height: auto; aspect-ratio: 1; }
   .ds-grid-icon[data-dragging] { transition: none; }
+  .ds-grid-slot.is-group-source { opacity: .35; pointer-events: none; }
+  .ds-grid-slot.is-group-target, .ds-grid-slot[data-group-hover] {
+    outline: 2px solid var(--ds-desktop-foreground); outline-offset: 2px;
+    border-radius: var(--ds-radius-xxl); background: var(--bg-glass);
+  }
+  .ds-grid-icon-slot[data-dragging] { will-change: transform; pointer-events: none; }
+  .ds-group-drag-preview {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 2147483647;
+    transform: translate(-50%, -50%); will-change: translate;
+  }
+  .ds-group-drag-preview * { pointer-events: none; }
+  .ds-grid-slot .ds-pager-folder-name { padding-inline: 20px; cursor: pointer; background: transparent; border: 0; }
+  .ds-grid-icon-slot:is(:hover, :focus-within) > .ds-widget-resize { opacity: .82; pointer-events: auto; }
+  .ds-grid-slot .ds-pager-folder-member { position: relative; }
   .ds-desktop-grip {
     position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 10;
     display: grid; align-items: end; justify-items: center; padding-bottom: 2px;
@@ -64,7 +78,7 @@
   .ds-widget-resize {
     position: absolute; right: -5px; bottom: -5px; z-index: 11; width: 34px; height: 34px;
     display: grid; align-items: end; justify-items: end; padding: 0 2px 2px 0; border: 0; border-radius: var(--ds-radius-lg);
-    background: transparent; color: var(--ds-desktop-foreground, var(--text));
+    outline: none; background: transparent; color: var(--ds-desktop-foreground, var(--text));
     opacity: 0; pointer-events: none;
     cursor: nwse-resize; touch-action: none; user-select: none; -webkit-touch-callout: none;
   }
@@ -86,7 +100,7 @@
   :is(.ds-grid-desktop-widget-slot, .ds-pager-cell[data-pad-group]):has(> .ds-widget-resize-preview) > .ds-widget-resize {
     opacity: 1; pointer-events: auto;
   }
-  .ds-widget-resize:focus-visible { outline: 2px solid var(--ds-focus-ring); }
+  .ds-widget-resize:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   /* 拖动时已有尺寸预览，不再给手柄加焦点框。 */
   :has(> .ds-widget-resize-preview) > .ds-widget-resize { outline: none; }
   :is(.ds-grid-desktop-widget-slot, .ds-pager-cell[data-pad-group]):has(> .ds-widget-resize-preview) { z-index: 10002; }
@@ -191,6 +205,7 @@
     outline-offset: 2px;
   }
   @media (forced-colors: active) {
+    .ds-widget-resize:focus-visible { outline-color: Highlight; }
     .ds-grid-desktop-widget-slot.is-selected {
       box-shadow: none;
       outline: 2px solid Highlight;

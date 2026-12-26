@@ -1,11 +1,14 @@
 import { usePageMenu } from '../../site/usePageMenu';
+import { docsMessages } from '../../site/locale';
 import { useState } from 'react';
 import {
   appGradients,
   ContextMenu,
   ContextMenuItem,
   Desktop,
-  DesktopIconGrid,
+  GroupedDesktopGrid,
+  useMessages,
+  type DesktopAppGroup,
   DesktopWidgetFrame,
   DesktopPager,
   groupResize,
@@ -45,6 +48,8 @@ function useClock(): DesktopIconGridItem {
   };
 }
 export function DesktopIconGridDemo() {
+  const [groups, setGroups] = useState<DesktopAppGroup[]>([]);
+  const labels = useMessages(docsMessages).docs.menu.folder;
   const clock = useClock();
   const [placementMode, setPlacementMode] = useState<DesktopIconPlacementMode>('grid');
   const [autoArrange, setAutoArrange] = useState(false);
@@ -75,14 +80,19 @@ export function DesktopIconGridDemo() {
       </Switch>
       <Desktop style={{ height: 380 }}>
         <div className="ds-scrollable" style={{ padding: 16, height: '100%', overflow: 'auto' }}>
-          <DesktopIconGrid
+          <GroupedDesktopGrid
+            groups={groups}
+            folderLabels={labels}
             label="桌面图标定位示例"
             items={[...items, clock]}
             rows={3}
             placementMode={placementMode}
             autoArrange={autoArrange}
             layout={layout}
-            onLayoutChange={setLayout}
+            onLayoutChange={(next, folders) => {
+              setLayout(next);
+              setGroups(folders);
+            }}
             selectedIds={selected}
             onSelectionChange={setSelected}
             onOpen={(item) => setOpened(`已请求打开：${item.label}`)}
@@ -119,7 +129,7 @@ export function DesktopPagerDemo() {
     })),
   );
   const [folder, setFolder] = useState(() => ({ id: 'group', appIds: apps.slice(0, 10).map((app) => app.id) }));
-  const [span, setSpan] = useState(3);
+  const [{ span, rows }, setSize] = useState({ span: 3, rows: 3 });
   const nextSpan = span === 4 ? 1 : span + 1;
   const members = folder.appIds.map((id) => apps[Number(id)]!);
   const loose = apps.filter((app) => !folder.appIds.includes(app.id));
@@ -130,7 +140,7 @@ export function DesktopPagerDemo() {
         <Button onClick={() => actions.current?.add(-1)}>向左添加桌面</Button>
         <Button onClick={() => actions.current?.add(1)}>向右添加桌面</Button>
         <Button onClick={() => actions.current?.setHome()}>设为首页</Button>
-        <Button onClick={() => setSpan(nextSpan)}>切换到 {nextSpan}×{nextSpan} 应用组</Button>
+        <Button onClick={() => setSize({ span: nextSpan, rows: nextSpan })}>切换到 {nextSpan}×{nextSpan} 应用组</Button>
       </Inline>
       <Desktop wallpaper="aurora" data-phone={phone || undefined} style={{ height: phone ? 680 : 540, maxWidth: phone ? 390 : undefined }} onContextMenu={(event) => {
         if (event.defaultPrevented) return;
@@ -140,7 +150,7 @@ export function DesktopPagerDemo() {
         <DesktopPager
           label="Apps"
           items={[
-            { id: folder.id, label: 'Apps', width: span, height: span, resize: groupResize('应用组尺寸', setSpan) },
+            { id: folder.id, label: 'Apps', width: span, height: rows, resize: groupResize('应用组尺寸', (span, rows) => setSize({ span, rows })) },
             clock,
             ...loose,
           ]}

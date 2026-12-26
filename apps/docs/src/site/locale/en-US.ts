@@ -95,6 +95,7 @@ export const enUS: typeof zhCN = {
       emptyWorkspace: 'Choose a component category on the left',
       padPage: (page: number, total: number) => `Desktop ${page} / ${total}`,
       folder: {
+        create: 'Create app group',
         title: 'App group',
         edit: 'Edit',
         done: 'Done',

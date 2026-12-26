@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DesktopIconGrid } from './DesktopIconGrid';
+import { GroupedDesktopGrid } from './GroupedDesktopGrid';
 import { DesktopPager } from './DesktopPager';
 import { SelectionArea } from './SelectionArea';
 import { WidgetLayout } from './WidgetLayout';
@@ -173,6 +174,101 @@ describe('SelectionArea', () => {
   });
 });
 describe('DesktopIconGrid / WidgetLayout', () => {
+  it.each([1, 2] as const)('多选拖入 %s 格应用组，保留原有成员并一次追加全部应用', (span) => {
+    vi.useFakeTimers();
+    try {
+      const change = vi.fn();
+      const labels = { title: '组', rename: '改名', size: '大小', edit: '编辑', done: '完成', remove: '移出', split: '解散', hint: '确认' };
+      const group = { id: 'group:g', name: '工具', span, appIds: ['c', 'd'] };
+      const { container } = render(
+        <GroupedDesktopGrid label="桌面" groups={[group]} folderLabels={labels} columns={4} rows={5}
+          defaultSelectedIds={['b', 'a']} items={['a', 'b', 'c', 'd'].map((id) => ({ id, label: id }))}
+          layout={[{ id: group.id, column: 0, row: 0 }, { id: 'a', column: 0, row: 2 }, { id: 'b', column: 0, row: 3 }]}
+          onLayoutChange={change} />,
+      );
+      const canvas = container.querySelector('.ds-grid-canvas')!;
+      Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 400 });
+      const icon = canvas.querySelector('[data-selection-id="b"] .ds-grid-icon')!;
+      pointer(icon, 'pointerdown', 42, 398);
+      pointer(document, 'pointermove', 42, 44);
+      act(() => { vi.advanceTimersByTime(450); });
+      expect(canvas.querySelector('.is-group-target')).toHaveAttribute('data-selection-id', group.id);
+      expect(canvas.querySelectorAll('.is-group-source')).toHaveLength(2);
+      pointer(document, 'pointerup', 42, 44);
+      expect(change).toHaveBeenCalledExactlyOnceWith(
+        [expect.objectContaining({ id: group.id, column: 0, row: 0 })],
+        [{ ...group, appIds: ['c', 'd', 'a', 'b'] }],
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('多选后右键合组，跳过小组件并按桌面位置排列应用', () => {
+    const change = vi.fn();
+    const labels = {
+      title: '组', rename: '改名', size: '大小', edit: '编辑', done: '完成', remove: '移出', split: '解散', hint: '确认', create: '合成应用组',
+    };
+    const { container } = render(
+      <GroupedDesktopGrid label="桌面" groups={[]} folderLabels={labels} columns={4} rows={4}
+        defaultSelectedIds={['b', 'clock', 'a']} onLayoutChange={change}
+        items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'clock', label: '时钟', kind: 'widget' }]} />,
+    );
+    fireEvent.contextMenu(container.querySelector('[data-selection-id="b"]')!);
+    fireEvent.click(screen.getByRole('menuitem', { name: '合成应用组' }));
+    expect(change).toHaveBeenCalledExactlyOnceWith(
+      expect.arrayContaining([
+        expect.objectContaining({ id: expect.stringMatching(/^group:/), column: 0, row: 0 }),
+        expect.objectContaining({ id: 'clock' }),
+      ]),
+      [expect.objectContaining({ span: 2, appIds: ['a', 'b'] })],
+    );
+  });
+
+  it('单图标停留后合组，取消拖动不提交，组沿用目标位置', () => {
+    vi.useFakeTimers();
+    try {
+      const change = vi.fn();
+      const labels = { title: '组', rename: '改名', size: '大小', edit: '编辑', done: '完成', remove: '移出', split: '解散', hint: '确认' };
+      const { container } = render(
+        <GroupedDesktopGrid label="桌面" groups={[]} folderLabels={labels} columns={4} rows={4}
+          items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]} onLayoutChange={change} />,
+      );
+      const canvas = container.querySelector('.ds-grid-canvas')!;
+      Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 400 });
+      const icon = canvas.querySelector('.ds-grid-icon')!;
+      for (const end of ['pointercancel', 'pointerup']) {
+        pointer(icon, 'pointerdown', 42, 44);
+        pointer(document, 'pointermove', 42, 162);
+        act(() => { vi.advanceTimersByTime(450); });
+        expect(canvas.querySelector('.is-group-target')).toHaveAttribute('data-selection-id', 'b');
+        pointer(document, end, 42, 162);
+        if (end === 'pointercancel') expect(change).not.toHaveBeenCalled();
+      }
+      expect(change).toHaveBeenCalledExactlyOnceWith(
+        [expect.objectContaining({ id: expect.stringMatching(/^group:/), column: 0, row: 1 })],
+        [expect.objectContaining({ span: 2, appIds: ['b', 'a'] })],
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('多格应用组与同尺寸桌面小组件对齐网格外框', () => {
+    const labels = { title: '组', rename: '改名', size: '大小', edit: '编辑', done: '完成', remove: '移出', split: '解散', hint: '确认' };
+    const group = { id: 'group:tools', name: '运维工具', span: 3 as const, appIds: ['a', 'b'] };
+    const { container } = render(
+      <GroupedDesktopGrid label="桌面" groups={[group]} folderLabels={labels} columns={8} rows={4}
+        items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'card', label: '监控', kind: 'widget', width: 3, height: 3 }]}
+        layout={[{ id: group.id, column: 0, row: 0 }, { id: 'card', column: 3, row: 0 }]}
+        onLayoutChange={() => {}} />,
+    );
+    const groupSlot = container.querySelector<HTMLElement>(`[data-selection-id="${group.id}"]`)!;
+    const widgetSlot = container.querySelector<HTMLElement>('[data-selection-id="card"]')!;
+    expect({ top: groupSlot.style.top, width: groupSlot.style.width, height: groupSlot.style.height })
+      .toEqual({ top: widgetSlot.style.top, width: widgetSlot.style.width, height: widgetSlot.style.height });
+  });
+
   it('显示小组件时保持小图标的纵向间距', () => {
     const icons = ['a', 'b'].map((id) => ({ id, label: id, app: { size: 44 } }));
     const grid = (visible: boolean) => (
@@ -723,5 +819,46 @@ describe('DesktopPager 缩放手柄选中时机', () => {
     expect(cell).not.toHaveAttribute('data-selected');
     act(() => screen.getByTestId('frame-card').click());
     expect(cell).toHaveAttribute('data-selected', 'true');
+  });
+
+  it('指针拖动缩放手柄后不残留焦点框，拖动期间按 Esc 仍可取消预览', () => {
+    const onResize = vi.fn();
+    render(
+      <DesktopPager
+        label="分页桌面"
+        pageLabel={(p, total) => `第 ${p}/${total} 页`}
+        items={[
+          {
+            id: 'w-resize',
+            kind: 'widget',
+            label: '时钟',
+            width: 2,
+            height: 2,
+            content: <div>时钟内容</div>,
+            resize: {
+              label: '调整大小',
+              sizes: [
+                { cols: 2, rows: 2 },
+                { cols: 3, rows: 2 },
+              ],
+              onChange: onResize,
+            },
+          },
+        ]}
+      />,
+    );
+    const handle = screen.getByRole('button', { name: /调整大小/ });
+    const cell = handle.parentElement!;
+    fireEvent.pointerDown(handle, { pointerId: 1, isPrimary: true, button: 0, clientX: 100, clientY: 100 });
+    expect(document.activeElement).not.toBe(handle);
+    expect(cell.querySelector('.ds-widget-resize-preview')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(cell.querySelector('.ds-widget-resize-preview')).not.toBeInTheDocument();
+    expect(onResize).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(handle, { pointerId: 2, isPrimary: true, button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(document, { pointerId: 2, isPrimary: true, button: 0, clientX: 100, clientY: 100 });
+    expect(document.activeElement).not.toBe(handle);
   });
 });

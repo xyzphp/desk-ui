@@ -2,15 +2,29 @@ import { useRef, useState, type HTMLAttributes } from 'react';
 
 export const groupSpans = [1, 2, 3, 4] as const;
 export type GroupSpan = typeof groupSpans[number];
-const groupSizes = groupSpans.map(span => ({ cols: span, rows: span }));
+export type GroupSize = { span: GroupSpan; rows?: GroupSpan };
+export const groupSizes = groupSpans.flatMap(cols =>
+  groupSpans.filter(rows => rows <= cols).map(rows => ({ cols, rows })),
+);
 
-export function groupResize(label: string, save: (span: GroupSpan) => void) {
+export function readGroupSize(width: unknown, height: unknown, fallback: GroupSpan): GroupSize {
+  const span = groupSpans.find(value => value === width) ?? fallback;
+  const rows = groupSpans.find(value => value === height && value < span);
+  return rows ? { span, rows } : { span };
+}
+
+export function groupMemberGrid(width: number, height: number, count: number) {
+  const columns = Math.max(width, Math.ceil(Math.sqrt(count * width / height)));
+  return { columns, rows: Math.max(height, Math.ceil(count / columns)) };
+}
+
+export function groupResize(label: string, save: (span: GroupSpan, rows: GroupSpan) => void) {
   return {
     label,
     sizes: groupSizes,
     onChange(cols: number, rows: number) {
-      const span = groupSpans.find(value => value === cols && value === rows);
-      if (span) save(span);
+      const size = groupSizes.find(size => size.cols === cols && size.rows === rows);
+      if (size) save(size.cols, size.rows);
     },
   };
 }
@@ -48,11 +62,20 @@ export function adjacentMember(grid: HTMLElement, source: string, key: string) {
 }
 
 /** The open folder uses the same insertion order as the desktop preview. */
-export function useGroupOrder(group: string, reorder: GroupReorder) {
+export function useGroupOrder(group: string, reorder: GroupReorder, onDropOutside?: (source: string, event: React.PointerEvent<HTMLDivElement>) => void) {
   const pointer = useRef<{ id: number; source: string; x: number; y: number } | null>(null);
   const moved = useRef(false);
+  const preview = useRef<HTMLDivElement>(null);
+  const highlighted = useRef<HTMLElement | null>(null);
+  function highlight(node: HTMLElement | null) {
+    if (node === highlighted.current) return;
+    highlighted.current?.removeAttribute('data-group-hover');
+    highlighted.current = node;
+    node?.setAttribute('data-group-hover', '');
+  }
   const [drag, setDrag] = useState<{ source: string; target?: string; x: number; y: number }>();
   function cancel() {
+    highlight(null);
     pointer.current = null;
     setDrag(undefined);
   }
@@ -73,7 +96,13 @@ export function useGroupOrder(group: string, reorder: GroupReorder) {
       moved.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
       const target = memberAt(event.currentTarget, event.clientX, event.clientY);
-      setDrag({ source: start.source, target, x, y });
+      if (onDropOutside) {
+        const node = event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY)
+          ?.closest<HTMLElement>('[data-grid-group]');
+        highlight(node && node.dataset.gridGroup !== group ? node : null);
+        if (preview.current) preview.current.style.translate = `${event.clientX}px ${event.clientY}px`;
+        if (!drag || drag.target !== target) setDrag({ source: start.source, target, x: event.clientX, y: event.clientY });
+      } else setDrag({ source: start.source, target, x, y });
     },
     onPointerUp(event) {
       const start = pointer.current;
@@ -82,6 +111,12 @@ export function useGroupOrder(group: string, reorder: GroupReorder) {
       if (!moved.current) return;
       const target = memberAt(event.currentTarget, event.clientX, event.clientY);
       if (target && target !== start.source) reorder(group, start.source, target);
+      if (target === undefined && onDropOutside) {
+        const sheet = event.currentTarget.closest('.ds-folder-sheet')?.getBoundingClientRect();
+        if (sheet && event.clientX >= sheet.left && event.clientX <= sheet.right &&
+          event.clientY >= sheet.top && event.clientY <= sheet.bottom) return;
+        onDropOutside(start.source, event);
+      }
     },
     onPointerCancel: cancel,
     onLostPointerCapture(event) {
@@ -103,17 +138,23 @@ export function useGroupOrder(group: string, reorder: GroupReorder) {
       const source = (event.target as Element).closest<HTMLElement>('[data-pad-group-member]')?.dataset.padGroupMember;
       if (!source) return;
       event.preventDefault();
+      event.stopPropagation();
       const target = adjacentMember(event.currentTarget, source, event.key);
       if (target) reorder(group, source, target);
     },
   };
   return {
     handlers,
+    preview: onDropOutside ? drag : undefined,
+    attachPreview(node: HTMLDivElement | null) {
+      preview.current = node;
+    },
     memberProps: (id: string) => ({
       'data-pad-group-member': id,
       'data-sort-target': drag?.target === id || undefined,
       style: drag?.source === id
-        ? { transform: `translate(${drag.x}px, ${drag.y}px)`, pointerEvents: 'none' as const, zIndex: 1 }
+        ? onDropOutside ? { opacity: 0, pointerEvents: 'none' as const }
+          : { transform: `translate(${drag.x}px, ${drag.y}px)`, pointerEvents: 'none' as const, zIndex: 1 }
         : undefined,
     }),
   };

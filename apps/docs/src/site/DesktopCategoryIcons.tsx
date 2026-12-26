@@ -1,11 +1,13 @@
 import { useRef, useState, type RefObject, type CSSProperties } from 'react';
 import {
   DesktopFolder,
+  transferGroupMember,
+  syncGroupPages,
   groupResize,
   reorderGroup,
   useGroupOrder,
   ConfirmDialog,
-  DesktopIconGrid,
+  GroupedDesktopGrid,
   DesktopIcons,
   DesktopPager,
   useDesktopIconViewport,
@@ -39,7 +41,7 @@ interface DesktopCategoryIconsProps {
   autoArrange: boolean;
   sort: DesktopIconSort;
   layout: readonly GridPlacement[];
-  onLayoutChange: (layout: GridPlacement[]) => void;
+  onLayoutChange: (layout: GridPlacement[], groups: DesktopPadGroup[]) => void;
   onPadPages: (layout: DesktopPageLayout, groups?: DesktopPadGroup[]) => void;
   selectedIds: readonly string[];
   onSelectionChange: (ids: string[]) => void;
@@ -91,8 +93,11 @@ export function DesktopCategoryIcons({
   function sortGroup(group: string, source: string, target: string) {
     onPadPages(padPages, reorderGroup(padGroups, group, source, target));
   }
-  const order = useGroupOrder(groupId, sortGroup);
-  const [draft, setDraft] = useState<{ name: string; span: import('@xyzos/desk-ui').GroupSpan }>();
+  const order = useGroupOrder(groupId, sortGroup, (member, event) => {
+    pager.current?.dropMember(member, groupId, event.clientX, event.clientY);
+    setGroupId('');
+  });
+  const [draft, setDraft] = useState<Pick<DesktopPadGroup, 'name' | 'span' | 'rows'>>();
   const [splitOpen, setSplitOpen] = useState(false);
   const viewportProps = useDesktopIconViewport(viewport, items.length, size);
 
@@ -111,10 +116,10 @@ export function DesktopCategoryIcons({
         id: group.id,
         label: group.name || docs.menu.folder.title,
         width: group.span,
-        height: group.span,
-        resize: groupResize(docs.menu.folder.size, (span) => {
+        height: group.rows ?? group.span,
+        resize: groupResize(docs.menu.folder.size, (span, rows) => {
           const layout = pager.current?.snapshot;
-          if (layout) onPadPages(layout, groups.map((entry) => entry.id === group.id ? { ...entry, span } : entry));
+          if (layout) onPadPages(layout, groups.map((entry) => entry.id === group.id ? { ...entry, span, rows } : entry));
         }),
       });
     }
@@ -143,7 +148,7 @@ export function DesktopCategoryIcons({
     };
     const openGroup = (id: string, edit = false) => {
       const group = groups.find((entry) => entry.id === id);
-      setDraft(edit && group ? { name: group.name, span: group.span } : undefined);
+      setDraft(edit && group ? { name: group.name, span: group.span, rows: group.rows } : undefined);
       setGroupId(id);
     };
     const release = (group: DesktopPadGroup, app?: string) => {
@@ -169,13 +174,13 @@ export function DesktopCategoryIcons({
     const finishEdit = () => {
       const layout = pager.current?.snapshot;
       if (!active || !layout || !draft) return;
-      if (active.name === draft.name.trim() && active.span === draft.span) {
+      if (active.name === draft.name.trim() && active.span === draft.span && active.rows === draft.rows) {
         setDraft(undefined);
         return;
       }
       saveLayout(
         layout,
-        groups.map((group) => (group === active ? { ...group, name: draft.name.trim(), span: draft.span } : group)),
+        groups.map((group) => (group === active ? { ...group, name: draft.name.trim(), span: draft.span, rows: draft.rows } : group)),
       );
       setDraft(undefined);
     };
@@ -204,6 +209,10 @@ export function DesktopCategoryIcons({
           items={padItems}
           groupMembers={members}
           onGroupReorder={sortGroup}
+          onGroupTransfer={(id, from, to, layout) => {
+            const next = transferGroupMember(groups, from, to, id);
+            if (next !== groups) onPadPages(syncGroupPages(layout, groups, next), next);
+          }}
           onGroup={combine}
           onGroupMemberMove={(member, group, target, layout) => {
             const source = groups.find((entry) => entry.id === group);
@@ -275,7 +284,9 @@ export function DesktopCategoryIcons({
         if (event.target === event.currentTarget && event.button === 0) onSelectionChange([]);
       }}
     >
-      <DesktopIconGrid
+      <GroupedDesktopGrid
+        groups={padGroups}
+        folderLabels={docs.menu.folder}
         className="docs-desktop-grid"
         label={docs.desktopIcons.gridAria}
         items={items}
