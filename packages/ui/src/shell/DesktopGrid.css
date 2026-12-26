@@ -78,7 +78,7 @@
   .ds-widget-resize {
     position: absolute; right: -5px; bottom: -5px; z-index: 11; width: 34px; height: 34px;
     display: grid; align-items: end; justify-items: end; padding: 0 2px 2px 0; border: 0; border-radius: var(--ds-radius-lg);
-    background: transparent; color: var(--ds-desktop-foreground, var(--text));
+    outline: none; background: transparent; color: var(--ds-desktop-foreground, var(--text));
     opacity: 0; pointer-events: none;
     cursor: nwse-resize; touch-action: none; user-select: none; -webkit-touch-callout: none;
   }
@@ -100,7 +100,7 @@
   :is(.ds-grid-desktop-widget-slot, .ds-pager-cell[data-pad-group]):has(> .ds-widget-resize-preview) > .ds-widget-resize {
     opacity: 1; pointer-events: auto;
   }
-  .ds-widget-resize:focus-visible { outline: 2px solid var(--ds-focus-ring); }
+  .ds-widget-resize:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   /* 拖动时已有尺寸预览，不再给手柄加焦点框。 */
   :has(> .ds-widget-resize-preview) > .ds-widget-resize { outline: none; }
   :is(.ds-grid-desktop-widget-slot, .ds-pager-cell[data-pad-group]):has(> .ds-widget-resize-preview) { z-index: 10002; }
@@ -205,6 +205,7 @@
     outline-offset: 2px;
   }
   @media (forced-colors: active) {
+    .ds-widget-resize:focus-visible { outline-color: Highlight; }
     .ds-grid-desktop-widget-slot.is-selected {
       box-shadow: none;
       outline: 2px solid Highlight;

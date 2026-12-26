@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePointerGesture, type PointerPoint } from '../foundation/usePointerGesture';
 import type { DesktopIconGridItem } from './DesktopIconGrid';
 
@@ -40,6 +40,16 @@ export function WidgetResizeGrip({ item, cols = item.width ?? 1, maxCols }: {
     },
     cancel: () => setPreview(undefined),
   });
+  useEffect(() => {
+    if (!preview) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      gesture.cancel();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [gesture, preview]);
   if (!resize || sizes.length < 2) return null;
   const label = resize.label + ' · ' + item.label + ' ' + cols + ' × ' + rows;
   return <>
@@ -48,7 +58,9 @@ export function WidgetResizeGrip({ item, cols = item.width ?? 1, maxCols }: {
         event.stopPropagation();
         const bounds = event.currentTarget.parentElement!.getBoundingClientRect();
         if (gesture.start(event, { x: event.clientX, y: event.clientY, dx: bounds.width / cols, dy: bounds.height / rows })) {
-          event.currentTarget.focus({ preventScroll: true });
+          if (event.currentTarget.ownerDocument.activeElement === event.currentTarget) {
+            event.currentTarget.blur();
+          }
           setPreview({ cols, rows });
         }
       }}

@@ -820,4 +820,45 @@ describe('DesktopPager 缩放手柄选中时机', () => {
     act(() => screen.getByTestId('frame-card').click());
     expect(cell).toHaveAttribute('data-selected', 'true');
   });
+
+  it('指针拖动缩放手柄后不残留焦点框，拖动期间按 Esc 仍可取消预览', () => {
+    const onResize = vi.fn();
+    render(
+      <DesktopPager
+        label="分页桌面"
+        pageLabel={(p, total) => `第 ${p}/${total} 页`}
+        items={[
+          {
+            id: 'w-resize',
+            kind: 'widget',
+            label: '时钟',
+            width: 2,
+            height: 2,
+            content: <div>时钟内容</div>,
+            resize: {
+              label: '调整大小',
+              sizes: [
+                { cols: 2, rows: 2 },
+                { cols: 3, rows: 2 },
+              ],
+              onChange: onResize,
+            },
+          },
+        ]}
+      />,
+    );
+    const handle = screen.getByRole('button', { name: /调整大小/ });
+    const cell = handle.parentElement!;
+    fireEvent.pointerDown(handle, { pointerId: 1, isPrimary: true, button: 0, clientX: 100, clientY: 100 });
+    expect(document.activeElement).not.toBe(handle);
+    expect(cell.querySelector('.ds-widget-resize-preview')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(cell.querySelector('.ds-widget-resize-preview')).not.toBeInTheDocument();
+    expect(onResize).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(handle, { pointerId: 2, isPrimary: true, button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(document, { pointerId: 2, isPrimary: true, button: 0, clientX: 100, clientY: 100 });
+    expect(document.activeElement).not.toBe(handle);
+  });
 });
