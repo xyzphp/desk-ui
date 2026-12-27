@@ -8,7 +8,25 @@ import { Dock, DockItem } from './Dock';
 import { MenuBar, MenuBarApp, ShowDesktopButton } from './MenuBar';
 import { Notification, Popover } from './Overlay';
 import { Calendar } from './Pickers';
-import { Window, WindowControls, WindowPageTabs, WindowTitlebar } from './Window';
+import { Window, WindowControls, WindowPageTabs, WindowTitlebar, WindowUpdateAction } from './Window';
+
+describe('WindowUpdateAction', () => {
+  it('exposes the available version, blocks repeat requests and supports a menu entry', async () => {
+    const user = userEvent.setup();
+    const update = vi.fn();
+    const view = render(<WindowUpdateAction label="Update to v2" state="available" onClick={update} />);
+    expect(view.container.querySelector('.ds-badge-indicator')).not.toBeNull();
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(update).toHaveBeenCalledTimes(1);
+    view.rerender(<WindowUpdateAction label="Updating" state="busy" onClick={update} />);
+    expect(screen.getByRole('button', { name: 'Updating' })).toBeDisabled();
+    expect(view.container.querySelector('.ds-badge-indicator')).toBeNull();
+    view.rerender(<WindowUpdateAction label="Check" hint="Check and install" menu onClick={update} />);
+    await user.click(screen.getByRole('menuitem', { name: 'Check and install' }));
+    expect(update).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('WindowPageTabs', () => {
   it.each(['macos', 'windows'] as const)('mounts in the nearest %s titlebar and leaves gestures to the tabs', async (platform) => {

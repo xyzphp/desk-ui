@@ -528,6 +528,8 @@ export {
   Window,
   WindowPageTabs,
   WindowTitlebar,
+  WindowUpdateAction,
+  type WindowUpdateActionProps,
   WindowControls,
   type WindowProps,
   type WindowGeometry,

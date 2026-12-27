@@ -36,6 +36,7 @@ import {
   WallpaperPicker,
   Window,
   WindowPageTabs,
+  WindowUpdateAction,
   WorkspaceTransitionVeil,
   appGradients,
   isDynamicWallpaper,
@@ -122,6 +123,7 @@ export function DocsDesktop() {
   const { context, setContext } = pageMenu;
   const [aboutOpen, setAboutOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
+  const [windowUpdate, setWindowUpdate] = useState<'available' | 'busy' | 'installed' | 'idle' | 'current'>('available');
   const [startOpen, setStartOpen] = useState(false);
   const [wallpaperBusy, setWallpaperBusy] = useState(false);
   const [wallpaperError, setWallpaperError] = useState('');
@@ -165,6 +167,28 @@ export function DocsDesktop() {
     (w) => w.fullscreen && `window:${w.id}` === prefs.workspaceMode,
   );
   const activeCategory = activeWindow ? findCategory(activeWindow.id) : undefined;
+  // 用桌面系统分类演示一次更新，模拟数据随文档站刷新重置。
+  const shellOpen = manager.windows.some((win) => win.id === 'shell');
+  useEffect(() => {
+    if (windowUpdate !== 'busy') return;
+    const timer = window.setTimeout(() => setWindowUpdate(shellOpen ? 'installed' : 'idle'), 800);
+    return () => window.clearTimeout(timer);
+  }, [shellOpen, windowUpdate]);
+  const updateAction = (id?: string, inMenu = false) => {
+    if (id !== 'shell') return null;
+    const state = windowUpdate === 'installed' || windowUpdate === 'current' ? 'idle' : windowUpdate;
+    return (
+      <WindowUpdateAction
+        menu={inMenu}
+        state={state}
+        label={state === 'available' ? menu.updateAvailable : state === 'busy' ? menu.updating : menu.checkUpdates}
+        onClick={() => {
+          setPopover(null);
+          setWindowUpdate(state === 'available' ? 'busy' : 'current');
+        }}
+      />
+    );
+  };
   const activeAppTitle =
     activeWindow?.id === APPEARANCE_APP_ID
       ? appearanceApp.label
@@ -499,6 +523,7 @@ export function DocsDesktop() {
       {admin ? (
         <DocsAdmin
           windows={manager.windows}
+          updateAction={updateAction}
           activeId={manager.activeId}
           dark={darkNow}
           prefs={prefs}
@@ -753,6 +778,7 @@ export function DocsDesktop() {
         onClose={() => setPopover(null)}
         aria-label={menu.controlCenter}
       >
+        {phoneApp && updateAction(activeWindow?.id, true)}
         {phone && (
           <MenuItem onClick={() => { setPopover(null); setSignOutOpen(true); }}>{menu.signOut}</MenuItem>
         )}
@@ -991,6 +1017,7 @@ export function DocsDesktop() {
                           label={menu.refresh}
                           onClick={() => manager.refresh(win.id)}
                         />
+                        {updateAction(win.id)}
                         <IconButton
                           variant="quiet"
                           icon="pin"
@@ -1277,6 +1304,25 @@ export function DocsDesktop() {
       )}
 
       {pageMenu.dialog}
+      <ConfirmDialog
+        open={windowUpdate === 'installed' && shellOpen}
+        title={menu.updateInstalled}
+        message={menu.reloadHint}
+        confirmLabel={menu.reloadNow}
+        cancelLabel={menu.later}
+        onCancel={() => setWindowUpdate('idle')}
+        onConfirm={() => {
+          setWindowUpdate('idle');
+          manager.refresh('shell');
+        }}
+      />
+      <AlertDialog
+        open={windowUpdate === 'current'}
+        title={menu.checkUpdates}
+        message={menu.noUpdate}
+        confirmLabel={docs.themes.ok}
+        onConfirm={() => setWindowUpdate('idle')}
+      />
       <ConfirmDialog open={signOutOpen} danger title={docs.menu.signOut} message={docs.menu.signOutPreview}
         confirmLabel={docs.menu.signOut} cancelLabel={docs.menu.cancel}
         onCancel={() => setSignOutOpen(false)} onConfirm={() => { setSignOutOpen(false); setInitialBoot(true); }} />

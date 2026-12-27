@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 import {
   AdminHeader,
   AdminLayout,
@@ -30,7 +30,8 @@ import { WorkspaceModeSwitch } from './WorkspaceSwitch';
 
 interface DocsAdminProps {
   /** Open app windows shared with desktop mode. */
-  windows: readonly { id: string; pageId: string }[];
+  windows: readonly { id: string; pageId: string; revision: number }[];
+  updateAction: (id?: string) => ReactNode;
   activeId?: string | null;
   dark: boolean;
   prefs: Preferences;
@@ -65,6 +66,7 @@ const icon = (category: DocCategory) => <AppIcon icon={category.icon} color={cat
 /** Admin workspace view for docs: app sidebar, header controls, page tabs, and doc / settings pages. */
 export function DocsAdmin({
   windows,
+  updateAction,
   activeId,
   dark,
   prefs,
@@ -226,6 +228,7 @@ export function DocsAdmin({
             title={
               <Inline gap="xs" wrap={false}>
                 <span>{headerTitle}</span>
+                {!prefs.adminTabs && updateAction(current?.id)}
                 <IconButton
                   variant="quiet"
                   icon="help-circle"
@@ -275,6 +278,7 @@ export function DocsAdmin({
           {prefs.adminTabs && (
             <PageTabs
               items={tabs}
+              extra={updateAction(current?.id)}
               value={current?.id}
               onChange={onOpenApp}
               onClose={onCloseCategory}
@@ -301,7 +305,7 @@ export function DocsAdmin({
           />
         </div>
       ) : current && category ? (
-        <div className="docs-admin-page" key={`${category.id}:${refreshed[category.id] ?? 0}`}>
+        <div className="docs-admin-page" key={`${category.id}:${current.revision}:${refreshed[category.id] ?? 0}`}>
           <CategoryWindow
             category={category}
             pageId={current.pageId}

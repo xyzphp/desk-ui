@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AppIcon,
   Button,
@@ -15,6 +15,7 @@ import {
   Window,
   WindowPageTabs,
   WindowTitlebar,
+  WindowUpdateAction,
   WorkspaceModeSwitch,
   appGradients,
   type WindowGeometry,
@@ -103,6 +104,32 @@ const dockDemoCode = `function DockDemo() {
     </Dock>
   );
 }`;
+
+function WindowUpdateDemo() {
+  const [installed, setInstalled] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [current, setCurrent] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const timer = window.setTimeout(() => {
+      setCurrent(installed);
+      setInstalled(true);
+      setBusy(false);
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [busy, installed]);
+  const state = busy ? 'busy' : installed ? 'idle' : 'available';
+  const label = busy ? '正在检查更新…' : installed ? '检查更新' : '更新到 v2.0.0';
+  return (
+    <>
+      <WindowTitlebar
+        title={installed ? '示例 v2.0.0' : '示例 v1.0.0'}
+        actions={<WindowUpdateAction state={state} label={label} onClick={() => setBusy(true)} />}
+      />
+      {current && <span role="status">当前没有可用更新</span>}
+    </>
+  );
+}
 
 function WindowTabsDemo() {
   const [current, select] = useState('all');
@@ -586,6 +613,7 @@ export const windowDoc: ComponentDoc = {
     '传入 onEnterFullscreen 后，双击最大化按钮直接进入全屏，单击或按 ↓ 可从布局菜单选择进入全屏。宿主用 embedded 铺满工作区，保留原窗口布局，并在标题栏外提供键盘可达的退出按钮。',
     '平台样式由 Desktop 的 windowPlatform 决定（缺省跟随 dockStyle）；独立展示完整标题栏用 WindowTitlebar，WindowControls 只提供按钮本身。',
     '在窗口内容中放一个 WindowPageTabs，和侧栏共用当前页及切换回调。页签占用标题文字的位置，侧栏可重新打开已关闭的页面。嵌入时只保留内容区。',
+    'WindowUpdateAction 可放在 titlebarActions、PageTabs.extra 或手机控制中心。文档站的「桌面系统」窗口可体验更新、稍后和立即重载。检查、授权、安装与重载由宿主处理。',
     'active 控制焦点窗口：非焦点窗口标题变灰、阴影变浅；点击窗口任意位置触发 onFocus。',
     '最小化通过 minimized 隐藏并保留内容；最大化铺满 DesktopArea，再按 --ds-maximize-inset 预留底部空间。任务栏已在 DesktopArea 外占位时设为 0，避免重复扣减高度。',
     '传入 minimizeTarget 后，macOS 样式的窗口从下沿向 Dock 图标收拢，约 540 毫秒后隐藏。还原时反向展开。动效跟随 dockStyle，默认尊重减少动态效果设置；motion="always" 可用于演示，但强制颜色模式仍跳过。',
@@ -596,6 +624,15 @@ export const windowDoc: ComponentDoc = {
     '默认由窗口体滚动；子内容已管理滚动时设置 scrollable=false，窗口体纵向排列并横向拉伸子布局，将滚动交给正文和侧栏，避免双滚动条。',
   ],
   demos: [
+    {
+      title: '更新当前窗口',
+      description: '点击下载箭头安装示例版本。更新完成后，再点一次检查版本。',
+      code: `<WindowTitlebar title={installed ? '示例 v2.0.0' : '示例 v1.0.0'}
+  actions={<WindowUpdateAction state={state} label={label} onClick={() => setBusy(true)} />}
+/>`,
+      layout: 'stack',
+      render: () => <WindowUpdateDemo />,
+    },
     {
       title: '拖动、缩放、分屏、最大化与最小化',
       code: `<Window title="示例窗口" geometry={geometry} onGeometryChange={setGeometry}
@@ -641,6 +678,15 @@ export const windowDoc: ComponentDoc = {
     },
   ],
   api: [
+    {
+      component: 'WindowUpdateAction',
+      props: [
+        { name: 'label / hint', type: 'string / string?', description: '按钮名称和可选的悬停、键盘焦点提示。提供新版时在名称中写出目标版本。' },
+        { name: 'state', type: "'idle' | 'available' | 'busy'", description: '默认 idle。有新版时显示强调色圆点，忙碌时显示进度并禁用操作。' },
+        { name: 'menu', type: 'boolean', description: '在控制中心显示为带完整提示的菜单项。' },
+        { name: 'onClick', type: '() => void', description: '处理当前窗口的检查或更新请求。' },
+      ],
+    },
     {
       component: 'WindowPageTabs',
       props: [
@@ -754,6 +800,7 @@ export const windowDoc: ComponentDoc = {
   ],
   a11y: [
     '窗口为 role="dialog" 并以标题命名，最小化时 aria-hidden。',
+    '更新按钮可用 Tab 聚焦，Enter 或空格执行。可用版本写入按钮名称，忙碌期间通过 aria-busy 和禁用状态阻止重复提交。',
     '页签支持左右键、Home、End 和 Delete。提供排序回调后可用 Ctrl + Shift + 左右键调整顺序。',
     '控件为原生按钮，带中文 aria-label；最大化按钮用 aria-pressed 表达状态。',
     '拖动使用指针捕获，触屏与鼠标一致。',

@@ -16,11 +16,51 @@ import { PageTabs, type PageTabsProps } from './AdminShell';
 import { cx } from '../foundation/cx';
 import { useLabels } from '../foundation/ConfigProvider';
 import { Icon, type IconName } from '../foundation/Icon';
+import { IconButton } from '../primitives/Button';
+import { Badge } from '../primitives/Display';
+import { Tooltip } from '../primitives/Tooltip';
 import { useDesktop, type WindowPlatform } from './Desktop';
+import { MenuItem } from './Overlay';
 import { AnchorPopover } from '../foundation/AnchorPopover';
 import { startDockMotion } from './dockMotion';
 
 export type WindowAction = 'close' | 'minimize' | 'maximize';
+
+export interface WindowUpdateActionProps {
+  label: string;
+  hint?: string;
+  state?: 'idle' | 'available' | 'busy';
+  menu?: boolean;
+  onClick: () => void;
+}
+
+/** 标题栏和页签栏共用同一个受控操作。窄屏可切换为显示完整操作文案的菜单项。 */
+export function WindowUpdateAction({ label, hint = label, state = 'idle', menu, onClick }: WindowUpdateActionProps) {
+  const busy = state === 'busy';
+  if (menu) {
+    return <MenuItem icon="download" disabled={busy} aria-busy={busy} onClick={onClick}>{hint}</MenuItem>;
+  }
+  return (
+    <Badge className="ds-window-update" dot tone="accent" visible={state === 'available'} label={label}>
+      <Tooltip text={hint} placement="bottom" disabled={busy}>
+        {(trigger) => (
+          <IconButton
+            {...trigger}
+            variant="quiet"
+            icon="download"
+            label={label}
+            title={busy ? label : undefined}
+            loading={busy}
+            onClick={(event) => {
+              trigger.onClick?.(event);
+              onClick();
+            }}
+          />
+        )}
+      </Tooltip>
+    </Badge>
+  );
+}
 
 const WindowTabsHost = createContext<HTMLDivElement | null>(null);
 

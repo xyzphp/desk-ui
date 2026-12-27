@@ -51,6 +51,18 @@
   .ds-window-title { position: absolute; left: 78px; right: 78px; min-width: 0; margin: 0; overflow: hidden; color: var(--text); font-size: 13px; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
   .ds-window-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 16px; height: 16px; margin-right: 12px; }
   .ds-window-titlebar-actions { position: relative; z-index: 1; display: flex; flex: 0 0 auto; align-items: center; gap: 3px; margin-left: auto; }
+  .ds-window-update.has-anchor > .ds-badge-indicator.is-dot {
+    top: 2px; right: 2px; transform: none;
+    min-width: 6px; width: 6px; min-height: 6px; height: 6px;
+    box-shadow: 0 0 0 1px var(--bg-sidebar);
+  }
+  .ds-window-update:has(.ds-badge-indicator) > .ds-button { color: var(--accent); }
+  .ds-window-titlebar[data-platform="macos"]:has(> .ds-window-titlebar-actions > :nth-child(3)) > .ds-window-title {
+    inset-inline: calc(3 * var(--ds-control-sm) + 24px);
+  }
+  .ds-window-titlebar[data-platform="macos"]:has(> .ds-window-titlebar-actions > :nth-child(4)) > .ds-window-title {
+    inset-inline: calc(4 * var(--ds-control-sm) + 28px);
+  }
   .ds-window.is-inactive > .ds-window-titlebar > .ds-window-title { color: var(--text-2); }
   .ds-window-body { position: relative; flex: 1; min-height: 0; overflow: auto; }
   .ds-window-body--contained { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
