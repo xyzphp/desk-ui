@@ -626,7 +626,7 @@ export const windowDoc: ComponentDoc = {
   demos: [
     {
       title: '更新当前窗口',
-      description: '点击下载箭头安装示例版本。更新完成后，再点一次检查版本。',
+      description: '点击分段圆环中的上箭头安装示例版本。更新完成后，圆点消失，再点一次可检查更新。',
       code: `<WindowTitlebar title={installed ? '示例 v2.0.0' : '示例 v1.0.0'}
   actions={<WindowUpdateAction state={state} label={label} onClick={() => setBusy(true)} />}
 />`,
@@ -683,7 +683,7 @@ export const windowDoc: ComponentDoc = {
       props: [
         { name: 'label / hint', type: 'string / string?', description: '按钮名称和可选的悬停、键盘焦点提示。提供新版时在名称中写出目标版本。' },
         { name: 'state', type: "'idle' | 'available' | 'busy'", description: '默认 idle。有新版时显示强调色圆点，忙碌时显示进度并禁用操作。' },
-        { name: 'menu', type: 'boolean', description: '在控制中心显示为带完整提示的菜单项。' },
+        { name: 'menu', type: 'boolean', description: '在控制中心显示完整提示，图标和新版圆点与标题栏一致。' },
         { name: 'onClick', type: '() => void', description: '处理当前窗口的检查或更新请求。' },
       ],
     },

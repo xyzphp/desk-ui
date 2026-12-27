@@ -15,6 +15,7 @@ describe('WindowUpdateAction', () => {
     const user = userEvent.setup();
     const update = vi.fn();
     const view = render(<WindowUpdateAction label="Update to v2" state="available" onClick={update} />);
+    expect(screen.getByRole('button', { name: 'Update to v2' }).querySelector('.lucide-circle-fading-arrow-up')).toBeInTheDocument();
     expect(view.container.querySelector('.ds-badge-indicator')).not.toBeNull();
     await user.tab();
     await user.keyboard('{Enter}');
@@ -22,7 +23,12 @@ describe('WindowUpdateAction', () => {
     view.rerender(<WindowUpdateAction label="Updating" state="busy" onClick={update} />);
     expect(screen.getByRole('button', { name: 'Updating' })).toBeDisabled();
     expect(view.container.querySelector('.ds-badge-indicator')).toBeNull();
+    view.rerender(<WindowUpdateAction label="Update to v2" hint="Install v2" state="available" menu onClick={update} />);
+    const item = screen.getByRole('menuitem', { name: 'Install v2' });
+    expect(item.querySelector('.lucide-circle-fading-arrow-up')).toBeInTheDocument();
+    expect(item.querySelector('.ds-badge-indicator')).toBeInTheDocument();
     view.rerender(<WindowUpdateAction label="Check" hint="Check and install" menu onClick={update} />);
+    expect(view.container.querySelector('.ds-badge-indicator')).toBeNull();
     await user.click(screen.getByRole('menuitem', { name: 'Check and install' }));
     expect(update).toHaveBeenCalledTimes(2);
   });

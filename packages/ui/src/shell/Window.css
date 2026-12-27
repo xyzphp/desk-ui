@@ -52,11 +52,12 @@
   .ds-window-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 16px; height: 16px; margin-right: 12px; }
   .ds-window-titlebar-actions { position: relative; z-index: 1; display: flex; flex: 0 0 auto; align-items: center; gap: 3px; margin-left: auto; }
   .ds-window-update.has-anchor > .ds-badge-indicator.is-dot {
-    top: 2px; right: 2px; transform: none;
+    /* 相对图标中心定位，适配标题栏按钮和菜单图标两种尺寸。 */
+    top: calc(50% - 12px); right: calc(50% - 12px); transform: none;
     min-width: 6px; width: 6px; min-height: 6px; height: 6px;
     box-shadow: 0 0 0 1px var(--bg-sidebar);
   }
-  .ds-window-update:has(.ds-badge-indicator) > .ds-button { color: var(--accent); }
+  .ds-window-update:has(.ds-badge-indicator) > :is(.ds-button, .ds-icon) { color: var(--accent); }
   .ds-window-titlebar[data-platform="macos"]:has(> .ds-window-titlebar-actions > :nth-child(3)) > .ds-window-title {
     inset-inline: calc(3 * var(--ds-control-sm) + 24px);
   }

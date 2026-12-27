@@ -36,18 +36,27 @@ export interface WindowUpdateActionProps {
 
 /** 标题栏和页签栏共用同一个受控操作。窄屏可切换为显示完整操作文案的菜单项。 */
 export function WindowUpdateAction({ label, hint = label, state = 'idle', menu, onClick }: WindowUpdateActionProps) {
+  const icon = 'circle-fading-arrow-up';
   const busy = state === 'busy';
+  const badge = { className: 'ds-window-update', dot: true, tone: 'accent', visible: state === 'available', label } as const;
   if (menu) {
-    return <MenuItem icon="download" disabled={busy} aria-busy={busy} onClick={onClick}>{hint}</MenuItem>;
+    return (
+      <MenuItem disabled={busy} aria-busy={busy} onClick={onClick}>
+        <Badge {...badge} aria-hidden="true">
+          <Icon name={icon} />
+        </Badge>
+        {hint}
+      </MenuItem>
+    );
   }
   return (
-    <Badge className="ds-window-update" dot tone="accent" visible={state === 'available'} label={label}>
+    <Badge {...badge}>
       <Tooltip text={hint} placement="bottom" disabled={busy}>
         {(trigger) => (
           <IconButton
             {...trigger}
             variant="quiet"
-            icon="download"
+            icon={icon}
             label={label}
             title={busy ? label : undefined}
             loading={busy}
