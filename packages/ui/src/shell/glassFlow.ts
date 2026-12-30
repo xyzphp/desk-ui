@@ -6,6 +6,7 @@ export const glassCentres = new WeakMap<HTMLElement, Element>();
 
 const MAP_SIZE = 160;
 const SETTLE_MS = 1350;
+const CARD_FADE_MS = 320;
 const maps = new Map<string, string>();
 
 /** A tap spreads outwards. Moving the pointer pulls a fold of the current along behind it. */
@@ -143,6 +144,7 @@ export function createGlassFlow(desktop: HTMLElement, view: Window) {
   let frame = 0;
   let last = 0;
   let impulse = 0;
+  let fadeUntil = 0;
   let pressed = false;
   let x = 0;
   let y = 0;
@@ -160,10 +162,16 @@ export function createGlassFlow(desktop: HTMLElement, view: Window) {
     centre = undefined;
     panel = null;
   };
+  const leave = (target: EventTarget | null) => {
+    if (panel === target && panel?.classList.contains('ds-desktop-card')) {
+      fadeUntil = view.performance.now() + CARD_FADE_MS;
+    }
+  };
   const step = (now: number) => {
     if (!panel || !desktop.contains(panel) || panel.hasAttribute('data-glass-still')) return reset();
     const quiet = Math.max(0, now - impulse) / SETTLE_MS;
-    if (quiet >= 1) return reset();
+    const fade = fadeUntil ? Math.min(1, (fadeUntil - now) / CARD_FADE_MS) : 1;
+    if (quiet >= 1 || fade <= 0) return reset();
     // Resizing or switching wallpaper can replace the underlying lens mid-wave.
     const input = glassCentres.get(panel);
     if (!wave || centre !== input) {
@@ -183,7 +191,7 @@ export function createGlassFlow(desktop: HTMLElement, view: Window) {
     const strength = (pressed ? 1 : 0.75) * (1 - quiet) ** 1.6;
     energy += (strength - energy) * (1 - Math.exp(-delta / 68));
     const drift = pressed ? 0 : quiet * reach * 0.38;
-    wave.paint(x + drift, y + 0.27 * drift, radius, energy);
+    wave.paint(x + drift, y + 0.27 * drift, radius, energy * fade ** 2);
     frame = view.requestAnimationFrame(step);
   };
   const disturb = (surface: HTMLElement, rect: DOMRect, point: Point, down: boolean) => {
@@ -197,6 +205,7 @@ export function createGlassFlow(desktop: HTMLElement, view: Window) {
     reach = Math.min(300, Math.max(120, Math.sqrt(width * height) * 0.95));
     pressed = down;
     impulse = view.performance.now();
+    fadeUntil = 0;
     if (!frame || down) {
       x = targetX;
       y = targetY;
@@ -206,5 +215,5 @@ export function createGlassFlow(desktop: HTMLElement, view: Window) {
     }
     if (!frame) frame = view.requestAnimationFrame(step);
   };
-  return { disturb, reset };
+  return { disturb, leave, reset };
 }

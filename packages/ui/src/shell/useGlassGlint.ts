@@ -52,6 +52,10 @@ export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: bool
       panel.dataset.glassGlint = 'out';
       fading.set(panel, view.setTimeout(() => clear(panel), 320));
     };
+    const exit = (event: PointerEvent) => {
+      if (event.target === active || event.target === desktop) leave();
+      if (event.pointerType === 'mouse') flow?.leave(event.target);
+    };
     const reset = () => {
       leave();
       flow?.reset();
@@ -105,7 +109,7 @@ export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: bool
       if (!frame) frame = view.requestAnimationFrame(paint);
     };
     desktop.addEventListener('pointermove', move, true);
-    desktop.addEventListener('pointerleave', leave);
+    desktop.addEventListener('pointerleave', exit, true);
     desktop.addEventListener('pointerdown', press, true);
     desktop.addEventListener('pointercancel', reset, true);
     desktop.addEventListener('dragstart', reset, true);
@@ -117,7 +121,7 @@ export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: bool
     return () => {
       reset();
       desktop.removeEventListener('pointermove', move, true);
-      desktop.removeEventListener('pointerleave', leave);
+      desktop.removeEventListener('pointerleave', exit, true);
       desktop.removeEventListener('pointerdown', press, true);
       desktop.removeEventListener('pointercancel', reset, true);
       desktop.removeEventListener('dragstart', reset, true);

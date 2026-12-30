@@ -603,8 +603,8 @@
           linear-gradient(transparent, color-mix(in srgb, var(--ds-shade) 8%, transparent) 56%,
             color-mix(in srgb, var(--ds-highlight) 14%, transparent));
       }
-      /* A hidden canvas also leaves the shared animation loop via IntersectionObserver. */
-      @media (prefers-reduced-motion: no-preference) {
+      /* Keep a measurable surface for the observer, even before the first hover. */
+      @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
         .ds-desktop-card[data-liquid-panel]:where(:not(
           [data-glass-still], [data-glass-regular], [data-glass-white], [data-glass-scene] *
         )) > .ds-glass-current {
@@ -617,10 +617,10 @@
           object-fit: cover;
           border-radius: inherit;
           pointer-events: none;
-          opacity: min(76%, (100% - var(--ds-widget-tint, 30%)) * 1.1);
+          opacity: 0;
           transition: opacity .32s ease;
         }
-        .ds-desktop-card[data-glass-glint="on"] > .ds-glass-current {
+        .ds-desktop-card > .ds-glass-current[data-flowing] {
           opacity: min(100%, (100% - var(--ds-widget-tint, 30%)) * 1.45);
         }
       }

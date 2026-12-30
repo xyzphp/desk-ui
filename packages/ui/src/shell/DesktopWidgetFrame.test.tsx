@@ -10,7 +10,7 @@ describe('DesktopWidgetFrame', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shares a changing water surface without pointer input and pauses when the last widget leaves view', () => {
+  it('animates only visible mouse-hovered widgets, even while the pointer is still', () => {
     const visibility = new Map<Element, (visible: boolean) => void>();
     vi.stubGlobal('IntersectionObserver', class {
       private notify: (entries: Partial<IntersectionObserverEntry>[]) => void;
@@ -47,20 +47,44 @@ describe('DesktopWidgetFrame', () => {
     expect(canvases).toHaveLength(2);
     for (const canvas of canvases) {
       vi.spyOn(canvas, 'getContext').mockReturnValue({ createImageData, putImageData: paint } as never);
-      visibility.get(canvas)!(true);
     }
+    const first = screen.getByRole('article', { name: 'First' });
+    const second = screen.getByRole('article', { name: 'Second' });
+    fireEvent.pointerEnter(first, { pointerType: 'touch' });
+    expect(visibility.size).toBe(0);
+    expect(request).not.toHaveBeenCalled();
+    expect(canvases[0]!.getContext).not.toHaveBeenCalled();
+
+    fireEvent.pointerEnter(first, { pointerType: 'mouse' });
+    const notifyFirst = visibility.get(canvases[0]!)!;
+    notifyFirst(true);
+    expect(canvases[0]).toHaveAttribute('data-flowing');
+    expect(canvases[1]).not.toHaveAttribute('data-flowing');
     expect(request).toHaveBeenCalledOnce();
     act(() => frame!(100));
-    expect(paint).toHaveBeenCalledTimes(2);
+    expect(paint).toHaveBeenCalledOnce();
     const shared = paint.mock.calls[0]![0];
-    expect(paint.mock.calls[1]![0]).toBe(shared);
     const before = shared.data.slice();
-    visibility.get(canvases[0]!)!(false);
     act(() => frame!(600));
-    expect(paint).toHaveBeenCalledTimes(3);
     expect(shared.data.some((value, index) => value !== before[index])).toBe(true);
+    fireEvent.pointerLeave(first, { pointerType: 'mouse' });
+    notifyFirst(true);
+    expect(canvases[0]).not.toHaveAttribute('data-flowing');
+    expect(frame).toBeUndefined();
+
+    fireEvent.pointerEnter(second, { pointerType: 'mouse' });
+    visibility.get(canvases[1]!)!(true);
+    act(() => frame!(800));
+    expect(paint).toHaveBeenCalledTimes(3);
+    expect(paint.mock.calls[2]![0]).toBe(shared);
     visibility.get(canvases[1]!)!(false);
     expect(frame).toBeUndefined();
+    visibility.get(canvases[1]!)!(true);
+    expect(frame).toBeDefined();
+    fireEvent(window, new Event('blur'));
+    expect(frame).toBeUndefined();
+    expect(canvases[1]).not.toHaveAttribute('data-flowing');
+    fireEvent.pointerEnter(first, { pointerType: 'mouse' });
     visibility.get(canvases[0]!)!(true);
     expect(frame).toBeDefined();
     view.unmount();

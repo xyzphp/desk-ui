@@ -12,11 +12,12 @@ export const doc: ComponentDoc = {
   usage: [
     '容器填满父级网格单元；尺寸、位置、授权和持久化由宿主管理。',
     '交互正文使用 data-widget-interactive 标记；拖动只由宿主识别 data-widget-drag-handle 的区域触发。',
-    '液态玻璃桌面的小组件内部有持续流动的水纹。划过时带出尾流，轻触时泛起涟漪。disableRefraction 可关闭折射和水流。frameless 隐藏标题，showDragHandle 在底部居中显示拖动短条。',
+    '液态玻璃小组件默认静止。鼠标悬停时水纹持续流动，移出后淡出，轻触时泛起涟漪。disableRefraction 可关闭折射和水流。frameless 隐藏标题，showDragHandle 在底部居中显示拖动短条。',
   ],
   demos: [
     {
       title: '液态玻璃水流',
+      description: '把鼠标移入资源用量卡片并停住，观察水纹流过进度条下方。移出卡片，水纹会淡出。',
       layout: 'stack',
       code: refractionSource,
       render: () => <GlassRefractionDemo />,

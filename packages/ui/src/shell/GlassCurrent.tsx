@@ -6,7 +6,7 @@ const HEIGHT = 116;
 const MARGIN = 40;
 const FPS = 24;
 
-/** Visible cards sample different parts of one small water surface per document. */
+/** Hovered cards sample different parts of one small water surface per document. */
 function createCurrent(view: Window, context: CanvasRenderingContext2D) {
   const image = context.createImageData(WIDTH + MARGIN, HEIGHT + MARGIN);
   const paint = waterField(image.width, image.height);
@@ -46,16 +46,22 @@ export function GlassCurrent() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
+    const card = canvas?.parentElement;
     const doc = canvas?.ownerDocument;
     const view = doc?.defaultView;
-    if (!canvas || !doc || !view?.IntersectionObserver) return;
+    if (!canvas || !card || !doc || !view?.IntersectionObserver) return;
     let context: CanvasRenderingContext2D | null = null;
-    let bounds: DOMRectReadOnly | undefined;
+    let hovered = false;
     const stop = () => {
+      // Fade the last painted frame without keeping the simulation running.
+      delete canvas.dataset.flowing;
       if (context) currents.get(doc)?.remove(context);
     };
-    const sync = () => {
-      if (!bounds || doc.hidden || !canvas.isConnected) return stop();
+    const observer = new view.IntersectionObserver((entries) => {
+      const entry = entries.at(-1);
+      if (!hovered || doc.hidden || !canvas.isConnected || !entry?.isIntersecting || !entry.boundingClientRect.width) {
+        return stop();
+      }
       context ??= canvas.getContext('2d');
       if (!context) return;
       let current = currents.get(doc);
@@ -63,19 +69,40 @@ export function GlassCurrent() {
         current = createCurrent(view, context);
         currents.set(doc, current);
       }
-      current.add(context, bounds);
-    };
-    const observer = new view.IntersectionObserver((entries) => {
-      const entry = entries.at(-1);
-      bounds = entry?.isIntersecting && entry.boundingClientRect.width ? entry.boundingClientRect : undefined;
-      sync();
+      current.add(context, entry.boundingClientRect);
+      canvas.dataset.flowing = '';
     });
-    observer.observe(canvas);
-    doc.addEventListener('visibilitychange', sync);
-    return () => {
+    const enter = (event: PointerEvent) => {
+      if (hovered || event.pointerType !== 'mouse' || event.buttons || doc.hidden) return;
+      hovered = true;
+      observer.observe(canvas);
+    };
+    const reset = () => {
+      if (!hovered) return;
+      hovered = false;
       observer.disconnect();
-      doc.removeEventListener('visibilitychange', sync);
       stop();
+    };
+    const leave = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') reset();
+    };
+    card.addEventListener('pointerenter', enter);
+    // Also resume after a window blur or a material switch under the pointer.
+    card.addEventListener('pointermove', enter);
+    card.addEventListener('pointerleave', leave);
+    card.addEventListener('pointercancel', reset);
+    card.addEventListener('dragstart', reset);
+    doc.addEventListener('visibilitychange', reset);
+    view.addEventListener('blur', reset);
+    return () => {
+      reset();
+      card.removeEventListener('pointerenter', enter);
+      card.removeEventListener('pointermove', enter);
+      card.removeEventListener('pointerleave', leave);
+      card.removeEventListener('pointercancel', reset);
+      card.removeEventListener('dragstart', reset);
+      doc.removeEventListener('visibilitychange', reset);
+      view.removeEventListener('blur', reset);
     };
   }, []);
   return <canvas ref={ref} className="ds-glass-current" width={WIDTH} height={HEIGHT} aria-hidden="true" />;

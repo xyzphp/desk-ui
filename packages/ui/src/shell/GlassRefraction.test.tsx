@@ -139,7 +139,12 @@ describe('glass refraction support', () => {
       const { style } = useGlassRefraction(panel, { enabled: true, attached: false, highlight: 0, dispersion: 0 });
       return (
         <div ref={root} className="ds-desktop">
-          <div ref={panel} data-liquid-panel style={{ ...style, '--ds-refraction-surface': 'blur(4px)' } as CSSProperties}>
+          <div
+            ref={panel}
+            className="ds-desktop-card"
+            data-liquid-panel
+            style={{ ...style, '--ds-refraction-surface': 'blur(4px)' } as CSSProperties}
+          >
             <input defaultValue="Draft" />
           </div>
         </div>
@@ -153,7 +158,8 @@ describe('glass refraction support', () => {
     const centre = filter.querySelector('feMergeNode[in="blurred"]')!;
     expect(centre).toBeInTheDocument();
     expect(blur.getAttribute('in')).toBe('SourceGraphic');
-    const tap = () => fireEvent.pointerDown(input, { pointerType: 'touch', button: 0, isPrimary: true, clientX: 45, clientY: 60 });
+    const tap = (pointerType = 'touch') =>
+      fireEvent.pointerDown(input, { pointerType, button: 0, isPrimary: true, clientX: 45, clientY: 60 });
     tap();
     const now = window.performance.now();
     tick(now + 16);
@@ -165,13 +171,22 @@ describe('glass refraction support', () => {
     expect(centre).toHaveAttribute('in', 'water');
     expect(filter.querySelector('[result="bent"]')?.getAttribute('in')).toBe('SourceGraphic');
     expect(Number(filter.querySelector('[result="flow"]')?.getAttribute('scale'))).toBeGreaterThan(0);
-    tick(now + 240);
+    fireEvent.pointerLeave(input.parentElement!, { pointerType: 'touch' });
+    tick(now + 400);
     expect(Number(image.getAttribute('width'))).toBeGreaterThan(width);
+    expect(centre).toHaveAttribute('in', 'water');
     tick(now + 1600);
     expect(frame).toBeUndefined();
     expect(centre).toHaveAttribute('in', 'blurred');
     expect(filter.querySelector('[result="wave"]')).toBeNull();
     const count = drawn.length;
+    tap('mouse');
+    tick(window.performance.now() + 16);
+    expect(centre).toHaveAttribute('in', 'water');
+    fireEvent.pointerLeave(input.parentElement!, { pointerType: 'mouse' });
+    tick(window.performance.now() + 330);
+    expect(centre).toHaveAttribute('in', 'blurred');
+    expect(frame).toBeUndefined();
     tap();
     tick(window.performance.now() + 16);
     expect(centre).toHaveAttribute('in', 'water');

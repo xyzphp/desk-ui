@@ -182,7 +182,7 @@ export const desktopCardDoc: ComponentDoc = {
     '其他表面可用 useGlassRefraction 接入同一滤镜，需要显式传入 enabled。',
     'Desktop、独立卡片和工具条读取最近的 data-theme 边界，显式指定的材质同样遵循浅色回退。宿主保存原偏好，使用 resolveDesktopCardStyle(preferred, dark) 和 useDesktop().dark 显示有效值，切回暗色恢复偏好。',
     '液态玻璃桌面中，鼠标经过系统栏、Dock、开始菜单和卡片时，彩虹高光沿边缘移动，移出后约 280 毫秒淡出。触摸、减少动态效果、减少透明度或高对比度模式下关闭。',
-    '液态玻璃卡片和小组件内部有持续向右下方流动的水纹。划过时指针带出尾流，点击或轻触时波纹从落点向外扩散，约 1.35 秒后融入水流。文字、图标和控件保持原位。',
+    '液态玻璃卡片和小组件默认静止。鼠标移入后，水纹持续向右下方流动，移出后淡出。划过时指针带出尾流，点击或轻触时波纹从落点向外扩散。文字、图标和控件保持原位。',
     '可见卡片共用水面的光影计算。静态壁纸下，支持折射的面板在柔化后随指针或触摸弯折背景。动态壁纸或无法折射时用同一波形的明暗变化呈现。每个 Desktop 只为当前操作的面板计算额外波纹。',
     'tilt 可为毛玻璃和 overlay 开启局部边缘高光。独立侧栏可使用 useDesktopCardTilt(root, enabled) 并添加 ds-glass-tilt 类与 data-card-tilt 属性。',
     '减少透明度或增加对比度时使用实色底与清晰边框。减少动态效果时停用水波和跟随光点。',
@@ -203,7 +203,7 @@ export const desktopCardDoc: ComponentDoc = {
     { title: '卡片与自定义布局共用玻璃', layout: 'stack', code: styleSource, render: () => <GlassSurfaceDemo /> },
     {
       title: '液态玻璃水流',
-      description: '观察水纹经过资源用量和输入框下方，再划过或轻触卡片。切换壁纸和材质，对比水流与折射。',
+      description: '把鼠标停在资源用量卡片上，再移到登录卡片上，观察水纹在两张卡片间切换。轻触空白处可看到涟漪。',
       layout: 'stack',
       code: refractionSource,
       render: () => <GlassRefractionDemo />,
