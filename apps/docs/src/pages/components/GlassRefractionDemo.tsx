@@ -26,6 +26,7 @@ export function GlassRefractionDemo() {
   return (
     <Desktop
       wallpaper={wallpaper}
+      wallpaperMotion={wallpaper === 'galaxy'}
       glassTransparency={clarity}
       cardStyle={liquid ? 'liquid' : 'frosted'}
       style={{ height: 'auto', minHeight: 400, padding: 20 }}

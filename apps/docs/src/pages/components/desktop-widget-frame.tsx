@@ -10,7 +10,7 @@ export const doc: ComponentDoc = {
   usage: [
     '容器填满父级网格单元；尺寸、位置、授权和持久化由宿主管理。',
     '交互正文使用 data-widget-interactive 标记；拖动只由宿主识别 data-widget-drag-handle 的区域触发。',
-    '液态玻璃默认弯折边缘背景，disableRefraction 可关闭折射与倾斜；frameless 隐藏标题，showDragHandle 在底部居中显示拖动短条。',
+    '液态玻璃在边缘弯折背景，划过或轻触时内部泛起水波。disableRefraction 可关闭折射和水波。frameless 隐藏标题，showDragHandle 在底部居中显示拖动短条。',
   ],
   demos: [
     {
@@ -34,9 +34,9 @@ export const doc: ComponentDoc = {
         { name: 'frameless', type: 'boolean', default: 'false', description: '无标题且正文铺满容器。' },
         { name: 'showDragHandle', type: 'boolean', default: 'false', description: '无标题模式显示底部短条，桌面网格统一提供手柄。' },
         { name: 'dragHandleLabel', type: 'string', description: '拖动区域名称，默认沿用标题。' },
-        { name: 'disableRefraction', type: 'boolean', default: 'false', description: '关闭折射和倾斜，适合 iframe。' },
+        { name: 'disableRefraction', type: 'boolean', default: 'false', description: '关闭折射、水波和跟随光点，适合 iframe。' },
         { name: 'actions', type: 'readonly DesktopCardAction[]', description: '带名称、图标、禁用状态和回调的操作。' },
-        { name: 'cardStyle / tilt', type: 'DesktopCardStyle / boolean', description: '公共卡片材质与可选倾斜。' },
+        { name: 'cardStyle / tilt', type: 'DesktopCardStyle / boolean', description: '公共卡片材质与可选的跟随高光。' },
       ],
     },
   ],

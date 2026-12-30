@@ -49,8 +49,8 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
       frame = callback;
       return 1;
     });
-    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
-      frame = undefined;
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      if (id === 1) frame = undefined;
     });
   });
   afterEach(() => {
@@ -117,6 +117,41 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
     pointer(card, 'pointermove', 210, 120, 'touch');
     pointer(paper, 'pointermove');
     expect(frame).toBeUndefined();
+  });
+
+  it('lights a moving wallpaper only on the touched panel and clears it on cancellation or a material change', () => {
+    vi.stubGlobal('CSS', { supports: (_property: string, value: string) => value.startsWith('blur(') });
+    const content = (liquid: boolean) => (
+      <Desktop cardStyle={liquid ? material : 'frosted'} wallpaperMotion>
+        <DesktopCard title="First" />
+        <DesktopCard title="Second" />
+        <DesktopNote title="Paper" placement="note" />
+      </Desktop>
+    );
+    const { rerender } = render(content(true));
+    const first = screen.getByRole('article', { name: 'First' });
+    const second = screen.getByRole('article', { name: 'Second' });
+    const paper = screen.getByRole('article', { name: 'Paper' });
+    [first, second, paper].forEach(measure);
+    const tap = (element: HTMLElement) => {
+      fireEvent.pointerDown(element, { button: 0, pointerType: 'touch', isPrimary: true, clientX: 110, clientY: 70 });
+      flush();
+    };
+    tap(first);
+    expect(first).toHaveAttribute('data-glass-wave');
+    expect(first.style.getPropertyValue('--ds-wave-at')).toBe('100.0px 50.0px');
+    tap(second);
+    expect(first).not.toHaveAttribute('data-glass-wave');
+    expect(second).toHaveAttribute('data-glass-wave');
+    fireEvent.pointerCancel(second);
+    expect(second.style.getPropertyValue('--ds-wave-at')).toBe('');
+    tap(paper);
+    expect(paper).not.toHaveAttribute('data-glass-wave');
+    tap(first);
+    rerender(content(false));
+    expect(first).not.toHaveAttribute('data-glass-wave');
+    tap(second);
+    expect(second).not.toHaveAttribute('data-glass-wave');
   });
 
   it('removes pending work and listeners on reduced motion, style changes and unmount', () => {

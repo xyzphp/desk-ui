@@ -21,6 +21,7 @@ describe('DesktopWidgetFrame', () => {
     expect(input).toHaveValue('Keep this draft');
     expect(screen.getByRole('article', { name: 'Overview' })).toHaveClass('is-compact');
     expect(screen.getByRole('article', { name: 'Overview' })).not.toHaveAttribute('data-card-tilt');
+    expect(screen.getByRole('article', { name: 'Overview' })).toHaveAttribute('data-glass-still');
   });
 
   it('keeps frameless actions keyboard accessible and prevents a click from opening the parent', async () => {

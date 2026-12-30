@@ -42,7 +42,7 @@ export function DesktopCardStyleDemo() {
         meta={{ frosted: '毛玻璃', liquid: '液态玻璃' }[material]}
       >
         <Text as="p" size="sm">
-          毛玻璃柔化壁纸，液态玻璃可随鼠标轻微倾斜。
+          毛玻璃柔化壁纸，液态玻璃在卡片边缘反射光线。
         </Text>
         <Text size="sm" tone="muted">
           液态玻璃支持亮暗主题。

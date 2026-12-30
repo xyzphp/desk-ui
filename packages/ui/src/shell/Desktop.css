@@ -604,23 +604,39 @@
       }
       /* Keep the spectrum strongest on the bevel and attenuate it over content. */
       @supports (mask-composite: exclude) {
-        [data-glass-glint]::after {
+        :is([data-glass-glint], [data-glass-wave])::after {
           content: "";
           position: absolute;
           inset: 0;
           padding: 2px;
           pointer-events: none;
           border-radius: inherit;
-          background:
+          --ds-wave-reflection: linear-gradient(transparent, transparent);
+          --ds-pointer-glint: linear-gradient(transparent, transparent);
+          background: var(--ds-wave-reflection) content-box, var(--ds-pointer-glint);
+          mask: var(--ds-glint-inner-mask) content-box, var(--ds-liquid-glass-rim-mask);
+          mask-composite: exclude;
+          opacity: 0;
+          transition: opacity .28s ease-out;
+        }
+        [data-glass-glint]::after {
+          --ds-pointer-glint:
             radial-gradient(ellipse 50px 36px at var(--ds-glint-x) var(--ds-glint-y), var(--ds-highlight), transparent),
             radial-gradient(ellipse 84px 70px at calc(var(--ds-glint-x) - 46px) var(--ds-glint-y), var(--ds-glint-cyan), transparent),
             radial-gradient(ellipse 88px 68px at calc(var(--ds-glint-x) - 9px) calc(var(--ds-glint-y) + 25px), var(--ds-glint-violet), transparent),
             radial-gradient(ellipse 78px 65px at calc(var(--ds-glint-x) + 34px) var(--ds-glint-y), var(--ds-glint-rose), transparent),
             radial-gradient(ellipse 72px 60px at calc(var(--ds-glint-x) + 74px) calc(var(--ds-glint-y) - 16px), var(--ds-glint-gold), transparent);
-          mask: var(--ds-glint-inner-mask) content-box, var(--ds-liquid-glass-rim-mask);
-          mask-composite: exclude;
-          opacity: 0;
-          transition: opacity .28s ease-out;
+        }
+        /* When the backdrop cannot bend, let the two crests catch the same light as the rim. */
+        @media (prefers-reduced-motion: no-preference) {
+          [data-glass-wave]::after {
+            --ds-wave-crest: color-mix(in srgb, var(--ds-highlight) var(--ds-wave-light), transparent);
+            --ds-wave-trough: color-mix(in srgb, var(--ds-shade) calc(var(--ds-wave-light) * .65), transparent);
+            --ds-wave-reflection: radial-gradient(ellipse var(--ds-wave-size) at var(--ds-wave-at),
+              transparent 8%, var(--ds-wave-trough) 23%, var(--ds-wave-crest) 37%, transparent 49%,
+              var(--ds-wave-trough) 58%, var(--ds-wave-crest) 68%, transparent 88%);
+            opacity: .83;
+          }
         }
         [data-glass-glint="on"]::after {
           opacity: .82;

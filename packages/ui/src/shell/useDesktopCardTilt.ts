@@ -1,4 +1,6 @@
 import { useEffect, type RefObject } from 'react';
+import { cardGlints } from './useGlassGlint';
+import { glassPoint } from './glassSupport';
 
 /** Pointer highlight feedback uses one frame at a time and a stable hover rectangle without 3D perspective blur. */
 export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled: boolean, _maxAngle = 2.5) {
@@ -23,16 +25,10 @@ export function useDesktopCardTilt(root: RefObject<HTMLElement | null>, enabled:
     const paint = () => {
       frame = 0;
       if (!bounds || !point) return;
-      const x = Math.max(-1, Math.min(1, ((point.x - bounds.left) / bounds.width) * 2 - 1));
-      const y = Math.max(-1, Math.min(1, ((point.y - bounds.top) / bounds.height) * 2 - 1));
-      const lightX = `${((x + 1) * 50).toFixed(2)}%`;
-      const lightY = `${((y + 1) * 50).toFixed(2)}%`;
-      element.style.setProperty('--ds-card-light-x', lightX);
-      element.style.setProperty('--ds-card-light-y', lightY);
-      if (element.dataset.glassGlint === 'on') {
-        element.style.setProperty('--ds-glint-x', lightX);
-        element.style.setProperty('--ds-glint-y', lightY);
-      }
+      const local = glassPoint(bounds, point.x, point.y);
+      cardGlints.get(element)?.(bounds, local);
+      element.style.setProperty('--ds-card-light-x', `${(local.x * 100).toFixed(2)}%`);
+      element.style.setProperty('--ds-card-light-y', `${(local.y * 100).toFixed(2)}%`);
     };
     const move = (event: PointerEvent) => {
       if (

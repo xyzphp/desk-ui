@@ -16,6 +16,8 @@ A React 19 + TypeScript component library for admin apps and browser desktops �
 
 设置 `Desktop wallpaperDim="auto"` 可按壁纸亮度调节全局蒙版（0%–24%），暗色主题、暗色壁纸和无法采样时为 0%。通过 `onWallpaperDimChange` 同步镜像页，仍支持传入固定百分比。液态玻璃的 `glassTransparency` 默认为 80。小组件采用 4px 基础模糊，按局部亮度调节深色蒙层（0%–50%），保留壁纸色彩、边缘高光和柔影。
 
+在 `Desktop cardStyle="liquid"` 中划过或轻触卡片，背景会泛起水波，文字和控件保持原位。静态壁纸下支持折射的面板会弯折背景像素，动态壁纸使用光影。系统要求减少动态效果时保持静止。可在桌面卡片文档的「液态玻璃水波」示例切换壁纸对比。
+
 ## 特性
 
 - **153 个组件文档页，6 个分类**：基础、表单、反馈、布局、数据、桌面系统，每个组件都有可操作示例、属性表与无障碍说明；使用指南内置 LLMs 文档页，构建时自动生成 `llms.txt`、完整参考与逐组件 Markdown。

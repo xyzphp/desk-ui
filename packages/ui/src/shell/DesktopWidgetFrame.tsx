@@ -18,7 +18,7 @@ export interface DesktopWidgetFrameProps extends Omit<ComponentProps<'article'>,
   /** Shows a subtle bottom drag grip in frameless mode. */
   showDragHandle?: boolean;
   dragHandleLabel?: string;
-  /** Disables edge refraction and 3D tilt. */
+  /** Disables edge refraction, water motion and pointer tilt. */
   disableRefraction?: boolean;
   actions?: readonly DesktopCardAction[];
   cardStyle?: DesktopCardStyle;
@@ -74,6 +74,7 @@ export function DesktopWidgetFrame({
       data-card-style={cardStyle ? material : undefined}
       data-card-material={material}
       data-liquid-panel={liquid || undefined}
+      data-glass-still={disableRefraction || undefined}
       data-card-tilt={tiltEnabled || undefined}
     >
       {!frameless && (

@@ -1,4 +1,4 @@
-import { render, renderHook } from '@testing-library/react';
+import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import { createRef, useRef, type CSSProperties } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,6 +19,20 @@ async function loadWith(
     ...(brands ? { userAgentData: { brands: brands.map((brand) => ({ brand })) } } : {}),
   });
   return import('./useGlassRefraction');
+}
+
+function mockLenses() {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  const drawn: ImageData[] = [];
+  const context = {
+    createImageData: (width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
+    putImageData: (image: ImageData) => drawn.push(image),
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never);
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:,');
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200);
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200);
+  return drawn;
 }
 
 describe('glass refraction support', () => {
@@ -87,16 +101,7 @@ describe('glass refraction support', () => {
   it('bends every side of a floating panel even while it is off-screen', async () => {
     vi.resetModules();
     await loadWith(true, 'Mozilla/5.0 Chrome/140.0', ['Chromium']);
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
-    const drawn: ImageData[] = [];
-    const context = {
-      createImageData: (width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
-      putImageData: (image: ImageData) => drawn.push(image),
-    };
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never);
-    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:,');
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200);
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200);
+    const drawn = mockLenses();
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(window.innerWidth + 50, 100, 200, 200));
     const { useGlassRefraction } = await import('./useGlassRefraction');
     const Panel = ({ attached }: { attached: boolean }) => {
@@ -109,5 +114,67 @@ describe('glass refraction support', () => {
     expect(rightEdge(drawn.at(-1)!)).toBe(128);
     render(<Panel attached={false} />);
     expect(rightEdge(drawn.at(-1)!)).toBeLessThan(40);
+  });
+
+  it('refracts only the background under a tap, reuses the wave map and restores the resting lens', async () => {
+    const { useGlassRefraction } = await loadWith(true, 'Chrome/140.0');
+    const { useGlassGlint } = await import('./useGlassGlint');
+    const drawn = mockLenses();
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    let frame: FrameRequestCallback | undefined;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frame = callback;
+      return 1;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => { frame = undefined; });
+    const tick = (time: number) => {
+      const callback = frame;
+      frame = undefined;
+      act(() => callback!(time));
+    };
+    function Panel() {
+      const root = useRef<HTMLDivElement>(null);
+      const panel = useRef<HTMLDivElement>(null);
+      useGlassGlint(root, true);
+      const { style } = useGlassRefraction(panel, { enabled: true, attached: false, highlight: 0, dispersion: 0 });
+      return (
+        <div ref={root} className="ds-desktop">
+          <div ref={panel} data-liquid-panel style={{ ...style, '--ds-refraction-surface': 'blur(4px)' } as CSSProperties}>
+            <input defaultValue="Draft" />
+          </div>
+        </div>
+      );
+    }
+    const view = render(<Panel />);
+    const input = view.getByRole('textbox');
+    vi.spyOn(input.parentElement!, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 10, 100, 100));
+    const filter = document.querySelector('filter')!;
+    const blur = filter.querySelector('[result="blurred"]')!;
+    expect(blur.getAttribute('in')).toBe('SourceGraphic');
+    const tap = () => fireEvent.pointerDown(input, { pointerType: 'touch', button: 0, isPrimary: true, clientX: 45, clientY: 60 });
+    tap();
+    const now = window.performance.now();
+    tick(now + 16);
+    const image = filter.querySelector('[result="wave"]')!;
+    const width = Number(image.getAttribute('width'));
+    expect(Number(image.getAttribute('x')) + width / 2).toBeCloseTo(50, 0);
+    expect(blur.getAttribute('in')).toBe('water');
+    expect(filter.querySelector('[result="bent"]')?.getAttribute('in')).toBe('SourceGraphic');
+    expect(Number(filter.querySelector('[result="flow"]')?.getAttribute('scale'))).toBeGreaterThan(0);
+    tick(now + 240);
+    expect(Number(image.getAttribute('width'))).toBeGreaterThan(width);
+    tick(now + 1600);
+    expect(frame).toBeUndefined();
+    expect(blur.getAttribute('in')).toBe('SourceGraphic');
+    expect(filter.querySelector('[result="wave"]')).toBeNull();
+    const count = drawn.length;
+    tap();
+    tick(window.performance.now() + 16);
+    expect(blur.getAttribute('in')).toBe('water');
+    expect(drawn).toHaveLength(count);
+    expect(view.getByRole('textbox')).toBe(input);
+    view.unmount();
+    expect(filter.isConnected).toBe(false);
+    expect(frame).toBeUndefined();
   });
 });

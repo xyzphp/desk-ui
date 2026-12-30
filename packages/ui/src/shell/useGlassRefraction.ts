@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { useVisualEffectsPreferences } from '../foundation/useVisualEffectsPreferences';
 import { useDesktop } from './Desktop';
-import { supportsGlassRefraction, withoutBlur } from './glassSupport';
+import { canvasImage, primitive, supportsGlassRefraction, SVG_NS, withoutBlur, type Point } from './glassSupport';
+import { glassCentres } from './glassFlow';
 export { supportsGlassRefraction } from './glassSupport';
 
 /**
  * 折射玻璃：用一层 SVG 滤镜接管玻璃表面的 backdrop-filter 与底色。
- * - 中间：轻度模糊，保证文字可读。
+ * - 中间：轻度模糊，桌面上的水波在模糊前局部弯折背景。
  * - 边缘：按凸透镜弯折背景，红、绿、蓝弯折幅度不同，形成色散；贴着桌面边缘的边（通栏菜单栏、任务栏、靠边侧栏）不折。
  * - 底色：文字表面按局部背景亮度补偿，再叠加透明度滑块控制的基础底色。
  * - 高光：按边缘法线在滤镜里计算；开启 pointer 时只在鼠标附近的那段边缘亮起（光源朝向鼠标），并有一圈跟随鼠标的彩虹光晕。
@@ -53,11 +54,6 @@ export interface GlassRefraction {
   style: CSSProperties | undefined;
 }
 
-interface Point {
-  x: number;
-  y: number;
-}
-
 interface Surface {
   blur: number;
   tone: string;
@@ -96,11 +92,10 @@ interface Look {
   transparent: boolean;
 }
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const DEFAULTS = { strength: 46, bezel: 22, dispersion: 2.4, highlight: 0.62, glow: 0.17 } as const;
 /**
- * 桌面上的玻璃统一只弯折边缘，高光用 CSS 画，也不做色散：滤镜工序减到最少，
- * 卡片倾斜、拖动和翻页时才来得及逐帧重算。动态壁纸下整体停用，见 Desktop 的 glassLens。
+ * 静止时桌面上的玻璃只弯折边缘，高光用 CSS 画。交互时只给指针所在的面板加水波。
+ * 动态壁纸下整体停用折射，见 Desktop 的 glassLens。
  * 顶栏和任务栏太窄，弯折几乎看不见；菜单和通知接近实色。它们只共用高光与阴影。
  */
 export const panelRefraction = { dispersion: 0, highlight: 0, attached: false } satisfies GlassRefractionOptions;
@@ -206,14 +201,6 @@ function readSurface(element: HTMLElement, blur: number | undefined): Surface | 
     tone: withoutBlur(value),
     tint: tint && CSS.supports('color', tint) ? tint : null,
   };
-}
-
-function canvasImage(width: number, height: number) {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d');
-  return context ? { canvas, context, image: context.createImageData(width, height) } : null;
 }
 
 /** HSV 转 RGB，各分量 0–1；hue 以圈为单位。 */
@@ -389,13 +376,6 @@ function definitionsFor(doc: Document) {
   return svg;
 }
 
-function primitive(doc: Document, tag: string, attributes: Record<string, string | number>, children: Element[] = []) {
-  const element = doc.createElementNS(SVG_NS, tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  element.append(...children);
-  return element;
-}
-
 /**
  * 在元素上运行一套折射滤镜：按尺寸生成图、跟踪鼠标、更新高光与光晕，直到 destroy。
  * 鼠标移动只改滤镜属性，不触发 React 渲染；只有滤镜首次可用或材质的 backdrop 变化时回调 onLook。
@@ -547,15 +527,16 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     keyDot = undefined;
     fillDot = undefined;
     glowNodes = [];
+    const centre = primitive(doc, 'feGaussianBlur', {
+      in: 'SourceGraphic',
+      stdDeviation: surface.blur,
+      edgeMode: 'duplicate',
+      result: 'blurred',
+    });
+    glassCentres.set(element, centre);
     filter.replaceChildren(
       image(maps.map, 'map'),
-      // 中间：模糊。
-      primitive(doc, 'feGaussianBlur', {
-        in: 'SourceGraphic',
-        stdDeviation: surface.blur,
-        edgeMode: 'duplicate',
-        result: 'blurred',
-      }),
+      centre,
       // 边缘：弯折画面按边缘权重盖在中间上，再一起铺底色。
       ...bent,
       // 位移图只有 8 位精度，且按像素取样；弯折后轻轻抹平，去掉圆角处的彩色噪点。
@@ -793,6 +774,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
     view.cancelAnimationFrame(frame);
     tracker.removeEventListener('pointermove', move as EventListener);
     exit.removeEventListener('pointerleave', leave);
+    glassCentres.delete(element);
     filter.remove();
   };
 }

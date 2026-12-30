@@ -4,6 +4,35 @@ interface UserAgentBrands {
 
 let supportCache: boolean | undefined;
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export function glassPoint(rect: DOMRect, clientX: number, clientY: number): Point {
+  return {
+    x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+    y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
+  };
+}
+
+export const SVG_NS = 'http://www.w3.org/2000/svg';
+
+export function primitive(doc: Document, tag: string, attributes: Record<string, string | number>, children: Element[] = []) {
+  const element = doc.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+  element.append(...children);
+  return element;
+}
+
+export function canvasImage(width: number, height: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  return context ? { canvas, context, image: context.createImageData(width, height) } : null;
+}
+
 /**
  * 浏览器是否会渲染折射。CSS.supports 只说明能解析 backdrop-filter 里的 url()，不说明会渲染，所以再按内核判断：
  * 优先识别 userAgentData 里的 Chromium 品牌，但部分 Electron / 编辑器内置 WebView 会返回空 brands 或自定义品牌，
