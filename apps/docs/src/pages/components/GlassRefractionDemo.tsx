@@ -3,9 +3,11 @@ import {
   Button,
   Desktop,
   DesktopCard,
+  DesktopWidgetFrame,
   Field,
   Input,
   PasswordInput,
+  Progress,
   Range,
   SegmentedControl,
   Stack,
@@ -22,7 +24,7 @@ export function GlassRefractionDemo() {
   const [clarity, setClarity] = useState(80);
   const [liquid, setLiquid] = useState(true);
   const reduced = effects.forcedColors || effects.increasedContrast || effects.reducedTransparency;
-  const status = reduced ? '已按系统辅助功能设置降低透明度' : null;
+  const status = reduced ? '已按系统辅助功能设置降低透明度' : effects.reducedMotion ? '系统已开启减少动态效果' : null;
   return (
     <Desktop
       wallpaper={wallpaper}
@@ -65,6 +67,17 @@ export function GlassRefractionDemo() {
           )}
           {status && <Tag tone="warning">{status}</Tag>}
         </section>
+        <DesktopWidgetFrame
+          title="资源用量"
+          icon="gauge"
+          style={{ justifySelf: 'center', width: 'min(100%, 300px)', height: 210, padding: 16 }}
+        >
+          <Stack gap="lg" style={{ marginBlock: 'auto' }}>
+            <Progress label="CPU" value={25} />
+            <Progress label="内存" value={65} />
+            <Progress label="磁盘" value={35} />
+          </Stack>
+        </DesktopWidgetFrame>
         <div style={{ justifySelf: 'center', width: 'min(100%, 340px)' }}>
           <DesktopCard
             title="登录"

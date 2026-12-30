@@ -116,7 +116,7 @@ describe('glass refraction support', () => {
     expect(rightEdge(drawn.at(-1)!)).toBeLessThan(40);
   });
 
-  it('refracts only the background under a tap, reuses the wave map and restores the resting lens', async () => {
+  it('refracts the softened wallpaper under a tap, reuses the wave map and restores the resting lens', async () => {
     const { useGlassRefraction } = await loadWith(true, 'Chrome/140.0');
     const { useGlassGlint } = await import('./useGlassGlint');
     const drawn = mockLenses();
@@ -150,6 +150,8 @@ describe('glass refraction support', () => {
     vi.spyOn(input.parentElement!, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 10, 100, 100));
     const filter = document.querySelector('filter')!;
     const blur = filter.querySelector('[result="blurred"]')!;
+    const centre = filter.querySelector('feMergeNode[in="blurred"]')!;
+    expect(centre).toBeInTheDocument();
     expect(blur.getAttribute('in')).toBe('SourceGraphic');
     const tap = () => fireEvent.pointerDown(input, { pointerType: 'touch', button: 0, isPrimary: true, clientX: 45, clientY: 60 });
     tap();
@@ -158,19 +160,21 @@ describe('glass refraction support', () => {
     const image = filter.querySelector('[result="wave"]')!;
     const width = Number(image.getAttribute('width'));
     expect(Number(image.getAttribute('x')) + width / 2).toBeCloseTo(50, 0);
-    expect(blur.getAttribute('in')).toBe('water');
+    expect(blur.getAttribute('in')).toBe('SourceGraphic');
+    expect(filter.querySelector('[result="flow"]')).toHaveAttribute('in', 'blurred');
+    expect(centre).toHaveAttribute('in', 'water');
     expect(filter.querySelector('[result="bent"]')?.getAttribute('in')).toBe('SourceGraphic');
     expect(Number(filter.querySelector('[result="flow"]')?.getAttribute('scale'))).toBeGreaterThan(0);
     tick(now + 240);
     expect(Number(image.getAttribute('width'))).toBeGreaterThan(width);
     tick(now + 1600);
     expect(frame).toBeUndefined();
-    expect(blur.getAttribute('in')).toBe('SourceGraphic');
+    expect(centre).toHaveAttribute('in', 'blurred');
     expect(filter.querySelector('[result="wave"]')).toBeNull();
     const count = drawn.length;
     tap();
     tick(window.performance.now() + 16);
-    expect(blur.getAttribute('in')).toBe('water');
+    expect(centre).toHaveAttribute('in', 'water');
     expect(drawn).toHaveLength(count);
     expect(view.getByRole('textbox')).toBe(input);
     view.unmount();

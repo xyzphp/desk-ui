@@ -4,6 +4,7 @@ import { Icon, type IconName } from '../foundation/Icon';
 import { useElementDark } from '../foundation/useElementDark';
 import { desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
 import type { DesktopCardAction } from './DesktopCard';
+import { GlassCurrent } from './GlassCurrent';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
 import { panelRefraction, useGlassRefraction, withRefraction } from './useGlassRefraction';
 
@@ -77,6 +78,7 @@ export function DesktopWidgetFrame({
       data-glass-still={disableRefraction || undefined}
       data-card-tilt={tiltEnabled || undefined}
     >
+      {liquid && desktop.cardStyle === 'liquid' && !disableRefraction && <GlassCurrent />}
       {!frameless && (
         <header className="ds-widget-frame-head">
           <div className="ds-widget-frame-title-wrap" data-widget-drag-handle="true">

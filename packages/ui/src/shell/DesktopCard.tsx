@@ -17,6 +17,7 @@ import { useElementDark } from '../foundation/useElementDark';
 import { usePointerGesture, type PointerPoint } from '../foundation/usePointerGesture';
 import { clockZoneInfo, formatMenuClock, type MenuClockSettings } from './clockFormat';
 import { desktopGlassMaterial, resolveDesktopCardStyle, useDesktop, type DesktopCardStyle } from './Desktop';
+import { GlassCurrent } from './GlassCurrent';
 import { useDesktopCardTilt } from './useDesktopCardTilt';
 import { panelRefraction, useGlassRefraction, withRefraction } from './useGlassRefraction';
 import { useValueReel } from '../primitives/RollingNumber';
@@ -204,6 +205,7 @@ export function DesktopCard({
           : rest.onKeyDown
       }
     >
+      {liquid && desktop.cardStyle === 'liquid' && placement !== 'note' && <GlassCurrent />}
       {!headerless && (
         <header
           {...headerProps}

@@ -74,7 +74,7 @@ export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: bool
       const target = event.target;
       if (!(target instanceof view.Element) || target.closest('.ds-desktop') !== desktop) return null;
       const panel = target.closest<HTMLElement>(surfaces);
-      return panel && desktop.contains(panel) ? panel : null;
+      return panel && desktop.contains(panel) && !panel.hasAttribute('data-glass-still') ? panel : null;
     };
     const press = (event: PointerEvent) => {
       leave();

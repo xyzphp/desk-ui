@@ -520,6 +520,7 @@
     --ds-frosted-overlay-text-2: var(--ds-refractive-light-contrast-text-2);
     --ds-frosted-overlay-chip-bg: var(--ds-refractive-light-contrast-chip-bg);
   }
+  .ds-glass-current { display: none; }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
       .ds-desktop[data-liquid-glass][data-card-style="frosted"] {
@@ -602,41 +603,47 @@
           linear-gradient(transparent, color-mix(in srgb, var(--ds-shade) 8%, transparent) 56%,
             color-mix(in srgb, var(--ds-highlight) 14%, transparent));
       }
-      /* Keep the spectrum strongest on the bevel and attenuate it over content. */
+      /* A hidden canvas also leaves the shared animation loop via IntersectionObserver. */
+      @media (prefers-reduced-motion: no-preference) {
+        .ds-desktop-card[data-liquid-panel]:where(:not(
+          [data-glass-still], [data-glass-regular], [data-glass-white], [data-glass-scene] *
+        )) > .ds-glass-current {
+          display: block;
+          position: absolute;
+          inset: 1px;
+          z-index: -1;
+          width: calc(100% - 2px);
+          height: calc(100% - 2px);
+          object-fit: cover;
+          border-radius: inherit;
+          pointer-events: none;
+          opacity: min(76%, (100% - var(--ds-widget-tint, 30%)) * 1.1);
+          transition: opacity .32s ease;
+        }
+        .ds-desktop-card[data-glass-glint="on"] > .ds-glass-current {
+          opacity: min(100%, (100% - var(--ds-widget-tint, 30%)) * 1.45);
+        }
+      }
+      /* Keep the spectrum on the bevel so the current is visible across the whole card. */
       @supports (mask-composite: exclude) {
-        :is([data-glass-glint], [data-glass-wave])::after {
+        .ds-desktop-card[data-liquid-panel]::after { --ds-glint-inner-mask: var(--ds-liquid-glass-rim-mask); }
+        [data-glass-glint]::after {
           content: "";
           position: absolute;
           inset: 0;
           padding: 2px;
           pointer-events: none;
           border-radius: inherit;
-          --ds-wave-reflection: linear-gradient(transparent, transparent);
-          --ds-pointer-glint: linear-gradient(transparent, transparent);
-          background: var(--ds-wave-reflection) content-box, var(--ds-pointer-glint);
           mask: var(--ds-glint-inner-mask) content-box, var(--ds-liquid-glass-rim-mask);
           mask-composite: exclude;
           opacity: 0;
           transition: opacity .28s ease-out;
-        }
-        [data-glass-glint]::after {
-          --ds-pointer-glint:
+          background:
             radial-gradient(ellipse 50px 36px at var(--ds-glint-x) var(--ds-glint-y), var(--ds-highlight), transparent),
             radial-gradient(ellipse 84px 70px at calc(var(--ds-glint-x) - 46px) var(--ds-glint-y), var(--ds-glint-cyan), transparent),
             radial-gradient(ellipse 88px 68px at calc(var(--ds-glint-x) - 9px) calc(var(--ds-glint-y) + 25px), var(--ds-glint-violet), transparent),
             radial-gradient(ellipse 78px 65px at calc(var(--ds-glint-x) + 34px) var(--ds-glint-y), var(--ds-glint-rose), transparent),
             radial-gradient(ellipse 72px 60px at calc(var(--ds-glint-x) + 74px) calc(var(--ds-glint-y) - 16px), var(--ds-glint-gold), transparent);
-        }
-        /* When the backdrop cannot bend, let the two crests catch the same light as the rim. */
-        @media (prefers-reduced-motion: no-preference) {
-          [data-glass-wave]::after {
-            --ds-wave-crest: color-mix(in srgb, var(--ds-highlight) var(--ds-wave-light), transparent);
-            --ds-wave-trough: color-mix(in srgb, var(--ds-shade) calc(var(--ds-wave-light) * .65), transparent);
-            --ds-wave-reflection: radial-gradient(ellipse var(--ds-wave-size) at var(--ds-wave-at),
-              transparent 8%, var(--ds-wave-trough) 23%, var(--ds-wave-crest) 37%, transparent 49%,
-              var(--ds-wave-trough) 58%, var(--ds-wave-crest) 68%, transparent 88%);
-            opacity: .83;
-          }
         }
         [data-glass-glint="on"]::after {
           opacity: .82;
@@ -645,6 +652,22 @@
         :where(.ds-desktop[data-card-style="liquid"]) [data-glass-glint="on"]::after { opacity: .66; }
         @starting-style {
           [data-glass-glint="on"]::after { opacity: 0; }
+        }
+      }
+      /* Live wallpapers use the same wave profile without the SVG backdrop filter. */
+      @media (prefers-reduced-motion: no-preference) {
+        [data-glass-wave]::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          padding: 0;
+          pointer-events: none;
+          border-radius: inherit;
+          mask: none;
+          background: var(--ds-wave-image) var(--ds-wave-offset) / var(--ds-wave-size) no-repeat;
+          opacity: var(--ds-wave-light);
+          transition: none;
         }
       }
       /* 一层透明底色承载整个面板，内嵌通知、纸张与实色控件沿用各自的底色。 */

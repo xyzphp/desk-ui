@@ -119,8 +119,16 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
     expect(frame).toBeUndefined();
   });
 
-  it('lights a moving wallpaper only on the touched panel and clears it on cancellation or a material change', () => {
+  it('adds a local wake to the current and clears it on cancellation or a material change', () => {
     vi.stubGlobal('CSS', { supports: (_property: string, value: string) => value.startsWith('blur(') });
+    const context = {
+      createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      putImageData: vi.fn(),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return (this.width === 160 ? context : null) as never;
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:,');
     const content = (liquid: boolean) => (
       <Desktop cardStyle={liquid ? material : 'frosted'} wallpaperMotion>
         <DesktopCard title="First" />
@@ -132,6 +140,9 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
     const first = screen.getByRole('article', { name: 'First' });
     const second = screen.getByRole('article', { name: 'Second' });
     const paper = screen.getByRole('article', { name: 'Paper' });
+    expect(first.querySelector('.ds-glass-current')).toHaveAttribute('aria-hidden', 'true');
+    expect(second.querySelector('.ds-glass-current')).toBeInTheDocument();
+    expect(paper.querySelector('.ds-glass-current')).toBeNull();
     [first, second, paper].forEach(measure);
     const tap = (element: HTMLElement) => {
       fireEvent.pointerDown(element, { button: 0, pointerType: 'touch', isPrimary: true, clientX: 110, clientY: 70 });
@@ -139,17 +150,23 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
     };
     tap(first);
     expect(first).toHaveAttribute('data-glass-wave');
-    expect(first.style.getPropertyValue('--ds-wave-at')).toBe('100.0px 50.0px');
+    expect(first.style.getPropertyValue('--ds-wave-image')).toContain('data:,');
+    const [left, top] = first.style.getPropertyValue('--ds-wave-offset').split(' ').map(parseFloat);
+    const [width, height] = first.style.getPropertyValue('--ds-wave-size').split(' ').map(parseFloat);
+    expect(left! + width! / 2).toBeCloseTo(100, 0);
+    expect(top! + height! / 2).toBeCloseTo(50, 0);
     tap(second);
     expect(first).not.toHaveAttribute('data-glass-wave');
     expect(second).toHaveAttribute('data-glass-wave');
     fireEvent.pointerCancel(second);
-    expect(second.style.getPropertyValue('--ds-wave-at')).toBe('');
+    expect(second.style.getPropertyValue('--ds-wave-image')).toBe('');
+    expect(second.style.getPropertyValue('--ds-wave-offset')).toBe('');
     tap(paper);
     expect(paper).not.toHaveAttribute('data-glass-wave');
     tap(first);
     rerender(content(false));
     expect(first).not.toHaveAttribute('data-glass-wave');
+    expect(first.querySelector('.ds-glass-current')).toBeNull();
     tap(second);
     expect(second).not.toHaveAttribute('data-glass-wave');
   });

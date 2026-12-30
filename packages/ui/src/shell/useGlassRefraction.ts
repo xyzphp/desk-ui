@@ -7,7 +7,7 @@ export { supportsGlassRefraction } from './glassSupport';
 
 /**
  * 折射玻璃：用一层 SVG 滤镜接管玻璃表面的 backdrop-filter 与底色。
- * - 中间：轻度模糊，桌面上的水波在模糊前局部弯折背景。
+ * - 中间：轻度模糊，桌面上的水波在柔化后局部弯折背景。
  * - 边缘：按凸透镜弯折背景，红、绿、蓝弯折幅度不同，形成色散；贴着桌面边缘的边（通栏菜单栏、任务栏、靠边侧栏）不折。
  * - 底色：文字表面按局部背景亮度补偿，再叠加透明度滑块控制的基础底色。
  * - 高光：按边缘法线在滤镜里计算；开启 pointer 时只在鼠标附近的那段边缘亮起（光源朝向鼠标），并有一圈跟随鼠标的彩虹光晕。
@@ -94,7 +94,7 @@ interface Look {
 
 const DEFAULTS = { strength: 46, bezel: 22, dispersion: 2.4, highlight: 0.62, glow: 0.17 } as const;
 /**
- * 静止时桌面上的玻璃只弯折边缘，高光用 CSS 画。交互时只给指针所在的面板加水波。
+ * 卡片上的水流共用一层光影计算。只有交互中的面板额外弯折内部背景。
  * 动态壁纸下整体停用折射，见 Desktop 的 glassLens。
  * 顶栏和任务栏太窄，弯折几乎看不见；菜单和通知接近实色。它们只共用高光与阴影。
  */
@@ -533,7 +533,8 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
       edgeMode: 'duplicate',
       result: 'blurred',
     });
-    glassCentres.set(element, centre);
+    const centreInput = primitive(doc, 'feMergeNode', { in: 'blurred' });
+    glassCentres.set(element, centreInput);
     filter.replaceChildren(
       image(maps.map, 'map'),
       centre,
@@ -544,7 +545,7 @@ function runRefraction(element: HTMLElement, id: string, settings: Settings, onL
       only('map', RING, 'ring'),
       primitive(doc, 'feComposite', { in: 'bentSmooth', in2: 'ring', operator: 'in', result: 'rim' }),
       primitive(doc, 'feMerge', { result: adaptive ? 'scene' : base }, [
-        primitive(doc, 'feMergeNode', { in: 'blurred' }),
+        centreInput,
         primitive(doc, 'feMergeNode', { in: 'rim' }),
       ]),
       ...correction,
