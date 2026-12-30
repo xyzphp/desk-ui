@@ -18,7 +18,7 @@ const surfaces = [
 ].join(',');
 
 /** One pointer tracker per desktop. Keep the last reflection in place while it fades. */
-export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: boolean) {
+export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: boolean, glassFlow: boolean) {
   useEffect(() => {
     const desktop = root.current;
     const view = desktop?.ownerDocument.defaultView;
@@ -29,7 +29,7 @@ export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: bool
       '(prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active), (prefers-reduced-transparency: reduce)',
     );
     const backdrop = view.CSS?.supports?.('backdrop-filter', 'blur(1px)') || view.CSS?.supports?.('-webkit-backdrop-filter', 'blur(1px)');
-    const flow = backdrop ? createGlassFlow(desktop, view) : null;
+    const flow = glassFlow && backdrop ? createGlassFlow(desktop, view) : null;
     let active: HTMLElement | null = null;
     let frame = 0;
     let x = 0;
@@ -131,5 +131,5 @@ export function useGlassGlint(root: RefObject<HTMLElement | null>, enabled: bool
       tiltPointer.removeEventListener('change', reset);
       reduced.removeEventListener('change', reset);
     };
-  }, [root, enabled]);
+  }, [root, enabled, glassFlow]);
 }

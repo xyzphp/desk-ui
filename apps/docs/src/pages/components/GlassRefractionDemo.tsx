@@ -15,6 +15,7 @@ import {
   Tag,
   Text,
   useVisualEffectsPreferences,
+  type LiquidGlassEffect,
   type WallpaperName,
 } from '@xyzos/desk-ui';
 
@@ -23,6 +24,7 @@ export function GlassRefractionDemo() {
   const [wallpaper, setWallpaper] = useState<WallpaperName>('sonoma');
   const [clarity, setClarity] = useState(80);
   const [liquid, setLiquid] = useState(true);
+  const [liquidEffect, setLiquidEffect] = useState<LiquidGlassEffect>('water');
   const reduced = effects.forcedColors || effects.increasedContrast || effects.reducedTransparency;
   const status = reduced ? '已按系统辅助功能设置降低透明度' : effects.reducedMotion ? '系统已开启减少动态效果' : null;
   return (
@@ -31,6 +33,7 @@ export function GlassRefractionDemo() {
       wallpaperMotion={wallpaper === 'galaxy'}
       glassTransparency={clarity}
       cardStyle={liquid ? 'liquid' : 'frosted'}
+      liquidEffect={liquidEffect}
       style={{ height: 'auto', minHeight: 400, padding: 20 }}
     >
       <div
@@ -60,6 +63,18 @@ export function GlassRefractionDemo() {
           <Switch checked={liquid} onCheckedChange={setLiquid}>
             液态玻璃
           </Switch>
+          {liquid && (
+            <SegmentedControl
+              variant="overlay"
+              aria-label="液态动效"
+              value={liquidEffect}
+              onChange={setLiquidEffect}
+              options={[
+                { value: 'classic', label: '经典高光' },
+                { value: 'water', label: '悬停水流' },
+              ]}
+            />
+          )}
           {liquid && !reduced && (
             <Field label={`玻璃透明度 ${clarity}%`}>
               <Range aria-label="玻璃透明度" min={0} max={100} value={clarity} onValueChange={setClarity} />

@@ -17,7 +17,7 @@ export const doc: ComponentDoc = {
   demos: [
     {
       title: '液态玻璃水流',
-      description: '把鼠标移入资源用量卡片并停住，观察水纹流过进度条下方。移出卡片，水纹会淡出。',
+      description: '在 Desktop 上切换 liquidEffect。经典高光跟随指针，悬停水流还会在进度条下方显示水纹，移出后淡出。',
       layout: 'stack',
       code: refractionSource,
       render: () => <GlassRefractionDemo />,

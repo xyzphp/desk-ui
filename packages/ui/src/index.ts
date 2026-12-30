@@ -436,6 +436,7 @@ export {
   type DockStyle,
   type WindowPlatform,
   type DesktopCardStyle,
+  type LiquidGlassEffect,
   type DesktopGlassMaterial,
   type WallpaperName,
   type WallpaperPoster,

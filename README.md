@@ -16,7 +16,7 @@ A React 19 + TypeScript component library for admin apps and browser desktops �
 
 设置 `Desktop wallpaperDim="auto"` 可按壁纸亮度调节全局蒙版（0%–24%），暗色主题、暗色壁纸和无法采样时为 0%。通过 `onWallpaperDimChange` 同步镜像页，仍支持传入固定百分比。液态玻璃的 `glassTransparency` 默认为 80。小组件采用 4px 基础模糊，按局部亮度调节深色蒙层（0%–50%），保留壁纸色彩、边缘高光和柔影。
 
-在 `Desktop cardStyle="liquid"` 中，卡片和小组件默认静止。鼠标移入后，水纹在内容下方持续流动，移出后淡出。划过时带出尾流，轻触时涟漪从落点散开。静态壁纸下支持折射的面板会随操作弯折背景像素，动态壁纸使用光影。系统要求减少动态效果时保持静止。可在桌面卡片文档的「液态玻璃水流」示例切换壁纸对比。
+在 `Desktop cardStyle="liquid"` 中，`liquidEffect="classic"` 保留跟随指针的边缘高光和静态壁纸折射。默认的 `liquidEffect="water"` 还会在鼠标移入卡片或小组件后显示水流，移出后淡出。划过时带出尾流，轻触时涟漪从落点散开。动态壁纸使用光影，系统要求减少动态效果时保持静止。可在桌面卡片文档的「液态玻璃水流」示例切换动效和壁纸对比。
 
 ## 特性
 

@@ -129,8 +129,8 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
       return (this.width === 160 ? context : null) as never;
     });
     vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:,');
-    const content = (liquid: boolean) => (
-      <Desktop cardStyle={liquid ? material : 'frosted'} wallpaperMotion>
+    const content = (liquid: boolean, effect: 'classic' | 'water' = 'water') => (
+      <Desktop cardStyle={liquid ? material : 'frosted'} liquidEffect={effect} wallpaperMotion>
         <DesktopCard title="First" />
         <DesktopCard title="Second" />
         <DesktopNote title="Paper" placement="note" />
@@ -163,6 +163,17 @@ describe.each(['liquid', 'clear'] as const)('DesktopCard %s tilt', (material) =>
     expect(second.style.getPropertyValue('--ds-wave-offset')).toBe('');
     tap(paper);
     expect(paper).not.toHaveAttribute('data-glass-wave');
+    tap(first);
+    rerender(content(true, 'classic'));
+    expect(first).not.toHaveAttribute('data-glass-wave');
+    expect(first.querySelector('.ds-glass-current')).toBeNull();
+    pointer(first, 'pointermove');
+    flush();
+    expect(first).toHaveAttribute('data-glass-glint', 'on');
+    tap(first);
+    expect(first).not.toHaveAttribute('data-glass-wave');
+    rerender(content(true));
+    expect(first.querySelector('.ds-glass-current')).toBeInTheDocument();
     tap(first);
     rerender(content(false));
     expect(first).not.toHaveAttribute('data-glass-wave');

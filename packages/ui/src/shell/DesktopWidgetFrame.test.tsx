@@ -87,6 +87,16 @@ describe('DesktopWidgetFrame', () => {
     fireEvent.pointerEnter(first, { pointerType: 'mouse' });
     visibility.get(canvases[0]!)!(true);
     expect(frame).toBeDefined();
+    view.rerender(
+      <Desktop cardStyle="liquid" liquidEffect="classic" wallpaperMotion>
+        <DesktopWidgetFrame title="First" frameless />
+        <DesktopWidgetFrame title="Second" />
+      </Desktop>,
+    );
+    expect(view.container.querySelector('.ds-glass-current')).toBeNull();
+    expect(screen.getByRole('article', { name: 'First' })).toBe(first);
+    fireEvent.pointerEnter(first, { pointerType: 'mouse' });
+    expect(frame).toBeUndefined();
     view.unmount();
     expect(frame).toBeUndefined();
   });

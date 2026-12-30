@@ -78,7 +78,7 @@ export function DesktopWidgetFrame({
       data-glass-still={disableRefraction || undefined}
       data-card-tilt={tiltEnabled || undefined}
     >
-      {liquid && desktop.cardStyle === 'liquid' && !disableRefraction && <GlassCurrent />}
+      {liquid && desktop.glassFlow && !disableRefraction && <GlassCurrent />}
       {!frameless && (
         <header className="ds-widget-frame-head">
           <div className="ds-widget-frame-title-wrap" data-widget-drag-handle="true">

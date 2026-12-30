@@ -132,10 +132,10 @@ describe('glass refraction support', () => {
       frame = undefined;
       act(() => callback!(time));
     };
-    function Panel() {
+    function Panel({ water = true }: { water?: boolean }) {
       const root = useRef<HTMLDivElement>(null);
       const panel = useRef<HTMLDivElement>(null);
-      useGlassGlint(root, true);
+      useGlassGlint(root, true, water);
       const { style } = useGlassRefraction(panel, { enabled: true, attached: false, highlight: 0, dispersion: 0 });
       return (
         <div ref={root} className="ds-desktop">
@@ -191,6 +191,11 @@ describe('glass refraction support', () => {
     tick(window.performance.now() + 16);
     expect(centre).toHaveAttribute('in', 'water');
     expect(drawn).toHaveLength(count);
+    view.rerender(<Panel water={false} />);
+    expect(centre).toHaveAttribute('in', 'blurred');
+    expect(filter.querySelector('[result="wave"]')).toBeNull();
+    tap();
+    expect(frame).toBeUndefined();
     expect(view.getByRole('textbox')).toBe(input);
     view.unmount();
     expect(filter.isConnected).toBe(false);

@@ -13,6 +13,7 @@ import { SceneWallpaper } from './wallpapers/SceneWallpaper';
 export type DockStyle = 'macos' | 'windows';
 export type WindowPlatform = 'macos' | 'windows';
 export type DesktopCardStyle = 'frosted' | 'liquid' | 'clear' | 'refractive';
+export type LiquidGlassEffect = 'classic' | 'water';
 /** Legacy clear and refractive preferences resolve to liquid. */
 export type DesktopGlassMaterial = Exclude<DesktopCardStyle, 'refractive'>;
 export function resolveDesktopCardStyle(preferred: DesktopCardStyle, _dark: boolean): 'frosted' | 'liquid' {
@@ -72,8 +73,9 @@ interface DesktopContextValue {
   phone?: boolean;
   windowPlatform: WindowPlatform;
   dockStyle: DockStyle;
-  /** 生效的玻璃特效（浅色主题下液态、通透统一为 frosted）。 */
+  /** 生效的玻璃材质，旧版通透和折射均映射为液态玻璃。 */
   cardStyle: DesktopCardStyle;
+  glassFlow: boolean;
   /** 表面实际使用的 CSS 玻璃，见 desktopGlassMaterial。 */
   glassMaterial: DesktopGlassMaterial;
   /** 小组件与卡片的边缘弯折背景；浏览器不支持或动态壁纸播放时为 false，改用 CSS 侧壁明暗。 */
@@ -85,6 +87,7 @@ const DesktopContext = createContext<DesktopContextValue>({
   windowPlatform: 'macos',
   dockStyle: 'macos',
   cardStyle: 'frosted',
+  glassFlow: false,
   glassMaterial: 'frosted',
 });
 
@@ -103,6 +106,8 @@ export interface DesktopProps extends ComponentProps<'div'> {
   dockAlign?: 'center' | 'left';
   /** Both themes support frosted and liquid glass. */
   cardStyle?: DesktopCardStyle;
+  /** Classic keeps edge highlights and refraction. Water adds hover currents, wakes and tap ripples. */
+  liquidEffect?: LiquidGlassEffect;
   wallpaper?: WallpaperName;
   /** Enhanced wallpaper contrast combines a light-theme tint with frosted panels for white text. */
   wallpaperContrast?: 'standard' | 'enhanced';
@@ -136,6 +141,7 @@ export function Desktop({
   windowPlatform,
   dockAlign,
   cardStyle = 'frosted',
+  liquidEffect = 'water',
   wallpaper = 'sequoia',
   wallpaperContrast = 'standard',
   wallpaperDim,
@@ -174,13 +180,17 @@ export function Desktop({
   }, [dim, wallpaperDim, reportDim]);
   useGlassInk(root, clarity !== undefined, wallpaperImage(wallpaperUrl) ? wallpaperUrl : undefined,
     wallpaperDim === 'auto' ? setAutoDim : undefined, dark);
-  useGlassGlint(root, effective === 'liquid');
+  const glassFlow = effective === 'liquid' && liquidEffect === 'water';
+  useGlassGlint(root, effective === 'liquid', glassFlow);
   const [refracts] = useState(supportsGlassRefraction);
   // A moving wallpaper would rerun the filter of every widget on every frame.
   const glassLens = effective === 'liquid' && refracts && !wallpaperMotion;
   return (
     <DesktopContext.Provider
-      value={{ phone: rest['data-phone'], windowPlatform: platform, dockStyle, cardStyle: effective, glassMaterial: material, glassLens, dark }}
+      value={{
+        phone: rest['data-phone'], windowPlatform: platform, dockStyle, cardStyle: effective,
+        glassMaterial: material, glassLens, glassFlow, dark,
+      }}
     >
       <div
         ref={root}

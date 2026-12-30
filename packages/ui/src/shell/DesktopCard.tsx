@@ -205,7 +205,7 @@ export function DesktopCard({
           : rest.onKeyDown
       }
     >
-      {liquid && desktop.cardStyle === 'liquid' && placement !== 'note' && <GlassCurrent />}
+      {liquid && desktop.glassFlow && placement !== 'note' && <GlassCurrent />}
       {!headerless && (
         <header
           {...headerProps}
