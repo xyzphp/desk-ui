@@ -740,7 +740,15 @@ export function Window({
   const style: CSSProperties = embedded
     ? {}
     : maximized
-      ? { left: 0, top: 0, width: '100%', height: 'calc(100% - var(--ds-maximize-inset, 0px))', zIndex }
+      ? {
+          left: 0,
+          top: 0,
+          width: '100%',
+          height: 'calc(100% - var(--ds-maximize-inset, 0px))',
+          minWidth: 0,
+          minHeight: 0,
+          zIndex,
+        }
       : tile
         ? {
             left: tile.endsWith('right') ? '50%' : 0,

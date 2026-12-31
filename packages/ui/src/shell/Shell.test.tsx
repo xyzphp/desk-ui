@@ -177,6 +177,7 @@ describe('Window', () => {
     expect(win).toHaveClass('has-layout-motion');
     rerender(<Window {...props} maximized />);
     expect(win).toHaveClass('has-layout-motion', 'is-maximized');
+    expect(win).toHaveStyle({ width: '100%', minWidth: '0', minHeight: '0' });
     rerender(<Window {...props} tile="top-right" />);
     expect(win).toHaveAttribute('data-tile', 'top-right');
     expect(win).toHaveClass('has-layout-motion');
@@ -185,6 +186,7 @@ describe('Window', () => {
     rerender(<Window {...props} />);
     expect(screen.getByRole('dialog', { name: '设置' })).toBe(win);
     expect(win).toHaveClass('has-layout-motion');
+    expect(win).toHaveStyle({ minWidth: '360px', minHeight: '240px' });
   });
 
   it.each([
