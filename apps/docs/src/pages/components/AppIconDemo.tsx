@@ -3,7 +3,7 @@ import {
   AppIcon, Desktop, DesktopArea, DesktopIcons, Field, Grid, Inline, Input, Range, Select, Stack, Switch,
   appGradients, type IconName,
 } from '@xyzos/desk-ui';
-import demoImage from '../../assets/preview-lake.svg';
+import demoImage from '../../assets/preview-lake.svg?no-inline';
 
 const symbols = [
   { value: 'book-open', label: '书本' }, { value: 'folder', label: '文件夹' }, { value: 'layers', label: '叠层' },

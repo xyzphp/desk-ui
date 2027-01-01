@@ -26,7 +26,7 @@ export function ConventionsEn() {
           <li>Font sizes use the scale 12 / 13 / 14 / 16 / 18 / 20 / 24 / 28px, with 32 / 36px reserved for display figures such as clocks; visible text never drops below 12px and avoids relative units such as em and rem. Keep clear keyboard focus, disabled, loading, and error states.</li>
           <li>Corner radii use the six tokens <code className="docs-code-inline">--ds-radius-xs</code> to <code className="docs-code-inline">--ds-radius-xxl</code>, which follow the skin radius scale; 0, percentages, and 999px pills are also allowed.</li>
           <li>Colors reference tokens only; translucency uses <code className="docs-code-inline">color-mix(in srgb, var(--token) N%, transparent)</code>. <code className="docs-code-inline">pnpm lint</code> enforces these rules.</li>
-          <li>Narrow windows adapt with container queries (800px and 600px breakpoints match native pages), never viewport width.</li>
+          <li>Adapt to the container width. Use data-phone-pane on SplitLayout to switch between list and detail views on phones.</li>
         </ul>
       </Panel>
 
@@ -45,7 +45,7 @@ export function ConventionsEn() {
         <ul className="docs-list">
           <li>Components join through the source-driven track or the forward-looking track in the todo list; single-page business visuals stay in the page.</li>
           <li>Every new component adds a doc page under <code className="docs-code-inline">apps/docs/src/pages/components/</code> and registers in <code className="docs-code-inline">registry.ts</code>, with demos and a props table both required.</li>
-          <li>Once a native app migration passes acceptance, clean up the old implementation per the migration plan; the library keeps its existing runtime during incubation.</li>
+          <li>Reuse the components and their state logic in interactive examples. Check actions, keyboard focus, error feedback and phone layouts with sample data. Keep code examples in sync with previews.</li>
         </ul>
       </Panel>
     </div>

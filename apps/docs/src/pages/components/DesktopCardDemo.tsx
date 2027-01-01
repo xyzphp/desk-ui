@@ -35,14 +35,16 @@ export function HeaderlessCardDemo() {
 }
 
 export function OverlayCardDemo() {
+  const [name, setName] = useState('Alex');
+  const [saved, setSaved] = useState('Alex');
   return (
     <div style={{ position: 'relative', zIndex: 1, padding: 20, width: 'min(100%, 420px)' }}>
-      <DesktopCard title="个人空间" variant="overlay" tilt collapsible={false}>
+      <DesktopCard title={saved} variant="overlay" tilt collapsible={false}>
         <Stack gap="md">
           <Field label="显示名称">
-            <Input defaultValue="Alex" />
+            <Input value={name} onChange={(event) => setName(event.currentTarget.value)} />
           </Field>
-          <Button variant="primary">保存</Button>
+          <Button variant="primary" disabled={!name.trim() || saved === name.trim()} onClick={() => setSaved(name.trim())}>保存</Button>
         </Stack>
       </DesktopCard>
     </div>

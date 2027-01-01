@@ -27,6 +27,7 @@ import { ComponentPage } from './blocks/ComponentPage';
 import type { LocalizedText } from './blocks/docText';
 import type { ComponentDoc, DocMetadata } from './blocks/types';
 import docs22 from './pages/components/button?metadata';
+import iconMetadata from './pages/components/icon?metadata';
 import docs23 from './pages/components/field?metadata';
 import docs24 from './pages/components/feedback?metadata';
 
@@ -344,8 +345,9 @@ export const pages: DocPage[] = [
 
   {
     id: 'icon',
-    title: { 'zh-CN': '图标', 'en-US': 'Icons' },
-    summary: { 'zh-CN': '图标与图库', 'en-US': 'Icons and gallery' },
+    title: iconMetadata.iconDoc!.name,
+    summary: iconMetadata.iconDoc!.summary,
+    keywords: iconMetadata.iconDoc!.keywords,
     category: 'foundation',
     icon: 'sparkles',
     render: () => createElement(IconPage),

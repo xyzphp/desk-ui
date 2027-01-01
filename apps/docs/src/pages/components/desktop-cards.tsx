@@ -22,14 +22,15 @@ import railSource from './DesktopCardRailDemo.tsx?raw';
 export const desktopCardRailDoc: ComponentDoc = {
   name: { 'zh-CN': '桌面卡片分栏', 'en-US': 'Desktop card rail' },
   summary: {
-    'zh-CN': '沿原站按实际高度分列；导航窄屏切换底部横向卡片轨道，并保留编辑与 iframe 状态。',
+    'zh-CN': '按实际高度分列展示卡片，窄屏可切换到底部横向轨道，并保留编辑与 iframe 状态。',
     'en-US':
-      'Columns cards by actual height like the original site; switches to a horizontal card rail at the bottom on narrow screens while preserving edit and iframe state.',
+      'Arrange cards by height and switch to a horizontal rail on narrow screens while preserving edits and iframe state.',
   },
   usage: [
+    '适合独立的卡片侧栏。需要把组件与图标放在同一网格时，使用「桌面图标网格」中的 GroupedDesktopGrid 或 DesktopPager。',
     '父容器需要明确高度和定位上下文。卡片按 items 顺序从右向左分列，默认宽 300px，父容器不超过 560px 时宽 240px。',
     '默认给主工作区保留 120px，达到宽度预算后继续放入最后一列，溢出的列支持独立纵向滚动。',
-    'navigationMode 沿原站断点调整卡片宽度；可用空间不超过 960px 时切为底部横向滚动轨道，并通过 onOccupiedHeightChange 回报内容占位。',
+    '开启 navigationMode 后，可用空间不超过 960px 时切为底部横向滚动轨道，并通过 onOccupiedHeightChange 回报内容占位。',
     '项目 id 必须唯一且稳定。换列和顺序调整使用稳定 portal 容器，支持 moveBefore 的浏览器保留 iframe 页面与焦点。旧浏览器回退插入节点，可能重新加载 iframe。',
     '支持首次就传入非空列表；移除一项只卸载该项，其他卡片保留节点。示例可隐藏首张卡片后继续编辑其余草稿，再恢复该卡片。',
     '数据读取、授权、锁屏清理、拖动排序与偏好保存由宿主处理，组件只提供布局和实际占位宽度回调。',
@@ -57,7 +58,7 @@ export const desktopCardRailDoc: ComponentDoc = {
           name: 'navigationMode',
           type: 'boolean',
           default: 'false',
-          description: '沿原站导航响应式布局：宽屏右侧分栏，窄屏改为底部横向轨道。',
+          description: '宽屏右侧分栏，窄屏改为底部横向轨道。',
         },
         {
           name: 'onOccupiedWidthChange',
@@ -160,7 +161,7 @@ const cardProps: PropSpec[] = [
   },
 ];
 const hostBoundary =
-  '独立迁移站与这些示例共用组件。宿主负责账号权限、卡片位置和顺序、恢复与保存，锁屏或退出时清理私有内容和异步回调。';
+  '宿主负责账号权限、卡片位置和顺序、恢复与保存，锁屏或退出时清理私有内容和异步回调。';
 
 export const desktopCardDoc: ComponentDoc = {
   name: { 'zh-CN': '桌面卡片', 'en-US': 'Desktop card' },
@@ -180,7 +181,7 @@ export const desktopCardDoc: ComponentDoc = {
     '所有玻璃面板共用一组高光与阴影：左上最亮，右下为反射光，另外两角较暗。右键菜单与通知接近实色，菜单栏和 Windows 任务栏太窄，都不弯折。',
     'Safari、Firefox 与开启 wallpaperMotion 时停用弯折，Desktop 标记 data-glass-flat，改用 CSS 侧壁明暗。动态壁纸会让每个小组件的滤镜逐帧重算。',
     '其他表面可用 useGlassRefraction 接入同一滤镜，需要显式传入 enabled。',
-    'Desktop、独立卡片和工具条读取最近的 data-theme 边界，显式指定的材质同样遵循浅色回退。宿主保存原偏好，使用 resolveDesktopCardStyle(preferred, dark) 和 useDesktop().dark 显示有效值，切回暗色恢复偏好。',
+    'Desktop、独立卡片和工具条读取最近的 data-theme 边界。浅色和暗色均可选液态玻璃。使用 resolveDesktopCardStyle(preferred, dark) 和 useDesktop().dark 显示当前材质与主题。',
     '液态玻璃桌面中，鼠标经过系统栏、Dock、开始菜单和卡片时，彩虹高光沿边缘移动，移出后约 280 毫秒淡出。触摸、减少动态效果、减少透明度或高对比度模式下关闭。',
     'Desktop 的 liquidEffect 可选经典高光或悬停水流。两者都有跟随指针的边缘高光。默认的悬停水流还会在鼠标移入后显示水纹，移出后淡出。划过时指针带出尾流，轻触时波纹从落点向外扩散。',
     '可见卡片共用水面的光影计算。静态壁纸下，支持折射的面板在柔化后随指针或触摸弯折背景。动态壁纸或无法折射时用同一波形的明暗变化呈现。每个 Desktop 只为当前操作的面板计算额外波纹。',
@@ -188,7 +189,7 @@ export const desktopCardDoc: ComponentDoc = {
     '减少透明度或增加对比度时使用实色底与清晰边框。减少动态效果时停用水波和跟随光点。',
     '缺少标准或 WebKit 背景滤镜时，外层表面、内卡片、输入与选中状态统一使用主题底色和文字。Windows 可按 Win+U，在辅助功能的视觉效果中开启透明效果与动画效果。',
     'useVisualEffectsPreferences() 返回背景滤镜的 CSS 支持情况及减少动画、减少透明度、增加对比度、强制颜色状态，系统偏好变化时同步更新。宿主可结合 HelpTip 提供设置引导，滤镜支持状态只描述 CSS 能力。',
-    '标题与操作布局一致，主体通过 children 组合已有 List、Checkbox、Progress 等；独立迁移站已取消备忘录，原站来源仍用于说明组件设计。',
+    '标题与操作布局一致，主体通过 children 组合 List、Checkbox、Progress 等。',
     '在毛玻璃或液态玻璃示例中选择“打开弹窗”，弹窗文字会匹配自身底色并移除字形阴影。',
     '自定义布局在 Desktop 内使用公共 ds-glass-surface 类，共享桌面卡片的材质、文字、边缘反光与辅助功能降级。宿主负责尺寸、间距和圆角。嵌套区组合 ds-glass-surface--inset，只叠加轻底色。',
     '折叠使用 hidden 保留正文节点；variant="solid" 可嵌入普通应用。宽度与桌面位置交给外层布局，不自动抢占整张桌面。',
@@ -351,9 +352,9 @@ export const desktopNoteDoc: ComponentDoc = {
     'placement="note" 展示原系统五色纸张；placement="card" 使用卡片栏玻璃底板，切换保留同一输入节点与纸张选择。',
     '液态玻璃的卡片形态使用明亮正文与完整不透明度的占位文字，透明文本区沿用暗色字形阴影。纸张和实色内容通过 --ds-theme-text / --ds-theme-text-2 继承主题前景。',
     '标题编辑由宿主组合 Input；leadingTools 将添加图片放在色卡左侧，tools 放在右侧。图库使用独立 AnchorPopover，不放入 children 撑开正文；已选图片网格仍由 children 承载。',
-    '自由便签沿原站 42px 标题栏、72px 起始正文与 460px 总高度；正文溢出滚动、底栏保留。输入框不再触发整张便签描边。支持 field-sizing 时随文字增高，默认上限 4000 字。',
+    '自由便签使用 42px 标题栏、72px 起始正文与 460px 总高度；正文溢出滚动、底栏保留。输入框不再触发整张便签描边。支持 field-sizing 时随文字增高，默认上限 4000 字。',
     hostBoundary,
-    'AI 入口由宿主通过 tools 组合，inputProps.ref 读取选区。迁移站使用原站独立文本接口，只发送选区或正文，不发送标题与图片；结果、撤销和自动保存仍由宿主处理。下方 AI 示例只使用本地固定结果。',
+    'AI 入口由宿主通过 tools 组合，inputProps.ref 读取选区。宿主按需提供选区或正文，处理结果、撤销和自动保存。下方 AI 示例只使用本地固定结果。',
   ],
   demos: [
     {
@@ -364,7 +365,7 @@ export const desktopNoteDoc: ComponentDoc = {
     },
     { title: '纸张、卡片形态与失败保留', layout: 'stage', code: noteSource, render: () => <DesktopNoteDemo /> },
     {
-      title: '原站底栏与独立图库浮层',
+      title: '便签工具栏与独立图库浮层',
       layout: 'stage',
       code: noteGallerySource,
       render: () => <DesktopNoteGalleryDemo />,

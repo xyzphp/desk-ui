@@ -35,8 +35,8 @@ function Playground() {
 export const doc: ComponentDoc = {
   name: { 'zh-CN': '按钮', 'en-US': 'Button' },
   summary: {
-    'zh-CN': '通用按钮，合并原生页面里并行的三套按钮写法。同一语义只用一个组件，变体通过属性表达。',
-    'en-US': 'General button that merges the three parallel button styles in the original pages; one component per semantic with variants expressed through props.',
+    'zh-CN': '通过 variant 区分主要、次要、弱操作和危险操作，支持图标、加载和按下状态。',
+    'en-US': 'Use variants to express action priority and risk, with optional icons, loading and pressed states.',
   },
   usage: [
     '主操作用 primary，每个操作区至多一个；次要操作用默认样式，工具栏中的弱操作用 quiet，删除等破坏性操作用 danger。',
@@ -68,7 +68,7 @@ export const doc: ComponentDoc = {
     },
     {
       title: '带图标的按钮',
-      description: '图标名称沿用原生 data-lucide 的名称。',
+      description: '从图库选择已注册的 IconName。',
       code: `<Button icon="plus" variant="primary">新增令牌</Button>
 <Button icon="rotate-ccw">刷新</Button>`,
       render: () => (

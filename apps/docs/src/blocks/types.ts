@@ -24,6 +24,7 @@ export interface DemoSpec {
   stage?: {
     dockStyle?: DockStyle;
     dockAlign?: 'center' | 'left';
+    'data-dock-variant'?: 'desktop' | 'tablet';
     windowPlatform?: WindowPlatform;
     wallpaper?: WallpaperName;
     cardStyle?: DesktopCardStyle;

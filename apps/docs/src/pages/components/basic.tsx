@@ -1,6 +1,6 @@
-import { Avatar, Badge, Button, Divider, IconButton, Link, Scrollable, Text, Workspace } from '@xyzos/desk-ui';
+import { Avatar, Badge, Divider, Icon, Link, Scrollable, Text, Workspace } from '@xyzos/desk-ui';
 import type { ComponentDoc } from '../../blocks/types';
-import lake from '../../assets/preview-lake.svg';
+import lake from '../../assets/preview-lake.svg?no-inline';
 import { ProgressDemo, SkeletonDemo } from './BasicStatusDemo';
 import statusSource from './BasicStatusDemo.tsx?raw';
 
@@ -203,7 +203,7 @@ export const avatarDoc: ComponentDoc = {
   demos: [
     {
       title: '账号、聊天与图片回退',
-      code: `import lake from '../../assets/preview-lake.svg';
+      code: `import lake from '../../assets/preview-lake.svg?no-inline';
 <Avatar name="林青" size={34} /><Avatar name="周雨" size={46} tone="success" />
 <Avatar name="聊天联系人" shape="rounded" size={40} icon="users" />
 <Avatar name="风景头像" src={lake} size={56} />
@@ -264,14 +264,14 @@ export const badgeDoc: ComponentDoc = {
   demos: [
     {
       title: '未读数、圆点和独立计数',
-      code: `<Badge value={8} label="8 条未读消息"><IconButton icon="mail" label="收件箱" /></Badge>
+      code: `<Badge value={8} label="8 条未读消息"><Icon name="mail" /></Badge>
 <Badge value={128} label="128 条未读消息"><Avatar name="联系人" /></Badge>
 <Badge dot tone="success" label="在线"><Avatar name="林青" /></Badge>
 <Badge value={0} showZero tone="muted" label="0 个项目" />`,
       render: () => (
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 28, padding: '8px 4px' }}>
           <Badge value={8} label="8 条未读消息">
-            <IconButton icon="mail" label="收件箱" />
+            <Icon name="mail" />
           </Badge>
           <Badge value={128} label="128 条未读消息">
             <Avatar name="联系人" />
@@ -409,12 +409,11 @@ export const workspaceDoc: ComponentDoc = {
     {
       title: '独立内容工作区',
       layout: 'stack',
-      code: `<Workspace style={{ padding: 16, gap: 12 }}><Text strong>项目工作区</Text><Text tone="muted">统一字体、主题与容器断点</Text><Button>查看项目</Button></Workspace>`,
+      code: `<Workspace style={{ padding: 16, gap: 12 }}><Text strong>项目工作区</Text><Text tone="muted">统一字体、主题与容器断点</Text></Workspace>`,
       render: () => (
         <Workspace style={{ padding: 16, gap: 12 }}>
           <Text strong>项目工作区</Text>
           <Text tone="muted">统一字体、主题与容器断点</Text>
-          <Button>查看项目</Button>
         </Workspace>
       ),
     },

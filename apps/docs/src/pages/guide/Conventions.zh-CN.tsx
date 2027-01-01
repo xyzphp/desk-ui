@@ -26,7 +26,7 @@ export function ConventionsZh() {
           <li>字号只用档位 12 / 13 / 14 / 16 / 18 / 20 / 24 / 28px，32 / 36px 仅用于时钟等展示数字；所有可见文字不低于 12px，不用 em、rem 等相对单位。保留清晰的键盘焦点、禁用、加载和错误状态。</li>
           <li>圆角只用 <code className="docs-code-inline">--ds-radius-xs</code> 到 <code className="docs-code-inline">--ds-radius-xxl</code> 六档令牌（随皮肤圆角比例缩放），另可用 0、百分比与 999px 胶囊。</li>
           <li>颜色只引用令牌，半透明用 <code className="docs-code-inline">color-mix(in srgb, var(--令牌) N%, transparent)</code>。以上规则由 <code className="docs-code-inline">pnpm lint</code> 检查。</li>
-          <li>窄窗口使用容器查询适配（800px、600px 断点沿用原生页面），不依赖视口宽度。</li>
+          <li>窄窗口根据容器宽度调整布局，手机分栏使用 SplitLayout 的 data-phone-pane 切换列表和详情。</li>
         </ul>
       </Panel>
 
@@ -45,7 +45,7 @@ export function ConventionsZh() {
         <ul className="docs-list">
           <li>组件按来源驱动或待办清单中的前瞻通用轨道准入；单页专用的业务视觉留在页面里。</li>
           <li>新增组件同时在 <code className="docs-code-inline">apps/docs/src/pages/components/</code> 增加文档页并登记到 <code className="docs-code-inline">registry.ts</code>，示例与属性表缺一不可。</li>
-          <li>原生应用迁移并完成独立验收后，按迁移计划清理旧实现；组件库孵化阶段保留现有运行时。</li>
+          <li>交互示例复用实际组件与状态逻辑。用演示数据验证操作、键盘焦点、错误反馈和手机布局，展示的代码与预览同步更新。</li>
         </ul>
       </Panel>
     </div>

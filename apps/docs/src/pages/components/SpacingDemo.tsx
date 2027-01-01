@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button, Grid, Inline, Panel, Stack, Text } from '@xyzos/desk-ui';
 
 export function StackDemo() {
@@ -5,8 +6,12 @@ export function StackDemo() {
     <Panel title="第二段"><Text>嵌套区域也可以单独选择间距。</Text></Panel></Stack>;
 }
 export function InlineDemo() {
-  return <Inline gap="sm" justify="between"><Text>选择操作</Text>
-    <Inline gap="sm"><Button variant="quiet">取消</Button><Button variant="primary">保存</Button></Inline>
+  const [status, setStatus] = useState('选择操作');
+  return <Inline gap="sm" justify="between"><Text role="status">{status}</Text>
+    <Inline gap="sm">
+      <Button variant="quiet" onClick={() => setStatus('已取消')}>取消</Button>
+      <Button variant="primary" onClick={() => setStatus('已保存')}>保存</Button>
+    </Inline>
   </Inline>;
 }
 export function GridDemo() {

@@ -19,7 +19,7 @@ export const imageCropperDoc: ComponentDoc = {
     '新图片是否保留取景由宿主决定；示例通过 key 重建并恢复默认取景。切换图片、尺寸、卸载或取消后忽略旧导出结果。',
     '组件释放内部对象 URL；宿主为输出 Blob 创建的预览 URL 由宿主释放，临时图片不写入恢复快照。',
     '迁移原生封面弹窗时可启用 nativeStructure：保留 .ar-crop-* / .workspace-button 节点与 data-* 标记，不注入组件库按钮类。',
-    '交互和裁剪算法仍由组件管理，页面加载原站文章 CSS。',
+    '交互和裁剪算法仍由组件管理，宿主页面提供兼容模式所需的样式。',
   ],
   demos: [{ title: '本地图片、取景与裁剪结果', layout: 'stack', code: cropSource, render: () => <ImageCropperDemo /> }],
   api: [
@@ -63,7 +63,7 @@ export const imageCropperDoc: ComponentDoc = {
           name: 'nativeStructure',
           type: 'boolean',
           default: 'false',
-          description: '启用后保留原文章封面裁剪器节点和 data-* 标记，不注入 .ds-button；调用方加载对应原站样式。',
+          description: '启用后保留原文章封面裁剪器节点和 data-* 标记，不注入 .ds-button；调用方加载对应样式。',
         },
         {
           name: '…根容器属性',

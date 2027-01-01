@@ -112,8 +112,8 @@ const items = [
 export const fileCollectionDoc: ComponentDoc = {
   name: { 'zh-CN': '文件集合', 'en-US': 'File collection' },
   summary: {
-    'zh-CN': '以原站文件网格和列表密度展示资源；负责选择、键盘焦点、双击、右键与拖放事件，不请求或修改数据。',
-    'en-US': 'Displays resources with the original grid and list densities; handles selection, keyboard focus, double-click, context menu, and drop events without requesting or mutating data.',
+    'zh-CN': '在网格和列表间切换，支持选择、键盘定位、双击、右键菜单与拖放。',
+    'en-US': 'Switch between grid and list views with selection, keyboard focus, double-click, context menu and drop events.',
   },
   usage: [
     '手机使用 FilePaneSwitcher 在文件库、文件和文件信息之间切换。选择文件库分类后回到列表，选中文件后切到文件信息查看详情。',
@@ -126,7 +126,7 @@ export const fileCollectionDoc: ComponentDoc = {
   demos: [
     {
       title: '图标与列表视图',
-      description: '切换原站密度；选择、双击、右键和拖放均只发出回调。迁移现有页面时可保留原标记。',
+      description: '切换网格和列表，查看选择、双击、右键和拖放触发的回调。',
       code: fileCollectionSource,
       render: () => <FileCollectionDemo />,
     },

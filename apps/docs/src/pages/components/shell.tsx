@@ -1,25 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   AppIcon,
-  Button,
-  DesktopArea,
-  Dock,
-  DockItem,
-  Inline,
-  DockSeparator,
-  MenuBar,
-  MenuBarApp,
-  MenuBarClock,
   Notification,
   NotificationStack,
-  Window,
-  WindowPageTabs,
-  WindowTitlebar,
-  WindowUpdateAction,
   WorkspaceModeSwitch,
   appGradients,
-  type WindowGeometry,
-  type WindowTile,
 } from '@xyzos/desk-ui';
 import { AppIconDemo } from './AppIconDemo';
 import appIconDemoSource from './AppIconDemo.tsx?raw';
@@ -29,230 +14,12 @@ import type { ComponentDoc } from '../../blocks/types';
 import { MenuBarDemo } from './MenuBarDemo';
 import menubarSource from './MenuBarDemo.tsx?raw';
 
-function DockDemo({
-  autoHide = false,
-  variant = 'desktop',
-}: {
-  autoHide?: boolean;
-  variant?: 'desktop' | 'tablet';
-}) {
-  const [running, setRunning] = useState(new Set(['guide']));
-  const toggle = (id: string) =>
-    setRunning((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  const apps = [
-    { id: 'guide', label: '使用指南', icon: 'book-open' as const, color: appGradients.blue },
-    { id: 'forms', label: '表单', icon: 'text-cursor-input' as const, color: appGradients.green },
-    { id: 'layout', label: '布局', icon: 'layout-grid' as const, color: appGradients.pink },
-  ];
-  return (
-    <Dock variant={variant} autoHide={autoHide}>
-      {apps.slice(0, 2).map((a) => (
-        <DockItem key={a.id} label={a.label} running={running.has(a.id)} onActivate={() => toggle(a.id)}>
-          <AppIcon icon={a.icon} color={a.color} />
-        </DockItem>
-      ))}
-      <DockSeparator />
-      {apps.slice(2).map((a) => (
-        <DockItem
-          key={a.id}
-          label={a.label}
-          badge={3}
-          attentionLabel={`${a.label}，3 项更新`}
-          running={running.has(a.id)}
-          onActivate={() => toggle(a.id)}
-        >
-          <AppIcon icon={a.icon} color={a.color} />
-        </DockItem>
-      ))}
-    </Dock>
-  );
-}
-
-const dockDemoCode = `function DockDemo() {
-  const [running, setRunning] = useState(new Set(['guide']));
-  const toggle = (id: string) => setRunning((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-  const apps = [
-    { id: 'guide', label: '使用指南', icon: 'book-open' as const, color: appGradients.blue },
-    { id: 'forms', label: '表单', icon: 'text-cursor-input' as const, color: appGradients.green },
-    { id: 'layout', label: '布局', icon: 'layout-grid' as const, color: appGradients.pink },
-  ];
-  return (
-    <Dock>
-      {apps.slice(0, 2).map((a) => (
-        <DockItem key={a.id} label={a.label} running={running.has(a.id)} onActivate={() => toggle(a.id)}>
-          <AppIcon icon={a.icon} color={a.color} />
-        </DockItem>
-      ))}
-      <DockSeparator />
-      {apps.slice(2).map((a) => (
-        <DockItem
-          key={a.id}
-          label={a.label}
-          badge={3}
-          attentionLabel={a.label + '，3 项更新'}
-          running={running.has(a.id)}
-          onActivate={() => toggle(a.id)}
-        >
-          <AppIcon icon={a.icon} color={a.color} />
-        </DockItem>
-      ))}
-    </Dock>
-  );
-}`;
-
-function WindowUpdateDemo() {
-  const [installed, setInstalled] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [current, setCurrent] = useState(false);
-  useEffect(() => {
-    if (!busy) return;
-    const timer = window.setTimeout(() => {
-      setCurrent(installed);
-      setInstalled(true);
-      setBusy(false);
-    }, 800);
-    return () => window.clearTimeout(timer);
-  }, [busy, installed]);
-  const state = busy ? 'busy' : installed ? 'idle' : 'available';
-  const label = busy ? '正在检查更新…' : installed ? '检查更新' : '更新到 v2.0.0';
-  return (
-    <>
-      <WindowTitlebar
-        title={installed ? '示例 v2.0.0' : '示例 v1.0.0'}
-        actions={<WindowUpdateAction state={state} label={label} onClick={() => setBusy(true)} />}
-      />
-      {current && <span role="status">当前没有可用更新</span>}
-    </>
-  );
-}
-
-function WindowTabsDemo() {
-  const [current, select] = useState('all');
-  const [pages, setPages] = useState([
-    { id: 'all', label: '全部' },
-    { id: 'recent', label: '最近浏览' },
-    { id: 'saved', label: '收藏' },
-  ]);
-  return (
-    <DesktopArea>
-      <Window title="资料库" geometry={{ x: 16, y: 12, width: 480, height: 192 }}>
-        <WindowPageTabs
-          items={pages}
-          value={current}
-          onChange={select}
-          onCloseOthers={
-            pages.length > 1
-              ? (id) => {
-                  select(id);
-                  setPages(pages.filter((page) => page.id === id));
-                }
-              : undefined
-          }
-          onReorder={(ids) => setPages(ids.map((id) => pages.find((page) => page.id === id)!))}
-          onClose={
-            pages.length > 1
-              ? (id) => {
-                  const rest = pages.filter((page) => page.id !== id);
-                  setPages(rest);
-                  if (current === id) select(rest[0]!.id);
-                }
-              : undefined
-          }
-        />
-        <div style={{ padding: 16 }}>{pages.find((page) => page.id === current)?.label}</div>
-      </Window>
-    </DesktopArea>
-  );
-}
-
-function WindowDemo() {
-  const restore = useRef<HTMLButtonElement>(null);
-  const [minimized, setMinimized] = useState(false);
-  const [geometry, setGeometry] = useState<WindowGeometry>({ x: 28, y: 14, width: 420, height: 250 });
-  const [maximized, setMaximized] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
-  const [tile, setTile] = useState<WindowTile>();
-  const [open, setOpen] = useState(true);
-  const [saved, setSaved] = useState<{ geometry: WindowGeometry; maximized: boolean; tile?: WindowTile }>();
-  return (
-    <DesktopArea>
-      {open && (
-        <Button
-          ref={restore}
-          size="sm"
-          style={{ position: 'absolute', bottom: 8, right: 8 }}
-          onClick={() => setMinimized(false)}
-          disabled={!minimized}
-        >
-          还原窗口
-        </Button>
-      )}
-      {open ? (
-        <Window
-          title="示例窗口"
-          geometry={geometry}
-          onGeometryChange={setGeometry}
-          maximized={maximized}
-          embedded={fullscreen}
-          onEnterFullscreen={() => setFullscreen(true)}
-          minimized={minimized}
-          onMinimize={() => setMinimized(true)}
-          minimizeTarget={() => {
-            const rect = restore.current?.getBoundingClientRect();
-            if (rect) return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-          }}
-          tile={tile}
-          onTileChange={(side) => {
-            setTile(side);
-            setMaximized(false);
-          }}
-          onToggleMaximize={() => {
-            setTile(undefined);
-            setMaximized((v) => !v);
-          }}
-          onClose={() => setOpen(false)}
-          minWidth={280}
-          minHeight={160}
-        >
-          <div style={{ padding: 16, color: 'var(--text)' }}>
-            <p>拖动标题栏移动，拖动边缘缩放，双击标题栏最大化。</p>
-            <Inline>
-              {fullscreen && (
-                <Button size="sm" onClick={() => setFullscreen(false)}>
-                  退出全屏
-                </Button>
-              )}
-              <Button size="sm" onClick={() => setSaved({ geometry: { ...geometry }, maximized, tile })}>
-                记录示例布局
-              </Button>
-              <Button
-                size="sm"
-                disabled={!saved}
-                onClick={() => {
-                  if (!saved) return;
-                  setGeometry(saved.geometry);
-                  setMaximized(saved.maximized);
-                  setTile(saved.tile);
-                }}
-              >
-                恢复示例布局
-              </Button>
-            </Inline>
-          </div>
-        </Window>
-      ) : (
-        <Button style={{ margin: 16 }} onClick={() => setOpen(true)}>
-          重新打开窗口
-        </Button>
-      )}
-    </DesktopArea>
-  );
-}
+import { DockDemo } from './DockDemo';
+import dockDemoCode from './DockDemo.tsx?raw';
+import { WindowDemo, WindowTabsDemo, WindowUpdateDemo } from './WindowDemo';
+import windowSource from './WindowDemo.tsx?raw';
+import { TitlebarDemo } from './TitlebarDemo';
+import titlebarSource from './TitlebarDemo.tsx?raw';
 
 function WorkspaceModeSwitchDemo() {
   const [value, setValue] = useState('desktop');
@@ -262,15 +29,13 @@ function WorkspaceModeSwitchDemo() {
     { value: 'todo', label: '任务看板' },
   ]);
   return (
-    <div className="docs-preview">
-      <WorkspaceModeSwitch
-        ariaLabel="工作模式"
-        options={options}
-        value={value}
-        onChange={setValue}
-        onReorder={(ids) => setOptions(ids.map((id) => options.find((item) => item.value === id)!))}
-      />
-    </div>
+    <WorkspaceModeSwitch
+      ariaLabel="工作模式"
+      options={options}
+      value={value}
+      onChange={setValue}
+      onReorder={(ids) => setOptions(ids.map((id) => options.find((item) => item.value === id)!))}
+    />
   );
 }
 
@@ -284,32 +49,41 @@ export const menubarDoc: ComponentDoc = {
   },
   usage: [
     '必须放在 Desktop 内；位置、高度和是否上下排列由 Desktop 的 dockStyle 变量决定，页面不单独设置。',
-    '所在暗色 Desktop 设 cardStyle="liquid" 时，菜单栏同步切换为液态玻璃底板与细高光边界，嵌套示例舞台不会向外或向内泄漏。',
+    '所在 Desktop 设 cardStyle="liquid" 时，菜单栏同步切换为液态玻璃底板与细高光边界，嵌套示例舞台不会向外或向内泄漏。',
     '菜单栏图标按钮使用 MenuBarIconButton，必须提供 label。',
     'ShowDesktopButton 放在 Desktop 内，与 MenuBar 同级。Windows 点击任务栏右侧窄条，macOS 在右下角 24 × 24 像素的弧形区域停留 350 毫秒或点击。宿主可在窗口最大化时卸载触发角，并负责保存和还原可见窗口。',
-    '点击标志展开系统菜单；使用 Popover variant="system" 复刻原站强调色悬停、纯文字项与分隔线，应用启动入口留在桌面与 Dock。',
+    '点击标志展开系统菜单；使用 Popover variant="system" 提供强调色悬停、纯文字项与分隔线，应用启动入口留在桌面与 Dock。',
     '电脑窄屏可分两行。手机在 Desktop 上设置 data-phone，MenuBar 上设置 data-compact，传入 island={{ label, status }} 后，顶部居中显示跟随系统玻璃设置的胶囊。手机应用打开时设置 data-phone-app，胶囊收成标题栏顶部的手柄，点按或下拉展开不透明悬浮胶囊，标题栏随之下移，上推收起。传入 island.home 后，点小房子可收起窗口并返回桌面。液态玻璃默认底色透明度为 88%，亮壁纸上自动增加局部蒙层。status 放常驻通知按钮，点箭头展开 right 中的快捷操作，点外部或按 Esc 收起。',
   ],
   demos: [
     {
       title: 'macOS 风格',
       code: menubarSource,
-      layout: 'stage',
+      layout: 'stack',
       render: () => <MenuBarDemo />,
     },
     {
       title: 'Windows 风格（任务栏）',
-      description: '同一组件，仅 Desktop 的 dockStyle 不同；时钟变为上下两行。',
-      code: `<Desktop dockStyle="windows"><MenuBar … /></Desktop>`,
-      layout: 'stage',
-      stage: { dockStyle: 'windows', wallpaper: 'sonoma' },
-      render: () => <MenuBarDemo />,
+      description: '在右下角打开日历或控制中心，点击最右侧的窄条显示桌面。',
+      code: `${menubarSource}\n<MenuBarDemo windows />`,
+      layout: 'stack',
+      render: () => <MenuBarDemo windows />,
+    },
+    {
+      title: '手机胶囊与应用手柄',
+      description: '打开示例应用后，点按或下拉顶部手柄，点击小房子返回桌面。',
+      code: `${menubarSource}\n<MenuBarDemo phone />`,
+      layout: 'stack',
+      render: () => <MenuBarDemo phone />,
     },
   ],
   api: [
     {
       component: 'MenuBar',
-      props: [{ name: 'left / center / right', type: 'ReactNode', description: '三个区域的内容。' }],
+      props: [
+        { name: 'left / center / right', type: 'ReactNode', description: '三个区域的内容。' },
+        { name: 'island', type: '{ label: string, status: ReactNode, home?: { label, onSelect } }', description: '手机胶囊的展开按钮名称、常驻状态和返回桌面操作。' },
+      ],
     },
     {
       component: 'MenuBarLogo / MenuBarApp',
@@ -358,11 +132,11 @@ export const dockDoc: ComponentDoc = {
   },
   usage: [
     '放在 dockStyle="macos" 的 Desktop 中，窗口与系统菜单仍由各自组件负责。',
-    '所在暗色 Desktop 设 cardStyle="liquid" 时，macOS 悬浮 Dock 切换为液态玻璃底板、方向性高光环与悬停提示泡；嵌套示例舞台独立回退默认样式。',
+    '所在 Desktop 设 cardStyle="liquid" 时，macOS 悬浮 Dock 切换为液态玻璃底板、方向性高光环与悬停提示泡；嵌套示例舞台独立回退默认样式。',
     '图标放在 DockItem 内，running 表示窗口已打开，显示指示点。',
     '需要显示数量时传 badge：角标跟随图标放大，0 不显示，超过 99 显示 99+；同时用 attentionLabel 说明数量的含义。',
     '用 DockSeparator 分隔常驻应用与其他应用；hidden 可让程序坞滑出屏幕，autoHide 可在 macOS 风格下默认收起并在鼠标移至容器底部边缘时自动上滑显示、离开后延后收起（holdOpen 可在打开图标右键菜单等期间保持展开）。',
-    '指针放大沿用原系统参数：静止 54px，指针正下方 84px，150px 内按余弦衰减，离开后恢复；传入 itemSize 时峰值与范围按 54px 基准等比缩放；进入 Dock 时立即响应，移动时按未放大前的位置计算，避免图标变宽后相互挤动；Windows 任务栏不放大。DockItem 的 running 由 false 变为 true 时图标跳动两次（1.2 秒），首次渲染已在运行不跳。开启“减少动态效果”时 Dock 仍响应指针尺寸变化但取消过渡，启动跳动停用。',
+    '指针放大参数：静止 54px，指针正下方 84px，150px 内按余弦衰减，离开后恢复；传入 itemSize 时峰值与范围按 54px 基准等比缩放；进入 Dock 时立即响应，移动时按未放大前的位置计算，避免图标变宽后相互挤动；Windows 任务栏不放大。DockItem 的 running 由 false 变为 true 时图标跳动两次（1.2 秒），首次渲染已在运行不跳。开启“减少动态效果”时 Dock 仍响应指针尺寸变化但取消过渡，启动跳动停用。',
     'tablet 形态面向平板与手机触控场景：使用等大图标悬浮胶囊、宽松间距与按压轻缩反馈，禁用悬停放大、提示泡与底边自动显隐；超出屏幕宽度时支持横向滑动并适配 env(safe-area-inset-bottom)，窄屏和横屏手机自动收紧尺寸。配合 Desktop 上的 data-dock-variant="tablet" 可统一预留底部空间并拉开分页圆点间距。',
     'Windows 风格请查看独立的任务栏页面。',
   ],
@@ -379,15 +153,16 @@ export const dockDoc: ComponentDoc = {
     {
       title: '自动隐藏（鼠标移至底边自动显示）',
       description: '将鼠标移至演示舞台底边，程序坞自动滑出显示；移开后自动收起并清除放大状态。',
-      code: `<Desktop dockStyle="macos"><Dock autoHide>…</Dock></Desktop>`,
+      code: `${dockDemoCode}\n<Desktop dockStyle="macos"><DockDemo autoHide /></Desktop>`,
       layout: 'stage',
       render: () => <DockDemo autoHide />,
     },
     {
       title: '平板 / 手机悬浮胶囊',
-      description: '移除悬停放大，采用按压轻缩、宽松触控热区与横向滚动；在窄屏下自动切换为紧凑手机尺寸。手机上可直接拖动小组件底部手柄，靠近屏幕边缘稍停可跨页。手机桌面顶部居中显示可展开的玻璃胶囊，有可见应用窗口时收起程序坞，返回桌面时恢复原设置。',
-      code: `<Desktop dockStyle="macos" data-dock-variant="tablet"><Dock variant="tablet">…</Dock></Desktop>`,
+      description: '移除悬停放大，采用按压轻缩、宽松触控热区与横向滚动；在窄屏下自动切换为紧凑手机尺寸。',
+      code: `${dockDemoCode}\n<Desktop dockStyle="macos" data-dock-variant="tablet"><DockDemo variant="tablet" /></Desktop>`,
       layout: 'stage',
+      stage: { 'data-dock-variant': 'tablet' },
       render: () => <DockDemo variant="tablet" />,
     },
   ],
@@ -434,38 +209,24 @@ export const taskbarDoc: ComponentDoc = {
   ...dockDoc,
   name: { 'zh-CN': '任务栏', 'en-US': 'Taskbar' },
   summary: {
-    'zh-CN': 'Windows 风格的底部任务栏。应用区域仍由 Dock 渲染，系统菜单与时钟通过 MenuBar 放入左右区域。',
+    'zh-CN': 'Windows 风格的底部任务栏。Dock 显示应用按钮，MenuBar 在右侧显示时钟和快捷操作。',
     'en-US':
-      'Windows-style bottom taskbar; the app area is still rendered by Dock, with the system menu and clock placed in the left and right areas via MenuBar.',
+      'A Windows taskbar with app buttons in Dock and a clock and quick actions in MenuBar.',
   },
   usage: [
     '使用 Desktop 的 dockStyle="windows"，复用现有 Dock 与 MenuBar，不创建另一套任务栏组件。',
     'DockItem 的 running 与 onActivate 仍由调用方维护。',
     'Windows 风格不启用悬停放大或提示；隐藏应用区域时仍保留任务栏占位。',
-    '所在暗色 Desktop 设 cardStyle="liquid" 时，任务栏底条切换为液态玻璃底板与顶缘高光，嵌套的常规舞台独立保留毛玻璃效果。',
+    '所在 Desktop 设 cardStyle="liquid" 时，任务栏底条切换为液态玻璃底板与顶缘高光，嵌套的常规舞台独立保留毛玻璃效果。',
     '开始按钮与开始菜单见“开始菜单”页：StartMenu 作为 Dock 的第一个子元素，随应用按钮组一起居中；要让整组靠左，给 Desktop 设置 dockAlign="left"（默认 center），右侧仍会为托盘留白。',
   ],
   demos: [
     {
       title: '应用区与系统区',
-      code: `${dockDemoCode}
-
-<Desktop dockStyle="windows">
-  <MenuBar
-    left={<MenuBarApp>桌面</MenuBarApp>}
-    right={<MenuBarClock date="11月4日 周三" time="14:30" />}
-  />
-  <DockDemo />
-</Desktop>`,
-      description: '点击应用图标切换运行状态，左右区域展示应用名称与时钟。',
-      layout: 'stage',
-      stage: { dockStyle: 'windows', wallpaper: 'aurora' },
-      render: () => (
-        <>
-          <MenuBar left={<MenuBarApp>桌面</MenuBarApp>} right={<MenuBarClock date="11月4日 周三" time="14:30" />} />
-          <DockDemo />
-        </>
-      ),
+      code: `import { MenuBarDemo } from './MenuBarDemo';\n${dockDemoCode}\n<MenuBarDemo windows><DockDemo /></MenuBarDemo>`,
+      description: '点击应用图标切换运行状态，点击时钟打开日历。',
+      layout: 'stack',
+      render: () => <MenuBarDemo windows><DockDemo /></MenuBarDemo>,
     },
   ],
 };
@@ -480,9 +241,9 @@ export const appIconDoc: ComponentDoc = {
   usage: [
     '统一使用 AppIcon。variant="graphic" 是默认装饰图形，用于程序坞、通知等；variant="desktop" 增加名称、选中和打开行为，必须提供 label。',
     'size 调整外框尺寸，iconSize 单独调整中间图形的像素尺寸（优先于 symbolScale）；symbolScale 按倍数整体缩放内部图形，默认 1 相当于外框 50%，图片始终占满。strokeWidth 调整 lucide 笔画，默认 1.8，单位是 SVG viewBox 单位。',
-    '图形模式与桌面模式默认都是原色 1（与原站一致）；brightness=1 为原色，0 为黑色，大于 1 提亮。只调整图形区域，桌面名称和选中态不受亮度影响。',
+    '图形模式与桌面模式默认都是原色 1；brightness=1 为原色，0 为黑色，大于 1 提亮。只调整图形区域，桌面名称和选中态不受亮度影响。',
     '桌面图标选中时使用半透明底色和加粗名称，无白色描边或内侧高光。',
-    'appGradients 前 8 组是原站各应用的配色，其后的 cyan、teal、amber、violet、brown、graphite 是补充色，供应用较多的新页面区分；shadow="tinted" 把中性阴影换成与背景同色的柔和阴影，属于可选项，已迁移页面不默认启用。',
+    'appGradients 前 8 组是基础配色，其后的 cyan、teal、amber、violet、brown、graphite 是补充色，供应用较多的新页面区分；shadow="tinted" 把中性阴影换成与背景同色的柔和阴影，属于可选项。',
     '图形优先级为非空 children > image > icon > glyph。icon 使用图库注册的名称；color 支持可信纯色或渐变；图片默认透明衬底，transparent 进一步去除圆角裁切。',
     '内部图形限制在外框内，字符字号至少 12px。负的亮度、内部尺寸和笔画按 0 处理，非有限数值回退默认；外框正值最小 24px，无效值跟随容器。',
     '桌面模式放在 DesktopArea / DesktopIcons 中，selected、onSelect、onOpen 由宿主控制，仍不含网格位置记忆、拖拽或框选。',
@@ -561,7 +322,7 @@ export const appIconDoc: ComponentDoc = {
           name: 'brightness',
           type: 'number',
           default: '1',
-          description: '非负亮度系数，默认原色以匹配原站；小于 1 压暗，大于 1 提亮。',
+          description: '非负亮度系数，默认原色；小于 1 压暗，大于 1 提亮。',
         },
         {
           name: 'shadow',
@@ -618,47 +379,33 @@ export const windowDoc: ComponentDoc = {
     '最小化通过 minimized 隐藏并保留内容；最大化铺满 DesktopArea，再按 --ds-maximize-inset 预留底部空间。任务栏已在 DesktopArea 外占位时设为 0，避免重复扣减高度。',
     '传入 minimizeTarget 后，macOS 样式的窗口从下沿向 Dock 图标收拢，约 540 毫秒后隐藏。还原时反向展开。动效跟随 dockStyle，默认尊重减少动态效果设置；motion="always" 可用于演示，但强制颜色模式仍跳过。',
     '最大化、分屏与还原共用 320 毫秒的位置和尺寸过渡。连续切换会从当前画面接续，拖动、手动缩放或启用减少动态效果时关闭过渡。',
-    '迁移站把普通矩形、层级、最小化 / 最大化及活动窗口保存到按账号和标签页隔离的服务端工作区。恢复时重新校验授权并适配当前屏幕，恢复期间的新打开、移动和关闭优先。示例按钮只在内存中演示布局记录与恢复。',
+    '示例在内存中记录并恢复窗口布局。宿主保存位置、尺寸、层级与活动窗口。恢复时重新校验授权并适配当前屏幕。',
     '应用间跳转由迁移宿主的 openApp / canOpenApp 和 appWindows 目录管理；已有单例恢复焦点并接收非空启动参数。窗口组件不识别应用 ID、不保存参数或私有草稿。',
-    '扩展应用窗口沿原站 SDK 显式提交恢复状态，每个窗口最多 512 KiB JSON 对象或 null。宿主按窗口恢复标识隔离状态、标题和关闭操作，锁屏、撤权和刷新后取消旧请求；紧凑桌面卡片不获得窗口能力。这些接线由迁移宿主负责，不读取 iframe DOM。',
     '默认由窗口体滚动；子内容已管理滚动时设置 scrollable=false，窗口体纵向排列并横向拉伸子布局，将滚动交给正文和侧栏，避免双滚动条。',
   ],
   demos: [
     {
       title: '更新当前窗口',
       description: '点击分段圆环中的上箭头安装示例版本。更新完成后，圆点消失，再点一次可检查更新。',
-      code: `<WindowTitlebar title={installed ? '示例 v2.0.0' : '示例 v1.0.0'}
-  actions={<WindowUpdateAction state={state} label={label} onClick={() => setBusy(true)} />}
-/>`,
+      code: windowSource,
       layout: 'stack',
       render: () => <WindowUpdateDemo />,
     },
     {
       title: '拖动、缩放、分屏、最大化与最小化',
-      code: `<Window title="示例窗口" geometry={geometry} onGeometryChange={setGeometry}
-  minimized={minimized} onMinimize={() => setMinimized(true)} minimizeTarget={measureDockIcon}
-  tile={tile} onTileChange={…} maximized={maximized} onToggleMaximize={…} onClose={…}>
-  内容
-</Window>`,
+      code: windowSource,
       layout: 'stage',
       render: () => <WindowDemo />,
     },
     {
       title: '标题栏页签',
-      code: `<Window title="资料库" geometry={geometry}>
-  <WindowPageTabs items={pages} value={current} onChange={select} onClose={close} onReorder={reorder}
-    onCloseOthers={(id) => {
-      select(id);
-      setPages(pages.filter((page) => page.id === id));
-    }} />
-  {content}
-</Window>`,
+      code: windowSource,
       layout: 'stage',
       render: () => <WindowTabsDemo />,
     },
     {
       title: 'Windows 标题栏',
-      code: `<Desktop windowPlatform="windows">…</Desktop>`,
+      code: `${windowSource}\n<Desktop windowPlatform="windows" wallpaper="dusk"><WindowDemo /></Desktop>`,
       layout: 'stage',
       stage: { dockStyle: 'macos', windowPlatform: 'windows', wallpaper: 'dusk' },
       render: () => <WindowDemo />,
@@ -666,13 +413,13 @@ export const windowDoc: ComponentDoc = {
     {
       title: '标题栏控件',
       description: 'macOS 控件位于左侧，Windows 控件位于右侧；两个示例不受外层文档窗口的平台影响。',
-      code: `<WindowTitlebar title="macOS 标题栏" platform="macos" />
-<WindowTitlebar title="Windows 标题栏" platform="windows" />`,
+      code: `${titlebarSource}\n<TitlebarDemo platform="macos" />
+<TitlebarDemo platform="windows" />`,
       layout: 'stack',
       render: () => (
         <>
-          <WindowTitlebar title="macOS 标题栏" platform="macos" />
-          <WindowTitlebar title="Windows 标题栏" platform="windows" />
+          <TitlebarDemo platform="macos" />
+          <TitlebarDemo platform="windows" />
         </>
       ),
     },
@@ -828,7 +575,7 @@ export const workspaceModeSwitchDoc: ComponentDoc = {
   options={options}
   value={value}
   onChange={setValue}
-  onReorder={setOptions}
+  onReorder={(ids) => setOptions(ids.map((id) => options.find((item) => item.value === id)!))}
 />`,
       layout: 'stack',
       render: () => <WorkspaceModeSwitchDemo />,
@@ -871,8 +618,8 @@ export const windowTitlebarDoc: ComponentDoc = {
     'macOS 按钮在左侧、标题居中；Windows 标题在左侧、按钮在右侧。',
     'platform 显式指定时优先采用指定值，省略时读取最近的 Desktop；布局只由当前标题栏决定。',
     'controls 可筛选显示的按钮，剩余按钮仍按当前平台的顺序和位置排列；省略时显示全部。',
-    '按钮保留原站 `data-window-action` 标记，避免嵌在应用内容中时被业务按钮的基础样式覆盖。',
-    '控件保留原站 `window-controls`、`t-close` / `t-min` / `t-max` 与 `xyz-icon` 选择器，同时保留 `ds-*` 组件类，便于迁移页继续使用原生窗口 CSS。',
+    '按钮提供 `data-window-action` 标记，避免嵌在应用内容中时被业务按钮的基础样式覆盖。',
+    '为兼容已有样式，控件保留 `window-controls`、`t-close` / `t-min` / `t-max` 与 `xyz-icon` 选择器，同时保留 `ds-*` 组件类，便于迁移页继续使用原生窗口 CSS。',
     '原生模板需要 header 根标签时传 as="header"；控件与标题仍是直接子节点，不增加包装层。',
     'actions 插槽放置标题栏另一侧的宿主操作；点击或双击操作区不会移动或最大化窗口。',
     '控件动作通过回调交给调用方；移动和双击行为通过原生事件接入，标题栏本身不保存窗口位置或状态。',
@@ -880,28 +627,28 @@ export const windowTitlebarDoc: ComponentDoc = {
   demos: [
     {
       title: 'macOS：按钮在左',
-      code: `<WindowTitlebar title="macOS 标题栏" platform="macos" />`,
+      code: `${titlebarSource}\n<TitlebarDemo platform="macos" />`,
       layout: 'stack',
-      render: () => <WindowTitlebar title="macOS 标题栏" platform="macos" />,
+      render: () => <TitlebarDemo platform="macos" />,
     },
     {
       title: 'Windows：按钮在右',
-      code: `<WindowTitlebar title="Windows 标题栏" platform="windows" />`,
+      code: `${titlebarSource}\n<TitlebarDemo platform="windows" />`,
       layout: 'stack',
-      render: () => <WindowTitlebar title="Windows 标题栏" platform="windows" />,
+      render: () => <TitlebarDemo platform="windows" />,
     },
     {
       title: '只显示关闭按钮',
       description: '收藏夹等应用弹窗可以只保留关闭控件，标题栏外观继续与应用窗口一致。',
-      code: `<WindowTitlebar title="导入收藏夹" controls={['close']} onClose={close} />`,
+      code: `${titlebarSource}\n<TitlebarDemo closeOnly />`,
       layout: 'stack',
-      render: () => <WindowTitlebar title="导入收藏夹" controls={['close']} />,
+      render: () => <TitlebarDemo closeOnly />,
     },
     {
       title: '保留原生 header 根节点',
-      code: `<WindowTitlebar as="header" title="智能补全" controls={['close']} />`,
+      code: `${titlebarSource}\n<TitlebarDemo closeOnly header />`,
       layout: 'stack',
-      render: () => <WindowTitlebar as="header" title="智能补全" controls={['close']} />,
+      render: () => <TitlebarDemo closeOnly header />,
     },
   ],
   api: [
@@ -963,7 +710,7 @@ export const popoverDoc: ComponentDoc = {
       'Glass panel shared by the system menu, control center, and calendar, positioned and focused through the shared anchor layer and switching between frosted and liquid finishes via the enclosing Desktop cardStyle.',
   },
   usage: [
-    'anchor 传入触发按钮引用，align 控制首尾对齐；variant 选择普通菜单、原站系统菜单、控制中心或日历。',
+    'anchor 传入触发按钮引用，align 控制首尾对齐；variant 选择普通菜单、系统菜单、控制中心或日历。',
     '触发器提供 aria-haspopup / aria-expanded，键盘 Enter / Space 可打开。菜单打开后聚焦第一项。',
     '菜单项执行后请求关闭；event.preventDefault 可保留菜单。外部点击、焦点移出、滚动和 Esc 关闭。',
   ],
@@ -996,7 +743,7 @@ export const popoverDoc: ComponentDoc = {
           name: 'variant',
           type: "'menu' | 'system' | 'control' | 'calendar'",
           default: "'menu'",
-          description: 'system 保留菜单键盘语义，使用原站强调色悬停与 4px 锚点间距；其余为普通菜单或内容面板。',
+          description: 'system 保留菜单键盘语义，使用强调色悬停与 4px 锚点间距；其余为普通菜单或内容面板。',
         },
         { name: 'onClose', type: '() => void', description: '请求关闭，宿主更新 open。' },
       ],
@@ -1052,7 +799,7 @@ export const contextMenuDoc: ComponentDoc = {
     'en-US': 'Desktop context menu with nested submenus, checks, and shortcut hints.',
   },
   usage: [
-    '迁移桌面和文档桌面共用原站的半透明菜单底板、中性悬停和右侧勾选；位于 cardStyle="liquid" 的 Desktop 内时切换为高透液态玻璃底板与高光悬停。',
+    '右键菜单使用半透明底板、中性悬停和右侧勾选；位于 cardStyle="liquid" 的 Desktop 内时切换为高透液态玻璃底板与高光悬停。',
     'x / y 直接使用右键事件 clientX / clientY；无需相减桌面坐标或自行估算菜单尺寸。',
     '用 ContextMenuSubmenu 嵌套菜单项。悬停或点击均可展开，同一级只展开一个分支。移过普通项时可继续进入已展开的子菜单。',
     '子菜单默认在右侧展开，空间不足时向左翻转。',

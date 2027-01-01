@@ -4,6 +4,7 @@ import { Button, Field, Inline, ResizeHandle, ResizableSplit, Select, Stack, Tex
 export function ResizableSplitDemo() {
   const [direction, setDirection] = useState<'horizontal' | 'vertical'>('horizontal');
   const [size, setSize] = useState(220);
+  const [folder, setFolder] = useState('文档');
   return <Stack gap="sm" style={{ height: '100%', minHeight: 0 }}>
     <Inline>
       <Select aria-label="排列方向" value={direction} onChange={(event) => setDirection(event.currentTarget.value as typeof direction)}>
@@ -14,11 +15,15 @@ export function ResizableSplitDemo() {
     <div style={{ flex: 1, minHeight: 0 }}>
       <ResizableSplit
         direction={direction} size={size} onSizeChange={setSize} minSize={100} maxSize={420} minSecondarySize={120}
-        primary={<Stack gap="md" style={{ padding: 16 }}><strong>资料目录</strong><Button>文档</Button><Button>图片</Button></Stack>}
+        primary={<Stack gap="md" style={{ padding: 16 }}><strong>资料目录</strong>
+          {['文档', '图片'].map((name) => <Button key={name} pressed={folder === name} onClick={() => setFolder(name)}>{name}</Button>)}
+        </Stack>}
       >
         <Stack gap="md" style={{ padding: 20 }}>
-          <Title>内容区域</Title>
-          <Field label="草稿"><Textarea defaultValue="调整分栏后，输入内容仍然保留。" /></Field>
+          <Title>{folder}</Title>
+          {['文档', '图片'].map((name) => <div key={name} hidden={folder !== name}>
+            <Field label="草稿"><Textarea defaultValue="调整分栏后，输入内容仍然保留。" /></Field>
+          </div>)}
         </Stack>
       </ResizableSplit>
     </div>

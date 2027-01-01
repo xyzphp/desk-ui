@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useResolvedTheme } from '../../site/usePreferences';
 import {
   CheckboxGroup, Desktop, Inline, Range, SegmentedControl, SettingsRow, Stack, Switch, ThemePicker, useLocale,
   type AquariumOptions, type AquariumSpecies, type ThemeChoice,
@@ -26,7 +27,7 @@ export function AquariumWallpaperDemo() {
     fishSpecies: ['blue_tang', 'yellow_tang', 'clownfish'], fishCount: 18, bubbleSize: 100, bubbleDensity: 55,
   });
   return (
-    <Stack gap="sm" data-theme={theme === 'dark' ? 'dark' : 'light'}>
+    <Stack gap="sm" data-theme={useResolvedTheme(theme)}>
       <Desktop wallpaperMedia={{ light, dark, effect: 'aquarium', aquarium: { ...options, sprites, vectorFish: true } }}
         wallpaperMotion={motion} style={{ height: 260 }} />
       <ThemePicker variant="settings" value={theme} onChange={setTheme} />

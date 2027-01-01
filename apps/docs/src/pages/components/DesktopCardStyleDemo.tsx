@@ -22,7 +22,8 @@ export function DesktopCardStyleDemo() {
   const material = resolveDesktopCardStyle(cardStyle, dark === true);
   const [modalOpen, setModalOpen] = useState(false);
   return (
-    <div style={{ position: 'relative', zIndex: 1, padding: 20, width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
+    <div className="ds-scrollable" style={{ position: 'relative', zIndex: 1, padding: 20, width: 'min(100%, 420px)',
+      height: '100%', overflow: 'auto', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <DesktopCardToolbar title="桌面卡片" cardStyle={cardStyle} />
         <SegmentedControl
@@ -51,7 +52,7 @@ export function DesktopCardStyleDemo() {
           <Input aria-label="卡片输入" placeholder="输入文字" />
           <div style={{ display: 'flex', gap: 8 }}>
             <Button onClick={() => setModalOpen(true)}>打开弹窗</Button>
-            <Button variant="quiet">透明按钮</Button>
+            <Button variant="quiet" onClick={() => setCardStyle(material === 'liquid' ? 'frosted' : 'liquid')}>切换材质</Button>
           </div>
           <Modal
             open={modalOpen}

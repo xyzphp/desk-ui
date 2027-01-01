@@ -3,8 +3,8 @@ import {
   Button, IconButton, ImagePreview, MessageComposer, Switch, Tag, UploadZone,
   type ImagePreviewLabels, type MessageComposerLabels, type UploadRejectionReason, type UploadZoneLabels,
 } from '@xyzos/desk-ui';
-import lake from '../../assets/preview-lake.svg';
-import coast from '../../assets/preview-coast.svg';
+import lake from '../../assets/preview-lake.svg?no-inline';
+import coast from '../../assets/preview-coast.svg?no-inline';
 import type { ComponentDoc } from '../../blocks/types';
 
 const reasons: Record<UploadRejectionReason, string> = {
@@ -112,7 +112,7 @@ function GalleryDemo() {
   return <>
     {images.map((image, i) => <Button key={image.src} icon="image" onClick={() => { setIndex(i); setOpen(true); }}>{image.title}</Button>)}
     <ImagePreview open={open} label="示例图片预览" items={images} index={index} onIndexChange={setIndex} onClose={() => setOpen(false)} labels={previewLabels}
-      zoomable toolbarActions={<Button size="sm" className="ds-image-preview-button" icon="download">下载示例</Button>} />
+      zoomable toolbarActions={<a className="ds-image-preview-button" href={images[index]?.src} download>下载示例</a>} />
   </>;
 }
 
@@ -141,8 +141,8 @@ export const imagePreviewDoc: ComponentDoc = {
   demos: [
     {
       title: '多图预览', description: '点击任一图片名称打开；可用左右方向键切换，Esc 或关闭按钮返回文档。',
-      code: `import lake from '../../assets/preview-lake.svg';
-import coast from '../../assets/preview-coast.svg';
+      code: `import lake from '../../assets/preview-lake.svg?no-inline';
+import coast from '../../assets/preview-coast.svg?no-inline';
 ` + previewLabelsCode + `
 const images = [
   { src: lake, alt: '群山环绕的蓝色湖泊', title: '山间湖泊', description: '1.2 MB · 1920 × 1080' },
@@ -156,7 +156,7 @@ function GalleryDemo() {
       onClick={() => { setIndex(i); setOpen(true); }}>{image.title}</Button>)}
     <ImagePreview open={open} label="示例图片预览" items={images}
       index={index} onIndexChange={setIndex} onClose={() => setOpen(false)} labels={previewLabels} zoomable
-      toolbarActions={<Button size="sm" className="ds-image-preview-button" icon="download">下载示例</Button>} />
+      toolbarActions={<a className="ds-image-preview-button" href={images[index]?.src} download>下载示例</a>} />
   </>;
 }`, render: () => <GalleryDemo />,
     },

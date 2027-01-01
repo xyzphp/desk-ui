@@ -31,7 +31,7 @@ export const checkboxGroupDoc: ComponentDoc = {
     { name: 'name / form / ref', type: '原生 fieldset 属性', description: 'name 应用于所有选项；form 支持外部表单关联；ref 指向 fieldset。' },
     { name: 'labels', type: 'Partial<ComponentLabels["checkboxGroup"]>', description: '分组必填和空选项文案。' },
   ] }, { component: 'Checkbox', props: [
-    { name: 'indeterminate', type: 'boolean', default: 'false', description: '第七批补充的原生混合状态，ref 仍指向 input。' },
+    { name: 'indeterminate', type: 'boolean', default: 'false', description: '原生混合状态，ref 仍指向 input。' },
   ] }],
   a11y: ['fieldset / legend 提供分组名称，独立 checkbox 保留 Tab 和 Space；混合状态通过原生 indeterminate 表达。',
     '分组必填使用首个可用输入的原生自定义约束，错误可见且关联每项，校验失败聚焦对应输入。',

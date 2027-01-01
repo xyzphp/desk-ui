@@ -1,3 +1,4 @@
+import lake from '../../assets/preview-lake.svg?no-inline';
 import { MarkdownView, Panel } from '@xyzos/desk-ui';
 
 const sample = `# 项目说明
@@ -35,7 +36,7 @@ export function MarkdownViewDemo() {
         value={sample}
         after={
           <p>
-            <a href="/files/content/file:1?download=1">项目附件.pdf</a>
+            <a href={lake} download>湖景.svg</a>
           </p>
         }
       />

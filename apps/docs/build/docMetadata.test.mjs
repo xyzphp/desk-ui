@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractDocMetadata } from './docMetadata.mjs';
+import { buildLlmsAssets } from './llmsDocumentation.mjs';
+
+test('图标页导出包含尺寸、媒体播放两组示例以及注册名称', async () => {
+  const assets = await buildLlmsAssets();
+  for (const locale of ['zh-CN', 'en-US']) {
+    const markdown = assets.get(`llms/${locale}/icon.md`);
+    assert.match(markdown, /### 尺寸与颜色[\s\S]*?<Icon name="settings" size=\{28\}/);
+    assert.match(markdown, /### 媒体播放[\s\S]*?<Icon name="list-music"/);
+    assert.ok(markdown.includes('`skip-forward`'));
+  }
+});
 
 test('共享属性与 JSX 共存，搜索覆盖属性说明且不收录示例源码', () => {
   const metadata = extractDocMetadata(

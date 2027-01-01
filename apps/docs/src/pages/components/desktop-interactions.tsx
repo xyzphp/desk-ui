@@ -5,6 +5,7 @@ import { WidgetLayoutDemo } from './WidgetLayoutDemo';
 import { DockWorkspaceDemo } from './DockWorkspaceDemo';
 import selectionSource from './SelectionAreaDemo.tsx?raw';
 import iconSource from './DesktopIconGridDemo.tsx?raw';
+import padSource from '../../site/DesktopPadGrid.tsx?raw';
 import widgetSource from './WidgetLayoutDemo.tsx?raw';
 import dockSource from './DockWorkspaceDemo.tsx?raw';
 
@@ -39,7 +40,7 @@ export const selectionAreaDoc: ComponentDoc = {
   usage: [
     'cardStyle="liquid" 提供液态玻璃，面板的底色、背景柔化与边缘反光继承所在 Desktop。',
     '在可选择元素上标记 data-selection-id，value / onValueChange 维护稳定 id 集合。',
-    '框选框沿用原站的半透明强调色底和细边框，框内的图标与壁纸保持可见。',
+    '框选区域使用半透明强调色底和细边框，框内的图标与壁纸保持可见。',
     'children 可以是接收预览选择的函数，预览不等于提交；指针结束只回调一次，取消不改变宿主选择。',
     'Ctrl、Command 或 Shift 追加选择；禁用项与当前区域以外的已选 id 保留。内部按钮、输入、链接不启动框选。',
     '嵌套区域只管理自身登记节点；宿主在退出、锁屏或目录变化时卸载区域，不持久化私有选择内容。',
@@ -93,7 +94,7 @@ export const desktopIconGridDoc: ComponentDoc = {
     '打开应用组后，鼠标移入组名或触屏轻点组名即可编辑。点左上角「完成」或按回车保存，点右上角关闭也会保存。',
     '应用组和小组件共用桌面材质。切换浅色和深色模式后，桌面上的应用组与打开的面板都会跟随液态玻璃设置。',
     '图形、亮度、图标大小和笔画沿用 AppIcon 的 app 属性，选中态沿用公共桌面图标。',
-    '按住图标直接拖动。网格对齐按原站的图标占位加 14px 排列；自由摆放沿用原站的 8px 微步，不吸附整格。',
+    '按住图标直接拖动。网格对齐按图标占位加 14px 排列，自由摆放按 8px 微调。',
     '按住任一已选图标可拖动整组。非自动排列时保留组内间距，禁用图标不参与拖动。按住 Ctrl / Command / Shift 可将起拖图标一并带入。',
     '开启 autoArrange 后仅对图标按列紧凑排列并自动绕开桌面小组件，小组件保留已有坐标且可继续自由拖动；拖动图标或选中组会在落点插入并重排；Alt + 方向键可调整单个图标的顺序或移动小组件。',
     '非自动排列时松手整组避让边界和占用位置；自动排列时按落点插入顺序。布局变化只回调一次，取消保留原位。',
@@ -118,7 +119,7 @@ export const desktopIconGridDoc: ComponentDoc = {
       title: '手机与平板分页桌面',
       description: '3×3 应用组内放了 10 个应用。拖到另一图标上排序，拖出组框移回桌面。底部短条移动整组或小组件，拖动右下角弧线可调整小组件或应用组大小，应用组支持四种方形和六种横向尺寸。',
       layout: 'stack',
-      code: iconSource,
+      code: `// DesktopIconGridDemo.tsx\n${iconSource}\n// DesktopPadGrid.tsx\n${padSource}`,
       render: () => <DesktopPagerDemo />,
     },
   ],
@@ -252,7 +253,8 @@ export const widgetLayoutDoc: ComponentDoc = {
     'en-US': 'Grid positions, dragging, and z-order management for desktop cards while preserving internal edit state.',
   },
   usage: [
-    '每项通过 content 注入内容，卡片壳和标题操作复用 DesktopCard，不另建外观。',
+    '适合允许重叠的独立卡片画布。和应用图标混排时使用 GroupedDesktopGrid，手机与平板分页使用 DesktopPager。两种布局都可在「桌面图标网格」中试用。',
+    '每项通过 content 注入内容，卡片壳和标题操作复用 DesktopCard。',
     'width / height 指定网格跨度，允许卡片重叠，通过“移到最前”调整 zIndex。',
     '位置更新保留同 id 的内容节点，输入、滚动与业务按钮不会启动拖动；组件不添加全局快捷键。',
     '宿主保存位置、层级和业务草稿，锁屏 / 退出时清理敏感内容；本组件不写浏览器存储。',
@@ -292,6 +294,7 @@ export const dockWorkspaceDoc: ComponentDoc = {
     'en-US': 'Window previews, activation, and app order adjustments shared by the dock and taskbar.',
   },
   usage: [
+    '需要窗口预览和独立排序区时使用 DockWorkspace。常驻应用栏使用「程序坞」中的 Dock 和 DockItem，Windows 布局见「任务栏」。',
     '外观由 Desktop 的 dockStyle 决定，沿用 AppIcon 图形。没有窗口时回调 onLaunch，有窗口时打开锚点预览。',
     '预览直接复用 WindowSwitcher；宿主提供已授权快照，并在激活回调中恢复、置顶或切换实际窗口。',
     '右侧手柄打开就地排序区，复用 SortableList 的拖动、触摸和键盘排序；完成按钮收起，不再创建一套排序行为；当外层 Desktop 设 cardStyle="liquid" 时，排序面板与排序项同步继承液态玻璃表面样式。',

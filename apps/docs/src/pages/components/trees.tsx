@@ -124,7 +124,7 @@ function PermissionDemo() {
         只读查看
       </Checkbox>
       <Checkbox checked={nativeStructure} onChange={(event) => setNativeStructure(event.currentTarget.checked)}>
-        原站 HTML 结构
+        兼容 HTML 结构
       </Checkbox>
       <PermissionTree
         aria-label="应用授权"
@@ -154,7 +154,7 @@ function SelectionDemo() {
         只读查看
       </Checkbox>
       <Checkbox checked={nativeStructure} onChange={(event) => setNativeStructure(event.currentTarget.checked)}>
-        原站 HTML 结构
+        兼容 HTML 结构
       </Checkbox>
       <SelectionTree
         aria-label="API 范围选择"
@@ -219,7 +219,7 @@ const sharedProps = [
     name: 'nativeStructure',
     type: 'boolean',
     default: 'false',
-    description: 'tree 布局中保留原站 account-perm-* 类名和数据标记。',
+    description: 'tree 布局中保留既有 account-perm-* 类名和数据标记。',
   },
 ];
 
@@ -310,7 +310,7 @@ export const selectionTreeDoc: ComponentDoc = {
     'menu 中点击分组名称或箭头切换展开状态，点击复选框批选匹配的叶子。全局计数覆盖整个目录，分组计数随筛选结果更新。',
     '目录只能包含账号当前可用的范围；最终机器令牌范围仍由服务端与账号直接 / 全部角色授权取交集。',
     'tree 布局可通过 inlineLeaves 横向排列直接子项全部为叶子的分组。',
-    '迁移已有页面时可启用 nativeStructure，保留原站 account-perm-* 类名和叶子直接挂载结构；leafAttribute 可继续提供原站筛选用的 data-* 属性。该模式按原站过滤空分组。',
+    '兼容已有页面时可启用 nativeStructure，保留 account-perm-* 类名和叶子直接挂载结构，自动过滤空分组。可用 leafAttribute 提供筛选所需的 data-* 属性。',
   ],
   demos: [
     {
@@ -347,7 +347,7 @@ const [nativeStructure, setNativeStructure] = useState(false);
           name: 'inlineLeaves',
           type: 'boolean',
           default: 'false',
-          description: '仅将直接子项全为叶子的分组横向排列，兼容原站个人令牌 API 范围布局。',
+          description: '仅将直接子项全为叶子的分组横向排列，兼容已有的权限范围布局。',
         },
         {
           name: 'leafAttribute',

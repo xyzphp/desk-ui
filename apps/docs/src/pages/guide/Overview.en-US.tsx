@@ -1,75 +1,6 @@
-import { useState } from 'react';
-import {
-  Button, DocumentPane, Field, Grid, HelpTip, Input, Lead, List, ListItem, Notice, Panel, Property, PropertySheet,
-  SearchField, Select, Sidebar, SidebarAddButton, SplitLayout, StatCard, Tag, Title, Toolbar, ToolbarActions, Workspace,
-} from '@xyzos/desk-ui';
+import { Grid, Lead, Panel, StatCard, Title, Workspace } from '@xyzos/desk-ui';
+import { AccountListDemo } from '../components/AccountListDemo';
 import type { OverviewContentProps } from './Overview.zh-CN';
-
-const accounts = [
-  { id: 'a', name: 'Li Ming', role: 'Admin', on: true },
-  { id: 'b', name: 'Wang Fang', role: 'Editor', on: true },
-  { id: 'c', name: 'Zhao Qiang', role: 'Visitor', on: false },
-];
-
-/** Sample page: built entirely from library components as a live showcase. */
-function AccountSample() {
-  const [selected, setSelected] = useState('a');
-  const [saved, setSaved] = useState(false);
-  const current = accounts.find((a) => a.id === selected);
-  return (
-    <Workspace className="docs-frame">
-      <SplitLayout
-        sidebar={
-          <Sidebar
-            title="Account management"
-            count={accounts.length}
-            actions={<SidebarAddButton label="Add account" />}
-            search={<SearchField placeholder="Search accounts" />}
-          >
-            <List>
-              {accounts.map((a) => (
-                <ListItem
-                  key={a.id}
-                  icon="users"
-                  title={a.name}
-                  subtitle={a.role}
-                  selected={a.id === selected}
-                  trailing={<Tag tone={a.on ? 'success' : 'muted'}>{a.on ? 'Active' : 'Disabled'}</Tag>}
-                  onSelect={() => { setSelected(a.id); setSaved(false); }}
-                />
-              ))}
-            </List>
-          </Sidebar>
-        }
-      >
-        <Toolbar title="Account details">
-          <ToolbarActions>
-            <Button variant="primary" icon="check" onClick={() => setSaved(true)}>Save</Button>
-          </ToolbarActions>
-        </Toolbar>
-        <DocumentPane>
-          {saved && <Notice>Saved changes for {current?.name}</Notice>}
-          <Panel>
-            <PropertySheet>
-              <Property label="Display name"><Input key={selected} defaultValue={current?.name} /></Property>
-              <Property label={<>Role <HelpTip text="Role permissions merge with direct grants" /></>}>
-                <Select key={`${selected}-role`} defaultValue={current?.role}>
-                  <option>Admin</option><option>Editor</option><option>Visitor</option>
-                </Select>
-              </Property>
-              <Property label="Status"><Tag tone={current?.on ? 'success' : 'muted'}>{current?.on ? 'Active' : 'Disabled'}</Tag></Property>
-            </PropertySheet>
-          </Panel>
-          <Panel title="Reset password">
-            <Field label="New password" hint="At least 8 characters with upper and lower case letters">
-              <Input type="password" autoComplete="new-password" />
-            </Field>
-          </Panel>
-        </DocumentPane>
-      </SplitLayout>
-    </Workspace>
-  );
-}
 
 export function OverviewEn({ componentCount, pageCount, categoryCount }: OverviewContentProps) {
   return (
@@ -97,10 +28,10 @@ export function OverviewEn({ componentCount, pageCount, categoryCount }: Overvie
       <Panel flush>
         <div className="docs-demo-head">
           <h3 className="docs-demo-title">Account management (sample)</h3>
-          <p className="docs-demo-note">The sidebar list, search, status tags, property form, and save notice all come from the library; resize the window to see the sidebar collapse with container width.</p>
+          <p className="docs-demo-note">Search or add accounts and edit names and roles. Changes last only for this example.</p>
         </div>
         <div className="docs-preview docs-preview--frame">
-          <AccountSample />
+          <Workspace className="docs-frame"><AccountListDemo editable /></Workspace>
         </div>
       </Panel>
 
@@ -115,8 +46,7 @@ export function OverviewEn({ componentCount, pageCount, categoryCount }: Overvie
             and the admin frame AdminLayout / AdminHeader / AdminSidebar / PageTabs.</li>
           <li><strong>Desktop content</strong>: LockScreen, CommandPalette, Launchpad, NotificationCenter, WindowSwitcher —
             sign-in entry, command search, app launching, notification history, and window switching; real sessions and windows stay host-managed.</li>
-          <li><strong>Desktop interaction</strong>: SelectionArea, DesktopIconGrid, DockWorkspace, WidgetLayout —
-            rubber-band selection, grid placement, window previews, app ordering, and card stacking; positions and selection are saved by the host.</li>
+          <li><strong>Desktop interaction</strong> — GroupedDesktopGrid combines grid placement, selection and folders. DesktopPager and DesktopFolder support paging and folder ordering on phones and tablets. DockWorkspace and WidgetLayout support standalone layouts.</li>
           <li><strong>Forms</strong>: Field, Input, InputNumber, PasswordInput, CopyField, Radio / RadioGroup, Textarea, Select / Combobox / MultiSelect,
             Range / RangeSlider, OTPInput, Rating,
             DatePicker / TimePicker / DateTimePicker, DateRangePicker / TimeRangePicker / NumberRangePicker, Checkbox / CheckboxGroup,
@@ -131,8 +61,7 @@ export function OverviewEn({ componentCount, pageCount, categoryCount }: Overvie
           <li><strong>Content preview</strong>: ImagePreview with multi-image switching, retry on load failure, and focus restoration on close; ImageGallery adds a thumbnail strip that opens it.</li>
           <li><strong>Shared modals</strong>: Modal and the four-side Drawer share content / actions and the native modal layer; SystemDialog-style confirmations reuse the same base.</li>
           <li><strong>Tag input</strong>: TagInput supports confirm, remove, paste validation, native forms, and recoverable drafts.</li>
-          <li><strong>Content tools</strong>: ImageCropper for local framing and export, MarkdownEditor for source formatting / history with host preview, and SortableList for drag and keyboard ordering.</li>
-          <li><strong>Planned</strong>: visual Markdown editing, native notifications, and desktop card drag / save / permission host adapters (see the native component inventory in the library plan).</li>
+          <li><strong>Content tools</strong> — MarkdownVisualEditor provides visual editing. MarkdownEditor supports source editing and history. ImageCropper handles local cropping and export. SortableList supports dragging and keyboard ordering.</li>
         </ul>
       </Panel>
     </div>

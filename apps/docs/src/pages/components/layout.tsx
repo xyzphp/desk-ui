@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import {
   Avatar,
-  Button,
   Checkbox,
   Disclosure,
-  DocumentPane,
   EmptyState,
   Field,
   IconButton,
@@ -17,103 +15,16 @@ import {
   PropertySheet,
   SearchField,
   Select,
-  Sidebar,
-  SidebarAddButton,
-  SplitLayout,
   Tag,
-  Title,
-  Toolbar,
-  ToolbarActions,
-  useDesktop,
-  MessageComposer,
 } from '@xyzos/desk-ui';
 import type { ComponentDoc } from '../../blocks/types';
 
-const people = [
-  { id: 'a', name: '李明', role: '管理员', on: true },
-  { id: 'b', name: '王芳', role: '编辑', on: true },
-  { id: 'c', name: '赵强', role: '访客', on: false },
-];
-
-function ProjectDemo({ chat = false }: { chat?: boolean }) {
-  const { phone } = useDesktop();
-  const [detail, setDetail] = useState(false);
-  const [selected, setSelected] = useState(0);
-  const [drafts, setDrafts] = useState(['', '']);
-  const [messages, setMessages] = useState<string[][]>([[], []]);
-  const names = ['官网改版', '产品设计'];
-  const label = chat ? '会话列表' : '项目管理';
-  const update = (text: string) => setDrafts((prev) => prev.map((value, i) => i === selected ? text : value));
-  return (
-    <SplitLayout data-phone-pane={phone ? detail ? 'detail' : 'list' : undefined} sidebar={
-      <Sidebar title={label}>
-        <List>{names.map((name, i) => (
-          <ListItem key={name} title={name} selected={selected === i}
-            onSelect={() => { setSelected(i); setDetail(true); }} />
-        ))}</List>
-      </Sidebar>
-    }>
-      <Toolbar>
-        {phone && <IconButton icon="chevron-left" label={label} variant="quiet" onClick={() => setDetail(false)} />}
-        {names[selected]}
-      </Toolbar>
-      <DocumentPane>
-        {chat ? messages[selected]?.map((text, i) => <p key={i}>{text}</p>) :
-          <Field label="项目简介"><Input value={drafts[selected]} onChange={(e) => update(e.target.value)} /></Field>}
-      </DocumentPane>
-      {chat && <MessageComposer label="消息内容" labels={{ send: '发送', sending: '发送中', stop: '停止' }} value={drafts[selected]} onValueChange={update}
-        onSend={(text) => {
-          setMessages((prev) => prev.map((items, i) => i === selected ? [...items, text] : items));
-          update('');
-        }} />}
-    </SplitLayout>
-  );
-}
-
-function SplitDemo() {
-  const [selected, setSelected] = useState('a');
-  const [query, setQuery] = useState('');
-  const current = people.find((p) => p.id === selected);
-  const shown = people.filter((p) => p.name.includes(query));
-  return (
-    <SplitLayout
-      sidebar={
-        <Sidebar
-          title="账号"
-          count={shown.length}
-          actions={<SidebarAddButton label="新增账号" />}
-          search={<SearchField placeholder="搜索账号" value={query} onChange={(e) => setQuery(e.target.value)} />}
-        >
-          <List>
-            {shown.map((p) => (
-              <ListItem
-                key={p.id}
-                icon="users"
-                title={p.name}
-                subtitle={p.role}
-                selected={p.id === selected}
-                trailing={<Tag tone={p.on ? 'success' : 'muted'}>{p.on ? '启用' : '停用'}</Tag>}
-                onSelect={() => setSelected(p.id)}
-              />
-            ))}
-          </List>
-        </Sidebar>
-      }
-    >
-      <Toolbar title="账号详情">
-        <ToolbarActions>
-          <Button icon="pencil">编辑</Button>
-          <Button variant="danger" icon="trash-2">
-            删除
-          </Button>
-        </ToolbarActions>
-      </Toolbar>
-      <DocumentPane>
-        <Title>{current?.name ?? '未选择'}</Title>
-      </DocumentPane>
-    </SplitLayout>
-  );
-}
+import { AccountListDemo, people } from './AccountListDemo';
+import accountSource from './AccountListDemo.tsx?raw';
+import { ProjectDemo } from './ProjectDemo';
+import projectSource from './ProjectDemo.tsx?raw';
+import { ToolbarDemo } from './ToolbarDemo';
+import toolbarSource from './ToolbarDemo.tsx?raw';
 
 function GroupedList() {
   const [selected, setSelected] = useState('tokens');
@@ -229,25 +140,9 @@ export const toolbarDoc: ComponentDoc = {
   demos: [
     {
       title: '标题与操作',
-      code: `<Toolbar title="个人令牌">
-  <ToolbarActions>
-    <Button icon="rotate-ccw">刷新</Button>
-    <Button variant="primary" icon="plus">新增令牌</Button>
-  </ToolbarActions>
-</Toolbar>`,
+      code: toolbarSource,
       layout: 'stack',
-      render: () => (
-        <Panel flush>
-          <Toolbar title="个人令牌">
-            <ToolbarActions>
-              <Button icon="rotate-ccw">刷新</Button>
-              <Button variant="primary" icon="plus">
-                新增令牌
-              </Button>
-            </ToolbarActions>
-          </Toolbar>
-        </Panel>
-      ),
+      render: () => <ToolbarDemo />,
     },
   ],
   api: [
@@ -276,31 +171,15 @@ export const splitDoc: ComponentDoc = {
     {
       title: '账号管理样例',
       description: '拖动浏览器窗口宽度可查看容器查询折叠效果。',
-      code: `<SplitLayout sidebar={
-  <Sidebar title="账号" count={shown.length}
-    actions={<SidebarAddButton label="新增账号" />}
-    search={<SearchField placeholder="搜索账号" value={query} onChange={...} />}>
-    <List>
-      <ListItem icon="users" title="李明" subtitle="管理员" selected
-        trailing={<Tag tone="success">启用</Tag>} onSelect={...} />
-    </List>
-  </Sidebar>
-}>
-  <Toolbar title="账号详情">…</Toolbar>
-  <DocumentPane>…</DocumentPane>
-</SplitLayout>`,
+      code: accountSource,
       layout: 'frame',
-      render: () => <SplitDemo />,
+      render: () => <AccountListDemo />,
     },
     ...[false, true].map((chat) => ({
       title: chat ? '聊天与会话列表' : '项目管理与草稿',
       description: '手机模式下点列表进入详情，点左上角返回。示例数据只保存在当前页面。',
       layout: 'frame' as const,
-      code: `<SplitLayout data-phone-pane={phone ? detail ? 'detail' : 'list' : undefined}
-  sidebar={<Sidebar>…</Sidebar>}>
-  <Toolbar>{phone && <IconButton icon="chevron-left" label="返回" onClick={() => setDetail(false)} />}</Toolbar>
-  <DocumentPane>…</DocumentPane>
-</SplitLayout>`,
+      code: projectSource,
       render: () => <ProjectDemo chat={chat} />,
     })),
   ],
@@ -334,19 +213,8 @@ export const sidebarDoc: ComponentDoc = {
   demos: [
     {
       title: '标题、搜索与数据列表',
-      code: `<Sidebar title="账号" count={1}
-  search={<SearchField label="搜索账号" placeholder="搜索账号" />}>
-  <List><ListItem title="李明" subtitle="管理员" selected /></List>
-</Sidebar>`,
-      render: () => (
-        <div style={{ height: 260, width: 'min(100%, 280px)', display: 'flex' }}>
-          <Sidebar title="账号" count={1} search={<SearchField label="搜索账号" placeholder="搜索账号" />}>
-            <List>
-              <ListItem title="李明" subtitle="管理员" selected />
-            </List>
-          </Sidebar>
-        </div>
-      ),
+      code: `${accountSource}\n<AccountListDemo standalone />`,
+      render: () => <AccountListDemo standalone />,
     },
   ],
   api: [
@@ -475,6 +343,7 @@ export const listDoc: ComponentDoc = {
 };
 
 function ListItemDemo() {
+  const [starred, setStarred] = useState(false);
   const [selected, setSelected] = useState('a');
   return (
     <List>
@@ -491,7 +360,7 @@ function ListItemDemo() {
         showSelectionMark={false}
         trailing={<Tag tone="success">启用</Tag>}
         onSelect={() => setSelected('b')}
-        actions={<IconButton variant="quiet" icon="pencil" label="编辑王芳" />}
+        actions={<IconButton variant="quiet" icon="star" label="收藏王芳" pressed={starred} onClick={() => setStarred(!starred)} />}
       />
       <ListItem title="不可用账号" disabled />
     </List>
@@ -511,12 +380,13 @@ export const listItemDoc: ComponentDoc = {
   demos: [
     {
       title: '选中、状态与禁用',
-      code: `const [selected, setSelected] = useState('a');
+      code: `const [starred, setStarred] = useState(false);
+  const [selected, setSelected] = useState('a');
 <List>
   <ListItem title="李明" subtitle="管理员" selected={selected === 'a'} onSelect={() => setSelected('a')} />
   <ListItem title="王芳" selected={selected === 'b'} showSelectionMark={false}
     trailing={<Tag tone="success">启用</Tag>} onSelect={() => setSelected('b')}
-    actions={<IconButton variant="quiet" icon="pencil" label="编辑王芳" />} />
+    actions={<IconButton variant="quiet" icon="star" label="收藏王芳" pressed={starred} onClick={() => setStarred(!starred)} />} />
   <ListItem title="不可用账号" disabled />
 </List>`,
       render: () => <ListItemDemo />,

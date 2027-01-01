@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AvatarGroup, Field, Range, Stack, type AvatarGroupItem } from '@xyzos/desk-ui';
-import coast from '../../assets/preview-coast.svg';
+import coast from '../../assets/preview-coast.svg?no-inline';
 
 const items: readonly AvatarGroupItem[] = [
   { id: 'one', name: '林一', src: coast }, { id: 'two', name: '陈二' }, { id: 'three', name: '王三', tone: 'success' },

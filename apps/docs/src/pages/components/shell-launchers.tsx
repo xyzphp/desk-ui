@@ -41,7 +41,8 @@ export const commandPaletteDoc: ComponentDoc = {
 export const launchpadDoc: ComponentDoc = {
   name: { 'zh-CN': '应用启动器', 'en-US': 'Launchpad' },
   summary: { 'zh-CN': '组合公共搜索与 AppIcon 展示应用网格，支持鼠标和键盘启动。', 'en-US': 'App grid combining shared search and AppIcon, launchable by mouse and keyboard.' },
-  usage: ['宿主只提供当前账号已授权的应用清单、图标和启动回调；组件不读取系统注册表或绕过应用鉴权。',
+  usage: ['适合在独立面板内搜索并启动应用。桌面上的应用组、自由排列和分页见「桌面图标网格」，任务栏入口见「开始菜单」。',
+    '宿主只提供当前账号已授权的应用清单、图标和启动回调。',
     '图形复用 AppIcon，底板亮度、内部图标大小和笔画沿用同一套属性，不另建桌面图标实现。',
     'columns 为 1～8 列，默认四列；宿主可按容器设置列数，方向键上下按列移动。',
     '查询支持受控 / 非受控，名称、说明和别名参与匹配；空结果展示公共空态，不打开搜索弹窗。'],

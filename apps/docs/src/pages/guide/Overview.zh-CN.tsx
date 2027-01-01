@@ -1,74 +1,5 @@
-import { useState } from 'react';
-import {
-  Button, DocumentPane, Field, Grid, HelpTip, Input, Lead, List, ListItem, Notice, Panel, Property, PropertySheet,
-  SearchField, Select, Sidebar, SidebarAddButton, SplitLayout, StatCard, Tag, Title, Toolbar, ToolbarActions, Workspace,
-} from '@xyzos/desk-ui';
-
-const accounts = [
-  { id: 'a', name: '李明', role: '管理员', on: true },
-  { id: 'b', name: '王芳', role: '编辑', on: true },
-  { id: 'c', name: '赵强', role: '访客', on: false },
-];
-
-/** 页面示例：整页只用库组件拼成，作为"外观与桌面一致"的活样板。 */
-function AccountSample() {
-  const [selected, setSelected] = useState('a');
-  const [saved, setSaved] = useState(false);
-  const current = accounts.find((a) => a.id === selected);
-  return (
-    <Workspace className="docs-frame">
-      <SplitLayout
-        sidebar={
-          <Sidebar
-            title="账号管理"
-            count={accounts.length}
-            actions={<SidebarAddButton label="新增账号" />}
-            search={<SearchField placeholder="搜索账号" />}
-          >
-            <List>
-              {accounts.map((a) => (
-                <ListItem
-                  key={a.id}
-                  icon="users"
-                  title={a.name}
-                  subtitle={a.role}
-                  selected={a.id === selected}
-                  trailing={<Tag tone={a.on ? 'success' : 'muted'}>{a.on ? '启用' : '停用'}</Tag>}
-                  onSelect={() => { setSelected(a.id); setSaved(false); }}
-                />
-              ))}
-            </List>
-          </Sidebar>
-        }
-      >
-        <Toolbar title="账号详情">
-          <ToolbarActions>
-            <Button variant="primary" icon="check" onClick={() => setSaved(true)}>保存</Button>
-          </ToolbarActions>
-        </Toolbar>
-        <DocumentPane>
-          {saved && <Notice>已保存 {current?.name} 的修改</Notice>}
-          <Panel>
-            <PropertySheet>
-              <Property label="显示名称"><Input key={selected} defaultValue={current?.name} /></Property>
-              <Property label={<>角色 <HelpTip text="角色权限与直接授权取并集" /></>}>
-                <Select key={`${selected}-role`} defaultValue={current?.role}>
-                  <option>管理员</option><option>编辑</option><option>访客</option>
-                </Select>
-              </Property>
-              <Property label="状态"><Tag tone={current?.on ? 'success' : 'muted'}>{current?.on ? '启用' : '停用'}</Tag></Property>
-            </PropertySheet>
-          </Panel>
-          <Panel title="重置密码">
-            <Field label="新密码" hint="至少 8 位，需包含大小写字母">
-              <Input type="password" autoComplete="new-password" />
-            </Field>
-          </Panel>
-        </DocumentPane>
-      </SplitLayout>
-    </Workspace>
-  );
-}
+import { Grid, Lead, Panel, StatCard, Title, Workspace } from '@xyzos/desk-ui';
+import { AccountListDemo } from '../components/AccountListDemo';
 
 export interface OverviewContentProps { componentCount: number; pageCount: number; categoryCount: number }
 
@@ -97,10 +28,10 @@ export function OverviewZh({ componentCount, pageCount, categoryCount }: Overvie
       <Panel flush>
         <div className="docs-demo-head">
           <h3 className="docs-demo-title">账号管理（示例）</h3>
-          <p className="docs-demo-note">侧栏列表、搜索、状态标签、属性表单与保存提示全部来自组件库；缩放窗口可看到侧栏随容器宽度折叠。</p>
+          <p className="docs-demo-note">可搜索、新增账号，编辑名称和角色。修改只保存在当前示例中。</p>
         </div>
         <div className="docs-preview docs-preview--frame">
-          <AccountSample />
+          <Workspace className="docs-frame"><AccountListDemo editable /></Workspace>
         </div>
       </Panel>
 
@@ -115,8 +46,7 @@ export function OverviewZh({ componentCount, pageCount, categoryCount }: Overvie
             以及管理后台外框 AdminLayout / AdminHeader / AdminSidebar / PageTabs。</li>
           <li><strong>桌面内容</strong>：LockScreen、CommandPalette、Launchpad、NotificationCenter、WindowSwitcher，
             提供验证入口、命令搜索、应用启动、通知历史和窗口切换视图，实际会话与窗口由宿主管理。</li>
-          <li><strong>桌面交互</strong>：SelectionArea、DesktopIconGrid、DockWorkspace、WidgetLayout，
-            支持框选、网格定位、窗口预览、应用排序和卡片层级，位置与选择由宿主保存。</li>
+          <li><strong>桌面交互</strong>：GroupedDesktopGrid 组合网格、框选和应用组。DesktopPager 与 DesktopFolder 支持手机、平板分页及组内排序。DockWorkspace 和 WidgetLayout 可用于独立布局。</li>
           <li><strong>表单</strong>：Field、Input、InputNumber、PasswordInput、CopyField、Radio / RadioGroup、Textarea、Select / Combobox / MultiSelect、
             Range / RangeSlider、OTPInput、Rating、
             DatePicker / TimePicker / DateTimePicker、DateRangePicker / TimeRangePicker / NumberRangePicker、Checkbox / CheckboxGroup、
@@ -131,8 +61,7 @@ export function OverviewZh({ componentCount, pageCount, categoryCount }: Overvie
           <li><strong>内容预览</strong>：ImagePreview，支持多图切换、加载失败重试与关闭后焦点返回；ImageGallery 提供缩略图条并复用它放大。</li>
           <li><strong>通用模态</strong>：Modal 与四边 Drawer 共用内容 / 动作和原生模态层，SystemDialog 等确认特例复用同一底层。</li>
           <li><strong>标签输入</strong>：TagInput 支持确认、移除、粘贴校验、原生表单和可恢复草稿。</li>
-          <li><strong>内容处理</strong>：ImageCropper 本地取景与导出、MarkdownEditor 源码格式 / 历史及宿主预览接入、SortableList 拖动与键盘排序。</li>
-          <li><strong>规划中</strong>：可视化 Markdown 编辑、原生通知与桌面卡片的拖动 / 保存 / 权限等宿主适配（见组件库封装计划的原生组件盘点）。</li>
+          <li><strong>内容处理</strong>：MarkdownVisualEditor 支持可视化编辑，MarkdownEditor 支持源码编辑和历史记录。ImageCropper 提供本地裁剪与导出，SortableList 支持拖动与键盘排序。</li>
         </ul>
       </Panel>
     </div>

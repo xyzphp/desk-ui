@@ -1,9 +1,10 @@
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useState } from 'react';
 import {
-  AppLayout, AppMain, Button, Desktop, FormSection, Inline, Input, InputNumber, NavItem, NavSidebar, Panel,
-  SegmentedControl, Select, SettingsRow, Stack, Switch, Text, ThemePicker, WallpaperPicker,
+  AppMain, Button, Desktop, DocumentPane, FormSection, Input, InputNumber, NavItem, NavSidebar, Panel,
+  SegmentedControl, Select, SettingsLayout, SettingsRow, Stack, Switch, Text, ThemePicker, WallpaperPicker,
 } from '@xyzos/desk-ui';
 import type { RainDensity, ThemeChoice, WallpaperName, WallpaperPickerOption } from '@xyzos/desk-ui';
+import { useResolvedTheme } from '../../site/usePreferences';
 
 const sample = new URL('../../assets/preview-lake.svg?no-inline', import.meta.url).pathname;
 const coast = new URL('../../assets/preview-coast.svg?no-inline', import.meta.url).pathname;
@@ -82,6 +83,7 @@ export function WallpaperSettingsDemo() {
       }
     >
       <WallpaperPicker
+        presets={['sequoia', 'sonoma', 'aurora', 'dusk']}
         value={wallpaper}
         onChange={selectPreset}
         additional={{
@@ -91,7 +93,10 @@ export function WallpaperSettingsDemo() {
               controls: settingsOpen ? settingsId : undefined },
           })),
           value: additional,
-          onChange: setAdditional,
+          onChange: (id) => {
+            setCustom(false);
+            setAdditional(id);
+          },
         }}
         custom={{ url: custom ? sample : undefined, onClick: selectImage }}
       />
@@ -116,7 +121,7 @@ export function RainWallpaperDemo() {
   const [rainDensity, setRainDensity] = useState<RainDensity>('normal');
   const poster = options.find(({ id }) => id === selected)!.poster.light;
   return (
-    <Stack gap="sm" data-theme={theme === 'dark' ? 'dark' : 'light'}>
+    <Stack gap="sm" data-theme={useResolvedTheme(theme)}>
       <Desktop
         wallpaperMedia={{ effect: 'rain', light: { poster }, dark: { poster }, nightTint: true, rainEnabled, rainDensity }}
         wallpaperMotion
@@ -148,32 +153,26 @@ export function RainWallpaperDemo() {
 export function SettingsRowDemo() {
   const [theme, setTheme] = useState<ThemeChoice>('auto');
   const [dock, setDock] = useState('system');
-  const [font, setFont] = useState('apple');
-  const [savedFont, setSavedFont] = useState('apple');
-  return <AppLayout>
-    <NavSidebar title="系统设置" aria-label="系统设置"><NavItem icon="sun-moon" current>外观</NavItem></NavSidebar>
-    <AppMain style={{ overflow: 'auto', padding: '20px 24px' }}>
-      <h2 style={{ margin: '0 0 16px', fontSize: 20 }}>外观</h2>
-      <Stack gap="sm">
-        <SettingsRow label="主题模式"><ThemePicker variant="settings" value={theme} onChange={setTheme} /></SettingsRow>
-        <SettingsRow label="Dock 栏样式">
-          <SegmentedControl variant="settings" aria-label="Dock 栏样式" value={dock} onChange={setDock}
-            options={[{ value: 'system', label: '跟随系统' }, { value: 'windows', label: 'Windows 风格' }, { value: 'macos', label: 'macOS 风格' }]} />
-        </SettingsRow>
-        <WallpaperSettingsDemo />
-        <SettingsRow label="系统字体">
-          <Inline justify="end" wrap={false} style={{ width: 248, maxWidth: '100%' }}>
-            <Select aria-label="系统字体" value={font} onChange={(event) => setFont(event.currentTarget.value)}
-              style={{ width: 170, flex: '0 1 170px', '--ds-choice-select-font-size': '12px',
-                '--ds-picker-surface-height': '32px', '--ds-picker-surface-bg': 'var(--bg-win)' } as CSSProperties}>
-              <option value="apple">Apple 系统字体</option><option value="system">系统默认</option>
-              <option value="serif">宋体</option><option value="mono">等宽字体</option>
-            </Select>
-            <Button icon="save" aria-label="保存字体" style={{ flexShrink: 0 }} onClick={() => setSavedFont(font)}>保存</Button>
-          </Inline>
-        </SettingsRow>
-        <span role="status">{savedFont !== 'apple' ? '已保存示例字体' : ''}</span>
-      </Stack>
+  const [section, setSection] = useState('appearance');
+  const appearance = section === 'appearance';
+  return <SettingsLayout menuTitle="系统设置" title={appearance ? '外观' : '桌面壁纸'} section={section} initialDetail>
+    <NavSidebar title="系统设置" aria-label="系统设置">
+      <NavItem icon="sun-moon" current={appearance} onClick={() => setSection('appearance')}>外观</NavItem>
+      <NavItem icon="image" current={!appearance} onClick={() => setSection('wallpaper')}>桌面壁纸</NavItem>
+    </NavSidebar>
+    <AppMain data-theme={useResolvedTheme(theme)}>
+      <DocumentPane>
+        <div hidden={!appearance}>
+          <Stack gap="sm">
+            <SettingsRow label="主题模式"><ThemePicker variant="settings" value={theme} onChange={setTheme} /></SettingsRow>
+            <SettingsRow label="程序坞样式">
+              <SegmentedControl variant="settings" aria-label="程序坞样式" value={dock} onChange={setDock}
+                options={[{ value: 'system', label: '跟随系统' }, { value: 'windows', label: 'Windows' }, { value: 'macos', label: 'macOS' }]} />
+            </SettingsRow>
+          </Stack>
+        </div>
+        <div hidden={appearance}><WallpaperSettingsDemo /></div>
+      </DocumentPane>
     </AppMain>
-  </AppLayout>;
+  </SettingsLayout>;
 }

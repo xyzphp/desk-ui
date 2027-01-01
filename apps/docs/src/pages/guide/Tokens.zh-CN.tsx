@@ -71,7 +71,7 @@ const colors: Swatch[] = [
   { token: '--ds-wallpaper-aurora', label: '雪境极光壁纸托底', note: '「雪境极光」加载前显示的配套渐变' },
   { token: '--ds-wallpaper-dusk', label: '海角灯塔壁纸托底', note: '「海角灯塔」加载前显示的配套渐变' },
   { token: '--accent', label: '强调色', note: '主操作、选中、焦点' },
-  { token: '--ds-accent-blue', label: '预设蓝色', note: '原站强调色预设，也是 --accent 的默认值' },
+  { token: '--ds-accent-blue', label: '预设蓝色', note: '强调色预设，也是 --accent 的默认值' },
   { token: '--ds-accent-purple', label: '预设紫色', note: '桌面控制中心强调色' },
   { token: '--ds-accent-pink', label: '预设粉色', note: '桌面控制中心强调色' },
   { token: '--ds-accent-orange', label: '预设橙色', note: '桌面控制中心强调色' },
@@ -286,7 +286,7 @@ const metrics: Metric[] = [
   {
     token: '--ds-app-icon-brightness',
     value: '1',
-    use: '图形与桌面模式默认原色 100%，与原站一致；标签、焦点与选中态保持独立',
+    use: '桌面模式下图形默认显示 100% 原色，标签、焦点与选中态保持独立',
   },
   {
     token: '字号',

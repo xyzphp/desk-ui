@@ -470,6 +470,13 @@ async function collectPages() {
     sourcePages.push({ id, category, exportName, filename: path.resolve(sourceRoot, importedPath) });
   }
 
+  // The gallery uses a custom renderer but shares its ComponentDoc with the export.
+  sourcePages.push({
+    id: 'icon',
+    category: 'foundation',
+    exportName: 'iconDoc',
+    filename: path.join(componentRoot, 'icon.tsx'),
+  });
   const moduleCache = new Map();
   const pages = [];
   for (const page of sourcePages) {
@@ -487,6 +494,7 @@ async function collectPages() {
     for (const field of ['name', 'summary', 'usage', 'demos', 'api', 'a11y']) {
       required(doc[field], `${page.filename}:${page.exportName}.${field}`);
     }
+    if (page.id === 'icon') doc.iconNames = await collectIconNames();
     pages.push({ ...page, doc });
   }
   return { pages, categories };
@@ -512,50 +520,8 @@ async function collectIconNames() {
   throw new Error('未找到图标注册表');
 }
 
-function iconPage(pkgName, iconNames) {
-  return {
-    id: 'icon',
-    category: 'foundation',
-    doc: {
-      name: { 'zh-CN': '图标', 'en-US': 'Icons' },
-      summary: {
-        'zh-CN': '图标组件与图库；图标名称直接对应公开的 IconName。',
-        'en-US': 'Icon component and registry; names map directly to the public IconName type.',
-      },
-      usage: [
-        '使用 Icon 的 name 指定图库中的名称，size 以像素设置；颜色继承文字颜色。',
-        '图标默认 aria-hidden 且不可聚焦；提供可访问名称应由外层按钮或链接负责。',
-        `组件使用方从 ${pkgName} 导入 Icon；名称必须来自下方公开图库。`,
-      ],
-      demos: [
-        {
-          title: 'Icon',
-          code: `import { Icon } from '${pkgName}';\n\n<Icon name="settings" />\n<Icon name="settings" size={20} />`,
-        },
-      ],
-      api: [
-        {
-          component: 'Icon',
-          props: [
-            { name: 'name', type: 'IconName', description: '必填，已注册的图标名称。' },
-            { name: 'size', type: 'number', description: '像素尺寸；缺省为 1em。' },
-            { name: 'strokeWidth', type: 'number', default: '1.8', description: '图标线宽。' },
-          ],
-        },
-      ],
-      a11y: ['图标本身默认从读屏顺序中隐藏；按钮、链接等父级控件提供可访问名称。'],
-      iconNames,
-    },
-  };
-}
-
 export async function buildLlmsAssets() {
-  const [pkg, { pages, categories }, iconNames] = await Promise.all([
-    readUiPackage(),
-    collectPages(),
-    collectIconNames(),
-  ]);
-  pages.push(iconPage(pkg.name, iconNames));
+  const [pkg, { pages, categories }] = await Promise.all([readUiPackage(), collectPages()]);
   const groups = orderedGroups(pages, categories);
   const orderedPages = groups.flatMap((group) => group.pages);
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));

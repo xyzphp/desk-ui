@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AnchorPopover, Button, DesktopNote, EmptyState, IconButton, SearchField, Stack } from '@xyzos/desk-ui';
+import { AnchorPopover, DesktopNote, EmptyState, IconButton, SearchField, Stack } from '@xyzos/desk-ui';
 
 /** 图库浮层与正文分开，不请求或上传真实图片。 */
 export function DesktopNoteGalleryDemo() {
@@ -9,8 +9,7 @@ export function DesktopNoteGalleryDemo() {
   return <div style={{ width: 'min(100%, 282px)', margin: 20 }}>
     <DesktopNote title="便签" defaultValue="写点什么，或添加图片…"
       leadingTools={<IconButton ref={anchor} icon="plus" variant="quiet" label="添加图片"
-        aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} />}
-      tools={<Button icon="sparkles" variant="quiet" size="sm">AI 优化</Button>} />
+        aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} />} />
     <AnchorPopover open={open} anchor={anchor} onClose={() => setOpen(false)} role="dialog" aria-label="便签图库示例"
       style={{ width: 'min(560px, calc(100vw - 24px))' }}>
       <Stack gap="md">

@@ -114,7 +114,7 @@ const colors: Swatch[] = [
   {
     token: '--ds-accent-blue',
     label: 'Preset blue',
-    note: 'Accent preset from the original site; also the default of --accent',
+    note: 'Preset accent color and default value of --accent',
   },
   { token: '--ds-accent-purple', label: 'Preset purple', note: 'Desktop Control Center accent' },
   { token: '--ds-accent-pink', label: 'Preset pink', note: 'Desktop Control Center accent' },
@@ -402,7 +402,7 @@ const metrics: Metric[] = [
   {
     token: '--ds-app-icon-brightness',
     value: '1',
-    use: 'Graphics render at 100% color in desktop mode, matching the original site; tags, focus, and selection stay independent',
+    use: 'Graphics render at 100% color in desktop mode. Tags, focus, and selection stay independent.',
   },
   {
     token: 'Font sizes',

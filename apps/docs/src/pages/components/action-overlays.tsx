@@ -30,7 +30,7 @@ export const popconfirmDoc: ComponentDoc = {
     'zh-CN': '紧邻触发按钮的轻量确认面板，复用公共浮层并提供忙碌与失败反馈。',
     'en-US': 'Lightweight confirmation panel anchored to the trigger button, reusing the shared overlay with busy and failure feedback.',
   },
-  usage: ['适用于局部、简短操作确认；需要隔离背景或复杂表单时使用 ConfirmDialog / Modal。',
+  usage: ['适用于刷新预览等局部、可重复操作。删除等危险操作使用居中的 ConfirmDialog，表单使用 Modal。',
     'open 必须受控，onConfirm 只通知宿主；宿主负责请求、重复提交、busy、error，并在成功后关闭。',
     '忙碌时动作按钮禁用，忽略取消、外部点击和 Esc；失败保留面板与错误，允许重试。',
     '组件不请求、不保存数据，不把非模态面板当作权限或数据安全边界。'],

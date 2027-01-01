@@ -3,7 +3,6 @@ import {
   AccentPicker,
   Button, Input,
   SettingsLayout, List, ListItem, SplitLayout, Sidebar, useSettingsDetail, useDesktop,
-  AppLayout,
   AppMain,
   Badge,
   BootAnimationMark,
@@ -25,6 +24,8 @@ import {
   type BootAnimationName,
   type ThemeChoice,
 } from '@xyzos/desk-ui';
+import { AppLayoutDemo } from './AppLayoutDemo';
+import layoutSource from './AppLayoutDemo.tsx?raw';
 import { WallpaperDemo } from './WallpaperDemo';
 import wallpaperSource from './WallpaperDemo.tsx?raw';
 import type { ComponentDoc } from '../../blocks/types';
@@ -250,26 +251,9 @@ export const appLayoutDoc: ComponentDoc = {
   demos: [
     {
       title: '导航与主区',
-      code: `<AppLayout>
-  <NavSidebar title="应用导航" aria-label="应用导航"><NavItem icon="info" current>概览</NavItem></NavSidebar>
-  <AppMain><DocumentPane><Title>概览</Title><Lead>主区随窗口宽度伸展。</Lead></DocumentPane></AppMain>
-</AppLayout>`,
+      code: layoutSource,
       layout: 'frame',
-      render: () => (
-        <AppLayout>
-          <NavSidebar title="应用导航" aria-label="应用导航">
-            <NavItem icon="info" current>
-              概览
-            </NavItem>
-          </NavSidebar>
-          <AppMain>
-            <DocumentPane>
-              <Title>概览</Title>
-              <Lead>主区随窗口宽度伸展。</Lead>
-            </DocumentPane>
-          </AppMain>
-        </AppLayout>
-      ),
+      render: () => <AppLayoutDemo />,
     },
   ],
   api: [

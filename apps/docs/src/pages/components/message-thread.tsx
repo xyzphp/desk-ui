@@ -7,8 +7,8 @@ import chatDraftSource from './ChatDraftAIDemo.tsx?raw';
 export const messageThreadDoc: ComponentDoc = {
   name: { 'zh-CN': '消息线程', 'en-US': 'Message thread' },
   summary: {
-    'zh-CN': '沿用原站聊天气泡和任务评论布局，组合时间、头像、正文、附件与操作。',
-    'en-US': 'Follows the original chat bubbles and task comment layout, combining time, avatar, body, attachments, and actions.',
+    'zh-CN': '使用聊天气泡或任务评论布局，组合时间、头像、正文、附件与操作。',
+    'en-US': 'Displays chat bubbles or task comments, combining time, avatar, body, attachments, and actions.',
   },
   usage: [
     'items 按宿主提供的顺序展示，以稳定 id 保留消息节点；组件不排序、分页、自动滚动或插入实时消息。',

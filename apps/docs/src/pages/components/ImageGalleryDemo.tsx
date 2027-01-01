@@ -1,6 +1,6 @@
 import { ImageGallery } from '@xyzos/desk-ui';
-import lake from '../../assets/preview-lake.svg';
-import coast from '../../assets/preview-coast.svg';
+import lake from '../../assets/preview-lake.svg?no-inline';
+import coast from '../../assets/preview-coast.svg?no-inline';
 
 const images = [
   { src: lake, alt: '群山环绕的蓝色湖泊', title: '山间湖泊' },

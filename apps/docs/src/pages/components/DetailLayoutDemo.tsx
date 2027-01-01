@@ -2,8 +2,8 @@ import { useState } from 'react';
 import {
   AppIcon, appGradients, Button, DetailLayout, DetailSection, ImageGallery, Notice, Panel, Property, PropertySheet, Tag, Timeline,
 } from '@xyzos/desk-ui';
-import lake from '../../assets/preview-lake.svg';
-import coast from '../../assets/preview-coast.svg';
+import lake from '../../assets/preview-lake.svg?no-inline';
+import coast from '../../assets/preview-coast.svg?no-inline';
 
 const versions = [
   { id: '1.2.0', title: '版本 1.2.0', time: '2026-11-20', content: '新增夏令时提示。' },

@@ -302,12 +302,7 @@ export interface PreferencesActions {
   reset: () => void;
 }
 
-/**
- * Local appearance preferences persisted in localStorage, syncing theme, accent,
- * font family, and built-in visual skin variables to the document root.
- */
-export function usePreferences(): [Preferences, (patch: Partial<Preferences>) => void, PreferencesActions] {
-  const [prefs, setPrefs] = useState<Preferences>(read);
+export function useResolvedTheme(theme: ThemeChoice) {
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   useEffect(() => {
@@ -318,7 +313,16 @@ export function usePreferences(): [Preferences, (patch: Partial<Preferences>) =>
     return () => media.removeEventListener('change', sync);
   }, []);
 
-  const dark = prefs.theme === 'dark' || (prefs.theme === 'auto' && systemDark);
+  return theme === 'auto' ? (systemDark ? 'dark' : 'light') : theme;
+}
+
+/**
+ * Local appearance preferences persisted in localStorage, syncing theme, accent,
+ * font family, and built-in visual skin variables to the document root.
+ */
+export function usePreferences(): [Preferences, (patch: Partial<Preferences>) => void, PreferencesActions] {
+  const [prefs, setPrefs] = useState<Preferences>(read);
+  const dark = useResolvedTheme(prefs.theme) === 'dark';
 
   useEffect(() => {
     const root = document.documentElement;

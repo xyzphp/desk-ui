@@ -76,22 +76,10 @@ import { DocsAdmin } from './DocsAdmin';
 import { useLanguage } from './LocaleProvider';
 import { glassOptions, usePreferences } from './usePreferences';
 import { useWindows } from './useWindows';
+import { useClock } from './useClock';
 import { WorkspaceBar, WorkspaceModeSwitch } from './WorkspaceSwitch';
 
 type PopoverName = 'logo' | 'control' | 'calendar' | 'notifications' | null;
-
-function useClock() {
-  const t = useMessages(docsMessages).docs.clock;
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return {
-    date: t.date(now.getMonth() + 1, now.getDate(), t.weekdays[now.getDay()]!),
-    time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
-  };
-}
 
 /** Route hash format: #/<page-id>. */
 const routeOf = () => window.location.hash.replace(/^#\/?/, '');

@@ -24,6 +24,7 @@ export function GlassRefractionDemo() {
   const [wallpaper, setWallpaper] = useState<WallpaperName>('sonoma');
   const [clarity, setClarity] = useState(80);
   const [liquid, setLiquid] = useState(true);
+  const [preview, setPreview] = useState(false);
   const [liquidEffect, setLiquidEffect] = useState<LiquidGlassEffect>('water');
   const reduced = effects.forcedColors || effects.increasedContrast || effects.reducedTransparency;
   const status = reduced ? '已按系统辅助功能设置降低透明度' : effects.reducedMotion ? '系统已开启减少动态效果' : null;
@@ -95,8 +96,8 @@ export function GlassRefractionDemo() {
         </DesktopWidgetFrame>
         <div style={{ justifySelf: 'center', width: 'min(100%, 340px)' }}>
           <DesktopCard
-            title="登录"
-            aria-label="登录"
+            title="登录预览"
+            aria-label="登录预览"
             headerless
             collapsible={false}
             style={{ '--ds-card-padding': '34px' } as CSSProperties}
@@ -105,14 +106,16 @@ export function GlassRefractionDemo() {
               <Text as="p" size="lg" strong style={{ margin: 0, textAlign: 'center' }}>
                 登录
               </Text>
-              <Field label="用户名">
-                <Input autoComplete="off" placeholder="name@example.com" />
-              </Field>
-              <Field label="密码">
-                <PasswordInput autoComplete="off" />
-              </Field>
-              <Button variant="primary" block>
-                登录
+              {preview ? <Text role="status">已进入示例桌面</Text> : <>
+                <Field label="用户名">
+                  <Input autoComplete="off" readOnly value="demo@example.com" />
+                </Field>
+                <Field label="密码">
+                  <PasswordInput autoComplete="off" readOnly value="demo" />
+                </Field>
+              </>}
+              <Button variant="primary" block onClick={() => setPreview(!preview)}>
+                {preview ? '返回登录预览' : '模拟登录'}
               </Button>
             </Stack>
           </DesktopCard>
