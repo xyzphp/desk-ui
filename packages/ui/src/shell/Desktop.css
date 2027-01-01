@@ -386,8 +386,11 @@
   .ds-wp-sonoma { --ds-wallpaper-glow-a: var(--ds-wallpaper-sonoma-glow-a); --ds-wallpaper-glow-b: var(--ds-wallpaper-sonoma-glow-b); --ds-wallpaper-glow-c: var(--ds-wallpaper-sonoma-glow-c); }
   .ds-wp-aurora { --ds-wallpaper-glow-a: var(--ds-wallpaper-aurora-glow-a); --ds-wallpaper-glow-b: var(--ds-wallpaper-aurora-glow-b); --ds-wallpaper-glow-c: var(--ds-wallpaper-aurora-glow-c); }
   .ds-wp-dusk { --ds-wallpaper-glow-a: var(--ds-wallpaper-dusk-glow-a); --ds-wallpaper-glow-b: var(--ds-wallpaper-dusk-glow-b); --ds-wallpaper-glow-c: var(--ds-wallpaper-dusk-glow-c); }
-  /* 自定义图片：缓慢推近并沿对角线平移（Ken Burns），节奏比渐变流动层更慢，避免看久了晕。 */
-  .ds-wallpaper.is-animated.has-image { animation: ds-wallpaper-pan 32s ease-in-out infinite alternate; will-change: transform; }
+  /* 手机预设和自定义图片只移动一张底图，避免高像素密度下逐帧重绘多层 SVG 滤镜。 */
+  .ds-wallpaper.is-animated:where(.has-image, .is-panning) {
+    animation: ds-wallpaper-pan 32s ease-in-out infinite alternate;
+    will-change: transform;
+  }
   @keyframes ds-wallpaper-pan {
     0% { transform: scale(1.08) translate3d(-3%, -2%, 0); }
     50% { transform: scale(1.14) translate3d(.6%, 1.4%, 0); }

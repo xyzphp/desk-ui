@@ -85,7 +85,8 @@ function currentFrame(wall: HTMLElement, dark: boolean) {
     media?.querySelector<HTMLVideoElement>(':scope > video[data-playing]:not(.ds-wallpaper-glass-loop)') ??
     layer?.querySelector<HTMLVideoElement>('video[data-playing]') ??
     layer?.querySelector('img') ??
-    media?.querySelector<HTMLImageElement>('.ds-wallpaper-photo:not([data-pending]):last-child') ??
+    media?.querySelector<HTMLImageElement>('.ds-wallpaper-photo[data-entering]') ??
+    media?.querySelector<HTMLImageElement>('.ds-wallpaper-photo:not([data-pending])') ??
     wall.querySelector<HTMLImageElement>(`:is(.ds-aq-backdrop, .ds-gx-painting)[data-kind="${dark ? 'night' : 'day'}"]`)
   );
 }
@@ -185,6 +186,8 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       const box = backdrop.getBoundingClientRect();
       const drawn = scene?.dataset.glassFrom || !box.width || !box.height ? undefined : backdrop;
       const source = slide ?? currentFrame(backdrop, dark) ?? image ?? (drawn && paintedBackground(drawn, box));
+      // Keep the current tint between a poster URL change and its load/error event.
+      if (source instanceof HTMLImageElement && !source.complete) return;
       if (scene) reportDim(0);
       // 绘制场景没有可直接读取的图片，图片也可能还没载入。使用深色壁纸预设，并保留反色字影。
       if (!source && (backdrop !== scene || paintedURL)) return fallback();
@@ -391,6 +394,7 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
     }
     if (image && url) {
       image.onload = schedule;
+      image.onerror = schedule;
       image.src = url;
     }
     const mutations = new MutationObserver(schedule);
@@ -504,10 +508,11 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
     };
     wall.addEventListener('transitionend', settled);
     desktop.addEventListener('load', schedule, true);
+    desktop.addEventListener('error', schedule, true);
     document.addEventListener('visibilitychange', schedule);
     schedule();
     return () => {
-      if (image) image.onload = null;
+      if (image) image.onload = image.onerror = null;
       mutations.disconnect();
       positions.disconnect();
       menus.disconnect();
@@ -517,6 +522,7 @@ export function useGlassInk(root: RefObject<HTMLElement | null>, enabled: boolea
       window.clearTimeout(rest);
       wall.removeEventListener('transitionend', settled);
       desktop.removeEventListener('load', schedule, true);
+      desktop.removeEventListener('error', schedule, true);
       document.removeEventListener('visibilitychange', schedule);
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);

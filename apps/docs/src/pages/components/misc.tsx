@@ -19,15 +19,14 @@ import {
   SegmentedControl,
   Spinner,
   Stack,
-  Switch,
   Text,
   ThemePicker,
   Title,
-  WallpaperPicker,
   type BootAnimationName,
   type ThemeChoice,
-  type WallpaperName,
 } from '@xyzos/desk-ui';
+import { WallpaperDemo } from './WallpaperDemo';
+import wallpaperSource from './WallpaperDemo.tsx?raw';
 import type { ComponentDoc } from '../../blocks/types';
 import {
   EditableSettingsRowDemo, GroupedSettingsRowDemo, RainWallpaperDemo, SettingsRowDemo, WallpaperSettingsDemo,
@@ -230,24 +229,6 @@ function BootAnimationDemo() {
         <BootAnimationMark variant={animation} />
       </div>
       <BootAnimationPicker value={animation} onChange={setAnimation} />
-    </Stack>
-  );
-}
-
-function WallpaperDemo() {
-  const [wallpaper, setWallpaper] = useState<WallpaperName>();
-  const [busy, setBusy] = useState(false);
-  const [motion, setMotion] = useState(false);
-  return (
-    <Stack gap="sm">
-      <Desktop wallpaper={wallpaper} wallpaperMotion={motion} style={{ height: 180 }} />
-      <WallpaperPicker value={wallpaper} onChange={setWallpaper} disabled={busy} />
-      <Switch checked={motion} onCheckedChange={setMotion}>
-        动态壁纸
-      </Switch>
-      <Switch checked={busy} onCheckedChange={setBusy}>
-        模拟壁纸保存中
-      </Switch>
     </Stack>
   );
 }
@@ -746,10 +727,10 @@ export const wallpaperPickerDoc: ComponentDoc = {
     'Desktop 的 wallpaperUrl 可显示宿主提供的同源图片路径，wallpaper 指定预设回退。',
     '上传图片与媒体封面居中覆盖容器并保持比例，视口外的部分裁切，背景使用单张画面铺满。',
     '宿主提供已经按主题调色的静态图片时，可用 --ds-wallpaper-dark-filter: none 保留原图亮度。',
-    'Desktop 的 wallpaperMotion 开启动态壁纸：渐变预设叠加变形光斑与摆动色带，图片壁纸缓慢推移；系统减弱动态效果时保持静止。',
+    '开启 wallpaperMotion 后，四张内置预设在手机上缓慢平移缩放，在电脑上播放各自的矢量动画。自定义图片使用平移缩放。系统开启减少动态效果时保持静止。',
     'Desktop 与独立 Wallpaper 的浅色壁纸共用 18% 深灰蒙版，通过 --ds-wallpaper-scrim 调整。蒙版覆盖图片、动态场景与轮播，位于界面内容下方且不接收指针，暗色主题取透明值。',
     'aquarium（水族馆「深海秘境」：海底画作上的光柱与 SVG 鱼群，18 条鱼摆尾滑行、远小近大，张嘴时连续吐泡）、forest（森林「晨雾秘境」：流动薄雾、瀑布水线、湖面波纹、摇曳与飘落的叶子）、grassland（草原「风的牧场」：随风摆动的草丛与草茎、吃草的牛羊、云带与山谷薄雾）、galaxy（星空「星海之境」：漂移的星云、行星光环、闪烁的星星、星尘与流星）是手绘画作上的 SVG / Canvas 动画，选中时才按需加载场景代码与画作；深色主题切到各自的夜景（森林另有月亮、星星与萤火虫）。未开启 wallpaperMotion 或系统减弱动态效果时画面完整但静止。开启动态后，水族馆的鱼躲开指针，点击空白处惊散鱼群并冒出气泡；森林随指针轻微视差、散出光点，划过湖面泛起涟漪，点击空白处迸出一簇光点（按钮、链接、输入框、窗口、菜单栏、Dock、图标与 data-desktop-interactive 区域除外）。',
-    '传入 Desktop.wallpaperMedia 或 Wallpaper.media 可播放宿主提供的同源视频。light、dark 分别包含 video、poster 路径，按最近的 data-theme 切换。',
+    '传入 Desktop.wallpaperMedia 或 Wallpaper.media 可播放宿主提供的同源视频。light、dark 分别包含 video、poster 路径，按最近的 data-theme 切换。仅更新 poster 分辨率时保留视频播放进度。',
     '媒体可来自同源文件或无扩展名的资源处理器，例如 /media/serve?asset=scene%2Fday.jpg。查询参数支持百分号编码，宿主负责资源访问校验。',
     '媒体封面、视频、雨滴前景与鱼类图集也接受浏览器生成的 Blob URL。宿主可预先取得素材供离线或锁屏展示，负责会话归属、授权及 URL.revokeObjectURL 清理。减少动态效果与页面可见性仍控制动画。',
     '也可传入 effect: "rain" 和两种主题的同源 poster。雨滴与底图独立，亮暗切换时持续播放。nightTint 可调暗深色海报。',
@@ -767,9 +748,7 @@ export const wallpaperPickerDoc: ComponentDoc = {
     {
       title: '壁纸预览与保存中状态',
       layout: 'stack',
-      code: `const [wallpaper, setWallpaper] = useState<WallpaperName>();
-<Desktop wallpaper={wallpaper} wallpaperMotion={motion} style={{ height: 180 }} />
-<WallpaperPicker value={wallpaper} onChange={setWallpaper} disabled={busy} />`,
+      code: wallpaperSource,
       render: () => <WallpaperDemo />,
     },
     {
@@ -827,9 +806,14 @@ export const wallpaperPickerDoc: ComponentDoc = {
         },
         {
           name: 'Desktop.wallpaperDim',
-          type: 'number',
+          type: "number | 'auto'",
           default: 'undefined',
-          description: '浅色蒙版百分比 0–100。省略时使用主题令牌，暗色为透明。宿主负责保存与同步；wallpaperScrim(opacity, dark) 可生成镜像蒙版值，需同时提供 --ds-wallpaper-scrim-color。',
+          description: '浅色蒙版百分比 0–100。auto 根据壁纸明暗调整，省略时使用主题令牌。暗色为透明。',
+        },
+        {
+          name: 'Desktop.onWallpaperDimChange',
+          type: '(percent: number) => void',
+          description: '自动模式下回报实际百分比。镜像页可用 wallpaperScrim(percent, dark) 配合 --ds-wallpaper-scrim-color 同步蒙版。',
         },
         {
           name: 'wallpaperMedia / media',
@@ -849,8 +833,8 @@ export const wallpaperPickerDoc: ComponentDoc = {
       props: [
         {
           name: 'resolveDesktopCardStyle',
-          type: '(preferred: DesktopCardStyle, dark: boolean) => DesktopCardStyle',
-          description: '返回有效材质，供宿主显示选中项并保留原偏好。浅色返回 frosted，暗色返回 preferred。',
+          type: "(preferred: DesktopCardStyle, dark: boolean) => 'frosted' | 'liquid'",
+          description: '浅色和暗色均支持 frosted 和 liquid。旧的 clear、refractive 偏好统一解析为 liquid。',
         },
         {
           name: 'useDesktop().cardStyle / .dark',

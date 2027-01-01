@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useImperativeHandle, useRef, useS
 import { useGlassInk } from './useGlassInk';
 import { supportsGlassRefraction } from './glassSupport';
 import { useGlassGlint } from './useGlassGlint';
+import { usePhoneDesktop } from './usePhoneDesktop';
 import { cx } from '../foundation/cx';
 import { useLatest } from '../foundation/useLatest';
 import { useElementDark } from '../foundation/useElementDark';
@@ -111,7 +112,7 @@ export interface DesktopProps extends ComponentProps<'div'> {
   wallpaper?: WallpaperName;
   /** Enhanced wallpaper contrast combines a light-theme tint with frosted panels for white text. */
   wallpaperContrast?: 'standard' | 'enhanced';
-  /** Light-theme wallpaper tint percentage, 0–100. Omit to use theme tokens. */
+  /** Light-theme tint percentage (0–100), or auto for adaptive contrast. Omit to use theme tokens. */
   wallpaperDim?: number | 'auto';
   /** Resolved automatic percentage for mirrored wallpaper surfaces. */
   onWallpaperDimChange?: (percent: number) => void;
@@ -124,7 +125,7 @@ export interface DesktopProps extends ComponentProps<'div'> {
   /** 当前主题封面完成加载或失败时回调。渐变与内置场景传 undefined。 */
   onWallpaperReady?: (source?: string) => void;
   /**
-   * 动态壁纸：内置默认预设叠加柔光漂移与轻薄光带，图片壁纸缓慢推移；水族馆、森林、草原、星空是手绘画作上的动画层
+   * 动态壁纸：手机上的内置预设和自定义图片缓慢推移，电脑上的预设使用矢量动画。水族馆、森林、草原、星空是手绘画作上的动画层
    * （摆尾的鱼群与气泡、雾、水波、草浪、牛羊、星星与流星）。水族馆的鱼躲开指针，点击桌面空白处惊散鱼群、冒出气泡；
    * 森林随指针视差、散出光点，划过湖面泛起涟漪。
    * 关闭时场景壁纸仍显示完整画面但静止；系统要求减弱动态效果时一律静止。
@@ -245,6 +246,8 @@ export interface WallpaperProps extends Omit<ComponentProps<'div'>, 'children'> 
 export function Wallpaper({ name = 'sequoia', url, media, motion, onReady, className, style, ...rest }: WallpaperProps) {
   const image = wallpaperImage(url);
   const source = !image && validWallpaperMedia(media) ? media : undefined;
+  const phone = usePhoneDesktop();
+  const animatedPreset = motion && !source && !image && !isDynamicWallpaper(name);
   const ready = useLatest(onReady);
   const notifyReady = Boolean(onReady);
   useEffect(() => {
@@ -270,21 +273,23 @@ export function Wallpaper({ name = 'sequoia', url, media, motion, onReady, class
       poster.onerror = null;
     };
   }, [image, notifyReady, ready, source, url]);
+  // Poster resolution upgrades must not restart a playing video.
   const mediaKey = source && (
     source.effect === 'image' ? 'image'
       : source.effect === 'landscape' ? `landscape|${source.landscape.kind}`
       : source.effect === 'aquarium' ? `aquarium|${Object.values(source.aquarium.sprites).join('|')}`
-        : source.overlay ?? [source.effect, source.light.video, source.light.poster, source.dark.video, source.dark.poster, source.nightTint].join('|')
+        : JSON.stringify([source.effect, source.overlay, source.light.video, source.dark.video])
   );
   return (
     <div
-      className={cx('ds-wallpaper', `ds-wp-${name}`, motion && !source && 'is-animated', image && 'has-image', source && 'has-media', className)}
+      className={cx('ds-wallpaper', `ds-wp-${name}`, motion && !source && 'is-animated',
+        animatedPreset && phone && 'is-panning', image && 'has-image', source && 'has-media', className)}
       style={image ? { ...style, backgroundImage: image } : style}
       {...rest}
     >
       {source && <MediaWallpaper key={mediaKey} media={source} motion={!!motion} onReady={onReady} />}
       {!source && !image && isSceneWallpaper(name) && <SceneWallpaper name={name} animated={!!motion} />}
-      {!source && !image && !isDynamicWallpaper(name) && motion && <WallpaperFlow name={name} />}
+      {animatedPreset && !phone && <WallpaperFlow name={name} />}
     </div>
   );
 }

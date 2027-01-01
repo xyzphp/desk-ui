@@ -12,6 +12,40 @@ const media = {
 };
 
 describe('wallpaper media routes', () => {
+  it('keeps the playing video when only the poster resolution changes', () => {
+    const { container, rerender } = render(<Desktop wallpaperMedia={media} wallpaperMotion />);
+    const video = container.querySelector('video')!;
+    fireEvent.playing(video);
+    const light = { ...media.light, poster: '/media/day.jpg?wallpaperSize=2560' };
+    rerender(<Desktop wallpaperMedia={{ ...media, light }} wallpaperMotion />);
+    expect(container.querySelector('video')).toBe(video);
+    expect(video).toHaveAttribute('data-playing');
+    expect(container.querySelector('img')).toHaveAttribute('src', light.poster);
+    rerender(<Desktop wallpaperMedia={{ ...media, light: { ...light, video: '/media/other.mp4' } }} wallpaperMotion />);
+    expect(container.querySelector('video')).not.toBe(video);
+  });
+
+  it('uses a single moving layer for phone presets and keeps independent media scenes', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('pointer: coarse'), addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    try {
+      const { container, rerender } = render(<Desktop wallpaperMotion />);
+      for (const wallpaper of ['sequoia', 'sonoma', 'aurora', 'dusk'] as const) {
+        rerender(<Desktop wallpaper={wallpaper} wallpaperMotion />);
+        expect(wallpaperOf(container)).toHaveClass('is-animated', 'is-panning', `ds-wp-${wallpaper}`);
+        expect(wallpaperOf(container).childElementCount).toBe(0);
+      }
+      rerender(<Desktop wallpaper="dusk" />);
+      expect(wallpaperOf(container)).not.toHaveClass('is-panning');
+      rerender(<Desktop wallpaperMedia={media} wallpaperMotion />);
+      expect(wallpaperOf(container)).not.toHaveClass('is-panning');
+      expect(container.querySelector('video')).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('accepts complete package-supplied landscape artwork and rejects remote or incomplete layers', () => {
     const media = { effect: 'landscape' as const, light: { poster: '/media/forest.webp' }, dark: { poster: '/media/forest.webp' },
       landscape: { kind: 'forest' as const, assets: { forest: '/media/forest.webp' } } };
